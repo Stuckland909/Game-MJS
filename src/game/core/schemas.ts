@@ -50,6 +50,7 @@ export const missionSchema = z.object({
   chapter: z.string(),
   chapterTitle: z.string(),
   title: z.string(),
+  honour: z.string(),
   principle: z.string(),
   quoteId: z.string().optional(),
   briefing: z.array(z.string()).min(1),

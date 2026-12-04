@@ -4,6 +4,7 @@
   "chapter": "I",
   "chapterTitle": "Laying Plans",
   "title": "The Ford at Greywater",
+  "honour": "the Prepared",
   "principle": "Plan before you fight. Weigh the ground, your forces and the enemy's before you commit a single soldier.",
   "quoteId": "laying-plans",
   "briefing": [
@@ -61,20 +62,20 @@
       "templateId": "brigand",
       "at": [
         2,
-        2
+        3
       ]
     },
     {
       "templateId": "brigand",
       "at": [
         4,
-        2
+        3
       ]
     },
     {
       "templateId": "slinger",
       "at": [
-        3,
+        2,
         1
       ]
     },
@@ -92,14 +93,6 @@
         1
       ],
       "minDifficulty": "normal"
-    },
-    {
-      "templateId": "brigand",
-      "at": [
-        1,
-        1
-      ],
-      "minDifficulty": "hard"
     }
   ],
   "supply": [
@@ -152,7 +145,7 @@
   "art": "planning",
   "tutorial": {
     "1": [
-      "Tap one of your units, then tap a blue hex to plan its move. Tap a red-ringed enemy to plan an attack from where it will stand.",
+      "Tap one of your units, then tap a blue hex to plan its move. Tap a red-ringed enemy to plan an attack from where your unit will stand.",
       "Nothing happens yet. You are writing orders. When every unit has one, press Seal orders."
     ],
     "2": [

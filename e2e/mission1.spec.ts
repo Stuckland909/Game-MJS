@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test';
+
+interface Order { unitId: string; path: { q: number; r: number }[]; abilityId?: string; targetId?: string }
+
+test('a player wins mission 1 through the interface', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Easy' }).click();
+  await page.getByRole('button', { name: /Quick start/ }).click();
+  await page.getByRole('button', { name: 'Take command' }).click();
+
+  for (let turn = 1; turn <= 16; turn++) {
+    if (await page.getByRole('heading', { name: /Victory|Defeat/ }).isVisible()) break;
+    const orders = await page.evaluate(() => (window as unknown as { __mg: { botOrders: () => Order[] } }).__mg.botOrders());
+    for (const o of orders) {
+      await page.locator(`g.unit[data-unit="${o.unitId}"]:not([opacity])`).first().click({ force: true });
+      const ability = o.abilityId ? page.locator(`button[data-action="select-ability"][data-id="${o.abilityId}"]`) : null;
+      if (ability && (await ability.isEnabled())) await ability.click();
+      const end = o.path[o.path.length - 1];
+      if (end) await page.locator(`[data-hex="${end.q},${end.r}"]`).click({ force: true });
+      // The bot sees through fog. A player cannot target what is hidden, so skip those.
+      const target = page.locator(`g.unit[data-unit="${o.targetId}"]:not([opacity])`);
+      if (o.targetId && o.targetId !== o.unitId && (await target.count())) await target.first().click({ force: true });
+      const close = page.locator('[data-action="deselect"]');
+      if (await close.count()) await close.click();
+    }
+    await page.locator('button[data-action="seal"]').click();
+    await expect(page.getByRole('dialog', { name: 'Turn report' })).toBeVisible();
+    await page.locator('button[data-action="close-report"]').click();
+  }
+  await expect(page.getByRole('heading', { name: 'Victory' })).toBeVisible();
+  expect(errors).toEqual([]);
+});

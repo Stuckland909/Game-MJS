@@ -1,0 +1,16 @@
+{
+  "name": "the Chronicler",
+  "opening": "Sit down, {name}. Every commander arrives certain of victory. The good ones leave certain of nothing but their supply lines.",
+  "missionStart": [
+    "Your orders are sealed in wax and so are theirs. Neither side reads the other's mail. Begin, {title}."
+  ],
+  "winCostly": "A victory, and an expensive one. Count your losses before you count your honours.",
+  "winClean": "Not a soul lost. I have read many campaigns, {name}, and few end so tidily.",
+  "winMerciful": "They laid down their arms rather than die. That is a victory the history books undervalue.",
+  "loss": "Defeat is a teacher with a sharp tongue. It has taught me more than victory ever did.",
+  "reportOpen": [
+    "Both seals broken. Here is what the field saw.",
+    "The orders met the ground. The ground had opinions.",
+    "Read it slowly. The enemy wrote half of this."
+  ]
+}

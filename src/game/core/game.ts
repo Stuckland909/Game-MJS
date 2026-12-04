@@ -39,7 +39,7 @@ export interface Content {
 }
 
 const DIFF_RANK: Record<Difficulty, number> = { easy: 0, normal: 1, hard: 2 };
-const ENEMY_HP: Record<Difficulty, number> = { easy: 0.8, normal: 1.2, hard: 1.2 };
+const ENEMY_HP: Record<Difficulty, number> = { easy: 0.8, normal: 1.25, hard: 1.35 };
 
 export function template(content: Content, u: Unit): UnitTemplate {
   const t = content.templates[u.templateId];
@@ -52,7 +52,7 @@ export function ability(content: Content, u: Unit, abilityId: string | undefined
   return template(content, u).abilities.find((a) => a.id === abilityId);
 }
 
-export function createGame(mission: MissionData, content: Content, difficulty: Difficulty, seed: number): GameState {
+export function createGame(mission: MissionData, content: Content, difficulty: Difficulty, seed: number, opts: { heroName?: string } = {}): GameState {
   const terrain: Record<string, Terrain> = {};
   const rows = mission.map.length;
   let cols = 0;
@@ -85,10 +85,23 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
       state: 'active',
     };
   };
-  mission.party.forEach((p, i) => units.push(makeUnit(p.templateId, 'player', p.at, i, p.name, p.hero ?? false)));
+  mission.party.forEach((p, i) => units.push(makeUnit(p.templateId, 'player', p.at, i, p.hero && opts.heroName ? opts.heroName : p.name, p.hero ?? false)));
   mission.enemies
     .filter((e) => DIFF_RANK[e.minDifficulty ?? 'easy'] <= DIFF_RANK[difficulty])
     .forEach((e, i) => units.push(makeUnit(e.templateId, 'enemy', e.at, i, e.name)));
+
+  // Number duplicate names so reports can tell units apart: Brigand 1, Brigand 2.
+  const counts = new Map<string, number>();
+  for (const u of units) counts.set(`${u.side}:${u.name}`, (counts.get(`${u.side}:${u.name}`) ?? 0) + 1);
+  const used = new Map<string, number>();
+  for (const u of units) {
+    const k = `${u.side}:${u.name}`;
+    if ((counts.get(k) ?? 0) > 1) {
+      const n = (used.get(k) ?? 0) + 1;
+      used.set(k, n);
+      u.name = `${u.name} ${n}`;
+    }
+  }
 
   const seen = new Set<string>();
   for (const u of units) {
@@ -456,8 +469,8 @@ export function resolveTurn(content: Content, prev: GameState, playerOrders: Ord
 }
 
 /** Rebuild a battle from its seed and sealed order log. Used for saves, score checks and play by post. */
-export function replay(mission: MissionData, content: Content, difficulty: Difficulty, seed: number, log: GameState['log']): GameState {
-  let state = createGame(mission, content, difficulty, seed);
+export function replay(mission: MissionData, content: Content, difficulty: Difficulty, seed: number, log: GameState['log'], opts: { heroName?: string } = {}): GameState {
+  let state = createGame(mission, content, difficulty, seed, opts);
   for (const turn of log) {
     if (state.outcome !== 'ongoing') break;
     state = resolveTurn(content, state, turn.player, turn.enemy).state;
