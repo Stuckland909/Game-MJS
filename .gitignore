@@ -46,3 +46,10 @@ warnings.log
 
 # Wine prefix (if the Windows-only AGS Editor is run through Wine)
 .wine/
+
+# Web build
+node_modules/
+dist/
+test-results/
+playwright-report/
+screenshots/

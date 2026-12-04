@@ -1,0 +1,177 @@
+{
+  "id": "m1-laying-plans",
+  "order": 1,
+  "chapter": "I",
+  "chapterTitle": "Laying Plans",
+  "title": "The Ford at Greywater",
+  "principle": "Plan before you fight. Weigh the ground, your forces and the enemy's before you commit a single soldier.",
+  "quoteId": "laying-plans",
+  "briefing": [
+    "A band of raiders has camped above the Greywater ford and is taxing every barge that passes.",
+    "Your party is small but well led. Drive them off, and learn how orders work in this war of ours."
+  ],
+  "maxTurns": 16,
+  "map": [
+    "..f.#..",
+    ".f...h.",
+    "...b...",
+    "#..f..~",
+    "..h..~~",
+    ".b...f.",
+    "...f...",
+    ".f.....",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        7
+      ]
+    },
+    {
+      "templateId": "guard",
+      "name": "Guard",
+      "at": [
+        2,
+        6
+      ]
+    },
+    {
+      "templateId": "archer",
+      "name": "Archer",
+      "at": [
+        4,
+        7
+      ]
+    },
+    {
+      "templateId": "medic",
+      "name": "Medic",
+      "at": [
+        3,
+        8
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "brigand",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "templateId": "brigand",
+      "at": [
+        4,
+        2
+      ]
+    },
+    {
+      "templateId": "slinger",
+      "at": [
+        3,
+        1
+      ]
+    },
+    {
+      "templateId": "raider-captain",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "templateId": "slinger",
+      "at": [
+        5,
+        1
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "brigand",
+      "at": [
+        1,
+        1
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "raider-camp",
+      "side": "enemy",
+      "at": [
+        2,
+        0
+      ],
+      "capturable": true
+    }
+  ],
+  "objectives": [
+    {
+      "id": "rout",
+      "text": "Defeat or force the surrender of every raider.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    },
+    {
+      "id": "swift",
+      "text": "Win within 10 turns.",
+      "kind": "turn-limit",
+      "value": 10,
+      "optional": true
+    }
+  ],
+  "art": "planning",
+  "tutorial": {
+    "1": [
+      "Tap one of your units, then tap a blue hex to plan its move. Tap a red-ringed enemy to plan an attack from where it will stand.",
+      "Nothing happens yet. You are writing orders. When every unit has one, press Seal orders."
+    ],
+    "2": [
+      "Your enemy sealed its orders at the same moment you did. Neither of you saw the other's.",
+      "That is why an attack sometimes finds its target gone. Aim where the enemy will be, not where it was."
+    ],
+    "3": [
+      "Red-shaded hexes show where the enemy could strike next turn. A unit left alone in red will be punished.",
+      "A unit that gets no orders braces and takes less damage. A guard that braces in front holds a line well."
+    ],
+    "4": [
+      "Fast units act first. Look at the order list in the turn report. A quick archer can fell a brigand before it swings."
+    ],
+    "5": [
+      "Cut a raider off from its camp to the north and its nerve will fail. Surrender counts as a win, and a merciful one."
+    ]
+  },
+  "debrief": {
+    "win": "The ford is open again. You planned, then you fought. Keep that order.",
+    "loss": "The raiders hold the ford tonight. Study the ground and try again."
+  }
+}
