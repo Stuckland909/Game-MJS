@@ -1,5 +1,5 @@
 import { activeUnits, hasStatus, inSupply, moveAllowance, other, pathTo, passable, reachable, terrainAt, unitAt } from './board';
-import { abilitiesOf, canTarget, chargesLeft, hitDamage, template, type Content } from './game';
+import { abilitiesOf, canTarget, chargesLeft, hitDamage, reachOf, template, type Content } from './game';
 import { distance, key, neighbours, type Hex } from './hex';
 import { hashSeed, Rng } from './rng';
 import { TERRAIN, type AbilityDef, type Difficulty, type Effect, type GameState, type Order, type Side, type Unit } from './types';
@@ -193,7 +193,7 @@ export function planOrders(content: Content, state: GameState, side: Side, diffi
       for (const ab of abilities) {
         if (ab.target === 'hex') {
           // Hex abilities: try the free hexes beside this spot and beside the nearest foe.
-          const spots = neighbours(h).filter((x) => passable(state, x) && !unitAt(state, x) && !claimed.has(key(x)) && distance(h, x) <= ab.range);
+          const spots = neighbours(h).filter((x) => passable(state, x) && !unitAt(state, x) && !claimed.has(key(x)) && distance(h, x) <= reachOf(state, ab));
           const spot = spots.sort((a, b) => foes.reduce((m, f) => Math.min(m, distance(f.pos, a)), 99) - foes.reduce((m, f) => Math.min(m, distance(f.pos, b)), 99))[0];
           if (!spot) continue;
           if (ab.effects.some((e) => e.kind === 'portal' || (e.kind === 'movement' && e.mode === 'blink') || e.kind === 'terrain')) continue;
@@ -211,7 +211,7 @@ export function planOrders(content: Content, state: GameState, side: Side, diffi
                 : foes;
         for (const target of pool) {
           const tpos = target.id === u.id ? h : target.pos;
-          if (distance(h, tpos) > ab.range) continue;
+          if (distance(h, tpos) > reachOf(state, ab)) continue;
           if (ab.target === 'enemy' && !canTarget(ghost, target)) continue;
           const v = abilityValue(content, state, u, h, ab, target, tpos, difficulty, focus);
           options.push({ dest: h, abilityId: ab.id, targetId: target.id, score: base + v });

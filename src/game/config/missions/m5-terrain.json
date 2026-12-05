@@ -215,5 +215,26 @@
     "normal": 0.63,
     "hard": 2.14
   },
-  "keepParty": true
+  "keepParty": true,
+  "choice": {
+    "prompt": "A levy shieldbearer has offered to stand with you in the pass, {name}.",
+    "options": [
+      {
+        "id": "accept",
+        "label": "Take the shieldbearer",
+        "text": "A Shieldbearer joins your party for this battle.",
+        "effect": {
+          "ally": "guard"
+        }
+      },
+      {
+        "id": "warn",
+        "label": "Send word to the valley",
+        "text": "The host hears the valley is roused. Enemy morale starts 2 lower.",
+        "effect": {
+          "enemyMorale": -2
+        }
+      }
+    ]
+  }
 }

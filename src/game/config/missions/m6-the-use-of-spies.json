@@ -186,5 +186,31 @@
   "enemyHp": {
     "normal": 0.56,
     "hard": 0.56
+  },
+  "twist": {
+    "kind": "wagon",
+    "turn": 6
+  },
+  "choice": {
+    "prompt": "My servants can do one more thing tonight, {name}.",
+    "options": [
+      {
+        "id": "lamps",
+        "label": "Put out the lamps",
+        "text": "Everyone in your party sees one hex less. Enemy morale starts 2 lower.",
+        "effect": {
+          "vision": -1,
+          "enemyMorale": -2
+        }
+      },
+      {
+        "id": "wine",
+        "label": "Water the wine",
+        "text": "The enemy starts with 8% less HP.",
+        "effect": {
+          "enemyHpPct": -8
+        }
+      }
+    ]
   }
 }

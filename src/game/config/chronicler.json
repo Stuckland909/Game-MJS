@@ -137,6 +137,21 @@
   ],
   "osric": [
    "Osric swore to see you through this, {name}. I have known him to keep worse promises."
+  ],
+  "brannoc": [
+   "Brannoc kept a town gate for twenty years, {name}. Nothing passes him that he has not looked at twice."
+  ],
+  "sable": [
+   "Sable made a bargain once and has kept it to the letter. I would not ask about the letter."
+  ],
+  "tamsin": [
+   "Tamsin says we are four minutes behind, {name}. She is usually right, and it is usually our fault."
+  ],
+  "garrow": [
+   "Garrow has said three words since breakfast, and two of them were to his club. Put him where the line must not move."
+  ],
+  "nettle": [
+   "Nettle brought a cure for every ill and a curse for every cause. Ask for the right one."
   ]
  },
  "reportOpen": [
@@ -145,5 +160,72 @@
   "Read it slowly. The enemy wrote half of this."
  ],
  "letterHandover": "One more dispatch, {name}. I did not write this one, and I would not presume to.",
- "letterIntro": "{name}, these words are not mine. {from} wrote them for you and asked me to carry them."
+ "letterIntro": "{name}, these words are not mine. {from} wrote them for you and asked me to carry them.",
+ "gambits": [
+  {
+   "id": "unbroken",
+   "name": "The Unbroken Line",
+   "offer": "A wager, {name}. Bring every one of yours home from this field and I will write it in the good ink.",
+   "terms": "Win without losing anyone.",
+   "kind": "no-losses",
+   "bonus": 100
+  },
+  {
+   "id": "kettle",
+   "name": "Before the Kettle Boils",
+   "offer": "I have put a kettle on, {name}. Win before it boils and the dispatch will say so.",
+   "terms": "Win within {turns} turns.",
+   "kind": "turn-limit",
+   "bonus": 100
+  },
+  {
+   "id": "mist",
+   "name": "Into the Mist",
+   "offer": "There is a mist coming off the water, {name}. March into it by choice and I will count it to your credit.",
+   "terms": "Everyone in your party sees one hex less.",
+   "kind": "fog",
+   "bonus": 120
+  },
+  {
+   "id": "one-fewer",
+   "name": "One Fewer at the Fire",
+   "offer": "Leave one companion at the fire tonight, {name}. A win with three is worth more than a win with four.",
+   "terms": "Your last companion stays behind.",
+   "kind": "short-handed",
+   "bonus": 150
+  },
+  {
+   "id": "not-a-drop",
+   "name": "Not a Drop",
+   "offer": "Here is a hard one, {name}. Win this field without a single enemy killed, by ground or by surrender alone.",
+   "terms": "Win without destroying any enemy unit.",
+   "kind": "spare-all",
+   "bonus": 200
+  }
+ ],
+ "gambitWon": [
+  "The wager is yours, {name}. I pay my debts in ink, and this one is paid."
+ ],
+ "gambitLost": [
+  "The wager is mine this time, {name}. The field is still yours, which matters more."
+ ],
+ "twists": {
+  "storm": {
+   "warning": "The sky is turning. A storm breaks next turn, and no bolt or arrow will carry as far.",
+   "arrives": "The storm is here. Every ranged attack reaches one hex less until it passes.",
+   "ends": "The storm has passed. Ranges are as they were."
+  },
+  "nightfall": {
+   "warning": "The light is going. From next turn nobody on this field will see as far.",
+   "arrives": "Night has fallen. Every unit sees one hex less."
+  },
+  "reinforcements": {
+   "warning": "Dust on both roads. Each side has help arriving next turn.",
+   "arrives": "Reinforcements have reached both camps."
+  },
+  "wagon": {
+   "warning": "I hear wheels. Supply wagons reach both sides next turn.",
+   "arrives": "The wagons are in. Every unit still standing has recovered up to a quarter of its HP."
+  }
+ }
 }

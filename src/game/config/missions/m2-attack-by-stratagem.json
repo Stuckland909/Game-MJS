@@ -178,5 +178,25 @@
   "enemyHp": {
     "normal": 1.09,
     "hard": 0.76
+  },
+  "choice": {
+    "prompt": "The beacon can be reached at two hours, {name}. Which do you choose?",
+    "options": [
+      {
+        "id": "dawn",
+        "label": "March at dawn",
+        "text": "Clear light. The garrison is awake and watching.",
+        "effect": {}
+      },
+      {
+        "id": "dusk",
+        "label": "March at dusk",
+        "text": "Everyone in your party sees one hex less. The garrison is tired, and its morale starts 2 lower.",
+        "effect": {
+          "vision": -1,
+          "enemyMorale": -2
+        }
+      }
+    ]
   }
 }

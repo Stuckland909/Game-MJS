@@ -184,5 +184,31 @@
   "enemyHp": {
     "normal": 0.56,
     "hard": 0.56
+  },
+  "twist": {
+    "kind": "storm",
+    "turn": 5,
+    "turns": 2
+  },
+  "choice": {
+    "prompt": "The river levies have offered you one thing, {name}, not two.",
+    "options": [
+      {
+        "id": "rations",
+        "label": "Take the rations",
+        "text": "Your party starts with 10% more HP.",
+        "effect": {
+          "partyHpPct": 10
+        }
+      },
+      {
+        "id": "guide",
+        "label": "Take the guide",
+        "text": "Everyone in your party sees one hex further.",
+        "effect": {
+          "vision": 1
+        }
+      }
+    ]
   }
 }

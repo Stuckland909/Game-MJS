@@ -188,5 +188,31 @@
   "enemyHp": {
     "normal": 0.9,
     "hard": 0.63
+  },
+  "twist": {
+    "kind": "nightfall",
+    "turn": 6
+  },
+  "choice": {
+    "prompt": "We can strike their supply train on the way, {name}, or save our legs for the hill.",
+    "options": [
+      {
+        "id": "raid",
+        "label": "Raid the train",
+        "text": "The enemy starts with 10% less HP. Your party starts with 5% less.",
+        "effect": {
+          "enemyHpPct": -10,
+          "partyHpPct": -5
+        }
+      },
+      {
+        "id": "rest",
+        "label": "Save your legs",
+        "text": "Your party starts with 5% more HP.",
+        "effect": {
+          "partyHpPct": 5
+        }
+      }
+    ]
   }
 }

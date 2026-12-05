@@ -117,6 +117,41 @@ export const missionSchema = z.object({
   practice: z.boolean().optional(),
   /** Offer this mission's own party to every class, in place of the class's suggestion. */
   keepParty: z.boolean().optional(),
+  /** The battle's one event. Announced a turn ahead, and the same for both sides. */
+  twist: z
+    .object({
+      kind: z.enum(['storm', 'nightfall', 'reinforcements', 'wagon']),
+      turn: z.number().int().min(3).max(30),
+      turns: z.number().int().min(1).max(6).optional(),
+      ally: z.string().optional(),
+      foe: z.string().optional(),
+    })
+    .optional(),
+  /** The Chronicler's choice before this mission: one question, two answers, each a data modifier. */
+  choice: z
+    .object({
+      prompt: z.string(),
+      options: z
+        .array(
+          z.object({
+            id: z.string().max(40),
+            label: z.string(),
+            text: z.string(),
+            effect: z
+              .object({
+                vision: z.number().int().min(-2).max(2),
+                ranged: z.number().int().min(-2).max(2),
+                partyHpPct: z.number().min(-30).max(30),
+                enemyHpPct: z.number().min(-30).max(30),
+                enemyMorale: z.number().int().min(-4).max(4),
+                ally: z.string(),
+              })
+              .partial(),
+          }),
+        )
+        .length(2),
+    })
+    .optional(),
   debrief: z.object({ win: z.string(), loss: z.string() }),
 });
 
@@ -142,6 +177,9 @@ export const battleSaveSchema = z.object({
   party: z.array(z.string().max(40)).max(6).optional(),
   /** Spy tokens spent: the turn and the enemy unit whose order was read. */
   spies: z.array(z.object({ turn: z.number().int().min(1).max(60), unitId: z.string().max(40) })).max(9).optional(),
+  /** The Chronicler's choice taken and the gambit accepted. A replay needs both. */
+  choice: z.string().max(40).optional(),
+  gambit: z.string().max(40).optional(),
 });
 
 export type BattleSave = z.infer<typeof battleSaveSchema>;

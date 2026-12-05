@@ -188,5 +188,32 @@
   "enemyHp": {
     "normal": 0.43,
     "hard": 0.37
+  },
+  "twist": {
+    "kind": "reinforcements",
+    "turn": 6,
+    "ally": "guard",
+    "foe": "marauder"
+  },
+  "choice": {
+    "prompt": "One last choice before the river, {name}.",
+    "options": [
+      {
+        "id": "dig-in",
+        "label": "Dig in overnight",
+        "text": "Your party starts with 10% more HP.",
+        "effect": {
+          "partyHpPct": 10
+        }
+      },
+      {
+        "id": "upriver",
+        "label": "Send word upriver",
+        "text": "An Archer joins your party for this battle.",
+        "effect": {
+          "ally": "archer"
+        }
+      }
+    ]
   }
 }

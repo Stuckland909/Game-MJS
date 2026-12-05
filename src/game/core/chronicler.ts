@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { gambitSchema } from './wager';
 
 const lines = z.array(z.string().min(1)).min(1);
 const beatSchema = z.object({
@@ -22,6 +23,12 @@ export const chroniclerSchema = z.object({
   reportOpen: lines,
   letterHandover: z.string(),
   letterIntro: z.string(),
+  /** Wagers offered before a battle, and what the Chronicler says when one is won or lost. */
+  gambits: z.array(gambitSchema),
+  gambitWon: lines,
+  gambitLost: lines,
+  /** The lines for each twist: the warning, the arrival and, for a storm, the end. */
+  twists: z.record(z.string(), z.object({ warning: z.string(), arrives: z.string(), ends: z.string().optional() })),
 });
 export type ChroniclerLines = z.infer<typeof chroniclerSchema>;
 

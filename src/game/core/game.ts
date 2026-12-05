@@ -19,6 +19,7 @@ import {
   TERRAIN_CODES,
   WARD_TABLE,
   type AbilityDef,
+  type Conditions,
   type DamageType,
   type Difficulty,
   type Effect,
@@ -28,6 +29,7 @@ import {
   type Order,
   type Side,
   type Status,
+  type Twist,
   type Terrain,
   type Unit,
   type UnitTemplate,
@@ -60,6 +62,25 @@ export interface GameOptions {
   party?: PartyMember[];
   /** Added to every enemy's starting morale. Negative values bring surrender sooner. */
   enemyMorale?: number;
+  /** Weather and the hour, set by a Chronicler choice or a gambit. */
+  conditions?: Partial<Conditions>;
+  twist?: Twist;
+  /** Percent added to starting HP, by side. A well-supplied party or a hungry garrison. */
+  partyHpPct?: number;
+  enemyHpPct?: number;
+  /** Extra units that join the party at the start, placed beside its supply point. */
+  allies?: string[];
+}
+
+/** The reach of an ability under the current weather. Melee is never shortened. */
+export function reachOf(state: Pick<GameState, 'conditions'>, ab: Pick<AbilityDef, 'range'>): number {
+  const delta = state.conditions?.ranged ?? 0;
+  return ab.range >= 2 ? Math.max(1, ab.range + delta) : ab.range;
+}
+
+/** How far a unit sees under the current conditions. */
+export function sightOf(state: Pick<GameState, 'conditions'>, vision: number): number {
+  return Math.max(1, vision + (state.conditions?.vision ?? 0));
 }
 
 function hasPassive(content: Content, u: Unit, id: string): boolean {
@@ -155,6 +176,8 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     log: [],
     stats: { attacksOrdered: 0, attacksLanded: 0, attacksWasted: 0, playerLosses: 0, enemyFallen: 0, enemySurrendered: 0, damageTaken: 0, enemyAttacksWasted: 0, enemyAttacksLanded: 0, focusedAttacks: 0, unitTurns: 0, coverTurns: 0 },
     holds: {},
+    conditions: { vision: opts.conditions?.vision ?? 0, ranged: opts.conditions?.ranged ?? 0 },
+    ...(opts.twist ? { twist: { ...opts.twist } } : {}),
     portals: [],
     terrainChanges: [],
     visited: [],
@@ -173,20 +196,28 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     const t = need(custom?.templateId ?? slot.templateId);
     const hero = custom ? (custom.hero ?? false) : (slot.hero ?? false);
     const name = custom ? custom.name : hero && opts.heroName ? opts.heroName : slot.name;
-    const unit = newUnit(state, t, 'player', offsetToAxial(slot.at[0], slot.at[1]), 1, name, hero);
+    const unit = newUnit(state, t, 'player', offsetToAxial(slot.at[0], slot.at[1]), 1 + (opts.partyHpPct ?? 0) / 100, name, hero);
     if (custom?.items?.length) unit.items = [...custom.items];
     if (custom?.morale) unit.morale = Math.max(4, MAX_MORALE + custom.morale);
     state.units.push(unit);
   });
+  // Reinforcements promised before the battle stand beside the party's own supply point.
+  for (const id of opts.allies ?? []) {
+    const home = state.supply.find((x) => x.owner === 'player');
+    const spot = freeHexNear(state, home?.pos ?? state.units[0]?.pos ?? { q: 0, r: 0 });
+    if (spot) state.units.push(newUnit(state, need(id), 'player', spot, 1));
+  }
+  const partySize = state.units.length;
   state.nextId = 0;
   mission.enemies
     .filter((e) => DIFF_RANK[e.minDifficulty ?? 'easy'] <= DIFF_RANK[difficulty])
     .forEach((e) => {
-      const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty] * (mission.enemyHp?.[difficulty] ?? 1), e.name);
+      const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty] * (mission.enemyHp?.[difficulty] ?? 1) * (1 + (opts.enemyHpPct ?? 0) / 100), e.name);
       unit.morale = Math.max(3, Math.min(MAX_MORALE, MAX_MORALE + (opts.enemyMorale ?? 0)));
       state.units.push(unit);
     });
   state.nextId = state.units.length;
+  void partySize;
 
   // Number duplicate names so reports can tell units apart: Brigand 1, Brigand 2.
   const counts = new Map<string, number>();
@@ -773,7 +804,7 @@ function resolveAbility(ctx: Ctx, u: Unit, order: Order): void {
   } else if (ab.target === 'hex') {
     if (!order.targetHex || !terrainAt(state, order.targetHex)) return;
     centre = order.targetHex;
-    if (distance(u.pos, centre) > ab.range) {
+    if (distance(u.pos, centre) > reachOf(state, ab)) {
       fx(ctx, 'fizzle', u.id, { name: ab.name });
       return;
     }
@@ -782,7 +813,7 @@ function resolveAbility(ctx: Ctx, u: Unit, order: Order): void {
     if (ab.target === 'enemy') {
       const taunt = u.statuses.find((s) => s.kind === 'taunt' && s.turns > 0 && s.sourceId);
       const taunter = taunt?.sourceId ? getUnit(state, taunt.sourceId) : undefined;
-      if (taunter && isActive(taunter) && taunter.id !== target?.id && distance(u.pos, taunter.pos) <= ab.range) {
+      if (taunter && isActive(taunter) && taunter.id !== target?.id && distance(u.pos, taunter.pos) <= reachOf(state, ab)) {
         ctx.events.push({ t: 'taunted', unitId: u.id, byId: taunter.id });
         target = taunter;
       }
@@ -796,7 +827,7 @@ function resolveAbility(ctx: Ctx, u: Unit, order: Order): void {
     }
     const wantSide = ab.target === 'enemy' ? (u.side === 'player' ? 'enemy' : 'player') : u.side;
     if (target.side !== wantSide) return;
-    if (distance(u.pos, target.pos) > ab.range) {
+    if (distance(u.pos, target.pos) > reachOf(state, ab)) {
       fail(ctx, u, ab, { t: 'out-of-range', unitId: u.id, abilityId: ab.id, targetId: target.id });
       return;
     }
@@ -951,7 +982,44 @@ function endOfTurn(ctx: Ctx, orders: Map<string, Order>): void {
     }
   }
   state.terrainChanges = state.terrainChanges.filter((c) => c.turns > 0);
-  void content;
+  applyTwist(ctx);
+}
+
+/** The battle's one event. Warned at the end of the turn before it lands, and the same for both sides. */
+function applyTwist(ctx: Ctx): void {
+  const { state, content } = ctx;
+  const tw = state.twist;
+  if (!tw) return;
+  const cond = (state.conditions ??= { vision: 0, ranged: 0 });
+  if (state.turn === tw.turn - 2) ctx.events.push({ t: 'twist', kind: tw.kind, phase: 'warning' });
+  if (state.turn === tw.turn - 1) {
+    ctx.events.push({ t: 'twist', kind: tw.kind, phase: 'arrives' });
+    if (tw.kind === 'storm') cond.ranged -= 1;
+    if (tw.kind === 'nightfall') cond.vision -= 1;
+    if (tw.kind === 'wagon') {
+      for (const u of activeUnits(state)) {
+        const amount = Math.min(Math.round(u.maxHp * 0.25), u.maxHp - u.hp);
+        if (amount <= 0) continue;
+        u.hp += amount;
+        ctx.events.push({ t: 'heal', sourceId: u.id, targetId: u.id, amount });
+      }
+    }
+    if (tw.kind === 'reinforcements') {
+      for (const [side, id] of [['player', tw.ally], ['enemy', tw.foe]] as [Side, string | undefined][]) {
+        const t = id ? content.templates[id] : undefined;
+        const base = state.supply.find((x) => x.owner === side && !x.capturable) ?? state.supply.find((x) => x.owner === side);
+        const spot = base ? (unitAt(state, base.pos) ? freeHexNear(state, base.pos) : base.pos) : undefined;
+        if (!t || !spot) continue;
+        const u = newUnit(state, t, side, spot, side === 'enemy' ? ENEMY_HP[state.difficulty] : 1);
+        state.units.push(u);
+        fx(ctx, 'summon', u.id, { targetId: u.id, hex: spot, name: t.name });
+      }
+    }
+  }
+  if (tw.kind === 'storm' && state.turn === tw.turn - 1 + (tw.turns ?? 2)) {
+    cond.ranged += 1;
+    ctx.events.push({ t: 'twist', kind: tw.kind, phase: 'ends' });
+  }
 }
 
 export function checkOutcome(state: GameState): { outcome: GameState['outcome']; reason: string } {

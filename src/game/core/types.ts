@@ -240,6 +240,10 @@ export interface GameState {
   stats: BattleStats;
   /** Turn ends in a row that the player has owned each supply point, for hold objectives. */
   holds: Record<string, number>;
+  /** Battle-wide conditions. Sight and the reach of ranged abilities change with weather and the hour. */
+  conditions?: Conditions;
+  /** At most one event per battle. It is announced one turn ahead and treats both sides alike. */
+  twist?: Twist;
   portals: { a: Hex; b: Hex; side: Side; turns: number }[];
   terrainChanges: { hex: Hex; original: Terrain; turns: number }[];
   /** Hex keys the player's party has stood on, for portals. */
@@ -294,6 +298,7 @@ export type GameEvent =
   | { t: 'morale'; unitId: string; morale: number }
   | { t: 'surrender'; unitId: string }
   | { t: 'capture'; supplyId: string; side: Side }
+  | { t: 'twist'; kind: TwistKind; phase: 'warning' | 'arrives' | 'ends' }
   | { t: 'fx'; fx: FxCode; unitId: string; targetId?: string; hex?: Hex; n?: number; name?: string }
   | { t: 'outcome'; outcome: 'victory' | 'defeat'; reason: string };
 
@@ -332,3 +337,23 @@ export type FxCode =
   | 'unmoved'
   | 'void-touched'
   | 'unfazed';
+
+export interface Conditions {
+  /** Added to every unit's sight. */
+  vision: number;
+  /** Added to the range of every ability that reaches 2 hexes or more. */
+  ranged: number;
+}
+
+export type TwistKind = 'storm' | 'nightfall' | 'reinforcements' | 'wagon';
+
+export interface Twist {
+  kind: TwistKind;
+  /** The turn on which it takes effect. The warning comes at the end of the turn before. */
+  turn: number;
+  /** For a storm: how many turns it lasts. */
+  turns?: number;
+  /** For reinforcements: the unit each side receives. */
+  ally?: string;
+  foe?: string;
+}

@@ -548,7 +548,7 @@ export function buildBattle(base: Content, data: GameData, mission: MissionData,
     const t = base.templates[templateId];
     return { templateId, name: (picked ? undefined : slot.name) ?? t?.name ?? templateId, morale: d.companionMorale };
   });
-  return { content: { ...base, templates }, opts: { party, enemyMorale: d.enemyMorale } };
+  return { content: { ...base, templates }, opts: { party, enemyMorale: d.enemyMorale, ...(mission.twist ? { twist: mission.twist } : {}) } };
 }
 
 /** The companion templates a mission fields when the player makes no choice. */

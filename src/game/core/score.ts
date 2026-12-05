@@ -9,6 +9,8 @@ export interface ScoreBreakdown {
   economy: number;
   art: number;
   base: number;
+  /** Bonus from a won gambit, added before the difficulty multiplier. */
+  gambit: number;
   multiplier: number;
   simulated: boolean;
   total: number;
@@ -39,7 +41,7 @@ export function objectiveMet(state: GameState, id: string): boolean {
 }
 
 /** Score out of 1,000 before the difficulty multiplier. See docs/MASTER-BRIEF.md, scoring. */
-export function scoreBattle(mission: MissionData, state: GameState, simulated = false): ScoreBreakdown {
+export function scoreBattle(mission: MissionData, state: GameState, simulated = false, gambitBonus = 0): ScoreBreakdown {
   const won = state.outcome === 'victory';
   const optional = state.objectives.filter((o) => o.optional);
   const met = state.objectives.filter((o) => objectiveMet(state, o.id)).map((o) => o.id);
@@ -101,6 +103,8 @@ export function scoreBattle(mission: MissionData, state: GameState, simulated = 
   const art = won ? Math.round(300 * Math.min(1, artRatio)) : 0;
   const base = outcome + economy + art;
   const multiplier = DIFFICULTY_MULTIPLIER[state.difficulty];
-  const total = Math.round(base * multiplier * (simulated ? 0.5 : 1));
-  return { outcome, economy, art, base, multiplier, simulated, total, objectivesMet: met };
+  const gambit = won ? Math.max(0, Math.round(gambitBonus)) : 0;
+  // A won gambit adds its stated bonus after the difficulty multiplier.
+  const total = Math.round(base * multiplier * (simulated ? 0.5 : 1)) + gambit;
+  return { outcome, economy, art, base, gambit, multiplier, simulated, total, objectivesMet: met };
 }
