@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "marks-gambit-online",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Battles are fought again on the server. That costs more CPU than the free plan gives one request.
+  // See docs/stage3/DESIGN.md before you deploy.
+  "limits": { "cpu_ms": 2000 },
+  "vars": {
+    // The address the game is served from. Replace it with the Pages address.
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "marks-gambit",
+      // Replace with the id that `wrangler d1 create marks-gambit` prints.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "ROOM", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "triggers": { "crons": ["17 3 * * *"] }
+}
