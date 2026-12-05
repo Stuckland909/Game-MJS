@@ -29,6 +29,7 @@ import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../c
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
+import { initOnline, onlineAction, onlineOffer, viewOnline, type OnlineView } from './online';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
@@ -231,6 +232,14 @@ export function startApp(el: HTMLElement): void {
   root = el;
   app.screen = load<boolean>(STORE.seenDedication, false) ? 'title' : 'dedication';
   setSound(app.settings.sound);
+  // A sealed turn that arrives through a live room is opened as a pasted code is, with every check.
+  initOnline({
+    render,
+    open: (code) => {
+      openPost(code);
+      render();
+    },
+  });
   root.addEventListener('click', onClick);
   openLink();
   window.addEventListener('hashchange', () => {
@@ -1420,7 +1429,11 @@ function tapHex(k: string): void {
   app.inspectId = undefined;
 }
 
+/** What the online panel needs to know of the game. */
+const onlineView = (): OnlineView => ({ name: heroName(), outCode: app.post?.out?.code, missions: missions.map((m) => ({ id: m.id, title: m.title })) });
+
 function handleAction(action: string, data: DOMStringMap): void {
+  if (action.startsWith('online-')) return onlineAction(action, onlineView());
   switch (action) {
     case 'dismiss-dedication':
       store(STORE.seenDedication, true);
@@ -2018,6 +2031,8 @@ function render(): void {
       break;
   }
   root.innerHTML = html;
+  // A duel or co-op turn sealed while a live room is open goes to the other player now.
+  onlineOffer(app.post?.out?.code);
 }
 
 function missingMarker(what: string): string {
@@ -2918,6 +2933,7 @@ function viewPost(): string {
       ${msg}
       <div class="row"><button class="${out ? '' : 'primary'}" data-action="post-open">Open</button>${post.ok ? `<button data-action="hall">Hall of Commanders</button><button data-action="dispatch">The Weekly Dispatch</button>` : ''}</div>
     </div>
+    ${viewOnline(onlineView())}
     <div class="panel"><h3>Start a game by post</h3>
       <p>Each turn travels as a link. You seal your orders, send the link, and the other player's game resolves the turn when they seal theirs.</p>
       <div class="row"><button data-action="post-new" data-kind="duel">Challenge someone to a duel</button><button data-action="post-new" data-kind="coop">Share a command in co-op</button></div>

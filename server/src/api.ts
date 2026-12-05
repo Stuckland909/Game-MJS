@@ -333,9 +333,27 @@ export async function admitToRoom(req: Request, env: ApiEnv): Promise<{ player: 
   return { player, code: code.data };
 }
 
-/** Messages a room will pass on in one battle, and the least time between two from one seat. */
+/** Messages one seat may send in a room in all, and in any one short window. */
 export const ROOM_MAX_MESSAGES = 400;
-export const ROOM_MIN_GAP_MS = 500;
+export const ROOM_BURST = 6;
+export const ROOM_BURST_MS = 10_000;
+
+/** One seat's count of messages. The room keeps it with the socket, so it survives hibernation. */
+export interface Seat {
+  id: string;
+  sent: number;
+  windowStart: number;
+  inWindow: number;
+}
+
+/** Count one message against a seat. Returns the seat as it now stands, or why the message is refused. */
+export function countMessage(seat: Seat, now: number): Seat | string {
+  if (seat.sent >= ROOM_MAX_MESSAGES) return 'This room has passed all it will pass.';
+  const fresh = now - seat.windowStart >= ROOM_BURST_MS;
+  const inWindow = fresh ? 1 : seat.inWindow + 1;
+  if (inWindow > ROOM_BURST) return 'Too fast.';
+  return { id: seat.id, sent: seat.sent + 1, windowStart: fresh ? now : seat.windowStart, inWindow };
+}
 
 /**
  * A room passes play by post codes between two seats and nothing else. It checks the shape of each

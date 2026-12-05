@@ -1,0 +1,41 @@
+# Switching on Stage 3 (online board and live rooms)
+
+Do not do this before reading `docs/stage3/DESIGN.md`, section "The one thing that does not fit the free plan". The online board needs the Workers Paid plan, 5 USD a month. Live rooms alone run on the free plan.
+
+Check each step against Cloudflare's current pages. Commands and menus change.
+
+## Once
+
+1. Install the tools: `cd server && npm install`.
+2. Sign in: `npx wrangler login`.
+3. Make the database: `npx wrangler d1 create marks-gambit`. Copy the `database_id` it prints into `server/wrangler.jsonc`.
+4. Make the tables: `npm run schema:remote`.
+5. Make a secret of 40 or more random characters and keep it out of the repository: `openssl rand -base64 48 | npx wrangler secret put TOKEN_SECRET`.
+6. In `server/wrangler.jsonc`, set `ALLOWED_ORIGINS` to the game's address, for example `https://marks-gambit.pages.dev`. No trailing slash. Several addresses are divided by commas.
+7. On the free plan, delete the `"limits"` line from `server/wrangler.jsonc`. The free plan refuses a CPU setting. On the paid plan, leave it.
+8. Deploy: `npm run deploy`. Note the address it prints, for example `https://marks-gambit-online.<account>.workers.dev`.
+9. Check it from the repository root: `npx vite-node server/smoke.ts https://marks-gambit-online.<account>.workers.dev https://marks-gambit.pages.dev`. All 16 lines should say ok. On the free plan expect "a real win is replayed and stored" to fail.
+
+## Turn the game's side on
+
+1. In the Cloudflare dashboard, open the Pages project, then Settings, then Environment variables.
+2. Add `VITE_ONLINE_API` with the Worker's address. No trailing slash.
+3. Redeploy. The play by post screen now shows the Online panel in place of the "Coming in the next expansion" card.
+
+## Turn it off
+
+Remove `VITE_ONLINE_API` from the Pages project and redeploy. The game then makes no request to the server. To stop the server too: `npx wrangler delete` in `server/`.
+
+## Try it on this machine first
+
+1. `cd server && printf 'TOKEN_SECRET=%s\n' "$(openssl rand -base64 48)" > .dev.vars`
+2. `npm run schema:local && npm run dev`
+3. In another terminal, from the repository root: `npx vite-node server/smoke.ts`
+4. To see the panel: `VITE_ONLINE_API=http://localhost:8787 npm run dev` and open the play by post screen.
+
+## Looking after it
+
+- Remove a name from the board: `npx wrangler d1 execute marks-gambit --remote --command "DELETE FROM scores WHERE player_id IN (SELECT id FROM players WHERE name = 'Name'); DELETE FROM players WHERE name = 'Name';"`
+- Read the last 50 audit lines: `npx wrangler d1 execute marks-gambit --remote --command "SELECT datetime(at/1000,'unixepoch') AS time, action, ok, detail FROM audit ORDER BY id DESC LIMIT 50;"`
+- Change the secret: run step 5 again. Every token stops working and each player joins again. Their old scores stay under the old name.
+- The sweep runs daily at 03:17 UTC. It deletes spent rate-limit rows and audit lines older than 90 days.

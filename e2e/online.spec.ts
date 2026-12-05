@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+
+test('with no server address the online features are a card and the game calls nothing', async ({ page }) => {
+  const errors: string[] = [];
+  const foreign: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  const home = new URL(test.info().project.use.baseURL ?? 'http://localhost').host;
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    if (u.protocol !== 'data:' && u.protocol !== 'blob:' && u.host !== home) foreign.push(r.url());
+  });
+  page.on('websocket', (ws) => foreign.push(ws.url()));
+
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: /^Play by post/ }).click();
+
+  const card = page.locator('.panel.online');
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('The online board and live rooms');
+  await expect(card).toContainText('Coming in the next expansion.');
+  await expect(card.locator('button, input, select')).toHaveCount(0);
+  await expect(page.locator('[data-action^="online-"]')).toHaveCount(0);
+
+  // Play by post still works beside it.
+  await expect(page.getByRole('button', { name: 'Challenge someone to a duel' })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(foreign).toEqual([]);
+  expect(errors).toEqual([]);
+});

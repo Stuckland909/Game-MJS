@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { chronicler, content, findMission, gameData, missions } from '../../src/game/config';
 import type { PostDeps } from '../../src/game/core/post';
-import { admitToRoom, handleApi, relayable, ROOM_MAX_MESSAGES, ROOM_MIN_GAP_MS, type ApiEnv, type AuditRow, type BoardRow, type Player, type ScoreRow, type Store } from './api';
+import { admitToRoom, countMessage, handleApi, relayable, type ApiEnv, type AuditRow, type BoardRow, type Player, type ScoreRow, type Seat, type Store } from './api';
 
 /**
  * The Cloudflare side of Stage 3: a Worker in front, a D1 database behind, and one Durable Object
@@ -117,12 +117,6 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-interface Seat {
-  id: string;
-  last: number;
-  sent: number;
-}
-
 /**
  * A live room: two seats, and play by post codes passed between them the moment they are sealed.
  * The room keeps the newest code, so a player whose phone slept gets it on coming back.
@@ -140,7 +134,7 @@ export class Room extends DurableObject<Env> {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ id, last: 0, sent: 0 } satisfies Seat);
+    server.serializeAttachment({ id, sent: 0, windowStart: 0, inWindow: 0 } satisfies Seat);
     this.tell();
     const kept = await this.ctx.storage.get<{ from: string; text: string }>('last');
     if (kept && kept.from !== id) server.send(kept.text);
@@ -161,12 +155,11 @@ export class Room extends DurableObject<Env> {
 
   override async webSocketMessage(ws: WebSocket, message: ArrayBuffer | string): Promise<void> {
     const seat = ws.deserializeAttachment() as Seat | null;
-    const now = Date.now();
     if (!seat) return ws.close(1008, 'Unknown seat.');
-    if (now - seat.last < ROOM_MIN_GAP_MS) return ws.close(1008, 'Too fast.');
-    if (seat.sent >= ROOM_MAX_MESSAGES) return ws.close(1008, 'This room has passed all it will pass.');
+    const counted = countMessage(seat, Date.now());
+    if (typeof counted === 'string') return ws.close(1008, counted);
     if (!relayable(message)) return ws.close(1008, 'Only play by post codes pass through a room.');
-    ws.serializeAttachment({ id: seat.id, last: now, sent: seat.sent + 1 } satisfies Seat);
+    ws.serializeAttachment(counted);
     await this.ctx.storage.put('last', { from: seat.id, text: message });
     for (const peer of this.ctx.getWebSockets()) {
       if (peer === ws || (peer.deserializeAttachment() as Seat | null)?.id === seat.id) continue;

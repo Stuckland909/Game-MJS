@@ -379,3 +379,15 @@ Whole delves fought by the bot at each dungeon's entry level, on seeds the tunin
 - When the battle ends inside a clash, the last exchange is shown first and one button leads to the full report and the debrief.
 - The clash is not offered in duels at one table or by post. Two players would each need the view, and a duel is fought on the board.
 - The motion is a short jolt and rising numbers. Both stop with Reduced motion on.
+
+## Item 22: Stage 3, behind a feature flag
+
+- The design, the security checklist and the free-plan limits are in `docs/stage3/DESIGN.md`. The steps to switch it on are in `docs/runbooks/stage3.md`.
+- The flag is the server's address, `VITE_ONLINE_API`, read at build time. It is unset, so the game shows a "Coming in the next expansion" card on the play by post screen and calls no server. A test proves both.
+- Nothing is deployed. I have no access to Matt's Cloudflare account and did not ask for any.
+- The free plan gives a request 10 ms of CPU and a replay takes 16 to 68 ms. The online board therefore needs the paid plan at 5 USD a month, or it is left off and only live rooms run. This is Matt's decision.
+- "Live play" is play by post carried by a live room. The server passes each sealed turn to the other player at once. It does not referee the duel. Each device replays what it receives, as it does today.
+- "Authentication" is a signed token for a first name on one device. There are no passwords or emails, because the brief asks for first names only and no accounts were asked for.
+- I added `developers.cloudflare.com` to this environment's allowed hosts, with approval, to read the limits from the live pages.
+- The server was run on Cloudflare's own local runtime with a local D1 database. 16 checks passed there, and a live duel between two browsers crossed a room with no link. The local runtime does not enforce CPU limits.
+- `server/` has its own `package.json`, so the game's build and Cloudflare Pages are untouched by the server's tools.

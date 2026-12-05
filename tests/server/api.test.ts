@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { admitToRoom, handleApi, LIMITS, makeToken, readToken, relayable, type ApiEnv } from '../../server/src/api';
+import { admitToRoom, countMessage, handleApi, LIMITS, makeToken, readToken, relayable, ROOM_BURST, ROOM_BURST_MS, ROOM_MAX_MESSAGES, type ApiEnv, type Seat } from '../../server/src/api';
 import { MemoryStore } from '../../server/src/memory';
 import { chronicler, content, gameData, missions } from '../../src/game/config';
 import { planOrders } from '../../src/game/core/ai';
@@ -244,5 +244,20 @@ describe('the edges of the server', () => {
     expect(relayable('hello')).toBe(false);
     expect(relayable('MGP1.' + 'x'.repeat(70_000))).toBe(false);
     expect(relayable(42)).toBe(false);
+  });
+
+  it('a room seat may send a short burst, then is cut off, and has a ceiling in all', () => {
+    let seat: Seat = { id: 'a'.repeat(32), sent: 0, windowStart: 0, inWindow: 0 };
+    const t = 1_000_000;
+    for (let i = 0; i < ROOM_BURST; i++) {
+      const next = countMessage(seat, t + i);
+      expect(typeof next).toBe('object');
+      seat = next as Seat;
+    }
+    expect(countMessage(seat, t + 50)).toBe('Too fast.');
+    // A new window opens once the old one has run out.
+    const later = countMessage(seat, t + ROOM_BURST_MS);
+    expect(later).toMatchObject({ sent: ROOM_BURST + 1, inWindow: 1 });
+    expect(countMessage({ ...seat, sent: ROOM_MAX_MESSAGES }, t + ROOM_BURST_MS)).toBe('This room has passed all it will pass.');
   });
 });
