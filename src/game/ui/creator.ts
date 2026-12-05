@@ -1,8 +1,9 @@
 import { gameData } from '../config';
 import {
   allowedGear,
-  classOf,
+  classOf, specOf,
   derive,
+  fitGear as fit,
   levelOf,
   pointsSpent,
   quickStartSheet,
@@ -74,31 +75,70 @@ export function modsText(m: Mods | undefined): string {
   if (m.companionHpPct) parts.push(`companion HP ${signed(m.companionHpPct, '%')}`);
   if (m.enemyMorale) parts.push(`enemy morale ${signed(m.enemyMorale)}`);
   if (m.startItem) parts.push(`starts with a ${m.startItem}`);
+  if (m.formTurns) parts.push(`forms last ${signed(m.formTurns)} turns`);
+  if (m.formCooldown) parts.push(`form cooldown ${signed(m.formCooldown)}`);
+  if (m.formHpPct) parts.push(`form HP ${signed(m.formHpPct, '%')}`);
+  if (m.formDamagePct) parts.push(`form damage ${signed(m.formDamagePct, '%')}`);
   return parts.join(', ');
 }
 
 export function abilityLine(a: AbilityDef): string {
-  const bits = a.effects.map((e) => {
+  const turns = (n: number): string => `${n} turn${n === 1 ? '' : 's'}`;
+  const bits = a.effects.flatMap((e): string[] => {
     switch (e.kind) {
       case 'damage':
-        return `${e.amount} ${DAMAGE_LABEL[e.dtype]} damage`;
+        return [`${e.amount} ${DAMAGE_LABEL[e.dtype]} damage`];
       case 'dot':
-        return `${e.amount} ${DAMAGE_LABEL[e.dtype]} a turn for ${e.turns} turns`;
+        return [`${e.amount} ${DAMAGE_LABEL[e.dtype]} a turn for ${turns(e.turns)}`];
       case 'heal':
-        return `heals ${e.amount}`;
+        return [`heals ${e.amount}`];
       case 'shield':
-        return `shield of ${e.amount} for ${e.turns} turns`;
+        return [`shield of ${e.amount} for ${turns(e.turns)}`];
+      case 'ward':
+        return [`${e.substance} ward of ${e.amount} for ${turns(e.turns)}`];
+      case 'dr':
+        return [`${e.percent}% less damage for ${turns(e.turns)}`];
       case 'root':
       case 'stun':
       case 'slow':
       case 'silence':
-        return `${e.kind} for ${e.turns} turn${e.turns === 1 ? '' : 's'}`;
+      case 'haste':
+      case 'stealth':
+      case 'taunt':
+        return [`${e.kind} for ${turns(e.turns)}`];
+      case 'knockback':
+        return [`knocks back ${e.hexes}`];
+      case 'morale':
+        return [`morale -${e.amount}`];
+      case 'recoil':
+        return [`costs you ${Math.round(e.fraction * 100)}% of the damage`];
+      case 'drain':
+        return [`heals you for ${Math.round(e.fraction * 100)}% of the damage`];
+      case 'rest':
+        return [`then rest ${turns(e.turns)}`];
+      case 'terrain':
+        return [`${e.terrain} for ${turns(e.turns)}`];
+      case 'portal':
+        return [`portal for ${turns(e.turns)}`];
+      case 'transform':
+        return e.templateId ? [`lasts ${turns(e.turns)}`] : [];
+      case 'movement':
+        return e.mode === 'glide' ? [`glide for ${turns(e.turns)}`] : [e.mode];
+      case 'conjure':
+        return [`${e.count} ${e.itemId}`];
       default:
-        return e.kind;
+        return [e.kind];
     }
   });
-  const range = a.target === 'self' ? 'On self' : `Range ${a.range}`;
-  return `${cap(bits.join(', '))}. ${range}${a.cooldown ? `, cooldown ${a.cooldown}` : ''}.`;
+  // Two identical effects read as one line with a count.
+  const merged: string[] = [];
+  for (const b of bits) {
+    const i = merged.findIndex((m) => m === b || m === `${b} twice`);
+    if (i < 0) merged.push(b);
+    else merged[i] = `${b} twice`;
+  }
+  const range = a.target === 'self' ? (a.area ? `Around you, ${a.area} hex${a.area === 1 ? '' : 'es'}` : 'On self') : `Range ${a.range}${a.area ? `, area ${a.area}` : ''}`;
+  return `${merged.length ? `${cap(merged.join(', '))}. ` : ''}${range}${a.cooldown ? `, cooldown ${a.cooldown}` : ''}.`;
 }
 
 /** Why the current step cannot be left yet, if anything. */
@@ -121,14 +161,7 @@ export function stepProblem(d: Draft): string | undefined {
   }
 }
 
-/** Put gear back inside the class limits after a class or weapon change. */
-function fitGear(s: Sheet): void {
-  const allowed = allowedGear(gameData, s);
-  if (!allowed.armour.includes(s.armour)) s.armour = allowed.armour[allowed.armour.length - 1] ?? 'none';
-  if (!allowed.weapons.includes(s.weapon)) s.weapon = allowed.weapons[0] ?? s.weapon;
-  const weapon = gameData.gear.weapons.find((w) => w.id === s.weapon);
-  if (weapon?.hands === 2 || !allowed.offhands.includes(s.offhand)) s.offhand = weapon?.hands === 2 ? 'none' : (allowed.offhands[0] ?? 'none');
-}
+const fitGear = (s: Sheet): void => fit(gameData, s);
 
 /** Apply one creator tap to the draft. Returns true when the draft is finished and legal. */
 export function creatorAction(d: Draft, action: string, data: DOMStringMap): boolean {
@@ -209,7 +242,10 @@ export function creatorAction(d: Draft, action: string, data: DOMStringMap): boo
       return false;
     case 'cr-offhand': {
       const weapon = gameData.gear.weapons.find((w) => w.id === s.weapon);
-      if (allowedGear(gameData, s).offhands.includes(id) && (weapon?.hands !== 2 || id === 'none')) s.offhand = id;
+      const allowed = allowedGear(gameData, s);
+      const second = gameData.gear.weapons.find((w) => w.id === id);
+      const ok = second ? allowed.dualWield && second.hands === 1 && allowed.weapons.includes(id) : allowed.offhands.includes(id);
+      if (ok && (weapon?.hands !== 2 || id === 'none')) s.offhand = id;
       return false;
     }
     case 'cr-colour':
@@ -337,13 +373,19 @@ function stepGear(d: Draft): string {
     .filter((o) => allowed.offhands.includes(o.id))
     .map((o) => card('cr-offhand', o.id, o.id === s.offhand, o.name, esc(cap(modsText(o.mods)) || 'Nothing carried'), { disabled: weapon?.hands === 2 && o.id !== 'none' }))
     .join('');
+  const seconds = allowed.dualWield
+    ? gameData.gear.weapons
+        .filter((w) => w.hands === 1 && allowed.weapons.includes(w.id))
+        .map((w) => card('cr-offhand', w.id, w.id === s.offhand, `Second weapon: ${w.name.toLowerCase()}`, esc(cap(modsText(w.mods))), { disabled: weapon?.hands === 2 }))
+        .join('')
+    : '';
   return `<h2>Arm yourself</h2>
     <p>Heavier armour protects more and acts later. Each class has its limits.</p>
     <h3>Armour</h3><div class="cards">${armour}</div>
     ${barred(gameData.gear.armour.filter((a) => !allowed.armour.includes(a.id)).map((a) => a.name.toLowerCase()))}
     <h3>Weapon</h3><div class="cards">${weapons}</div>
     ${barred(gameData.gear.weapons.filter((w) => !allowed.weapons.includes(w.id)).map((w) => w.name.toLowerCase()))}
-    <h3>Off hand</h3><div class="cards">${offhands}</div>
+    <h3>Off hand</h3><div class="cards">${offhands}${seconds}</div>
     ${weapon?.hands === 2 ? `<p class="muted">A ${esc(weapon.name.toLowerCase())} takes both hands.</p>` : ''}
     ${barred(gameData.gear.offhands.filter((o) => !allowed.offhands.includes(o.id)).map((o) => o.name.toLowerCase()))}`;
 }
@@ -378,6 +420,7 @@ function cap(s: string): string {
 export function sheetSummary(sheet: Sheet): string {
   const race = gameData.races.find((r) => r.id === sheet.raceId);
   const cls = classOf(gameData, sheet);
+  const spec = specOf(gameData, sheet);
   let d;
   try {
     d = derive(gameData, sheet);
@@ -386,7 +429,7 @@ export function sheetSummary(sheet: Sheet): string {
   }
   const pct = (m: number): string => signed(Math.round((m - 1) * 100), '%');
   return `<div class="panel summary">
-    <h3>${esc(sheet.name.trim() || 'Commander')}, ${esc(race?.name ?? '')} ${esc(cls.name)}, level ${levelOf(sheet)}</h3>
+    <h3>${esc(sheet.name.trim() || 'Commander')}, ${esc(race?.name ?? '')} ${spec ? `${esc(spec.name)} ` : ''}${esc(cls.name)}, level ${levelOf(sheet)}</h3>
     <div class="stat-grid">
       <span>HP <strong>${d.maxHp}</strong></span><span>Move <strong>${d.move}</strong></span><span>Initiative <strong>${d.initiative}</strong></span>
       <span>Sight <strong>${d.vision}</strong></span><span>Armour <strong>${Math.round(d.defence * 100)}%</strong></span><span>Spells <strong>${pct(d.spellMult)}</strong></span>

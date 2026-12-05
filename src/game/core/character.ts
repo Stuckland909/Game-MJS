@@ -38,6 +38,11 @@ const modsSchema = z
     companionHpPct: z.number(),
     enemyMorale: z.number().int(),
     startItem: z.string(),
+    /** Shape-change forms: extra turns, cooldown change, HP and damage. */
+    formTurns: z.number().int(),
+    formCooldown: z.number().int(),
+    formHpPct: z.number(),
+    formDamagePct: z.number(),
   })
   .partial();
 export type Mods = z.infer<typeof modsSchema>;
@@ -54,6 +59,8 @@ export const raceSchema = z.object({
   trait: z.object({ id: z.string(), name: z.string(), desc: z.string(), passive: z.string().optional(), mods: modsSchema.optional() }),
   beast: z.string(),
   forms: z.array(z.string()).length(3),
+  /** Unit templates for the forms that are built, in the same order as forms. */
+  formIds: z.array(z.string()).max(3).optional(),
 });
 export type Race = z.infer<typeof raceSchema>;
 
@@ -80,8 +87,14 @@ const talentOptionSchema = z.object({
   passive: z.string().optional(),
   replaces: z.array(abilitySchema).optional(),
   grants: z.array(abilitySchema).optional(),
+  /** Branch of a branching tree, such as an element. */
+  branch: z.string().optional(),
+  /** Talent that must already be chosen at an earlier level. */
+  requires: z.string().optional(),
 });
-const talentTierSchema = z.object({ level: z.number().int(), options: z.array(talentOptionSchema).length(2) });
+export type TalentOption = z.infer<typeof talentOptionSchema>;
+const talentTierSchema = z.object({ level: z.number().int(), options: z.array(talentOptionSchema).min(2) });
+export type TalentTier = z.infer<typeof talentTierSchema>;
 const levelledAbility = z.object({ level: z.number().int().min(1).max(20), ability: abilitySchema });
 const hpTier = z.enum(['lowest', 'low', 'medium', 'high', 'highest']);
 const limits = { armour: z.array(z.string()).min(1), weapons: z.array(z.string()).min(1), offhands: z.array(z.string()).min(1) };
@@ -105,6 +118,10 @@ export const specSchema = z.object({
   mods: modsSchema.optional(),
   abilities: z.array(levelledAbility).optional(),
   talents: z.array(talentTierSchema).optional(),
+  /** Most branches the talents may span, for branching trees. */
+  maxBranches: z.number().int().min(1).optional(),
+  /** True when the specialisation changes shape into the race's forms. */
+  forms: z.boolean().optional(),
 });
 export type Spec = z.infer<typeof specSchema>;
 
@@ -243,22 +260,57 @@ export function validateSheet(data: GameData, sheet: Sheet): string[] {
   if (weapon?.hands === 2 && sheet.offhand !== 'none') errors.push('A two-handed weapon leaves no hand free.');
 
   const level = levelOf(sheet);
-  const tiers = [...(cls.talents ?? []), ...(specOf(data, sheet)?.talents ?? [])];
-  for (const [lvl, choice] of Object.entries(sheet.talents)) {
+  const tiers = talentTiers(data, sheet);
+  for (const lvl of Object.keys(sheet.talents)) {
     const tier = tiers.find((t) => String(t.level) === lvl);
     if (!tier) errors.push(`No talent at level ${lvl}.`);
     else if (tier.level > level) errors.push(`Talent at level ${lvl} is not unlocked.`);
-    else if (!tier.options.some((o) => o.id === choice)) errors.push(`Unknown talent choice at level ${lvl}.`);
+  }
+  // Walk the tiers in level order so each choice is judged against the ones before it.
+  const earlier: Record<string, string> = {};
+  for (const tier of tiers) {
+    const choice = sheet.talents[String(tier.level)];
+    if (!choice || tier.level > level) continue;
+    if (!tier.options.some((o) => o.id === choice)) errors.push(`Unknown talent choice at level ${tier.level}.`);
+    else if (!openOptions(data, { ...sheet, talents: earlier }, tier).some((o) => o.id === choice)) errors.push(`The talent at level ${tier.level} is not open to this build.`);
+    earlier[String(tier.level)] = choice;
   }
   return errors;
 }
 
-/** Talent tiers the sheet has reached but not yet chosen. */
-export function pendingTalents(data: GameData, sheet: Sheet): { level: number; options: z.infer<typeof talentOptionSchema>[] }[] {
-  const level = levelOf(sheet);
-  const tiers = [...(classOf(data, sheet).talents ?? []), ...(specOf(data, sheet)?.talents ?? [])];
-  return tiers.filter((t) => t.level <= level && !sheet.talents[String(t.level)]);
+/** Every talent tier of the class and the chosen specialisation, lowest level first. */
+export function talentTiers(data: GameData, sheet: Sheet): TalentTier[] {
+  return [...(classOf(data, sheet).talents ?? []), ...(specOf(data, sheet)?.talents ?? [])].sort((a, b) => a.level - b.level);
 }
+
+/** The talents this build may still take at a tier: not taken already, prerequisite met, branch limit kept. */
+export function openOptions(data: GameData, sheet: Sheet, tier: TalentTier): TalentOption[] {
+  const tiers = talentTiers(data, sheet);
+  const spec = specOf(data, sheet);
+  const chosen = tiers.flatMap((t) => {
+    const o = t.level === tier.level ? undefined : t.options.find((x) => x.id === sheet.talents[String(t.level)]);
+    return o ? [o] : [];
+  });
+  const ids = new Set(chosen.map((o) => o.id));
+  const branches = new Set(chosen.flatMap((o) => (o.branch ? [o.branch] : [])));
+  return tier.options.filter((o) => {
+    if (ids.has(o.id)) return false;
+    if (o.requires && !ids.has(o.requires)) return false;
+    if (o.branch && spec?.maxBranches && !branches.has(o.branch) && branches.size >= spec.maxBranches) return false;
+    return true;
+  });
+}
+
+/** Talent tiers the sheet has reached but not yet chosen, each with the options open to it. */
+export function pendingTalents(data: GameData, sheet: Sheet): { level: number; options: TalentOption[] }[] {
+  const level = levelOf(sheet);
+  return talentTiers(data, sheet)
+    .filter((t) => t.level <= level && !sheet.talents[String(t.level)])
+    .map((t) => ({ level: t.level, options: openOptions(data, sheet, t) }));
+}
+
+/** Levels at which a shape-changer gains its first, second and third form. */
+export const FORM_LEVELS = [10, 14, 20] as const;
 
 /** True when the hero has reached level 10 and still has to pick a specialisation that exists. */
 export function needsSpec(data: GameData, sheet: Sheet): boolean {
@@ -278,6 +330,10 @@ function addMods(total: Required<Omit<Mods, 'startItem'>> & { startItems: string
   total.vision += m.vision ?? 0;
   total.companionHpPct += m.companionHpPct ?? 0;
   total.enemyMorale += m.enemyMorale ?? 0;
+  total.formTurns += m.formTurns ?? 0;
+  total.formCooldown += m.formCooldown ?? 0;
+  total.formHpPct += m.formHpPct ?? 0;
+  total.formDamagePct += m.formDamagePct ?? 0;
   if (m.startItem) total.startItems.push(m.startItem);
 }
 
@@ -296,6 +352,8 @@ export interface Derived {
   companionHpMult: number;
   companionMorale: number;
   enemyMorale: number;
+  formHpMult: number;
+  formDamageMult: number;
   startItems: string[];
   passives: string[];
   abilities: AbilityDef[];
@@ -322,8 +380,8 @@ export function scaleAbility(ab: AbilityDef, level: number, physMult = 1, spellM
 }
 
 /** Scale a ready-made unit (an enemy or a companion) to a level. */
-export function scaleTemplate(t: UnitTemplate, level: number, hpMult = 1): UnitTemplate {
-  return { ...t, maxHp: Math.max(1, Math.round(t.maxHp * hpScale(level) * hpMult)), abilities: t.abilities.map((a) => scaleAbility(a, level)) };
+export function scaleTemplate(t: UnitTemplate, level: number, hpMult = 1, damageMult = 1): UnitTemplate {
+  return { ...t, maxHp: Math.max(1, Math.round(t.maxHp * hpScale(level) * hpMult)), abilities: t.abilities.map((a) => scaleAbility(a, level, damageMult, damageMult)) };
 }
 
 /** Everything the sheet works out to: the numbers the creator shows and the battle uses. */
@@ -333,7 +391,7 @@ export function derive(data: GameData, sheet: Sheet): Derived {
   const spec = specOf(data, sheet);
   const level = levelOf(sheet);
   const stats = finalStats(sheet, race);
-  const total = { hpPct: 0, damagePct: 0, physPct: 0, spellPct: 0, healPct: 0, defence: 0, initiative: 0, move: 0, vision: 0, companionHpPct: 0, enemyMorale: 0, startItems: [] as string[] };
+  const total = { hpPct: 0, damagePct: 0, physPct: 0, spellPct: 0, healPct: 0, defence: 0, initiative: 0, move: 0, vision: 0, companionHpPct: 0, enemyMorale: 0, formTurns: 0, formCooldown: 0, formHpPct: 0, formDamagePct: 0, startItems: [] as string[] };
   const passives: string[] = [...(spec?.passives ?? [])];
 
   addMods(total, race.trait.mods);
@@ -366,6 +424,26 @@ export function derive(data: GameData, sheet: Sheet): Derived {
     abilities = [...abilities, ...(choice.grants ?? [])];
   }
 
+  // Shape-changers gain one form of their race at each form level. Only forms that are built appear.
+  const shifts: AbilityDef[] = [];
+  if (spec?.forms) {
+    FORM_LEVELS.forEach((formLevel, i) => {
+      const templateId = race.formIds?.[i];
+      const name = race.forms[i];
+      if (!templateId || !name || level < formLevel) return;
+      shifts.push({
+        id: `shift-${i}`,
+        name: `Shape of the ${name}`,
+        desc: `Become a ${name} with its own body and attacks. Your HP share carries over.`,
+        target: 'self',
+        range: 0,
+        cooldown: Math.max(1, 5 + total.formCooldown),
+        spell: true,
+        effects: [{ kind: 'transform', templateId, turns: Math.max(1, 3 + total.formTurns) }],
+      });
+    });
+  }
+
   const per = (k: StatKey): number => 1 + 0.06 * (stats[k] - STAT_BASE);
   const physMult = per('str') * (1 + (total.damagePct + total.physPct) / 100);
   const spellMult = per('int') * (1 + (total.damagePct + total.spellPct) / 100);
@@ -388,13 +466,29 @@ export function derive(data: GameData, sheet: Sheet): Derived {
     companionHpMult: 1 + total.companionHpPct / 100,
     companionMorale: stats.pre - STAT_BASE,
     enemyMorale: total.enemyMorale,
+    formHpMult: 1 + total.formHpPct / 100,
+    formDamageMult: 1 + total.formDamagePct / 100,
     startItems: total.startItems,
     passives: [...new Set(passives)],
-    abilities: abilities.map((a) => scaleAbility(a, level, physMult, spellMult, healMult)),
+    abilities: [...abilities.map((a) => scaleAbility(a, level, physMult, spellMult, healMult)), ...shifts],
   };
 }
 
 export const HERO_TEMPLATE_ID = 'hero';
+/** Unit templates for shape-change forms carry this prefix. */
+export const FORM_PREFIX = 'form-';
+
+/** Put gear back inside the limits after a change of class, specialisation, level or weapon. */
+export function fitGear(data: GameData, s: Sheet): void {
+  const allowed = allowedGear(data, s);
+  if (!allowed.armour.includes(s.armour)) s.armour = allowed.armour[allowed.armour.length - 1] ?? 'none';
+  if (!allowed.weapons.includes(s.weapon)) s.weapon = allowed.weapons[0] ?? s.weapon;
+  const weapon = data.gear.weapons.find((w) => w.id === s.weapon);
+  const off = data.gear.weapons.find((w) => w.id === s.offhand);
+  const offOk = off ? allowed.dualWield && off.hands === 1 && allowed.weapons.includes(off.id) : allowed.offhands.includes(s.offhand);
+  if (weapon?.hands === 2) s.offhand = 'none';
+  else if (!offOk) s.offhand = allowed.offhands[0] ?? 'none';
+}
 
 export function heroTemplate(data: GameData, sheet: Sheet): UnitTemplate {
   const cls = classOf(data, sheet);
@@ -426,9 +520,10 @@ export function buildBattle(base: Content, data: GameData, mission: MissionData,
   const enemyIds = new Set(mission.enemies.map((e) => e.templateId));
   const templates: Record<string, UnitTemplate> = {};
   for (const [id, t] of Object.entries(base.templates)) {
-    templates[id] = enemyIds.has(id) ? scaleTemplate(t, mission.level) : scaleTemplate(t, d.level, d.companionHpMult);
+    if (enemyIds.has(id)) templates[id] = scaleTemplate(t, mission.level);
+    else if (id.startsWith(FORM_PREFIX)) templates[id] = scaleTemplate(t, d.level, d.formHpMult, d.formDamageMult);
+    else templates[id] = scaleTemplate(t, d.level, d.companionHpMult);
   }
-  // Summons and minions answer to Presence.
   templates[HERO_TEMPLATE_ID] = heroTemplate(data, sheet);
   const party: PartyMember[] = mission.party.map((slot) => {
     if (slot.hero) return { templateId: HERO_TEMPLATE_ID, name: sheet.name, hero: true, items: d.startItems };

@@ -1,6 +1,6 @@
 import { planOrders } from '../core/ai';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
-import { buildBattle, classOf, derive, levelOf, LEVEL_CAP, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { buildBattle, classOf, derive, fitGear, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, replay, resolveTurn, RULES_VERSION, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, type Profile, type XpAward } from '../core/save';
@@ -628,8 +628,21 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'reset-talents': {
       const p = activeProfile();
       if (!p || loadBattle()) break;
-      const sheet: Sheet = { ...p.sheet, talents: {} };
-      delete sheet.specId;
+      // Class talents stay. The specialisation and its talents go, and gear returns to the class limits.
+      const keep = new Set((classOf(gameData, p.sheet).talents ?? []).map((t) => String(t.level)));
+      const sheet: Sheet = { ...p.sheet, talents: data.all === 'yes' ? {} : Object.fromEntries(Object.entries(p.sheet.talents).filter(([lvl]) => keep.has(lvl))) };
+      if (data.all !== 'yes') delete sheet.specId;
+      fitGear(gameData, sheet);
+      writeProfile(slots().active, { ...p, sheet, updated: Date.now() });
+      break;
+    }
+    case 'spec': {
+      const p = activeProfile();
+      if (!p || loadBattle() || !needsSpec(gameData, p.sheet)) break;
+      const spec = classOf(gameData, p.sheet).specs?.find((x) => x.id === data.id && x.available);
+      if (!spec) break;
+      const sheet: Sheet = { ...p.sheet, specId: spec.id };
+      fitGear(gameData, sheet);
       writeProfile(slots().active, { ...p, sheet, updated: Date.now() });
       break;
     }
@@ -846,14 +859,14 @@ function viewTitle(): string {
     .map((m) => {
       const won = p.wins[m.id];
       const open = missionOpen(p, m);
-      const primary = !save && !pending.length && m.id === nextId;
+      const primary = !save && !pending.length && !needsSpec(gameData, p.sheet) && m.id === nextId;
       return `<button class="${primary ? 'primary' : ''}" data-action="mission" data-id="${esc(m.id)}" ${open ? '' : 'disabled'}>${won ? 'Fight again' : 'Begin'}: ${esc(m.title)}${won ? ` <span class="pill">best ${won.best}</span>` : ''}</button>`;
     })
     .join('');
   return `<section class="screen title-screen">${head}
     <p class="commander-line"><strong>${esc(styled(p))}</strong><br>${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}</p>
     <div class="stack">
-      ${pending.length ? `<button class="primary" data-action="sheet">Choose a new talent</button>` : ''}
+      ${!save && needsSpec(gameData, p.sheet) ? `<button class="primary" data-action="sheet">Choose your specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a new talent</button>` : ''}
       ${save ? `<button class="primary" data-action="continue">Continue battle: ${esc(getMission(save.missionId).title)}</button>` : ''}
       ${missionButtons}
       ${difficultyRow()}
@@ -933,20 +946,37 @@ function viewSheet(): string {
     .join('');
   const bg = gameData.backgrounds.find((x) => x.id === sheet.backgroundId);
   const gearName = (id: string): string => [...gameData.gear.armour, ...gameData.gear.weapons, ...gameData.gear.offhands].find((g) => g.id === id)?.name ?? id;
-  const tiers = [...(cls.talents ?? []), ...(specOf(gameData, sheet)?.talents ?? [])]
+  const optionCard = (action: string, attrs: string, name: string, desc: string, extra = ''): string =>
+    `<button class="card" data-action="${action}" ${attrs} ${locked ? 'disabled' : ''}><span class="card-title">${esc(name)}</span><span class="card-body">${esc(desc)}${extra}</span></button>`;
+  const tiers = talentTiers(gameData, sheet)
     .map((tier) => {
       const chosen = tier.options.find((o) => o.id === sheet.talents[String(tier.level)]);
       if (chosen) return `<li><strong>Level ${tier.level}: ${esc(chosen.name)}.</strong> ${esc(chosen.desc)}</li>`;
-      if (tier.level > level) return `<li class="muted">Level ${tier.level}: ${esc(tier.options.map((o) => o.name).join(' or '))}. Not yet reached.</li>`;
-      return `<li><strong>Level ${tier.level}: choose one.</strong><div class="cards">${tier.options
-        .map(
-          (o) =>
-            `<button class="card" data-action="talent" data-level="${tier.level}" data-id="${esc(o.id)}" ${locked ? 'disabled' : ''}><span class="card-title">${esc(o.name)}</span><span class="card-body">${esc(o.desc)}${o.mods ? ` <span class="muted">(${esc(modsText(o.mods))})</span>` : ''}</span></button>`,
-        )
+      const summary = tier.options.length > 2 ? `one of ${tier.options.length} talents` : tier.options.map((o) => o.name).join(' or ');
+      if (tier.level > level) return `<li class="muted">Level ${tier.level}: ${esc(summary)}. Not yet reached.</li>`;
+      return `<li><strong>Level ${tier.level}: choose one.</strong><div class="cards">${openOptions(gameData, sheet, tier)
+        .map((o) => optionCard('talent', `data-level="${tier.level}" data-id="${esc(o.id)}"`, o.name, o.desc, o.mods ? ` <span class="muted">(${esc(modsText(o.mods))})</span>` : ''))
         .join('')}</div></li>`;
     })
     .join('');
-  const specs = (cls.specs ?? []).map((sp) => `<li class="muted"><strong>${esc(sp.name)}.</strong> ${esc(sp.blurb)}${sp.available ? '' : ' <span class="pill">Coming in the next expansion</span>'}</li>`).join('');
+  const spec = specOf(gameData, sheet);
+  const choosing = needsSpec(gameData, sheet);
+  const specGear = (sp: NonNullable<typeof spec>): string => {
+    const g = [sp.armour ? `Armour: ${sp.armour.join(', ')}.` : '', sp.weapons ? `Weapons: ${sp.weapons.map((w) => gearName(w).toLowerCase()).join(', ')}.` : '', sp.dualWield ? 'May carry two weapons.' : ''].filter(Boolean).join(' ');
+    return g ? `<br><span class="muted">${esc(g)}</span>` : '';
+  };
+  const formNote =
+    spec?.forms && race
+      ? `<li class="muted">Forms of the ${esc(race.name)}: ${race.forms.map((f, i) => `${esc(f)} at level ${FORM_LEVELS[i]}${race.formIds?.[i] ? '' : ' (coming in the next expansion)'}`).join(', ')}.</li>`
+      : '';
+  const specs = spec
+    ? `<li><strong>${esc(spec.name)}.</strong> ${esc(spec.blurb)}</li>${formNote}${(spec.abilities ?? []).map((a) => `<li class="${a.level > level ? 'muted' : ''}"><strong>Level ${a.level}: ${esc(a.ability.name)}.</strong> ${esc(a.ability.desc)}${a.level > level ? ' Not yet reached.' : ''}</li>`).join('')}`
+    : choosing
+      ? `<li><strong>Choose one.</strong> The choice is free to change between missions.<div class="cards">${(cls.specs ?? [])
+          .filter((sp) => sp.available)
+          .map((sp) => optionCard('spec', `data-id="${esc(sp.id)}"`, sp.name, sp.blurb, specGear(sp)))
+          .join('')}</div></li>`
+      : (cls.specs ?? []).map((sp) => `<li class="muted"><strong>${esc(sp.name)}.</strong> ${esc(sp.blurb)}${sp.available ? '' : ' <span class="pill">Coming in the next expansion</span>'}</li>`).join('');
   return `<section class="screen narrow">
     <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h2 style="margin:0">${esc(styled(p))}</h2><p class="muted" style="margin:0">${esc(calling(sheet))}</p></div></div>
     <p>${esc(xpLine)}</p>
@@ -954,9 +984,10 @@ function viewSheet(): string {
     ${locked ? `<p class="notice" role="status">A battle is in progress. Finish it before changing talents or gear.</p>` : ''}
     <div class="panel"><h3>Stats</h3><div class="stat-grid">${stats}</div></div>
     ${sheetSummary(sheet)}
+    <div class="panel"><h3>Specialisation${spec ? '' : ' at level 10'}</h3><ul class="plain">${specs}</ul>
+      ${spec ? `<div class="row"><button class="small" data-action="reset-talents" ${locked ? 'disabled' : ''}>Change specialisation (free)</button></div>` : ''}</div>
     <div class="panel"><h3>Talents</h3><ul class="plain">${tiers}</ul>
-      <div class="row"><button class="small" data-action="reset-talents" ${locked || !Object.keys(sheet.talents).length ? 'disabled' : ''}>Reset talents (free)</button></div></div>
-    <div class="panel"><h3>Specialisation at level 10</h3><ul class="plain">${specs}</ul></div>
+      <div class="row"><button class="small" data-action="reset-talents" data-all="yes" ${locked || !Object.keys(sheet.talents).length ? 'disabled' : ''}>Reset all talents (free)</button></div></div>
     <div class="panel"><h3>Who ${esc(sheet.name)} is</h3><ul class="plain">
       <li><strong>${esc(race?.name ?? '')}: ${esc(race?.trait.name ?? '')}.</strong> ${esc(race?.trait.desc ?? '')}</li>
       ${traits}
@@ -1163,7 +1194,7 @@ function viewDebrief(): string {
   const profile = activeProfile();
   const pending = profile ? pendingTalents(gameData, profile.sheet) : [];
   const xpLine = xp
-    ? `<p><strong>Experience:</strong> +${xp.gained}.${xp.after > xp.before ? ` ${esc(heroName())} rises from level ${xp.before} to level ${xp.after}.` : ` Level ${xp.after}.`}${pending.length ? ' A new talent is ready to choose.' : ''}</p>`
+    ? `<p><strong>Experience:</strong> +${xp.gained}.${xp.after > xp.before ? ` ${esc(heroName())} rises from level ${xp.before} to level ${xp.after}.` : ` Level ${xp.after}.`}${profile && needsSpec(gameData, profile.sheet) ? ` ${esc(heroName())} has reached level 10. It is time to choose a specialisation.` : pending.length ? ' A new talent is ready to choose.' : ''}</p>`
     : '';
   const line = !won
     ? chronicler.loss
@@ -1190,7 +1221,7 @@ function viewDebrief(): string {
     </table>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
     ${won && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
-    <div class="row" style="margin-top:10px">${pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button><button data-action="title">Main menu</button></div>
+    <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button><button data-action="title">Main menu</button></div>
   </div></section>`;
 }
 

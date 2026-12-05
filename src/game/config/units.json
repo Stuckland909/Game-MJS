@@ -470,5 +470,330 @@
     "passives": [
       "unaware"
     ]
+  },
+  {
+    "id": "form-warhound",
+    "name": "Warhound",
+    "title": "Warhound shape",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 40,
+    "move": 5,
+    "initiative": 8,
+    "defence": 0.1,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "bite",
+        "name": "Bite",
+        "desc": "Jaws that do not let go easily.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 11,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "harry",
+        "name": "Harry",
+        "desc": "Snap at the heels. The target is slowed for 2 turns.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 7,
+            "dtype": "physical"
+          },
+          {
+            "kind": "slow",
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-stag",
+    "name": "Stag",
+    "title": "Stag shape",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 36,
+    "move": 6,
+    "initiative": 9,
+    "defence": 0.05,
+    "vision": 5,
+    "abilities": [
+      {
+        "id": "antlers",
+        "name": "Antlers",
+        "desc": "A toss of the antlers.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 10,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "bound",
+        "name": "Bound",
+        "desc": "Leap at an enemy up to 4 hexes away and strike on landing.",
+        "target": "enemy",
+        "range": 4,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "movement",
+            "mode": "charge",
+            "turns": 0
+          },
+          {
+            "kind": "damage",
+            "amount": 9,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-boar",
+    "name": "Boar",
+    "title": "Boar shape",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 48,
+    "move": 4,
+    "initiative": 6,
+    "defence": 0.15,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "gore",
+        "name": "Gore",
+        "desc": "Tusks, low and hard.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 12,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "rush",
+        "name": "Rush",
+        "desc": "Run down an enemy up to 3 hexes away and knock it back a hex.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "movement",
+            "mode": "charge",
+            "turns": 0
+          },
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "physical"
+          },
+          {
+            "kind": "knockback",
+            "hexes": 1
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "stoneblood"
+    ]
+  },
+  {
+    "id": "form-star-lynx",
+    "name": "Star Lynx",
+    "title": "Star Lynx shape",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 34,
+    "move": 5,
+    "initiative": 9,
+    "defence": 0.05,
+    "vision": 5,
+    "abilities": [
+      {
+        "id": "claw",
+        "name": "Claw",
+        "desc": "Claws like cold starlight.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 11,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "fade",
+        "name": "Fade",
+        "desc": "Slip out of sight for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "stealth",
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "stealth-on-hold"
+    ]
+  },
+  {
+    "id": "form-scout-drone",
+    "name": "Scout Drone",
+    "title": "Scout Drone shape",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 32,
+    "move": 5,
+    "initiative": 8,
+    "defence": 0.1,
+    "vision": 6,
+    "abilities": [
+      {
+        "id": "dart",
+        "name": "Dart",
+        "desc": "A steel dart fired from range.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "jolt",
+        "name": "Jolt",
+        "desc": "A shock that stuns the target for a turn.",
+        "target": "enemy",
+        "range": 2,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "physical"
+          },
+          {
+            "kind": "stun",
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "regen"
+    ]
   }
 ]

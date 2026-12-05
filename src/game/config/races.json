@@ -1,22 +1,127 @@
 [
-  { "id": "human", "name": "Human", "blurb": "Adaptable and stubborn in the best way. Humans hold their nerve when plans go wrong.",
-    "lean": {}, "freeLean": 2,
-    "trait": { "id": "resolve", "name": "Resolve", "desc": "Morale loss is halved.", "passive": "resolve" },
-    "beast": "Warhound", "forms": ["Warhound", "Bear", "Griffin"] },
-  { "id": "elf", "name": "Elf", "blurb": "Long-sighted people of the old forests. Quick of foot and quicker of thought.",
-    "lean": { "agi": 1, "int": 1 }, "freeLean": 0,
-    "trait": { "id": "keen-sight", "name": "Keen Sight", "desc": "Sees one hex further through the fog.", "mods": { "vision": 1 } },
-    "beast": "Hawk", "forms": ["Stag", "Great Owl", "Elder Oak"] },
-  { "id": "dwarf", "name": "Dwarf", "blurb": "Miners and masons with stone in the blood. Hard to move and harder to break.",
-    "lean": { "vig": 1, "str": 1 }, "freeLean": 0,
-    "trait": { "id": "stoneblood", "name": "Stoneblood", "desc": "Cannot be knocked back.", "passive": "stoneblood" },
-    "beast": "Boar", "forms": ["Boar", "Cave Bear", "Stone Golem"] },
-  { "id": "starborn", "name": "Starborn", "blurb": "A star-faring people who carry a little of the void home with them.",
-    "lean": { "int": 1, "pre": 1 }, "freeLean": 0,
-    "trait": { "id": "void-touched", "name": "Void-touched", "desc": "The first spell of each battle carries no cooldown.", "passive": "void-touched" },
-    "beast": "Star Lynx", "forms": ["Star Lynx", "Void Ray", "Nebula Wyrm"] },
-  { "id": "forgeborn", "name": "Forgeborn", "blurb": "Living constructs, built for a war nobody remembers. Strong, sturdy and a little slow.",
-    "lean": { "str": 1, "vig": 1, "agi": -1 }, "freeLean": 0,
-    "trait": { "id": "self-repair", "name": "Self-repair", "desc": "Regains 2 HP at the end of each turn.", "passive": "regen" },
-    "beast": "Clockwork Hound", "forms": ["Scout Drone", "Siege Walker", "Titan Frame"] }
+ {
+  "id": "human",
+  "name": "Human",
+  "blurb": "Adaptable and stubborn in the best way. Humans hold their nerve when plans go wrong.",
+  "lean": {},
+  "freeLean": 2,
+  "trait": {
+   "id": "resolve",
+   "name": "Resolve",
+   "desc": "Morale loss is halved.",
+   "passive": "resolve"
+  },
+  "beast": "Warhound",
+  "forms": [
+   "Warhound",
+   "Bear",
+   "Griffin"
+  ],
+  "formIds": [
+   "form-warhound"
+  ]
+ },
+ {
+  "id": "elf",
+  "name": "Elf",
+  "blurb": "Long-sighted people of the old forests. Quick of foot and quicker of thought.",
+  "lean": {
+   "agi": 1,
+   "int": 1
+  },
+  "freeLean": 0,
+  "trait": {
+   "id": "keen-sight",
+   "name": "Keen Sight",
+   "desc": "Sees one hex further through the fog.",
+   "mods": {
+    "vision": 1
+   }
+  },
+  "beast": "Hawk",
+  "forms": [
+   "Stag",
+   "Great Owl",
+   "Elder Oak"
+  ],
+  "formIds": [
+   "form-stag"
+  ]
+ },
+ {
+  "id": "dwarf",
+  "name": "Dwarf",
+  "blurb": "Miners and masons with stone in the blood. Hard to move and harder to break.",
+  "lean": {
+   "vig": 1,
+   "str": 1
+  },
+  "freeLean": 0,
+  "trait": {
+   "id": "stoneblood",
+   "name": "Stoneblood",
+   "desc": "Cannot be knocked back.",
+   "passive": "stoneblood"
+  },
+  "beast": "Boar",
+  "forms": [
+   "Boar",
+   "Cave Bear",
+   "Stone Golem"
+  ],
+  "formIds": [
+   "form-boar"
+  ]
+ },
+ {
+  "id": "starborn",
+  "name": "Starborn",
+  "blurb": "A star-faring people who carry a little of the void home with them.",
+  "lean": {
+   "int": 1,
+   "pre": 1
+  },
+  "freeLean": 0,
+  "trait": {
+   "id": "void-touched",
+   "name": "Void-touched",
+   "desc": "The first spell of each battle carries no cooldown.",
+   "passive": "void-touched"
+  },
+  "beast": "Star Lynx",
+  "forms": [
+   "Star Lynx",
+   "Void Ray",
+   "Nebula Wyrm"
+  ],
+  "formIds": [
+   "form-star-lynx"
+  ]
+ },
+ {
+  "id": "forgeborn",
+  "name": "Forgeborn",
+  "blurb": "Living constructs, built for a war nobody remembers. Strong, sturdy and a little slow.",
+  "lean": {
+   "str": 1,
+   "vig": 1,
+   "agi": -1
+  },
+  "freeLean": 0,
+  "trait": {
+   "id": "self-repair",
+   "name": "Self-repair",
+   "desc": "Regains 2 HP at the end of each turn.",
+   "passive": "regen"
+  },
+  "beast": "Clockwork Hound",
+  "forms": [
+   "Scout Drone",
+   "Siege Walker",
+   "Titan Frame"
+  ],
+  "formIds": [
+   "form-scout-drone"
+  ]
+ }
 ]

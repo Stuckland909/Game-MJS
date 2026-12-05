@@ -75,3 +75,16 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - The banner colour fills every unit in the party and the crest sits on a small plate at the top right of each one.
 - Kenny: a companion Matt asked for on 5 December 2026, "fun and loveable, but the lights are on and nobody is home". He takes the healer's place in the mission 1 party with the stock Medic's numbers, so the balance holds. His abilities are renamed to fit him. His title "Heart of Gold" and his passive "Blissfully Unaware" (never loses morale, never surrenders) are my choices. Matt has not said whether Kenny is a real person, so the game gives him no backstory.
 
+
+## Wizard and Warrior specialisations (queue item 4)
+
+- A specialisation is chosen on the character sheet from level 10. The choice is free to change between missions. Changing it clears the talents of the old specialisation and refits gear to the new limits.
+- Specialisation abilities arrive at levels 10, 14 and 20. Talents are one from a pair at levels 12, 15 and 18.
+- Arcane: Planar Gate (portal for 3 turns, cooldown 8, the wizard rests the next turn), Conjure Provisions, Starfall. The travel-map use of the portal waits for the travel map in queue item 15.
+- Elemental: Rock Wall, Quicksand, Convergence. The tree holds four branches of three steps. Levels 12, 15 and 18 each offer every open step. A step needs the one before it in its branch, and a build may touch two branches at most. Water opens frost. Wind opens gliding.
+- Transfiguration: one form per race at this step, as the brief says. Human Warhound, Elf Stag, Dwarf Boar, Starborn Star Lynx, Forgeborn Scout Drone. A form replaces the hero's body and abilities for 3 turns on a cooldown of 5, and carries an "Own Shape" ability to return early. Forms scale with the hero's level and the form talents. The level 14 and 20 forms are shown as coming in the next expansion and arrive with queue item 13.
+- Warrior: medium HP, move 3, initiative 5, leather or mail, any melee weapon. Strike, Pommel Blow, Guard Up. The class numbers are mine and were tuned against the bot.
+- Tank: high HP, mail or plate, one-handed weapon with a shield or large shield, damage -15%. Berserker: low HP, two-handed weapons only, physical damage +15%. Soldier: medium HP, two one-handed weapons, or one with a small shield, shield or tome.
+- Dual wield: the second weapon sits in the off-hand slot and gives its own bonus line.
+- Balance is measured with two heroes now, the Quick start Wizard and a starter Warrior. Both sit inside the bot targets on mission 1.
+- The other seven classes show in the creator as "Coming in the next expansion".

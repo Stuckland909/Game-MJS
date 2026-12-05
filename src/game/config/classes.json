@@ -1,47 +1,2374 @@
 [
-  {
-    "id": "wizard", "name": "Wizard", "available": true, "role": "damage", "shape": "star",
-    "blurb": "A scholar of the old magic. Fragile, far-reaching, and the mind behind the plan.",
-    "hpTier": "low", "move": 3, "initiative": 5, "vision": 4,
-    "armour": ["none", "cloth"], "weapons": ["staff", "wand"], "offhands": ["none", "tome"],
+ {
+  "id": "wizard",
+  "name": "Wizard",
+  "available": true,
+  "role": "damage",
+  "shape": "star",
+  "blurb": "A scholar of the old magic. Fragile, far-reaching, and the mind behind the plan.",
+  "hpTier": "low",
+  "move": 3,
+  "initiative": 5,
+  "vision": 4,
+  "armour": [
+   "none",
+   "cloth"
+  ],
+  "weapons": [
+   "staff",
+   "wand"
+  ],
+  "offhands": [
+   "none",
+   "tome"
+  ],
+  "abilities": [
+   {
+    "level": 1,
+    "ability": {
+     "id": "arcane-bolt",
+     "name": "Arcane Bolt",
+     "desc": "A dart of raw arcane force.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 0,
+     "spell": true,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 6,
+       "dtype": "arcane"
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "ember-burst",
+     "name": "Ember Burst",
+     "desc": "A gout of flame. Heavy damage, slow to recover.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 3,
+     "spell": true,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10,
+       "dtype": "fire"
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "frost-bind",
+     "name": "Frost Bind",
+     "desc": "Light frost damage that roots the target for a turn.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 3,
+     "spell": true,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 3,
+       "dtype": "frost"
+      },
+      {
+       "kind": "root",
+       "turns": 1
+      }
+     ]
+    }
+   }
+  ],
+  "talents": [
+   {
+    "level": 3,
+    "options": [
+     {
+      "id": "far-sight",
+      "name": "Far Sight",
+      "desc": "Arcane Bolt reaches one hex further.",
+      "replaces": [
+       {
+        "id": "arcane-bolt",
+        "name": "Arcane Bolt",
+        "desc": "A dart of raw arcane force, thrown far.",
+        "target": "enemy",
+        "range": 4,
+        "cooldown": 0,
+        "spell": true,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 6,
+          "dtype": "arcane"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "quick-mind",
+      "name": "Quick Mind",
+      "desc": "Initiative +1. You act before most foes.",
+      "mods": {
+       "initiative": 1
+      }
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "options": [
+     {
+      "id": "kindling",
+      "name": "Kindling",
+      "desc": "Ember Burst also sets the target alight for 2 turns.",
+      "replaces": [
+       {
+        "id": "ember-burst",
+        "name": "Ember Burst",
+        "desc": "A gout of flame that leaves the target burning.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "spell": true,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 10,
+          "dtype": "fire"
+         },
+         {
+          "kind": "dot",
+          "amount": 2,
+          "turns": 2,
+          "dtype": "fire"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "deep-frost",
+      "name": "Deep Frost",
+      "desc": "Frost Bind roots for 2 turns.",
+      "replaces": [
+       {
+        "id": "frost-bind",
+        "name": "Frost Bind",
+        "desc": "Light frost damage that roots the target for 2 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "spell": true,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 3,
+          "dtype": "frost"
+         },
+         {
+          "kind": "root",
+          "turns": 2
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "options": [
+     {
+      "id": "mana-shield",
+      "name": "Mana Shield",
+      "desc": "Gain a spell that shields you from damage for 2 turns.",
+      "grants": [
+       {
+        "id": "mana-shield",
+        "name": "Mana Shield",
+        "desc": "A shell of force that absorbs damage for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "spell": true,
+        "effects": [
+         {
+          "kind": "shield",
+          "amount": 10,
+          "turns": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "overcharge",
+      "name": "Overcharge",
+      "desc": "Spell damage +10%. HP -8%.",
+      "mods": {
+       "spellPct": 10,
+       "hpPct": -8
+      }
+     }
+    ]
+   }
+  ],
+  "specs": [
+   {
+    "id": "arcane",
+    "name": "Arcane",
+    "available": true,
+    "hpTier": "low",
+    "blurb": "Magic drawn from another plane. Conjures supplies and opens portals.",
     "abilities": [
-      { "level": 1, "ability": { "id": "arcane-bolt", "name": "Arcane Bolt", "desc": "A dart of raw arcane force.", "target": "enemy", "range": 3, "cooldown": 0, "spell": true,
-          "effects": [{ "kind": "damage", "amount": 6, "dtype": "arcane" }] } },
-      { "level": 1, "ability": { "id": "ember-burst", "name": "Ember Burst", "desc": "A gout of flame. Heavy damage, slow to recover.", "target": "enemy", "range": 3, "cooldown": 3, "spell": true,
-          "effects": [{ "kind": "damage", "amount": 10, "dtype": "fire" }] } },
-      { "level": 1, "ability": { "id": "frost-bind", "name": "Frost Bind", "desc": "Light frost damage that roots the target for a turn.", "target": "enemy", "range": 3, "cooldown": 3, "spell": true,
-          "effects": [{ "kind": "damage", "amount": 3, "dtype": "frost" }, { "kind": "root", "turns": 1 }] } }
+     {
+      "level": 10,
+      "ability": {
+       "id": "planar-gate",
+       "name": "Planar Gate",
+       "desc": "Open a portal for 3 turns between where you stand and a hex your party has already visited. Any ally who ends a move on either end steps through. You rest next turn.",
+       "target": "hex",
+       "range": 8,
+       "cooldown": 8,
+       "effects": [
+        {
+         "kind": "portal",
+         "turns": 3
+        },
+        {
+         "kind": "rest",
+         "turns": 1
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "conjure-provisions",
+       "name": "Conjure Provisions",
+       "desc": "Draw rations from another plane and hand it to an ally, who may use it once.",
+       "target": "ally",
+       "range": 2,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "conjure",
+         "itemId": "rations",
+         "count": 1
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "starfall",
+       "name": "Starfall",
+       "desc": "Tear the sky open over a target. Arcane damage to every enemy within 1 hex.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 11,
+         "dtype": "arcane"
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     }
     ],
     "talents": [
-      { "level": 3, "options": [
-        { "id": "far-sight", "name": "Far Sight", "desc": "Arcane Bolt reaches one hex further.",
-          "replaces": [{ "id": "arcane-bolt", "name": "Arcane Bolt", "desc": "A dart of raw arcane force, thrown far.", "target": "enemy", "range": 4, "cooldown": 0, "spell": true, "effects": [{ "kind": "damage", "amount": 6, "dtype": "arcane" }] }] },
-        { "id": "quick-mind", "name": "Quick Mind", "desc": "Initiative +1. You act before most foes.", "mods": { "initiative": 1 } }
-      ] },
-      { "level": 6, "options": [
-        { "id": "kindling", "name": "Kindling", "desc": "Ember Burst also sets the target alight for 2 turns.",
-          "replaces": [{ "id": "ember-burst", "name": "Ember Burst", "desc": "A gout of flame that leaves the target burning.", "target": "enemy", "range": 3, "cooldown": 3, "spell": true, "effects": [{ "kind": "damage", "amount": 10, "dtype": "fire" }, { "kind": "dot", "amount": 2, "turns": 2, "dtype": "fire" }] }] },
-        { "id": "deep-frost", "name": "Deep Frost", "desc": "Frost Bind roots for 2 turns.",
-          "replaces": [{ "id": "frost-bind", "name": "Frost Bind", "desc": "Light frost damage that roots the target for 2 turns.", "target": "enemy", "range": 3, "cooldown": 3, "spell": true, "effects": [{ "kind": "damage", "amount": 3, "dtype": "frost" }, { "kind": "root", "turns": 2 }] }] }
-      ] },
-      { "level": 9, "options": [
-        { "id": "mana-shield", "name": "Mana Shield", "desc": "Gain a spell that shields you from damage for 2 turns.",
-          "grants": [{ "id": "mana-shield", "name": "Mana Shield", "desc": "A shell of force that absorbs damage for 2 turns.", "target": "self", "range": 0, "cooldown": 4, "spell": true, "effects": [{ "kind": "shield", "amount": 10, "turns": 2 }] }] },
-        { "id": "overcharge", "name": "Overcharge", "desc": "Spell damage +10%. HP -8%.", "mods": { "spellPct": 10, "hpPct": -8 } }
-      ] }
-    ],
-    "specs": [
-      { "id": "arcane", "name": "Arcane", "available": false, "blurb": "Magic drawn from another plane. Conjures supplies and opens portals." },
-      { "id": "elemental", "name": "Elemental", "available": false, "blurb": "Earth, wind, water and fire. Damage, and ground the enemy cannot cross." },
-      { "id": "transfiguration", "name": "Transfiguration", "available": false, "blurb": "Takes the shape of beasts and stranger things. Each race has its own forms." }
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "steady-gate",
+        "name": "Steady Gate",
+        "desc": "Planar Gate stays open for 5 turns.",
+        "replaces": [
+         {
+          "id": "planar-gate",
+          "name": "Planar Gate",
+          "desc": "Open a portal for 5 turns between where you stand and a hex your party has already visited. Any ally who ends a move on either end steps through. You rest next turn.",
+          "target": "hex",
+          "range": 8,
+          "cooldown": 8,
+          "effects": [
+           {
+            "kind": "portal",
+            "turns": 5
+           },
+           {
+            "kind": "rest",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "planar-focus",
+        "name": "Planar Focus",
+        "desc": "Spell damage +8%.",
+        "mods": {
+         "spellPct": 8
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "full-larder",
+        "name": "Full Larder",
+        "desc": "Conjure Provisions hands over two rations.",
+        "replaces": [
+         {
+          "id": "conjure-provisions",
+          "name": "Conjure Provisions",
+          "desc": "Draw two rations from another plane and hand them to an ally, who may use each once.",
+          "target": "ally",
+          "range": 2,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "conjure",
+            "itemId": "rations",
+            "count": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "tonic",
+        "name": "Tonic",
+        "desc": "Conjure Provisions makes a healing potion in place of rations.",
+        "replaces": [
+         {
+          "id": "conjure-provisions",
+          "name": "Conjure Provisions",
+          "desc": "Draw a healing potion from another plane and hand it to an ally, who may use it once.",
+          "target": "ally",
+          "range": 2,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "conjure",
+            "itemId": "potion",
+            "count": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "phase-step",
+        "name": "Phase Step",
+        "desc": "Gain a spell that blinks you to a free hex within 3.",
+        "grants": [
+         {
+          "id": "phase-step",
+          "name": "Phase Step",
+          "desc": "Step through the other plane to a free hex within 3. Ignores everything in between.",
+          "target": "hex",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "movement",
+            "mode": "blink",
+            "turns": 0
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "attuned",
+        "name": "Attuned",
+        "desc": "Initiative +1 and sight +1.",
+        "mods": {
+         "initiative": 1,
+         "vision": 1
+        }
+       }
+      ]
+     }
     ]
-  },
-  { "id": "spellcaster", "name": "Spellcaster", "available": false, "blurb": "Illusion, counter-magic and time itself. Wins by denying the enemy its plan." },
-  { "id": "warrior", "name": "Warrior", "available": false, "blurb": "Shield, blade and nerve. Holds the line or breaks it." },
-  { "id": "priest", "name": "Priest", "available": false, "blurb": "Shadow or light. Ends lives or saves them." },
-  { "id": "witch-doctor", "name": "Witch Doctor", "available": false, "blurb": "Curses, bound demons and bargains with the dead." },
-  { "id": "warlock", "name": "Warlock", "available": false, "blurb": "Fights beside one bound minion and brings ruin in person." },
-  { "id": "titan", "name": "Titan", "available": false, "blurb": "A mountain that walks. Absorbs what would fell an army." },
-  { "id": "warden", "name": "Warden", "available": false, "blurb": "Controls the field, guards the weak and wards the party." },
-  { "id": "ranger", "name": "Ranger", "available": false, "blurb": "Bow, stealth and beasts. Strikes from where the enemy is not looking." }
+   },
+   {
+    "id": "elemental",
+    "name": "Elemental",
+    "available": true,
+    "hpTier": "low",
+    "maxBranches": 2,
+    "blurb": "Earth, wind, water and fire. Damage, and ground the enemy cannot cross. Three talents spread over one or two elements.",
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "rock-wall",
+       "name": "Rock Wall",
+       "desc": "Raise a wall of rock on an empty hex for 3 turns. Nothing crosses it.",
+       "target": "hex",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "terrain",
+         "terrain": "rock",
+         "turns": 3
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "quicksand",
+       "name": "Quicksand",
+       "desc": "The ground turns soft under a target. Every enemy within 1 hex is rooted for a turn and slowed for 2.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 3,
+         "dtype": "earth"
+        },
+        {
+         "kind": "root",
+         "turns": 1
+        },
+        {
+         "kind": "slow",
+         "turns": 2
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "convergence",
+       "name": "Convergence",
+       "desc": "All four elements strike one target at once.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 5,
+         "dtype": "fire"
+        },
+        {
+         "kind": "damage",
+         "amount": 5,
+         "dtype": "frost"
+        },
+        {
+         "kind": "damage",
+         "amount": 5,
+         "dtype": "wind"
+        },
+        {
+         "kind": "damage",
+         "amount": 5,
+         "dtype": "earth"
+        }
+       ],
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "flame-lance",
+        "name": "Fire: Flame Lance",
+        "desc": "Gain a long lance of fire. Range 4.",
+        "branch": "fire",
+        "grants": [
+         {
+          "id": "flame-lance",
+          "name": "Flame Lance",
+          "desc": "A lance of fire that reaches far.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "fire"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "scorch",
+        "name": "Fire: Scorch",
+        "desc": "Spell damage +8%.",
+        "branch": "fire",
+        "mods": {
+         "spellPct": 8
+        },
+        "requires": "flame-lance"
+       },
+       {
+        "id": "inferno",
+        "name": "Fire: Inferno",
+        "desc": "Gain a firestorm that burns every enemy within 1 hex of the target.",
+        "branch": "fire",
+        "grants": [
+         {
+          "id": "inferno",
+          "name": "Inferno",
+          "desc": "A firestorm. Every enemy within 1 hex burns for 2 more turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "fire"
+           },
+           {
+            "kind": "dot",
+            "amount": 2,
+            "turns": 2,
+            "dtype": "fire"
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ],
+        "requires": "scorch"
+       },
+       {
+        "id": "tide-lash",
+        "name": "Water: Tide Lash",
+        "desc": "Gain a whip of water that slows its target.",
+        "branch": "water",
+        "grants": [
+         {
+          "id": "tide-lash",
+          "name": "Tide Lash",
+          "desc": "A whip of water. The target is slowed for 2 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "frost"
+           },
+           {
+            "kind": "slow",
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "ice-prison",
+        "name": "Water: Ice Prison",
+        "desc": "Frost magic opens. Gain a spell that freezes a target in place and stuns it.",
+        "branch": "water",
+        "grants": [
+         {
+          "id": "ice-prison",
+          "name": "Ice Prison",
+          "desc": "Ice closes over the target. It is stunned for a turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "frost"
+           },
+           {
+            "kind": "stun",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ],
+        "requires": "tide-lash"
+       },
+       {
+        "id": "blizzard",
+        "name": "Water: Blizzard",
+        "desc": "Gain a blizzard that slows and roots every enemy within 1 hex of the target.",
+        "branch": "water",
+        "grants": [
+         {
+          "id": "blizzard",
+          "name": "Blizzard",
+          "desc": "Driving ice. Every enemy within 1 hex is rooted for a turn and slowed for 2.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "frost"
+           },
+           {
+            "kind": "root",
+            "turns": 1
+           },
+           {
+            "kind": "slow",
+            "turns": 2
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ],
+        "requires": "ice-prison"
+       },
+       {
+        "id": "gust",
+        "name": "Wind: Gust",
+        "desc": "Gain a blast of wind that throws its target back 2 hexes.",
+        "branch": "wind",
+        "grants": [
+         {
+          "id": "gust",
+          "name": "Gust",
+          "desc": "A blast of wind. The target is thrown back 2 hexes.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "wind"
+           },
+           {
+            "kind": "knockback",
+            "hexes": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "glide",
+        "name": "Wind: Glide",
+        "desc": "Gliding opens. Gain a spell that lets you cross any ground, water and gaps for 2 turns.",
+        "branch": "wind",
+        "grants": [
+         {
+          "id": "glide",
+          "name": "Glide",
+          "desc": "Ride the wind for 2 turns. Movement ignores terrain, water and gaps.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "movement",
+            "mode": "glide",
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ],
+        "requires": "gust"
+       },
+       {
+        "id": "storm-front",
+        "name": "Wind: Storm Front",
+        "desc": "Gain a gale that strikes every enemy within 1 hex of the target and pushes each one back.",
+        "branch": "wind",
+        "grants": [
+         {
+          "id": "storm-front",
+          "name": "Storm Front",
+          "desc": "A wall of wind. Every enemy within 1 hex is struck and pushed back a hex.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "wind"
+           },
+           {
+            "kind": "knockback",
+            "hexes": 1
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ],
+        "requires": "glide"
+       },
+       {
+        "id": "stone-skin",
+        "name": "Earth: Stone Skin",
+        "desc": "Gain a ward of stone for yourself. Strong against physical blows and wind, weak against frost.",
+        "branch": "earth",
+        "grants": [
+         {
+          "id": "stone-skin",
+          "name": "Stone Skin",
+          "desc": "A ward of stone for 3 turns. Strong against physical blows and wind, weak against frost.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "ward",
+            "substance": "stone",
+            "amount": 10,
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "bedrock",
+        "name": "Earth: Bedrock",
+        "desc": "HP +10%.",
+        "branch": "earth",
+        "mods": {
+         "hpPct": 10
+        },
+        "requires": "stone-skin"
+       },
+       {
+        "id": "earthquake",
+        "name": "Earth: Earthquake",
+        "desc": "Gain a quake that strikes and roots every enemy within 2 hexes of the target.",
+        "branch": "earth",
+        "grants": [
+         {
+          "id": "earthquake",
+          "name": "Earthquake",
+          "desc": "The ground heaves. Every enemy within 2 hexes is struck and rooted for a turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "earth"
+           },
+           {
+            "kind": "root",
+            "turns": 1
+           }
+          ],
+          "area": 2,
+          "spell": true
+         }
+        ],
+        "requires": "bedrock"
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "flame-lance",
+        "name": "Fire: Flame Lance",
+        "desc": "Gain a long lance of fire. Range 4.",
+        "branch": "fire",
+        "grants": [
+         {
+          "id": "flame-lance",
+          "name": "Flame Lance",
+          "desc": "A lance of fire that reaches far.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "fire"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "scorch",
+        "name": "Fire: Scorch",
+        "desc": "Spell damage +8%.",
+        "branch": "fire",
+        "mods": {
+         "spellPct": 8
+        },
+        "requires": "flame-lance"
+       },
+       {
+        "id": "inferno",
+        "name": "Fire: Inferno",
+        "desc": "Gain a firestorm that burns every enemy within 1 hex of the target.",
+        "branch": "fire",
+        "grants": [
+         {
+          "id": "inferno",
+          "name": "Inferno",
+          "desc": "A firestorm. Every enemy within 1 hex burns for 2 more turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "fire"
+           },
+           {
+            "kind": "dot",
+            "amount": 2,
+            "turns": 2,
+            "dtype": "fire"
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ],
+        "requires": "scorch"
+       },
+       {
+        "id": "tide-lash",
+        "name": "Water: Tide Lash",
+        "desc": "Gain a whip of water that slows its target.",
+        "branch": "water",
+        "grants": [
+         {
+          "id": "tide-lash",
+          "name": "Tide Lash",
+          "desc": "A whip of water. The target is slowed for 2 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "frost"
+           },
+           {
+            "kind": "slow",
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "ice-prison",
+        "name": "Water: Ice Prison",
+        "desc": "Frost magic opens. Gain a spell that freezes a target in place and stuns it.",
+        "branch": "water",
+        "grants": [
+         {
+          "id": "ice-prison",
+          "name": "Ice Prison",
+          "desc": "Ice closes over the target. It is stunned for a turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "frost"
+           },
+           {
+            "kind": "stun",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ],
+        "requires": "tide-lash"
+       },
+       {
+        "id": "blizzard",
+        "name": "Water: Blizzard",
+        "desc": "Gain a blizzard that slows and roots every enemy within 1 hex of the target.",
+        "branch": "water",
+        "grants": [
+         {
+          "id": "blizzard",
+          "name": "Blizzard",
+          "desc": "Driving ice. Every enemy within 1 hex is rooted for a turn and slowed for 2.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "frost"
+           },
+           {
+            "kind": "root",
+            "turns": 1
+           },
+           {
+            "kind": "slow",
+            "turns": 2
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ],
+        "requires": "ice-prison"
+       },
+       {
+        "id": "gust",
+        "name": "Wind: Gust",
+        "desc": "Gain a blast of wind that throws its target back 2 hexes.",
+        "branch": "wind",
+        "grants": [
+         {
+          "id": "gust",
+          "name": "Gust",
+          "desc": "A blast of wind. The target is thrown back 2 hexes.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "wind"
+           },
+           {
+            "kind": "knockback",
+            "hexes": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "glide",
+        "name": "Wind: Glide",
+        "desc": "Gliding opens. Gain a spell that lets you cross any ground, water and gaps for 2 turns.",
+        "branch": "wind",
+        "grants": [
+         {
+          "id": "glide",
+          "name": "Glide",
+          "desc": "Ride the wind for 2 turns. Movement ignores terrain, water and gaps.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "movement",
+            "mode": "glide",
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ],
+        "requires": "gust"
+       },
+       {
+        "id": "storm-front",
+        "name": "Wind: Storm Front",
+        "desc": "Gain a gale that strikes every enemy within 1 hex of the target and pushes each one back.",
+        "branch": "wind",
+        "grants": [
+         {
+          "id": "storm-front",
+          "name": "Storm Front",
+          "desc": "A wall of wind. Every enemy within 1 hex is struck and pushed back a hex.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "wind"
+           },
+           {
+            "kind": "knockback",
+            "hexes": 1
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ],
+        "requires": "glide"
+       },
+       {
+        "id": "stone-skin",
+        "name": "Earth: Stone Skin",
+        "desc": "Gain a ward of stone for yourself. Strong against physical blows and wind, weak against frost.",
+        "branch": "earth",
+        "grants": [
+         {
+          "id": "stone-skin",
+          "name": "Stone Skin",
+          "desc": "A ward of stone for 3 turns. Strong against physical blows and wind, weak against frost.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "ward",
+            "substance": "stone",
+            "amount": 10,
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "bedrock",
+        "name": "Earth: Bedrock",
+        "desc": "HP +10%.",
+        "branch": "earth",
+        "mods": {
+         "hpPct": 10
+        },
+        "requires": "stone-skin"
+       },
+       {
+        "id": "earthquake",
+        "name": "Earth: Earthquake",
+        "desc": "Gain a quake that strikes and roots every enemy within 2 hexes of the target.",
+        "branch": "earth",
+        "grants": [
+         {
+          "id": "earthquake",
+          "name": "Earthquake",
+          "desc": "The ground heaves. Every enemy within 2 hexes is struck and rooted for a turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "earth"
+           },
+           {
+            "kind": "root",
+            "turns": 1
+           }
+          ],
+          "area": 2,
+          "spell": true
+         }
+        ],
+        "requires": "bedrock"
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "flame-lance",
+        "name": "Fire: Flame Lance",
+        "desc": "Gain a long lance of fire. Range 4.",
+        "branch": "fire",
+        "grants": [
+         {
+          "id": "flame-lance",
+          "name": "Flame Lance",
+          "desc": "A lance of fire that reaches far.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "fire"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "scorch",
+        "name": "Fire: Scorch",
+        "desc": "Spell damage +8%.",
+        "branch": "fire",
+        "mods": {
+         "spellPct": 8
+        },
+        "requires": "flame-lance"
+       },
+       {
+        "id": "inferno",
+        "name": "Fire: Inferno",
+        "desc": "Gain a firestorm that burns every enemy within 1 hex of the target.",
+        "branch": "fire",
+        "grants": [
+         {
+          "id": "inferno",
+          "name": "Inferno",
+          "desc": "A firestorm. Every enemy within 1 hex burns for 2 more turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "fire"
+           },
+           {
+            "kind": "dot",
+            "amount": 2,
+            "turns": 2,
+            "dtype": "fire"
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ],
+        "requires": "scorch"
+       },
+       {
+        "id": "tide-lash",
+        "name": "Water: Tide Lash",
+        "desc": "Gain a whip of water that slows its target.",
+        "branch": "water",
+        "grants": [
+         {
+          "id": "tide-lash",
+          "name": "Tide Lash",
+          "desc": "A whip of water. The target is slowed for 2 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "frost"
+           },
+           {
+            "kind": "slow",
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "ice-prison",
+        "name": "Water: Ice Prison",
+        "desc": "Frost magic opens. Gain a spell that freezes a target in place and stuns it.",
+        "branch": "water",
+        "grants": [
+         {
+          "id": "ice-prison",
+          "name": "Ice Prison",
+          "desc": "Ice closes over the target. It is stunned for a turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "frost"
+           },
+           {
+            "kind": "stun",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ],
+        "requires": "tide-lash"
+       },
+       {
+        "id": "blizzard",
+        "name": "Water: Blizzard",
+        "desc": "Gain a blizzard that slows and roots every enemy within 1 hex of the target.",
+        "branch": "water",
+        "grants": [
+         {
+          "id": "blizzard",
+          "name": "Blizzard",
+          "desc": "Driving ice. Every enemy within 1 hex is rooted for a turn and slowed for 2.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "frost"
+           },
+           {
+            "kind": "root",
+            "turns": 1
+           },
+           {
+            "kind": "slow",
+            "turns": 2
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ],
+        "requires": "ice-prison"
+       },
+       {
+        "id": "gust",
+        "name": "Wind: Gust",
+        "desc": "Gain a blast of wind that throws its target back 2 hexes.",
+        "branch": "wind",
+        "grants": [
+         {
+          "id": "gust",
+          "name": "Gust",
+          "desc": "A blast of wind. The target is thrown back 2 hexes.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "wind"
+           },
+           {
+            "kind": "knockback",
+            "hexes": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "glide",
+        "name": "Wind: Glide",
+        "desc": "Gliding opens. Gain a spell that lets you cross any ground, water and gaps for 2 turns.",
+        "branch": "wind",
+        "grants": [
+         {
+          "id": "glide",
+          "name": "Glide",
+          "desc": "Ride the wind for 2 turns. Movement ignores terrain, water and gaps.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "movement",
+            "mode": "glide",
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ],
+        "requires": "gust"
+       },
+       {
+        "id": "storm-front",
+        "name": "Wind: Storm Front",
+        "desc": "Gain a gale that strikes every enemy within 1 hex of the target and pushes each one back.",
+        "branch": "wind",
+        "grants": [
+         {
+          "id": "storm-front",
+          "name": "Storm Front",
+          "desc": "A wall of wind. Every enemy within 1 hex is struck and pushed back a hex.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "wind"
+           },
+           {
+            "kind": "knockback",
+            "hexes": 1
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ],
+        "requires": "glide"
+       },
+       {
+        "id": "stone-skin",
+        "name": "Earth: Stone Skin",
+        "desc": "Gain a ward of stone for yourself. Strong against physical blows and wind, weak against frost.",
+        "branch": "earth",
+        "grants": [
+         {
+          "id": "stone-skin",
+          "name": "Stone Skin",
+          "desc": "A ward of stone for 3 turns. Strong against physical blows and wind, weak against frost.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "ward",
+            "substance": "stone",
+            "amount": 10,
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "bedrock",
+        "name": "Earth: Bedrock",
+        "desc": "HP +10%.",
+        "branch": "earth",
+        "mods": {
+         "hpPct": 10
+        },
+        "requires": "stone-skin"
+       },
+       {
+        "id": "earthquake",
+        "name": "Earth: Earthquake",
+        "desc": "Gain a quake that strikes and roots every enemy within 2 hexes of the target.",
+        "branch": "earth",
+        "grants": [
+         {
+          "id": "earthquake",
+          "name": "Earthquake",
+          "desc": "The ground heaves. Every enemy within 2 hexes is struck and rooted for a turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "earth"
+           },
+           {
+            "kind": "root",
+            "turns": 1
+           }
+          ],
+          "area": 2,
+          "spell": true
+         }
+        ],
+        "requires": "bedrock"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "transfiguration",
+    "name": "Transfiguration",
+    "available": true,
+    "hpTier": "low",
+    "forms": true,
+    "blurb": "Takes the shape of beasts and stranger things. Each race has its own forms. The first form comes at level 10. The second and third forms are coming in the next expansion.",
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "lasting-shape",
+        "name": "Lasting Shape",
+        "desc": "Forms last 2 turns longer.",
+        "mods": {
+         "formTurns": 2
+        }
+       },
+       {
+        "id": "quick-change",
+        "name": "Quick Change",
+        "desc": "The cooldown on changing shape is 2 turns shorter.",
+        "mods": {
+         "formCooldown": -2
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "thick-hide",
+        "name": "Thick Hide",
+        "desc": "Forms have 15% more HP.",
+        "mods": {
+         "formHpPct": 15
+        }
+       },
+       {
+        "id": "savage",
+        "name": "Savage",
+        "desc": "Forms deal 12% more damage.",
+        "mods": {
+         "formDamagePct": 12
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "primal-bond",
+        "name": "Primal Bond",
+        "desc": "Forms have 10% more HP and deal 6% more damage.",
+        "mods": {
+         "formHpPct": 10,
+         "formDamagePct": 6
+        }
+       },
+       {
+        "id": "scholar-of-shapes",
+        "name": "Scholar of Shapes",
+        "desc": "Spell damage +10% in your own shape.",
+        "mods": {
+         "spellPct": 10
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "spellcaster",
+  "name": "Spellcaster",
+  "available": false,
+  "blurb": "Illusion, counter-magic and time itself. Wins by denying the enemy its plan."
+ },
+ {
+  "id": "warrior",
+  "name": "Warrior",
+  "available": true,
+  "role": "damage",
+  "shape": "hexagon",
+  "blurb": "Shield, blade and nerve. Holds the line or breaks it.",
+  "hpTier": "medium",
+  "move": 3,
+  "initiative": 5,
+  "vision": 3,
+  "armour": [
+   "leather",
+   "mail"
+  ],
+  "weapons": [
+   "sword",
+   "mace",
+   "axe",
+   "dagger",
+   "greatsword",
+   "greataxe",
+   "hammer",
+   "club",
+   "great-mace"
+  ],
+  "offhands": [
+   "none",
+   "small-shield",
+   "shield"
+  ],
+  "abilities": [
+   {
+    "level": 1,
+    "ability": {
+     "id": "strike",
+     "name": "Strike",
+     "desc": "A clean blow with the weapon in hand.",
+     "target": "enemy",
+     "range": 1,
+     "cooldown": 0,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 9,
+       "dtype": "physical"
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "pommel-blow",
+     "name": "Pommel Blow",
+     "desc": "A sharp knock that stuns for a turn. A fast stun stops a slower spell.",
+     "target": "enemy",
+     "range": 1,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 4,
+       "dtype": "physical"
+      },
+      {
+       "kind": "stun",
+       "turns": 1
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "guard-up",
+     "name": "Guard Up",
+     "desc": "Set your feet and take 30% less damage for 2 turns.",
+     "target": "self",
+     "range": 0,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "dr",
+       "percent": 30,
+       "turns": 2
+      }
+     ]
+    }
+   }
+  ],
+  "talents": [
+   {
+    "level": 3,
+    "options": [
+     {
+      "id": "heavy-hand",
+      "name": "Heavy Hand",
+      "desc": "Physical damage +8%.",
+      "mods": {
+       "physPct": 8
+      }
+     },
+     {
+      "id": "iron-stance",
+      "name": "Iron Stance",
+      "desc": "Armour +6%.",
+      "mods": {
+       "defence": 0.06
+      }
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "options": [
+     {
+      "id": "ringing-blow",
+      "name": "Ringing Blow",
+      "desc": "Pommel Blow also slows its target for 2 turns.",
+      "replaces": [
+       {
+        "id": "pommel-blow",
+        "name": "Pommel Blow",
+        "desc": "A sharp knock that stuns for a turn and slows for 2 more. A fast stun stops a slower spell.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 3,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 4,
+          "dtype": "physical"
+         },
+         {
+          "kind": "stun",
+          "turns": 1
+         },
+         {
+          "kind": "slow",
+          "turns": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "second-wind",
+      "name": "Second Wind",
+      "desc": "Gain a breath that heals you.",
+      "grants": [
+       {
+        "id": "second-wind",
+        "name": "Second Wind",
+        "desc": "Catch your breath and recover HP.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "heal",
+          "amount": 9
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "options": [
+     {
+      "id": "battle-cry",
+      "name": "Battle Cry",
+      "desc": "Gain a roar that shakes the morale of every enemy within 2 hexes.",
+      "grants": [
+       {
+        "id": "battle-cry",
+        "name": "Battle Cry",
+        "desc": "A roar. Every enemy within 2 hexes loses 2 morale.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "morale",
+          "amount": 2
+         }
+        ],
+        "area": 2
+       }
+      ]
+     },
+     {
+      "id": "veteran",
+      "name": "Veteran",
+      "desc": "HP +10%.",
+      "mods": {
+       "hpPct": 10
+      }
+     }
+    ]
+   }
+  ],
+  "specs": [
+   {
+    "id": "tank",
+    "name": "Tank",
+    "available": true,
+    "role": "tank",
+    "hpTier": "high",
+    "blurb": "Shield, taunt and a great deal of HP. Low damage. Holds the line so the others can work.",
+    "armour": [
+     "mail",
+     "plate"
+    ],
+    "weapons": [
+     "sword",
+     "mace",
+     "axe"
+    ],
+    "offhands": [
+     "shield",
+     "large-shield"
+    ],
+    "mods": {
+     "damagePct": -15
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "challenge",
+       "name": "Challenge",
+       "desc": "Taunt every enemy within 3 hexes for 2 turns. They must attack you if they can reach you.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "taunt",
+         "turns": 2
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "shield-wall",
+       "name": "Shield Wall",
+       "desc": "Lock the shield and take 50% less damage for 2 turns.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "dr",
+         "percent": 50,
+         "turns": 2
+        }
+       ]
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "unbreakable",
+       "name": "Unbreakable",
+       "desc": "A shield of sheer nerve that absorbs heavy damage for 3 turns, and a taunt with it.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 6,
+       "effects": [
+        {
+         "kind": "shield",
+         "amount": 20,
+         "turns": 3
+        },
+        {
+         "kind": "taunt",
+         "turns": 1
+        }
+       ]
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "loud-voice",
+        "name": "Loud Voice",
+        "desc": "Challenge lasts 3 turns.",
+        "replaces": [
+         {
+          "id": "challenge",
+          "name": "Challenge",
+          "desc": "Taunt every enemy within 3 hexes for 3 turns. They must attack you if they can reach you.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "taunt",
+            "turns": 3
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "thick-plate",
+        "name": "Thick Plate",
+        "desc": "Armour +6%.",
+        "mods": {
+         "defence": 0.06
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "shield-slam",
+        "name": "Shield Slam",
+        "desc": "Gain a slam that stuns and knocks an enemy back a hex.",
+        "grants": [
+         {
+          "id": "shield-slam",
+          "name": "Shield Slam",
+          "desc": "The shield as a weapon. The target is stunned for a turn and knocked back a hex.",
+          "target": "enemy",
+          "range": 1,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "physical"
+           },
+           {
+            "kind": "stun",
+            "turns": 1
+           },
+           {
+            "kind": "knockback",
+            "hexes": 1
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "bulwark",
+        "name": "Bulwark",
+        "desc": "HP +12%.",
+        "mods": {
+         "hpPct": 12
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "hold-the-line",
+        "name": "Hold the Line",
+        "desc": "Gain an order that makes you and every ally within 1 hex take 25% less damage for 2 turns.",
+        "grants": [
+         {
+          "id": "hold-the-line",
+          "name": "Hold the Line",
+          "desc": "You and every ally within 1 hex take 25% less damage for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "dr",
+            "percent": 25,
+            "turns": 2
+           }
+          ],
+          "area": 1
+         }
+        ]
+       },
+       {
+        "id": "iron-will",
+        "name": "Iron Will",
+        "desc": "HP +8% and initiative +1.",
+        "mods": {
+         "hpPct": 8,
+         "initiative": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "berserker",
+    "name": "Berserker",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "A two-handed weapon and no thought of defence. Charges in, hits hardest, and cannot take much in return.",
+    "armour": [
+     "leather",
+     "mail"
+    ],
+    "weapons": [
+     "greatsword",
+     "greataxe",
+     "hammer",
+     "club",
+     "great-mace"
+    ],
+    "offhands": [
+     "none"
+    ],
+    "mods": {
+     "physPct": 15
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "charge",
+       "name": "Charge",
+       "desc": "Run at an enemy up to 4 hexes away and strike on arrival.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "movement",
+         "mode": "charge",
+         "turns": 0
+        },
+        {
+         "kind": "damage",
+         "amount": 10,
+         "dtype": "physical"
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "reckless-swing",
+       "name": "Reckless Swing",
+       "desc": "A huge blow that costs you a quarter of the damage it deals.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 2,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 15,
+         "dtype": "physical"
+        },
+        {
+         "kind": "recoil",
+         "fraction": 0.25
+        }
+       ]
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "whirlwind",
+       "name": "Whirlwind",
+       "desc": "Spin the weapon through every enemy next to you.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 11,
+         "dtype": "physical"
+        }
+       ],
+       "area": 1
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "momentum",
+        "name": "Momentum",
+        "desc": "Charge is ready again after 2 turns.",
+        "replaces": [
+         {
+          "id": "charge",
+          "name": "Charge",
+          "desc": "Run at an enemy up to 4 hexes away and strike on arrival.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "movement",
+            "mode": "charge",
+            "turns": 0
+           },
+           {
+            "kind": "damage",
+            "amount": 10,
+            "dtype": "physical"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "blood-price",
+        "name": "Blood Price",
+        "desc": "Strike heals you for a quarter of the damage it deals.",
+        "replaces": [
+         {
+          "id": "strike",
+          "name": "Strike",
+          "desc": "A clean blow that feeds you a quarter of its damage as HP.",
+          "target": "enemy",
+          "range": 1,
+          "cooldown": 0,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 9,
+            "dtype": "physical"
+           },
+           {
+            "kind": "drain",
+            "fraction": 0.25
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "frenzy",
+        "name": "Frenzy",
+        "desc": "Gain a rage that hastens you for 2 turns.",
+        "grants": [
+         {
+          "id": "frenzy",
+          "name": "Frenzy",
+          "desc": "Rage takes over. You act sooner for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "haste",
+            "turns": 2
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "brutal",
+        "name": "Brutal",
+        "desc": "Physical damage +10%. HP -6%.",
+        "mods": {
+         "physPct": 10,
+         "hpPct": -6
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "executioner",
+        "name": "Executioner",
+        "desc": "Gain one enormous blow on a long cooldown.",
+        "grants": [
+         {
+          "id": "executioner",
+          "name": "Executioner",
+          "desc": "Everything behind one swing.",
+          "target": "enemy",
+          "range": 1,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 20,
+            "dtype": "physical"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "battle-hardened",
+        "name": "Battle Hardened",
+        "desc": "HP +12%.",
+        "mods": {
+         "hpPct": 12
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "soldier",
+    "name": "Soldier",
+    "available": true,
+    "role": "damage",
+    "hpTier": "medium",
+    "dualWield": true,
+    "blurb": "A trained professional. Two one-handed weapons, or one with a shield or a tome. Balanced, and good to have beside you.",
+    "armour": [
+     "leather",
+     "mail"
+    ],
+    "weapons": [
+     "sword",
+     "mace",
+     "axe",
+     "dagger"
+    ],
+    "offhands": [
+     "small-shield",
+     "shield",
+     "tome"
+    ],
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "twin-strike",
+       "name": "Twin Strike",
+       "desc": "Two quick blows on one target.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 1,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 6,
+         "dtype": "physical"
+        },
+        {
+         "kind": "damage",
+         "amount": 6,
+         "dtype": "physical"
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "cover",
+       "name": "Cover",
+       "desc": "Step in front of an ally next to you. They take 35% less damage for 2 turns.",
+       "target": "ally",
+       "range": 1,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "dr",
+         "percent": 35,
+         "turns": 2
+        }
+       ]
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "forced-march",
+       "name": "Forced March",
+       "desc": "A drilled order. You and every ally within 2 hexes act sooner for 2 turns.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "haste",
+         "turns": 2
+        }
+       ],
+       "area": 2
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "drilled-hands",
+        "name": "Drilled Hands",
+        "desc": "Physical damage +8%.",
+        "mods": {
+         "physPct": 8
+        }
+       },
+       {
+        "id": "field-dressing",
+        "name": "Field Dressing",
+        "desc": "Gain a dressing that heals an ally next to you.",
+        "grants": [
+         {
+          "id": "field-dressing",
+          "name": "Field Dressing",
+          "desc": "Bind an ally's wounds.",
+          "target": "ally",
+          "range": 1,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "heal",
+            "amount": 8
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "hamstring",
+        "name": "Hamstring",
+        "desc": "Gain a low cut that slows its target for 2 turns.",
+        "grants": [
+         {
+          "id": "hamstring",
+          "name": "Hamstring",
+          "desc": "A low cut. The target is slowed for 2 turns.",
+          "target": "enemy",
+          "range": 1,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "physical"
+           },
+           {
+            "kind": "slow",
+            "turns": 2
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "close-order",
+        "name": "Close Order",
+        "desc": "Armour +6%.",
+        "mods": {
+         "defence": 0.06
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "captain",
+        "name": "Captain",
+        "desc": "Companions have 10% more HP.",
+        "mods": {
+         "companionHpPct": 10
+        }
+       },
+       {
+        "id": "tireless",
+        "name": "Tireless",
+        "desc": "Move one hex further each turn.",
+        "mods": {
+         "move": 1
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "priest",
+  "name": "Priest",
+  "available": false,
+  "blurb": "Shadow or light. Ends lives or saves them."
+ },
+ {
+  "id": "witch-doctor",
+  "name": "Witch Doctor",
+  "available": false,
+  "blurb": "Curses, bound demons and bargains with the dead."
+ },
+ {
+  "id": "warlock",
+  "name": "Warlock",
+  "available": false,
+  "blurb": "Fights beside one bound minion and brings ruin in person."
+ },
+ {
+  "id": "titan",
+  "name": "Titan",
+  "available": false,
+  "blurb": "A mountain that walks. Absorbs what would fell an army."
+ },
+ {
+  "id": "warden",
+  "name": "Warden",
+  "available": false,
+  "blurb": "Controls the field, guards the weak and wards the party."
+ },
+ {
+  "id": "ranger",
+  "name": "Ranger",
+  "available": false,
+  "blurb": "Bow, stealth and beasts. Strikes from where the enemy is not looking."
+ }
 ]

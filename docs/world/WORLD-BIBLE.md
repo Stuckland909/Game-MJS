@@ -201,7 +201,7 @@ Only Justine and Ethan exist as named companions. No other roster member is name
 
 ## 6. The five peoples
 
-**In the game now.** Each race gives a small stat lean, one racial trait, a starting beast and a set of three shape-change forms. The forms are used by the Wizard's Transfiguration specialisation. The pairing of race and class decides the playstyle. The brief gives each race one form at level 10, a second at 14 and a third at 20. The level 10 form is fast or scouts. The level 14 form absorbs or bruises. The level 20 form is the race's signature.
+**In the game now.** Each race gives a small stat lean, one racial trait, a starting beast and a set of three shape-change forms. The forms are used by the Wizard's Transfiguration specialisation. The pairing of race and class decides the playstyle. The brief gives each race one form at level 10, a second at 14 and a third at 20. The level 10 forms are in the game now. The other two per race are planned. The level 10 form is fast or scouts. The level 14 form absorbs or bruises. The level 20 form is the race's signature.
 
 ### Human
 "Adaptable and stubborn in the best way. Humans hold their nerve when plans go wrong."
@@ -242,12 +242,12 @@ The Naturalist's beasts (section 7) have racial affinities. The brief says only 
 
 ## 7. The nine classes
 
-Only the Wizard is playable now. The other eight are listed in the game as unavailable, each with a one-line description. The brief gives full designs for all nine. Each class has three shared abilities from level 1. It has a class tree with one talent from a pair at levels 3, 6 and 9. At level 10 the player picks one of three specialisations. Each specialisation adds abilities at levels 10, 14 and 20 and one talent from a pair at levels 12, 15 and 18. The level cap is 20. Talents can be respecced freely between missions.
+The Wizard and the Warrior are playable now, each with all three specialisations. The other seven are listed in the game as unavailable, each with a one-line description. The brief gives full designs for all nine. Each class has three shared abilities from level 1. It has a class tree with one talent from a pair at levels 3, 6 and 9. At level 10 the player picks one of three specialisations. Each specialisation adds abilities at levels 10, 14 and 20 and one talent from a pair at levels 12, 15 and 18. The level cap is 20. Talents and the specialisation itself can be changed freely between missions.
 
 HP and damage use five tiers: lowest, low, medium, high, highest. The brief says never to merge two classes or specialisations, and never to reuse one kit under two names.
 
 ### Wizard
-**In the game now (class, talents). Planned in the design brief (specialisations).**
+**In the game now.**
 "A scholar of the old magic. Fragile, far-reaching, and the mind behind the plan." The first class built and the one given most care. Role: damage. Low HP. Cloth only, or no armour. Staff or wand. Tome in the off-hand. Starting spells: Arcane Bolt, Ember Burst and Frost Bind (section 4).
 
 Class talents in the game now:
@@ -256,11 +256,11 @@ Class talents in the game now:
 - Level 6: **Kindling** (Ember Burst also sets the target alight for 2 turns) or **Deep Frost** (Frost Bind roots for 2 turns).
 - Level 9: **Mana Shield** (gain a spell that shields you from damage for 2 turns, cooldown of 4) or **Overcharge** (spell damage +10%, HP -8%).
 
-The three specialisations are shown in the game as not yet available:
+The three specialisations, chosen at level 10:
 
-- **Arcane.** "Magic drawn from another plane. Conjures supplies and opens portals." The brief adds: low HP, medium to high damage. It conjures food and potions for the party. It opens a portal between two hexes the party has already visited, and any party member can step through. The portal has the longest cooldown in the game and the wizard rests the following turn. On the travel map a portal returns the party to a place it has visited.
-- **Elemental.** "Earth, wind, water and fire. Damage, and ground the enemy cannot cross." The brief adds that it deals damage and slows enemy progress. The tree has four branches, one per element, and talent points cover one or two, so the player specialises. Water talents open frost magic. Wind talents open gliding, which ignores terrain and gaps.
-- **Transfiguration.** "Takes the shape of beasts and stranger things. Each race has its own forms." It changes shape into beasts and other beings, each with its own stats and abilities. More forms open with levels.
+- **Arcane.** "Magic drawn from another plane. Conjures supplies and opens portals." Low HP. At level 10 it gains **Planar Gate**: a portal for 3 turns between where the wizard stands and a hex the party has already visited. Any ally who ends a move on either end steps through. The wizard rests the following turn, and the gate has the longest cooldown in the game. At level 14 it gains **Conjure Provisions**, which draws rations from another plane and hands them to an ally. At level 20 it gains **Starfall**, which tears the sky open over a target and strikes every enemy within 1 hex. Talents: Steady Gate or Planar Focus, Full Larder or Tonic (a healing potion in place of rations), Phase Step (a short blink) or Attuned. Planned in the design brief: on the travel map a portal returns the party to a place it has visited.
+- **Elemental.** "Earth, wind, water and fire. Damage, and ground the enemy cannot cross." At level 10 it gains **Rock Wall**, a wall of rock on an empty hex that nothing crosses for 3 turns. At level 14 it gains **Quicksand**, which roots and slows every enemy near a target. At level 20 it gains **Convergence**, in which all four elements strike one target at once. The talent tree has four branches of three steps each, and the wizard's three talent points cover one or two branches, so the player specialises. Fire: Flame Lance, Scorch, Inferno. Water: Tide Lash, Ice Prison, Blizzard. Water talents open frost magic. Wind: Gust, Glide, Storm Front. Wind talents open gliding, which crosses any ground, water and gaps. Earth: Stone Skin, Bedrock, Earthquake.
+- **Transfiguration.** "Takes the shape of beasts and stranger things. Each race has its own forms." The wizard changes into a beast or construct with its own body, speed and attacks, and can return to their own shape at will. In the game now, each race has its level 10 form: the Human's Warhound (Bite, Harry), the Elf's Stag (Antlers, Bound), the Dwarf's Boar (Gore, Rush), the Starborn's Star Lynx (Claw, Fade) and the Forgeborn's Scout Drone (Dart, Jolt). The level 14 and level 20 forms are planned in the design brief. Talents: Lasting Shape or Quick Change, Thick Hide or Savage, Primal Bond or Scholar of Shapes.
 
 ### Spellcaster
 **Planned in the design brief.** "Illusion, counter-magic and time itself. Wins by denying the enemy its plan." The second caster class. Cloth. Staff, wand or tome. None of its trees repeats a Wizard tree.
@@ -270,11 +270,13 @@ The three specialisations are shown in the game as not yet available:
 - **Chronomancer.** Time magic. It hastens allies and delays enemies. Once per battle it rewinds one friendly unit to its position and HP at the start of the turn. Low HP, low damage.
 
 ### Warrior
-**Planned in the design brief.** "Shield, blade and nerve. Holds the line or breaks it."
+**In the game now.** "Shield, blade and nerve. Holds the line or breaks it." Medium HP before a specialisation. Leather or mail. Starting abilities: **Strike**, **Pommel Blow** (a short stun) and **Guard Up** (takes less damage for 2 turns).
 
-- **Tank.** High HP, low damage, taunts and a shield.
-- **Berserker.** Two-handed weapons only. A charge ability. Low HP, high damage.
-- **Soldier.** Two one-handed weapons, or one with a shield or tome. Medium HP, medium damage.
+Class talents: at level 3, Heavy Hand or Iron Stance. At level 6, Ringing Blow (Pommel Blow also slows) or Second Wind (a breath that heals). At level 9, Battle Cry (a roar that shakes the morale of nearby enemies) or Veteran.
+
+- **Tank.** High HP, lower damage, mail or plate, one weapon and a shield. Level 10: **Challenge**, a taunt on every enemy within 3 hexes, who must attack the Tank if they can reach. Level 14: **Shield Wall**, half damage for 2 turns. Level 20: **Unbreakable**, "a shield of sheer nerve" with a taunt. Talents: Loud Voice or Thick Plate, Shield Slam or Bulwark, Hold the Line (an order that protects every ally next to the Tank) or Iron Will.
+- **Berserker.** Two-handed weapons only. Low HP, high damage. Level 10: **Charge**, a run at an enemy up to 4 hexes away with a strike on arrival. Level 14: **Reckless Swing**, a huge blow that costs the Berserker a quarter of the damage it deals. Level 20: **Whirlwind**, the weapon spun through every enemy alongside. Talents: Momentum or Blood Price (Strike heals), Frenzy or Brutal, Executioner or Battle Hardened.
+- **Soldier.** Two one-handed weapons, or one with a shield or tome. Medium HP, medium damage. Level 10: **Twin Strike**, two quick blows on one target. Level 14: **Cover**, stepping in front of an ally. Level 20: **Forced March**, "a drilled order" that makes the Soldier and nearby allies act sooner. Talents: Drilled Hands or Field Dressing, Hamstring or Close Order, Captain (companions are tougher) or Tireless.
 
 ### Priest
 **Planned in the design brief.** "Shadow or light. Ends lives or saves them."
