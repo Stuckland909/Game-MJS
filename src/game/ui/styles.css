@@ -325,3 +325,13 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 .objective-list li { padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .objective-list .done { color: var(--teal-bright); }
 .spy-line { border-left: 4px solid var(--brass); padding-left: 10px; }
+
+/* The Chronicler's question, the wager and the twist */
+.choice { margin: 16px 0; padding: 12px 14px; border: 2px solid var(--brass-dim); border-radius: 8px; background: rgba(122, 79, 18, 0.07); }
+.choice h3 { margin-top: 0; }
+.choice-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.choice-option { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; min-height: 64px; white-space: normal; }
+.choice-option span { font-weight: 400; }
+.wager { border-style: dashed; }
+.report .twist { display: block; padding: 6px 10px; border-left: 4px solid #7a4f12; background: rgba(122, 79, 18, 0.1); }
+.conditions { margin: 8px 0 0; padding-left: 10px; border-left: 4px solid var(--brass); }

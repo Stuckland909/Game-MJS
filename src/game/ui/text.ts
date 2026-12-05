@@ -34,7 +34,14 @@ export function grid(h: Hex): string {
 }
 
 /** Turn events into the lines of a printed turn report. Returns HTML (already escaped). */
-export function reportLines(content: Content, before: GameState, after: GameState, events: GameEvent[], visible: (unitId: string) => boolean): string[] {
+export function reportLines(
+  content: Content,
+  before: GameState,
+  after: GameState,
+  events: GameEvent[],
+  visible: (unitId: string) => boolean,
+  twists: Record<string, { warning: string; arrives: string; ends?: string | undefined } | undefined> = {},
+): string[] {
   const name = (id: string): string => {
     const u = getUnit(after, id) ?? getUnit(before, id);
     if (!u) return 'someone';
@@ -124,6 +131,11 @@ export function reportLines(content: Content, before: GameState, after: GameStat
       case 'fx': {
         const line = fxLine(e, N, n);
         if (line) lines.push(line);
+        break;
+      }
+      case 'twist': {
+        const words = twists[e.kind]?.[e.phase];
+        if (words) lines.push(`<span class="twist"><strong>The Chronicler:</strong> ${esc(words)}</span>`);
         break;
       }
       case 'outcome':

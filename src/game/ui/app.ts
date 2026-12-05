@@ -2,13 +2,14 @@ import { planOrders } from '../core/ai';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
 import { buildBattle, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
-import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, replay, resolveTurn, RULES_VERSION, template, type Content, type GameOptions } from '../core/game';
+import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, type Profile, type XpAward } from '../core/save';
 import type { BattleSave, MissionData } from '../core/schemas';
 import { MAX_SCORES, parseScores } from '../core/hall';
 import { objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
 import { STYLE_NAMES, styleOf } from '../core/style';
+import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
@@ -71,6 +72,9 @@ interface App {
   hallFilter: string;
   /** Spy tokens spent this battle, and whether the next tap on an enemy spends one. */
   spies: { turn: number; unitId: string }[];
+  /** The Chronicler's choice taken for this battle and the wager accepted, by id. */
+  choice?: string;
+  gambit?: string;
   spying: boolean;
 }
 
@@ -212,6 +216,8 @@ function saveBattle(): void {
     pending: [...app.orders.values()],
     party: app.party,
     ...(app.spies.length ? { spies: app.spies } : {}),
+    ...(app.choice ? { choice: app.choice } : {}),
+    ...(app.gambit ? { gambit: app.gambit } : {}),
   };
   writeProfile(slots().active, { ...profile, battle: save, updated: Date.now() });
 }
@@ -239,9 +245,10 @@ function resumeBattle(): void {
   const mission = getMission(save.missionId);
   const party = save.party && validParty(baseContent, mission, save.party) ? save.party : defaultParty(mission);
   const built = buildBattle(baseContent, gameData, mission, profile.sheet, party);
+  const opts = shapeBattle(mission, built.opts, save.choice, gambitById(save.gambit));
   let game: GameState;
   try {
-    game = replay(mission, built.content, save.difficulty, save.seed, save.log, built.opts);
+    game = replay(mission, built.content, save.difficulty, save.seed, save.log, opts);
   } catch {
     clearBattle();
     return;
@@ -251,10 +258,12 @@ function resumeBattle(): void {
     return;
   }
   content = built.content;
-  app.opts = built.opts;
+  app.opts = opts;
   app.mission = mission;
   app.game = game;
   app.party = [...party];
+  app.choice = save.choice;
+  app.gambit = save.gambit;
   app.practice = false;
   app.asides = [];
   app.spies = (save.spies ?? []).slice(0, mission.spyTokens ?? 0);
@@ -276,9 +285,23 @@ function startMission(id: string, difficulty: Difficulty): void {
   app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => roster.some((c) => c.templateId === t)) ? [...profile.party] : suggestedParty(baseContent, gameData, mission, profile.sheet);
   app.mission = mission;
   app.difficulty = difficulty;
+  app.choice = undefined;
+  app.gambit = undefined;
   buildGame(profile.sheet, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1);
   resetBattleView();
   app.screen = 'briefing';
+}
+
+const gambitById = (id: string | undefined): Gambit | undefined => chronicler.gambits.find((g) => g.id === id);
+
+/** How far each unit sees in this state, with night and mist counted. */
+const sight = (g: GameState) => (u: Unit): number => sightOf(g, template(content, u).vision);
+
+/** The one wager the Chronicler offers on this mission. It moves on after each win here. */
+function wagerFor(m: MissionData): Gambit | undefined {
+  const p = activeProfile();
+  if (app.practice || !p) return undefined;
+  return offeredGambit(m, chronicler.gambits, Object.keys(p.wins).length + (p.wins[m.id] ? 1 : 0));
 }
 
 /** Build the battle in hand from the mission, the sheet and the chosen party. */
@@ -288,8 +311,8 @@ function buildGame(sheet: Sheet, seed: number): void {
   const party = validParty(baseContent, mission, app.party) ? app.party : suggestedParty(baseContent, gameData, mission, sheet);
   const built = buildBattle(baseContent, gameData, mission, sheet, party);
   content = built.content;
-  app.opts = built.opts;
-  app.game = createGame(mission, content, app.difficulty, seed, built.opts);
+  app.opts = app.practice ? built.opts : shapeBattle(mission, built.opts, app.choice, gambitById(app.gambit));
+  app.game = createGame(mission, content, app.difficulty, seed, app.opts);
 }
 
 /** The tutorial: a practice battle with the ready Wizard. It runs with or without a commander. */
@@ -298,6 +321,8 @@ function startTutorial(): void {
   app.mission = tutorialMission;
   app.difficulty = 'easy';
   app.party = defaultParty(tutorialMission);
+  app.choice = undefined;
+  app.gambit = undefined;
   buildGame(quickStartSheet(heroName()), 20261210);
   resetBattleView();
   app.screen = 'briefing';
@@ -371,8 +396,8 @@ function seal(): void {
   const before = game;
   const result = resolveTurn(content, before, playerOrders, enemyOrders);
   app.game = result.state;
-  const vis = visibleHexes(result.state, 'player', (u) => template(content, u).vision);
-  const visBefore = visibleHexes(before, 'player', (u) => template(content, u).vision);
+  const vis = visibleHexes(result.state, 'player', sight(result.state));
+  const visBefore = visibleHexes(before, 'player', sight(before));
   const seen = (id: string): boolean => {
     const u = getUnit(result.state, id) ?? getUnit(before, id);
     if (!u) return false;
@@ -383,7 +408,7 @@ function seal(): void {
   const openers = chronicler.reportOpen;
   app.report = {
     turn: before.turn,
-    lines: reportLines(content, before, result.state, result.events, seen),
+    lines: reportLines(content, before, result.state, result.events, seen, chronicler.twists),
     opener: openers[before.turn % openers.length] ?? '',
   };
   const aside = asideFor(before, result.state);
@@ -395,9 +420,15 @@ function seal(): void {
   app.spying = false;
   if (result.state.outcome === 'ongoing') saveBattle();
   else if (app.mission && !app.practice) {
-    app.score = scoreBattle(app.mission, result.state);
+    app.score = scoreBattle(app.mission, result.state, false, wagerBonus(app.mission, result.state));
     recordScore(app.mission, result.state, app.score);
   }
+}
+
+/** Bonus score for a wager won. Nothing without a wager, and nothing for a wager lost. */
+function wagerBonus(mission: MissionData, state: GameState): number {
+  const g = gambitById(app.gambit);
+  return g && gambitWon(g, mission, state) ? g.bonus : 0;
 }
 
 /**
@@ -440,6 +471,8 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
       level: levelOf(profile.sheet),
       sheet: profile.sheet,
       party: app.party,
+      ...(app.choice ? { choice: app.choice } : {}),
+      ...(app.gambit ? { gambit: app.gambit } : {}),
       date: new Date().toISOString(),
     });
     store(STORE.scores, scores.slice(-MAX_SCORES));
@@ -511,7 +544,7 @@ function predict(game: GameState, o: Order): { text: string; warn: boolean } {
   if (ab.target === 'hex') {
     if (!o.targetHex) return { text: `${moveText}. ${ab.name}: tap a hex to aim it`, warn: true };
     const d = distance(me.pos, o.targetHex);
-    if (d > ab.range) return { text: `${ab.name} at ${grid(o.targetHex)}: out of reach from there (${d} hexes, range ${ab.range})`, warn: true };
+    if (d > reachOf(game, ab)) return { text: `${ab.name} at ${grid(o.targetHex)}: out of reach from there (${d} hexes, range ${reachOf(game, ab)})`, warn: true };
     return { text: `${moveText}, ${ab.name} at ${grid(o.targetHex)}: ${ab.effects.map(effectWords).join('; ')}`, warn: false };
   }
   if (!o.targetId) return { text: `${moveText}. ${ab.name}: choose a target`, warn: true };
@@ -519,7 +552,7 @@ function predict(game: GameState, o: Order): { text: string; warn: boolean } {
   if (!target) return { text: `${moveText}, ${ab.name}`, warn: true };
   const tgt = getUnit(planned, target.id) ?? target;
   const d = distance(me.pos, tgt.pos);
-  if (d > ab.range) return { text: `${ab.name} on ${target.name}: out of reach from there (${d} hexes, range ${ab.range})`, warn: true };
+  if (d > reachOf(game, ab)) return { text: `${ab.name} on ${target.name}: out of reach from there (${d} hexes, range ${reachOf(game, ab)})`, warn: true };
   const parts: string[] = [];
   for (const e of ab.effects) {
     if (e.kind === 'damage') {
@@ -538,7 +571,7 @@ function threatHexes(game: GameState, visible: Set<string>): Set<string> {
   for (const e of activeUnits(game, 'enemy')) {
     if (e.decoy || !seesUnit(game, 'player', visible, e)) continue;
     const t = template(content, e);
-    const range = Math.max(...t.abilities.filter((a) => a.target === 'enemy').map((a) => a.range), 1);
+    const range = Math.max(...t.abilities.filter((a) => a.target === 'enemy').map((a) => reachOf(game, a)), 1);
     const reach = reachable(game, e, moveAllowance(e, t.move));
     for (const node of reach.values()) {
       if (!node.land) continue;
@@ -608,7 +641,19 @@ function viewObjectives(game: GameState): string {
       const done = (o.kind === 'hold' || o.kind === 'capture') && objectiveMet(game, o.id);
       return `<li class="${done ? 'done' : failed(o) ? 'muted' : ''}">${esc(o.text)}${o.optional ? ' <em>(optional)</em>' : ''}${failed(o) ? ' <em>Missed.</em>' : progress ? `<br><span class="muted">${esc(progress[0]?.toUpperCase() + progress.slice(1))}.</span>` : ''}</li>`;
     })
-    .join('')}</ul></div>`;
+    .join('')}</ul>${viewConditions(game)}</div>`;
+}
+
+/** What the weather, the hour and the wager have changed on this field. */
+function viewConditions(game: GameState): string {
+  const lines: string[] = [];
+  const hexes = (n: number): string => `${Math.abs(n)} ${Math.abs(n) === 1 ? 'hex' : 'hexes'} ${n < 0 ? 'less' : 'more'}`;
+  const c = game.conditions;
+  if (c?.vision) lines.push(`Your party sees ${hexes(c.vision)}.`);
+  if (c?.ranged) lines.push(`Ranged attacks reach ${hexes(c.ranged)}.`);
+  const g = gambitById(app.gambit);
+  if (g && app.mission) lines.push(`Wager, ${g.name}: ${fill(g.terms, { turns: String(gambitTurns(app.mission)) })}`);
+  return lines.length ? `<p class="conditions">${lines.map(esc).join('<br>')}</p>` : '';
 }
 
 /* ---------- input ---------- */
@@ -639,7 +684,7 @@ function tapHex(k: string): void {
   const game = app.game;
   if (!game) return;
   const h = fromKey(k);
-  const vis = visibleHexes(game, 'player', (u) => template(content, u).vision);
+  const vis = visibleHexes(game, 'player', sight(game));
   const occupant = unitAt(game, h);
   const u = occupant && seesUnit(game, 'player', vis, occupant) ? occupant : undefined;
   const sel = app.selectedId ? getUnit(game, app.selectedId) : undefined;
@@ -853,6 +898,7 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'begin': {
       const m = app.mission;
       if (!m || !validParty(baseContent, m, app.party)) break;
+      if (!app.practice && m.choice && !app.choice) break;
       const p = activeProfile();
       if (p && !app.practice) writeProfile(slots().active, { ...p, party: [...app.party], seen: [...new Set([...(p.seen ?? []), 'opening'])] });
       app.screen = 'battle';
@@ -887,6 +933,22 @@ function handleAction(action: string, data: DOMStringMap): void {
       else if (app.party.length < size) app.party = [...app.party, c.templateId];
       else break;
       if (app.party.length === size) buildGame(p.sheet, app.game.seed);
+      break;
+    }
+    case 'choice-pick':
+    case 'wager-toggle': {
+      const m = app.mission;
+      const p = activeProfile();
+      if (!m || !p || app.practice || app.screen !== 'briefing' || !app.game) break;
+      if (action === 'choice-pick') {
+        if (!m.choice?.options.some((o) => o.id === data.id)) break;
+        app.choice = data.id;
+      } else {
+        const offer = wagerFor(m);
+        if (!offer) break;
+        app.gambit = app.gambit ? undefined : offer.id;
+      }
+      if (validParty(baseContent, m, app.party)) buildGame(p.sheet, app.game.seed);
       break;
     }
     case 'title-pick': {
@@ -1277,6 +1339,7 @@ function viewBriefing(): string {
   // The opening beat: once per commander, before the first dispatch.
   const opening = !app.practice && p && !seenBeat('opening') ? `<div class="chronicler beat" role="note"><div class="who">The Chronicler</div><p>${esc(say('opening'))}</p></div>` : '';
   const ready = validParty(baseContent, m, app.party);
+  const decided = app.practice || !m.choice || !!app.choice;
   return `<section class="screen">${opening}<div class="dispatch">
     ${postmark()}${envelope()}
     <p class="chapter">${app.practice ? 'Tutorial' : `Dispatch. Chapter ${esc(m.chapter)}: ${esc(m.chapterTitle)}`}</p>
@@ -1289,9 +1352,40 @@ function viewBriefing(): string {
     <h3>Orders</h3>
     <ul>${m.objectives.map((o) => `<li>${esc(o.text)}${o.optional ? ' <em>(optional)</em>' : ''}</li>`).join('')}</ul>
     ${viewParty(m)}
+    ${viewChoice(m, vars)}
+    ${viewWager(m, vars)}
     ${app.practice ? '' : `<p class="muted" style="color:#6b5330">Difficulty: ${esc(app.difficulty)}.</p>`}
-    <div class="row"><button class="primary" data-action="begin" ${ready ? '' : 'disabled'}>Take command</button><button data-action="title">Back</button></div>
+    ${ready && !decided ? `<p class="muted" style="color:#6b5330">Answer the Chronicler before you take command.</p>` : ''}
+    <div class="row"><button class="primary" data-action="begin" ${ready && decided ? '' : 'disabled'}>Take command</button><button data-action="title">Back</button></div>
   </div></section>`;
+}
+
+/** The Chronicler's question before the battle: two answers, each one changes the field. */
+function viewChoice(m: MissionData, vars: Record<string, string>): string {
+  if (app.practice || !m.choice) return '';
+  return `<div class="choice"><h3>The Chronicler asks</h3>
+    <p>${esc(fill(m.choice.prompt, vars))}</p>
+    <div class="choice-options">${m.choice.options
+      .map(
+        (o) =>
+          `<button class="choice-option${app.choice === o.id ? ' on' : ''}" data-action="choice-pick" data-id="${esc(o.id)}" aria-pressed="${app.choice === o.id}"><strong>${esc(o.label)}</strong><span>${esc(fill(o.text, vars))}</span></button>`,
+      )
+      .join('')}</div>
+  </div>`;
+}
+
+/** The optional wager. Accepting it changes the terms of the battle and pays bonus score on a win. */
+function viewWager(m: MissionData, vars: Record<string, string>): string {
+  const g = wagerFor(m);
+  if (!g) return '';
+  const on = app.gambit === g.id;
+  const terms = fill(g.terms, { ...vars, turns: String(gambitTurns(m)) });
+  return `<div class="choice wager"><h3>A wager: ${esc(g.name)}</h3>
+    <p>${esc(fill(g.offer, vars))}</p>
+    <p><strong>Terms:</strong> ${esc(terms)} <strong>Bonus:</strong> +${g.bonus} score.</p>
+    <div class="row"><button class="${on ? 'on' : ''}" data-action="wager-toggle" aria-pressed="${on}">${on ? 'Wager accepted. Tap to withdraw' : 'Accept the wager'}</button></div>
+    <p class="muted" style="color:#6b5330">The wager is optional. Refusing it costs nothing.</p>
+  </div>`;
 }
 
 /** Trait and words for a companion: Matt's own for the people he named, written ones for the rest. */
@@ -1378,7 +1472,7 @@ function viewBattle(): string {
   const game = app.game;
   const m = app.mission;
   if (!game || !m) return viewTitle();
-  const visible = visibleHexes(game, 'player', (u) => template(content, u).vision);
+  const visible = visibleHexes(game, 'player', sight(game));
   const sel = app.selectedId ? getUnit(game, app.selectedId) : undefined;
   let reach: Set<string> | undefined;
   let targets: Set<string> | undefined;
@@ -1391,7 +1485,7 @@ function viewBattle(): string {
     targets = new Set(
       activeUnits(game)
         .filter((x) => (ab?.target === 'ally' ? x.side === 'player' : ab?.target === 'enemy' ? x.side === 'enemy' && seesUnit(game, 'player', visible, x) : false))
-        .filter((x) => ab && distance(end, x.pos) <= ab.range)
+        .filter((x) => ab && distance(end, x.pos) <= reachOf(game, ab))
         .map((x) => x.id),
     );
   }
@@ -1512,7 +1606,7 @@ function viewDebrief(): string {
       <div class="row"><button class="${won ? '' : 'primary'}" data-action="retry">Run the drill again</button><button class="${won ? 'primary' : ''}" data-action="title">Main menu</button></div>
     </div></section>`;
   }
-  const s = app.score ?? scoreBattle(m, game);
+  const s = app.score ?? scoreBattle(m, game, false, wagerBonus(m, game));
   const vars = chroniclerVars();
   const xp = app.xp;
   const profile = activeProfile();
@@ -1522,6 +1616,7 @@ function viewDebrief(): string {
     : '';
   // The Chronicler's memory: the line follows how the battle was won.
   const turn = game.seed + game.turn;
+  const wager = gambitById(app.gambit);
   const line = !won ? pick(chronicler.loss, turn) : pick(chronicler.wins[xp?.style ?? (game.stats.playerLosses > 0 ? 'costly' : 'clean')], turn);
   const count = xp?.style ? (profile?.styles?.[xp.style] ?? 0) : 0;
   const memory =
@@ -1539,12 +1634,14 @@ function viewDebrief(): string {
     <p>${esc(fill(line, vars))}</p>
     ${won ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
     ${memory}
+    ${wager ? `<p><strong>The wager:</strong> ${esc(fill(pick(s.gambit > 0 ? chronicler.gambitWon : chronicler.gambitLost, turn), vars))}</p>` : ''}
     ${xpLine}
     <table class="score-table">
       <tr><td>Outcome</td><td>${s.outcome} / 400</td></tr>
       <tr><td>Economy</td><td>${s.economy} / 300</td></tr>
       <tr><td>Art (${esc(m.chapterTitle)}): ${rating(s.art)}</td><td>${s.art} / 300</td></tr>
       <tr><td>Difficulty</td><td>x ${s.multiplier}</td></tr>
+      ${wager ? `<tr><td>Wager (${esc(wager.name)})</td><td>${s.gambit > 0 ? `+ ${s.gambit}` : 'lost'}</td></tr>` : ''}
       <tr><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
     </table>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>

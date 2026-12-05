@@ -31,6 +31,9 @@ test('the campaign map opens missions in order and mission six offers spy tokens
   await expect(page.locator('button.card[data-id="m7-the-nine-situations"]')).toBeDisabled();
   await page.locator('button.card[data-id="m6-the-use-of-spies"]').click();
   await expect(page.getByRole('heading', { name: 'The Whispering Court' })).toBeVisible();
+  // The Chronicler asks a question first. The battle waits for an answer.
+  await expect(page.getByRole('button', { name: 'Take command' })).toBeDisabled();
+  await page.locator('button[data-action="choice-pick"][data-id="wine"]').click();
   await page.getByRole('button', { name: 'Take command' }).click();
 
   await expect(page.getByText('3 of 3 tokens left.')).toBeVisible();

@@ -15,6 +15,9 @@ export const scoreSchema = z.object({
   level: z.number().int().min(1).max(20),
   sheet: z.unknown().optional(),
   party: z.array(z.string().max(40)).max(6).optional(),
+  /** The Chronicler's choice taken and the wager accepted. A replay needs both. */
+  choice: z.string().max(40).optional(),
+  gambit: z.string().max(40).optional(),
   date: z.string().max(40),
 });
 export type ScoreEntry = z.infer<typeof scoreSchema>;
