@@ -193,4 +193,23 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - A player may fight the dispatch as often as they like. The week's board keeps each commander's best score.
 - The Chronicler announces the week's field and names the leader. The lines sit in the Chronicler's content file.
 - Dispatch scores stay off the mission and campaign boards, because the enemy is scaled differently.
-- Duel and co-op by post follow in part two.
+- Duel and co-op by post are described in part two below.
+
+## Play by post, part two: duel and co-op (queue item 13)
+
+- The post screen starts both: "Challenge someone to a duel" and "Share a command in co-op".
+- The challenger picks a party and gets a link. The other player opens it, picks a party, seals turn 1 and sends a link back.
+- From then on each link carries both parties, the seed, every resolved turn and the sender's sealed orders for the turn in hand. The receiving game rebuilds the field by replaying it.
+- A player who opens a link seals their own orders and the turn resolves on their device. They read the report, seal the next turn and send the next link. Each message moves the game one turn.
+- The sender's sealed orders sit inside the compressed code. The game never shows them before the receiver seals. This is light cover, as the brief asks, and a determined reader could unpack a code.
+- A player who pastes the code they sent is told to wait for the reply.
+- When a turn ends the battle, the end screen offers "Send the result" so the other player sees the last turn.
+- A duel by post uses the Duelling Green and the pass and play rules. Saved commanders or ready commanders may fight.
+- Co-op. Each player brings a commander and one companion. The challenger picks the mission, from those their commander has reached, and the difficulty.
+- In co-op each player commands only their own two units. Orders for the partner's units are dropped by the rules as well as by the screen. A summoned unit answers to its summoner's player.
+- The enemy in co-op has 15 percent more health, because two commanders are stronger than one commander and a companion. The bot has not tuned co-op.
+- A co-op battle is lost only when both commanders are down. The Chronicler's question, wagers and spy tokens are left out.
+- Duels and co-op give no experience, score or gear. Nothing is saved on the device: the latest link is the save.
+- Both players need the same edition of the rules. A code from another edition is refused with a plain message.
+- A new specialisation keeps the armour the commander already wears. I tried having it put on the heaviest armour allowed and the bot showed casters did worse, so I took that out. The refit screen still lets a player change armour.
+- The balance bot, the tuner and the ready commanders now share one builder, so all three field the same hero.

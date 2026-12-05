@@ -4,9 +4,10 @@
  * Usage: npm run bot [-- runs] [m3] [--class=ranger,titan] [--diff=normal,hard] [--specs] [--parties] [--offset=1000]
  */
 import { planOrders } from '../src/game/core/ai';
+import { readyHero } from '../src/game/core/duel';
 import { createGame, resolveTurn } from '../src/game/core/game';
 import type { Difficulty } from '../src/game/core/types';
-import { buildBattle, classOf, fitGear, suggestedParty, openOptions, quickStartSheet, talentTiers, validateSheet, type Sheet } from '../src/game/core/character';
+import { buildBattle, fitGear, suggestedParty, openOptions, quickStartSheet, talentTiers, validateSheet, type Sheet } from '../src/game/core/character';
 import { content as baseContent, gameData, missions } from '../src/game/config';
 
 const runs = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a)) ?? 200);
@@ -50,17 +51,8 @@ const heroes: [string, Sheet, string[] | undefined, string | undefined][] = [
 
 /** The hero as a player would arrive at this mission: its level, a specialisation (the first unless named) and the first talent of each tier. */
 function heroAt(base: Sheet, level: number, specId?: string): Sheet {
-  const s: Sheet = { ...base, xp: (level - 1) * 100, talents: {} };
-  if (level >= 10) {
-    const spec = classOf(gameData, s).specs?.find((x) => (specId ? x.id === specId : x.available));
-    if (spec) s.specId = spec.id;
-  }
-  fitGear(gameData, s);
-  for (const tier of talentTiers(gameData, s)) {
-    if (tier.level > level) continue;
-    const pickOne = openOptions(gameData, s, tier)[0];
-    if (pickOne) s.talents[String(tier.level)] = pickOne.id;
-  }
+  // The ready commander of the class: the same one the tuning and the duel setup use.
+  const s = readyHero(gameData, base.classId, level, 'Mark', specId);
   const problems = validateSheet(gameData, s);
   if (problems.length) throw new Error(`Bot hero breaks the rules: ${problems.join(' ')}`);
   return s;

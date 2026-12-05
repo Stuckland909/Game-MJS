@@ -1,4 +1,4 @@
-import { classOf, derive, fitGear, heroTemplate, HERO_TEMPLATE_ID, levelOf, openOptions, quickStartSheet, scaleTemplate, talentTiers, XP_PER_LEVEL, type GameData, type Sheet } from './character';
+import { buildBattle, classOf, derive, fitGear, takeSpec, heroTemplate, HERO_TEMPLATE_ID, levelOf, openOptions, quickStartSheet, scaleTemplate, talentTiers, XP_PER_LEVEL, type GameData, type Sheet } from './character';
 import type { Content, GameOptions, PartyMember } from './game';
 import { isActive } from './board';
 import type { MissionData } from './schemas';
@@ -23,14 +23,17 @@ const STURDY: Partial<Sheet> = { stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4
 const DEVOUT: Partial<Sheet> = { stats: { str: 2, agi: 6, vig: 6, int: 6, spi: 8, pre: 6 }, freeLean: ['spi', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'scholar' };
 const BUILD: Record<string, Partial<Sheet>> = { warrior: STURDY, ranger: STURDY, warden: STURDY, titan: STURDY, priest: DEVOUT };
 
-/** A ready-made commander of any class at a level, with the first specialisation and the first talent of each tier. */
-export function readyHero(data: GameData, classId: string, level: number, name: string): Sheet {
-  const s: Sheet = { ...quickStartSheet(name), ...(BUILD[classId] ?? {}), classId, xp: (Math.max(1, level) - 1) * XP_PER_LEVEL, talents: {} };
-  if (level >= 10) {
-    const spec = classOf(data, s).specs?.find((x) => x.available);
-    if (spec) s.specId = spec.id;
-  }
+/**
+ * A ready-made commander of any class at a level, with the first specialisation (unless one is named) and the first talent of each tier.
+ * It is built as a player would build it: gear chosen at level 1 and kept. The balance bot fields the same commander.
+ */
+export function readyHero(data: GameData, classId: string, level: number, name: string, specId?: string): Sheet {
+  let s: Sheet = { ...quickStartSheet(name), ...(BUILD[classId] ?? {}), classId, xp: (Math.max(1, level) - 1) * XP_PER_LEVEL, talents: {} };
   fitGear(data, s);
+  if (level >= 10) {
+    const spec = classOf(data, s).specs?.find((x) => (specId ? x.id === specId : x.available));
+    if (spec) s = takeSpec(data, s, spec.id);
+  }
   for (const tier of talentTiers(data, s)) {
     if (tier.level > level) continue;
     const first = openOptions(data, s, tier)[0];
@@ -76,4 +79,31 @@ export function duelResult(state: GameState): 'first' | 'second' | 'draw' | unde
   if (secondDown) return 'first';
   if (firstDown) return 'second';
   return 'draw';
+}
+
+export const COOP_PARTY_SIZE = 1;
+/** Co-op fields two commanders, so the enemy musters a little stronger. */
+export const COOP_ENEMY_HP_PCT = 15;
+
+/**
+ * Co-op: two commanders and one companion each against a computer-led mission.
+ * The first player's hero and companion take the mission's first two places, the second player's the next two.
+ */
+export function buildCoop(base: Content, data: GameData, mission: MissionData, first: Duellist, second: Duellist): { content: Content; opts: GameOptions } {
+  const built = buildBattle(base, data, mission, first.sheet);
+  const templates = { ...built.content.templates, [RIVAL_TEMPLATE_ID]: { ...heroTemplate(data, second.sheet), id: RIVAL_TEMPLATE_ID } };
+  const pair = (d: Duellist, heroId: string): PartyMember[] => {
+    const stats = derive(data, d.sheet);
+    const mate = d.party[0];
+    return [
+      { templateId: heroId, name: d.name, hero: true, items: stats.startItems },
+      ...(mate ? [{ templateId: mate, name: base.templates[mate]?.name ?? mate, morale: stats.companionMorale }] : []),
+    ];
+  };
+  const four = [...pair(first, HERO_TEMPLATE_ID), ...pair(second, RIVAL_TEMPLATE_ID)];
+  // The mission's hero place goes to the first commander. The other places fill in order.
+  const heroAt = Math.max(0, mission.party.findIndex((slot) => slot.hero));
+  const rest = four.slice(1);
+  const party = mission.party.map((_, i) => (i === heroAt ? four[0]! : rest.shift()!)).filter((m) => !!m);
+  return { content: { ...base, templates }, opts: { ...built.opts, party, enemyHpPct: (built.opts.enemyHpPct ?? 0) + COOP_ENEMY_HP_PCT } };
 }

@@ -585,6 +585,13 @@ export function fitGear(data: GameData, s: Sheet): void {
   else if (!offOk) s.offhand = allowed.offhands[0] ?? 'none';
 }
 
+/** Choose a specialisation. The commander keeps the gear already worn. Only gear the new calling forbids is swapped. */
+export function takeSpec(data: GameData, sheet: Sheet, specId: string): Sheet {
+  const next: Sheet = { ...sheet, specId };
+  fitGear(data, next);
+  return next;
+}
+
 export function heroTemplate(data: GameData, sheet: Sheet): UnitTemplate {
   const cls = classOf(data, sheet);
   const spec = specOf(data, sheet);

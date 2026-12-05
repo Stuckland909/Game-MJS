@@ -26,7 +26,6 @@ test('pass and play: two players seal in turn behind a hand-over screen', async 
   await page.getByRole('button', { name: /I am Player One/ }).click();
   await expect(page.getByText("Player One's orders")).toBeVisible();
   // Player one sees their own party of four and plans a move.
-  const mine = page.locator('g.unit.player');
   await page.locator('button[data-action="seal"]').click();
 
   // Player two plans on the mirrored field, then the turn resolves.
@@ -46,7 +45,6 @@ test('pass and play: two players seal in turn behind a hand-over screen', async 
   await expect(page.getByRole('dialog', { name: 'Turn report' })).toContainText('Commander: Player One');
   await page.locator('button[data-action="close-report"]').click();
   await expect(page.getByText(/Turn 2 of 20/)).toBeVisible();
-  void mine;
 
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

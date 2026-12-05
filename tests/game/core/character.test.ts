@@ -165,3 +165,19 @@ describe('what the sheet changes in play', () => {
     expect(next.state.turn).toBe(2);
   });
 });
+
+describe('choosing a specialisation', () => {
+  it('keeps the armour already worn and stays legal', async () => {
+    const { takeSpec, fitGear } = await import('../../../src/game/core/character');
+    const warrior: Sheet = { ...quickStartSheet('Mark'), classId: 'warrior', stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, freeLean: ['str', 'vig'], xp: 900 };
+    fitGear(gameData, warrior);
+    expect(warrior.armour).toBe('mail');
+    const tank = takeSpec(gameData, warrior, 'tank');
+    expect(tank.specId).toBe('tank');
+    expect(tank.armour).toBe('mail');
+    expect(allowedGear(gameData, tank).armour).toContain('plate');
+    expect(validateSheet(gameData, tank)).toEqual([]);
+    // The sheet given is left as it was.
+    expect(warrior.specId).toBeUndefined();
+  });
+});

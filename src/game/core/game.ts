@@ -1041,9 +1041,10 @@ function applyTwist(ctx: Ctx): void {
 }
 
 export function checkOutcome(state: GameState): { outcome: GameState['outcome']; reason: string } {
-  const hero = state.units.find((u) => u.isHero && u.side === 'player');
+  // One commander down loses the battle. In co-op there are two, and the battle goes on while either stands.
+  const heroes = state.units.filter((u) => u.isHero && u.side === 'player');
   const rival = state.units.find((u) => u.isHero && u.side === 'enemy');
-  if (hero && !isActive(hero)) return { outcome: 'defeat', reason: 'hero' };
+  if (heroes.length > 0 && heroes.every((h) => !isActive(h))) return { outcome: 'defeat', reason: 'hero' };
   // In a duel the other commander's fall ends the battle too.
   if (rival && !isActive(rival)) return { outcome: 'victory', reason: 'rival' };
   const real = (side: Side): Unit[] => activeUnits(state, side).filter((u) => !u.decoy);

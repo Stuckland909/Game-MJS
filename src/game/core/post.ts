@@ -3,11 +3,13 @@ import { z } from 'zod';
 import { planOrders } from './ai';
 import { buildBattle, levelOf, sheetSchema, validateSheet, validParty, type GameData, type Sheet } from './character';
 import { dispatchFor } from './dispatch';
+import { buildCoop, buildDuel, COOP_PARTY_SIZE, DUEL_PARTY_SIZE, type Duellist } from './duel';
+import { FORM_PREFIX, HERO_TEMPLATE_ID } from './character';
 import { RULES_VERSION, createGame, resolveTurn, type Content } from './game';
 import type { ScoreEntry } from './hall';
 import type { MissionData } from './schemas';
 import { scoreBattle } from './score';
-import type { GameState, Order } from './types';
+import type { Difficulty, GameEvent, GameState, Order, Unit } from './types';
 import { gambitWon, shapeBattle, type Gambit } from './wager';
 
 /**
@@ -196,4 +198,105 @@ export function confirmScore(deps: PostDeps, payload: unknown): ScoreCheck {
       date: c.dt,
     },
   };
+}
+
+/* ---------- duel and co-op by post ---------- */
+
+const seatSchema = z.object({ n: z.string().min(1).max(20), sh: sheetSchema, p: z.array(z.string().max(40)).max(DUEL_PARTY_SIZE) });
+
+/**
+ * A game in the post. It carries both parties, the seed and every sealed turn so far,
+ * so the other device rebuilds the field by replaying it. `q` holds the sender's orders
+ * for the turn in hand, which the receiver's game keeps out of sight until they seal their own.
+ */
+const postGameSchema = z.object({
+  k: z.enum(['d', 'c']),
+  r: z.number().int(),
+  s: z.number().int().nonnegative(),
+  /** Co-op only: the mission and its difficulty. */
+  m: z.string().max(40).optional(),
+  d: z.enum(['easy', 'normal', 'hard']).optional(),
+  pl: z.array(seatSchema).min(1).max(2),
+  l: z.array(z.tuple([packedTurn, packedTurn])).max(60),
+  q: packedTurn.optional(),
+  /** The seat that sent this: 0 for the challenger, 1 for the one who answered. */
+  f: z.union([z.literal(0), z.literal(1)]),
+});
+export type PostGame = z.infer<typeof postGameSchema>;
+
+export const toSeat = (d: Duellist): PostGame['pl'][number] => ({ n: d.name, sh: d.sheet, p: d.party });
+export const fromSeat = (p: PostGame['pl'][number]): Duellist => ({ name: p.n, sheet: p.sh, party: p.p });
+
+export type PostCheck = { ok: true; game: PostGame } | { ok: false; error: string };
+
+/** Check a duel or co-op code: the schema, the edition, both commanders and every companion. */
+export function readPostGame(deps: PostDeps, payload: unknown): PostCheck {
+  const parsed = postGameSchema.safeParse(payload);
+  if (!parsed.success) return { ok: false, error: 'The code does not hold a valid game.' };
+  const g = parsed.data;
+  if (g.r !== RULES_VERSION) return { ok: false, error: 'That game was begun under a different edition of the rules. Both players need the same version of the game.' };
+  const size = g.k === 'd' ? DUEL_PARTY_SIZE : COOP_PARTY_SIZE;
+  for (const seat of g.pl) {
+    const problems = validateSheet(deps.data, seat.sh);
+    if (problems.length) return { ok: false, error: `A commander in that code breaks the rules: ${problems[0]}` };
+    const known = seat.p.every((id) => !!deps.base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
+    if (seat.p.length !== size || new Set(seat.p).size !== size || !known) return { ok: false, error: 'A party in that code does not fit the game.' };
+  }
+  if (g.k === 'c' && (!g.d || !deps.missions.some((m) => m.id === g.m))) return { ok: false, error: 'That game is for a mission this game does not know.' };
+  if (g.pl.length < 2 && (g.l.length > 0 || g.q)) return { ok: false, error: 'The code does not hold a valid game.' };
+  return { ok: true, game: g };
+}
+
+export interface PostBattle {
+  kind: 'duel' | 'coop';
+  mission: MissionData;
+  difficulty: Difficulty;
+  content: Content;
+  opts: ReturnType<typeof buildDuel>['opts'];
+}
+
+/** The field a posted game is fought on. It needs both parties. */
+export function postBattle(deps: PostDeps, duelMission: MissionData, g: PostGame): PostBattle | undefined {
+  const [a, b] = g.pl;
+  if (!a || !b) return undefined;
+  if (g.k === 'd') return { kind: 'duel', mission: duelMission, difficulty: 'easy', ...buildDuel(deps.base, deps.data, duelMission, fromSeat(a), fromSeat(b)) };
+  const mission = deps.missions.find((m) => m.id === g.m);
+  if (!mission || !g.d) return undefined;
+  return { kind: 'coop', mission, difficulty: g.d, ...buildCoop(deps.base, deps.data, mission, fromSeat(a), fromSeat(b)) };
+}
+
+/** In co-op, which player commands a unit: the first two of the party are the first player's, the next two the second's. A summoned unit follows its summoner. */
+export function coopSeat(state: GameState, unit: Unit): 0 | 1 {
+  let u: Unit | undefined = unit;
+  for (let i = 0; u?.summonerId && i < 8; i++) u = state.units.find((x) => x.id === u!.summonerId);
+  const party = state.units.filter((x) => x.side === 'player' && !x.summonerId);
+  const at = u ? party.findIndex((x) => x.id === u!.id) : -1;
+  return at >= 2 && at < 4 ? 1 : 0;
+}
+
+/** Resolve one turn of a posted game from each seat's sealed orders. */
+export function stepPost(b: PostBattle, state: GameState, first: readonly Order[], second: readonly Order[]): { state: GameState; events: GameEvent[] } {
+  if (b.kind === 'duel') return resolveTurn(b.content, state, [...first], [...second]);
+  // Co-op: each player's orders count only for the units that player commands. The computer leads the enemy.
+  const own = (orders: readonly Order[], seat: 0 | 1): Order[] =>
+    orders.filter((o) => {
+      const u = state.units.find((x) => x.id === o.unitId);
+      return !!u && u.side === 'player' && coopSeat(state, u) === seat;
+    });
+  return resolveTurn(b.content, state, [...own(first, 0), ...own(second, 1)], planOrders(b.content, state, 'enemy', state.difficulty));
+}
+
+/** Rebuild a posted game by replaying its sealed turns. Also gives the state before the last turn and that turn's events, for the report. */
+export function replayPost(b: PostBattle, g: PostGame): { state: GameState; before?: GameState; events?: GameEvent[] } {
+  let state = createGame(b.mission, b.content, b.difficulty, g.s, b.opts);
+  let before: GameState | undefined;
+  let events: GameEvent[] | undefined;
+  for (const [a, c] of g.l) {
+    if (state.outcome !== 'ongoing') break;
+    before = state;
+    const r = stepPost(b, state, unpackOrders(a), unpackOrders(c));
+    state = r.state;
+    events = r.events;
+  }
+  return { state, ...(before && events ? { before, events } : {}) };
 }

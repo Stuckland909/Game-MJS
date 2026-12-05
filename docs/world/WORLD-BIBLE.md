@@ -617,6 +617,12 @@ Six more chapters follow later: Waging War (II), Tactical Dispositions (IV), Ene
 ### Pass and play
 **In the game now.** Two commanders share one device and meet on the Duelling Green. Each brings a commander and three companions. Each seals orders in turn behind a hand-over screen, and both sets of orders meet on the field at once. The commander who falls loses. A duel is for honour only: it gives no experience, score or gear.
 
+### Play by post
+**In the game now.** Orders travel as links or codes, with no server between the players, as Mark once posted his orders. A score code lets another device fight the same battle again and confirm the score for the family board. A duel by post is party against party, one sealed turn per message. In co-op by post two commanders share one command against a mission, each with one companion.
+
+### The Weekly Dispatch
+**In the game now.** One battle each week, the same field and the same luck for every commander. The best score of the week wins, and the Chronicler names the leader. It is fought for the board alone.
+
 ## 11. How things interact
 
 These are the rules of the world, told as world logic.

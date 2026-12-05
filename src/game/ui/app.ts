@@ -1,17 +1,17 @@
 import { planOrders } from '../core/ai';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { buildBattle, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { buildBattle, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
 import type { BattleSave, MissionData } from '../core/schemas';
 import { MAX_SCORES, parseScores, sameScore, weekBoard, type ScoreEntry } from '../core/hall';
 import { dispatchFor, weekId, type Dispatch } from '../core/dispatch';
-import { confirmScore, encodeScore, kindOf, LINK_KEY, POST_PREFIX, unpack, type PostDeps } from '../core/post';
+import { confirmScore, coopSeat, encodeScore, kindOf, LINK_KEY, pack, packOrders, POST_PREFIX, postBattle, readPostGame, replayPost, stepPost, toSeat, fromSeat, unpack, unpackOrders, type PostBattle, type PostDeps, type PostGame } from '../core/post';
 import { objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
 import { STYLE_NAMES, styleOf } from '../core/style';
-import { buildDuel, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
+import { buildDuel, COOP_PARTY_SIZE, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
 import { compare, gearOf, rollDrops, rollSpoils, takeGear, wear, type Drop } from '../core/loot';
 import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
@@ -77,7 +77,17 @@ interface App {
   /** Spy tokens spent this battle, and whether the next tap on an enemy spends one. */
   spies: { turn: number; unitId: string }[];
   /** Pass and play: the commanders chosen, and the duel in hand. */
-  duelSetup?: { level: number; heroes: [string, string]; parties: [string[], string[]] };
+  duelSetup?: {
+    level: number;
+    heroes: [string, string];
+    parties: [string[], string[]];
+    /** Pass and play on this device, or a duel or co-op battle by post. */
+    mode: 'local' | 'duel' | 'coop';
+    /** By post: the challenge being answered. Without one, this player is the challenger. */
+    join?: PostGame;
+    /** Co-op: the mission to share. */
+    missionId?: string;
+  };
   duel?: {
     players: [Duellist, Duellist];
     /** The real field. The second player sees a mirrored copy of it. */
@@ -88,6 +98,8 @@ interface App {
     sealed?: Order[];
     /** The last turn's report for each player, until read. */
     reports: [Report | undefined, Report | undefined];
+    /** Play by post: the game as the codes carry it. `turn` is then this device's seat for the whole game. */
+    post?: { kind: 'duel' | 'coop'; game: PostGame; battle: PostBattle; unsent?: boolean };
   };
   /** Play by post: a code ready to send, and the word on the last code opened. */
   post?: { out?: { title: string; about: string; code: string }; msg?: string; ok?: boolean; copied?: string };
@@ -198,17 +210,21 @@ export function startApp(el: HTMLElement): void {
   root = el;
   app.screen = load<boolean>(STORE.seenDedication, false) ? 'title' : 'dedication';
   root.addEventListener('click', onClick);
-  if (openLink()) app.screen = 'post';
+  openLink();
   window.addEventListener('hashchange', () => {
-    if (openLink()) {
-      app.screen = 'post';
-      render();
-    }
+    if (openLink()) render();
   });
   // End-to-end test hook: lets the Playwright test ask the bot which taps to make. Inert without ?e2e.
   if (new URLSearchParams(location.search).has('e2e')) {
     (window as unknown as { __mg: unknown }).__mg = {
       botOrders: (): Order[] => (app.game && app.game.outcome === 'ongoing' ? planOrders(content, app.game, 'player', 'normal', 1) : []),
+      // Seal the bot's orders for the seat on screen, as if tapped in. For long play by post tests.
+      sealWithBot: (): void => {
+        if (!app.game || app.game.outcome !== 'ongoing') return;
+        app.orders = new Map(planOrders(content, app.game, 'player', 'normal', 1).map((o) => [o.unitId, o]));
+        handleAction('seal', {});
+        render();
+      },
       grantXp: (n: number): void => {
         const p = activeProfile();
         if (p) writeProfile(slots().active, { ...p, sheet: { ...p.sheet, xp: Math.max(0, Math.min((LEVEL_CAP - 1) * XP_PER_LEVEL, p.sheet.xp + n)) } });
@@ -530,7 +546,24 @@ function openPost(text: string): void {
     app.post = { msg: `Confirmed. The battle was fought again here and ${e.name} scored ${e.total} on ${where}${e.week ? `, the dispatch for ${weekWords(e.week)}` : ''}. ${fresh ? 'The score is on the board.' : 'The board already held it.'}`, ok: true };
     return;
   }
-  app.post = { msg: 'This game cannot open that kind of code yet.', ok: false };
+  if (kind === 'duel' || kind === 'coop') {
+    const read = readPostGame(postDeps, u.payload);
+    if (!read.ok) {
+      app.post = { msg: read.error, ok: false };
+      return;
+    }
+    const mine = load<string>(STORE.post, '');
+    const flat = text.replace(/\s+/g, '');
+    if (mine && flat.slice(flat.indexOf(POST_PREFIX)) === mine) {
+      app.post = { msg: 'That is the code you sent. Wait for the other player to send one back, then open theirs.', ok: false };
+      return;
+    }
+    // A challenge with one party in it: this player picks a party and joins.
+    if (read.game.pl.length < 2) openDuelSetup(kind, read.game);
+    else enterPost(read.game, read.game.f === 0 ? 1 : 0);
+    return;
+  }
+  app.post = { msg: 'This game cannot open that kind of code.', ok: false };
 }
 
 /** A link opened with a code after the hash: take the code, then clear it from the address bar. */
@@ -538,6 +571,7 @@ function openLink(): boolean {
   const hash = location.hash;
   if (!hash.includes(POST_PREFIX)) return false;
   history.replaceState(null, '', location.pathname + location.search);
+  app.screen = 'post';
   openPost(decodeURIComponent(hash));
   return true;
 }
@@ -547,26 +581,36 @@ function openLink(): boolean {
 const READY = 'ready:';
 const SLOT = 'slot:';
 
-function openDuelSetup(): void {
+function openDuelSetup(mode: 'local' | 'duel' | 'coop' = 'local', join?: PostGame): void {
   const active = activeProfile() ? `${SLOT}${slots().active}` : `${READY}wizard`;
-  app.duelSetup ??= { level: 10, heroes: [active, `${READY}warrior`], parties: [['justine', 'ethan', 'kenny'], ['becks', 'izzee', 'maren']] };
+  const mine = activeProfile() ? active : `${READY}warrior`;
+  const parties: [string[], string[]] = mode === 'coop' ? [['kenny'], ['becks']] : [['justine', 'ethan', 'kenny'], ['becks', 'izzee', 'maren']];
+  if (!app.duelSetup || app.duelSetup.mode !== mode || mode !== 'local') {
+    app.duelSetup = { level: 10, heroes: [active, mode === 'local' ? `${READY}warrior` : mine], parties, mode, ...(join ? { join } : {}), ...(mode === 'coop' ? { missionId: join?.m ?? missions[0]!.id } : {}) };
+  }
   app.duel = undefined;
   app.screen = 'duel-setup';
 }
+
+const setupSize = (): number => (app.duelSetup?.mode === 'coop' ? COOP_PARTY_SIZE : DUEL_PARTY_SIZE);
+/** The seat this device fills in a setup by post: the challenger sits first. */
+const setupSeat = (): 0 | 1 => (app.duelSetup?.join ? 1 : 0);
 
 /** The commander a setup choice names: a saved one, or a ready one of a class at the chosen level. */
 function duellist(i: 0 | 1): Duellist | undefined {
   const setup = app.duelSetup;
   if (!setup) return undefined;
   const id = setup.heroes[i];
-  const party = setup.parties[i].filter((t) => roster.some((c) => c.templateId === t));
+  const party = setup.parties[i].filter((t) => roster.some((c) => c.templateId === t)).slice(0, setupSize());
   if (id.startsWith(SLOT)) {
     const p = slots().slots[Number(id.slice(SLOT.length))];
     return p ? { name: p.sheet.name, sheet: p.sheet, party } : undefined;
   }
   const cls = gameData.classes.find((c) => c.available && c.id === id.slice(READY.length));
   const name = i === 0 ? 'Player One' : 'Player Two';
-  return cls ? { name, sheet: readyHero(gameData, cls.id, setup.level, name), party } : undefined;
+  // In co-op a ready commander arrives at the mission's own level.
+  const level = setup.mode === 'coop' ? (missions.find((m) => m.id === setup.missionId)?.level ?? setup.level) : setup.level;
+  return cls ? { name, sheet: readyHero(gameData, cls.id, level, name), party } : undefined;
 }
 
 function startDuel(): void {
@@ -586,6 +630,155 @@ function startDuel(): void {
   app.duel = { players: [one, two], state, turn: 0, reports: [undefined, undefined] };
   app.game = state;
   app.screen = 'handover';
+}
+
+/* ---------- duel and co-op by post ---------- */
+
+/** The field as the player holding the device sees it. The second duellist sees it mirrored. Co-op partners share one view. */
+const seatView = (d: NonNullable<App['duel']>): GameState => (d.post?.kind === 'coop' || d.turn === 0 ? d.state : flipState(d.state));
+
+/** Whether the player holding the device commands this unit. In co-op each player commands two of the four. */
+function commands(u: Unit): boolean {
+  if (u.side !== 'player') return false;
+  const d = app.duel;
+  return d?.post?.kind !== 'coop' || coopSeat(d.state, u) === d.turn;
+}
+
+/** The setup by post is done: a challenger's game goes out as a code, and one who answers takes the field. */
+function startPost(): void {
+  const setup = app.duelSetup;
+  if (!setup || setup.mode === 'local') return;
+  const seat = setupSeat();
+  const me = duellist(seat);
+  if (!me || me.party.length !== setupSize()) return;
+  if (setup.join) {
+    enterPost({ ...setup.join, pl: [setup.join.pl[0]!, toSeat(me)] }, 1);
+    return;
+  }
+  const game: PostGame = {
+    k: setup.mode === 'duel' ? 'd' : 'c',
+    r: RULES_VERSION,
+    s: (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1,
+    ...(setup.mode === 'coop' ? { m: setup.missionId ?? missions[0]!.id, d: app.difficulty } : {}),
+    pl: [toSeat(me)],
+    l: [],
+    f: 0,
+  };
+  const code = pack(game);
+  store(STORE.post, code);
+  const mission = missions.find((m) => m.id === game.m);
+  app.post = {
+    out: {
+      title: setup.mode === 'duel' ? `${me.name}'s challenge to a duel` : `${me.name}'s call to share a command`,
+      about:
+        setup.mode === 'duel'
+          ? 'Send this to your rival. They pick a party, seal the first turn and send a link back. Open that link here to answer it.'
+          : `Send this to your partner. The mission is ${mission?.title ?? 'chosen'}, on ${game.d ?? 'easy'}. They pick a commander and a companion, seal the first turn and send a link back.`,
+      code,
+    },
+  };
+  app.screen = 'post';
+}
+
+/** Take a seat in a posted game: rebuild the field from the code, show the last turn's report, and plan. */
+function enterPost(game: PostGame, me: 0 | 1): void {
+  const battle = postBattle(postDeps, duelMission, game);
+  const [a, b] = game.pl;
+  if (!battle || !a || !b) {
+    app.post = { msg: 'The code does not hold a valid game.', ok: false };
+    app.screen = 'post';
+    return;
+  }
+  let played: ReturnType<typeof replayPost>;
+  try {
+    played = replayPost(battle, game);
+  } catch {
+    app.post = { msg: 'The game in that code could not be rebuilt.', ok: false };
+    app.screen = 'post';
+    return;
+  }
+  content = battle.content;
+  app.opts = battle.opts;
+  app.mission = battle.mission;
+  app.practice = true;
+  app.dispatch = undefined;
+  app.difficulty = battle.difficulty;
+  app.choice = undefined;
+  app.gambit = undefined;
+  resetBattleView();
+  const d: NonNullable<App['duel']> = { players: [fromSeat(a), fromSeat(b)], state: played.state, turn: me, reports: [undefined, undefined], post: { kind: battle.kind, game, battle } };
+  app.duel = d;
+  app.game = seatView(d);
+  app.report = played.before && played.events ? postReport(d, played.before, played.state, played.events) : undefined;
+  app.post = undefined;
+  // A finished game with nothing to read goes straight to the result.
+  app.screen = played.state.outcome !== 'ongoing' && !app.report ? 'duel-end' : 'battle';
+}
+
+/** The report of a posted turn, written for the seat this device holds. */
+function postReport(d: NonNullable<App['duel']>, before: GameState, after: GameState, events: Parameters<typeof reportLines>[3]): Report {
+  if (d.post?.kind === 'coop') return makeReport(before, after, events);
+  return d.turn === 0 ? duelReport(before, after, events) : duelReport(flipState(before), flipState(after), events);
+}
+
+/**
+ * Seal by post. If the other player's orders for this turn are waiting, the turn resolves here.
+ * Otherwise these orders are sealed into a code for the other player to answer.
+ */
+function postSeal(): void {
+  const d = app.duel;
+  const post = d?.post;
+  if (!d || !post || d.state.outcome !== 'ongoing') return;
+  const me = d.turn;
+  const orders = [...app.orders.values()].filter((o) => {
+    const u = getUnit(seatView(d), o.unitId);
+    return !!u && commands(u);
+  });
+  app.orders = new Map();
+  app.history = [];
+  app.selectedId = undefined;
+  app.inspectId = undefined;
+  const g = post.game;
+  if (g.q) {
+    const theirs = unpackOrders(g.q);
+    const [first, second] = me === 0 ? [orders, theirs] : [theirs, orders];
+    const before = d.state;
+    const result = stepPost(post.battle, before, first, second);
+    d.state = result.state;
+    g.l.push([packOrders(first), packOrders(second)]);
+    delete g.q;
+    g.f = me;
+    app.game = seatView(d);
+    app.report = postReport(d, before, result.state, result.events);
+    if (result.state.outcome !== 'ongoing') post.unsent = true;
+    return;
+  }
+  g.q = packOrders(orders);
+  g.f = me;
+  sendPost();
+}
+
+/** Put the posted game into a code for the other player, and show it. */
+function sendPost(): void {
+  const d = app.duel;
+  const post = d?.post;
+  if (!d || !post) return;
+  const other = d.players[d.turn === 0 ? 1 : 0].name;
+  const over = d.state.outcome !== 'ongoing';
+  const code = pack(post.game);
+  store(STORE.post, code);
+  app.post = {
+    out: {
+      title: over ? `The result, for ${other}` : `Sealed orders for turn ${d.state.turn}, for ${other}`,
+      about: over
+        ? `The battle is over. Send this to ${other} so their game shows the last turn and the result.`
+        : `Your orders are sealed inside. ${other} opens this, seals their own orders and the turn resolves on their device. They then send the next link back to you.`,
+      code,
+    },
+  };
+  app.duel = undefined;
+  app.practice = false;
+  app.screen = 'post';
 }
 
 /** The duel's own last line, in place of victory or defeat, which would be true for one reader only. */
@@ -965,7 +1158,7 @@ function tapHex(k: string): void {
   }
 
   if (!sel) {
-    if (u?.side === 'player') app.selectedId = u.id;
+    if (u && commands(u)) app.selectedId = u.id;
     app.inspectId = u?.id;
     return;
   }
@@ -984,7 +1177,7 @@ function tapHex(k: string): void {
       pushHistory();
       app.orders.set(sel.id, { ...order, abilityId: ab.id, targetId: u.id });
     } else {
-      app.selectedId = u.id;
+      if (commands(u)) app.selectedId = u.id;
       app.inspectId = u.id;
     }
     return;
@@ -1129,8 +1322,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (!p || loadBattle() || !needsSpec(gameData, p.sheet)) break;
       const spec = classOf(gameData, p.sheet).specs?.find((x) => x.id === data.id && x.available);
       if (!spec) break;
-      const sheet: Sheet = { ...p.sheet, specId: spec.id };
-      fitGear(gameData, sheet);
+      const sheet = takeSpec(gameData, p.sheet, spec.id);
       writeProfile(slots().active, { ...p, sheet, updated: Date.now() });
       break;
     }
@@ -1315,7 +1507,7 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'next-unit': {
       const game = app.game;
       if (!game) break;
-      const mine = activeUnits(game, 'player');
+      const mine = activeUnits(game, 'player').filter(commands);
       const idx = mine.findIndex((u) => u.id === app.selectedId);
       const next = mine[(idx + 1) % mine.length];
       app.selectedId = next?.id;
@@ -1323,12 +1515,17 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     }
     case 'seal':
-      if (app.duel) duelSeal();
+      if (app.duel?.post) postSeal();
+      else if (app.duel) duelSeal();
       else seal();
       break;
     case 'close-report': {
       app.report = undefined;
       const d = app.duel;
+      if (d?.post) {
+        if (d.state.outcome !== 'ongoing') app.screen = 'duel-end';
+        break;
+      }
       if (d) {
         // The second player has read the turn. The device goes back to the first, or the duel is over.
         if (d.state.outcome !== 'ongoing') app.screen = 'duel-end';
@@ -1342,7 +1539,16 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     }
     case 'duel-setup':
-      openDuelSetup();
+      openDuelSetup(app.duelSetup && data.keep ? app.duelSetup.mode : 'local');
+      break;
+    case 'post-new':
+      openDuelSetup(data.kind === 'coop' ? 'coop' : 'duel');
+      break;
+    case 'post-mission':
+      if (app.duelSetup?.mode === 'coop' && !app.duelSetup.join && missions.some((m) => m.id === data.id)) app.duelSetup.missionId = data.id;
+      break;
+    case 'post-result':
+      sendPost();
       break;
     case 'duel-level':
       if (app.duelSetup && ['1', '10', '20'].includes(data.value ?? '')) app.duelSetup.level = Number(data.value);
@@ -1354,11 +1560,13 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (!setup || !data.id) break;
       if (action === 'duel-hero') setup.heroes[i] = data.id;
       else if (setup.parties[i].includes(data.id)) setup.parties[i] = setup.parties[i].filter((t) => t !== data.id);
-      else if (setup.parties[i].length < DUEL_PARTY_SIZE && roster.some((c) => c.templateId === data.id)) setup.parties[i] = [...setup.parties[i], data.id];
+      else if (setupSize() === 1 && roster.some((c) => c.templateId === data.id)) setup.parties[i] = [data.id];
+      else if (setup.parties[i].length < setupSize() && roster.some((c) => c.templateId === data.id)) setup.parties[i] = [...setup.parties[i], data.id];
       break;
     }
     case 'duel-start':
-      startDuel();
+      if (app.duelSetup && app.duelSetup.mode !== 'local') startPost();
+      else startDuel();
       break;
     case 'duel-ready': {
       const d = app.duel;
@@ -1879,7 +2087,7 @@ function viewParty(m: MissionData): string {
 
 function viewUnitCard(game: GameState, u: Unit): string {
   const t = template(content, u);
-  const isMine = u.side === 'player';
+  const isMine = commands(u);
   const chosen = isMine ? currentAbility(u) : undefined;
   const statuses = u.statuses.filter((s) => s.kind !== 'braced');
   return `<div class="unit-card">
@@ -1950,7 +2158,8 @@ function viewBattle(): string {
     showThreat: app.settings.showThreat,
   });
 
-  const hintLines = (app.settings.hints || app.practice) && m.tutorial ? m.tutorial[String(game.turn)] : undefined;
+  // The first mission's hints are for a lone commander learning the game. A shared or posted battle goes without them.
+  const hintLines = !app.duel && (app.settings.hints || app.practice) && m.tutorial ? m.tutorial[String(game.turn)] : undefined;
   const hint =
     hintLines && app.hintTurnDismissed !== game.turn
       ? `<div class="chronicler" role="note"><div class="who">The Chronicler</div>${hintLines.map((l) => `<p>${esc(fill(l, { name: heroName() }))}</p>`).join('')}<button class="small" data-action="dismiss-hint">Understood</button></div>`
@@ -1962,6 +2171,7 @@ function viewBattle(): string {
   const mine = activeUnits(game, 'player');
   const ordersList = mine
     .map((u) => {
+      if (!commands(u)) return `<li><strong>${esc(u.name)}</strong>: <span class="muted">under ${esc(app.duel?.players[app.duel.turn === 0 ? 1 : 0].name ?? 'your partner')}'s command</span></li>`;
       const o = app.orders.get(u.id);
       const p = o ? predict(game, o) : { text: 'braces (no order)', warn: false };
       return `<li><strong>${esc(u.name)}</strong>: <span class="${p.warn ? 'warn' : 'pred'}">${esc(p.text)}</span></li>`;
@@ -1987,6 +2197,7 @@ function viewBattle(): string {
           <ul class="orders-list">${ordersList}</ul>
           <div class="row"><button class="small" data-action="undo" ${app.history.length ? '' : 'disabled'}>Undo</button></div>
           ${viewSpies(game)}
+          ${postNote()}
           <button class="primary seal" data-action="seal">Seal orders</button>
           <p class="muted" style="margin-bottom:0">Predictions assume the target stays put. The enemy seals its orders at the same moment.</p>
         </div>
@@ -1995,6 +2206,14 @@ function viewBattle(): string {
     </div>
     ${report}
   </section>`;
+}
+
+/** By post: what sealing does on this turn, said above the seal button. */
+function postNote(): string {
+  const d = app.duel;
+  if (!d?.post) return '';
+  const other = d.players[d.turn === 0 ? 1 : 0].name;
+  return `<p class="notice">${esc(d.post.game.q ? `${other}'s orders for this turn are sealed and waiting. Seal yours and the turn resolves here.` : `Seal your orders for turn ${d.state.turn}. The game then gives you a link to send to ${other}.`)}</p>`;
 }
 
 /** Spy tokens: the control to spend one, and what the spies have reported this turn. */
@@ -2031,20 +2250,23 @@ function viewReport(game: GameState, r: Report): string {
   </div></div>`;
 }
 
-/** Pass and play setup: each player picks a commander and three companions. */
+/** Setup for pass and play, and for a duel or co-op battle by post: a commander and companions for each player on this device. */
 function viewDuelSetup(): string {
   const setup = app.duelSetup;
   if (!setup) return viewTitle();
+  const mode = setup.mode;
+  const size = setupSize();
+  const seats: (0 | 1)[] = mode === 'local' ? [0, 1] : [setupSeat()];
   const saved = slots().slots.map((p, i) => (p ? { id: `${SLOT}${i}`, label: `${p.sheet.name}, ${calling(p.sheet)}, level ${levelOf(p.sheet)}` } : undefined)).filter((x) => !!x);
   const ready = gameData.classes.filter((c) => c.available).map((c) => ({ id: `${READY}${c.id}`, label: `Ready ${c.name}` }));
   const panel = (i: 0 | 1): string => {
-    const full = setup.parties[i].length >= DUEL_PARTY_SIZE;
-    return `<div class="panel"><h3>${i === 0 ? 'Player one' : 'Player two'}</h3>
+    const full = size > 1 && setup.parties[i].length >= size;
+    return `<div class="panel"><h3>${mode !== 'local' ? 'Your party' : i === 0 ? 'Player one' : 'Player two'}</h3>
       <p><strong>Commander.</strong></p>
       <div class="row wrap" role="group" aria-label="Commander for player ${i + 1}">${[...saved, ...ready]
         .map((h) => `<button class="small" data-action="duel-hero" data-p="${i}" data-id="${esc(h.id)}" aria-pressed="${setup.heroes[i] === h.id}">${esc(h.label)}</button>`)
         .join('')}</div>
-      <p><strong>Companions.</strong> Pick three. ${setup.parties[i].length} of ${DUEL_PARTY_SIZE} chosen.</p>
+      <p><strong>${size === 1 ? 'Companion.</strong> Pick one.' : `Companions.</strong> Pick three. ${setup.parties[i].length} of ${size} chosen.`}</p>
       <div class="row wrap" role="group" aria-label="Companions for player ${i + 1}">${roster
         .map((c) => {
           const on = setup.parties[i].includes(c.templateId);
@@ -2053,15 +2275,41 @@ function viewDuelSetup(): string {
         })
         .join('')}</div></div>`;
   };
-  const ok = !!duellist(0) && !!duellist(1) && setup.parties.every((p) => p.length === DUEL_PARTY_SIZE);
-  return `<section class="screen narrow"><h2>Pass and play</h2>
-    <p>Two commanders share this device. Each seals orders in turn, out of the other's sight. Then both sets of orders meet on the field.</p>
-    <div class="panel"><h3>Ready commanders fight at level</h3><div class="row" role="group" aria-label="Level for ready commanders">${[1, 10, 20]
-      .map((l) => `<button class="small" data-action="duel-level" data-value="${l}" aria-pressed="${setup.level === l}">Level ${l}</button>`)
-      .join('')}</div><p class="muted">A saved commander fights at its own level. Companions on both sides fight at the higher of the two.</p></div>
-    ${panel(0)}${panel(1)}
-    <p class="muted">A duel gives no experience, no score and no gear.</p>
-    <div class="row" style="margin-top:14px"><button class="primary" data-action="duel-start" ${ok ? '' : 'disabled'}>Begin the duel</button><button data-action="title">Back</button></div>
+  const ok = seats.every((i) => !!duellist(i) && setup.parties[i].length === size);
+  const from = setup.join?.pl[0]?.n ?? '';
+  const mission = missions.find((m) => m.id === setup.missionId);
+  const open = activeProfile();
+  const title = mode === 'local' ? 'Pass and play' : mode === 'duel' ? (setup.join ? `${from} challenges you to a duel` : 'A duel by post') : setup.join ? `${from} asks you to share a command` : 'Co-op by post';
+  const intro =
+    mode === 'local'
+      ? "Two commanders share this device. Each seals orders in turn, out of the other's sight. Then both sets of orders meet on the field."
+      : mode === 'duel'
+        ? setup.join
+          ? `Pick your commander and three companions. Then seal your orders for the first turn and send the link back to ${from}.`
+          : 'Pick your commander and three companions. The game gives you a link to send. Your rival picks a party, seals the first turn and sends a link back.'
+        : setup.join
+          ? `The mission is ${mission?.title ?? 'chosen'}, on ${setup.join.d ?? 'easy'}. You and ${from} each command a commander and one companion. Pick yours.`
+          : 'You and a partner each bring a commander and one companion against a mission the computer leads. Pick yours, pick the mission, and send the link.';
+  const levels =
+    mode === 'coop'
+      ? `<div class="panel"><h3>The mission</h3>${
+          setup.join
+            ? `<p><strong>${esc(mission?.title ?? '')}</strong>, ${esc(setup.join.d ?? 'easy')}.</p>`
+            : `<div class="row wrap" role="group" aria-label="Mission">${missions
+                .filter((m) => m.order === 1 || missionOpen(open, m))
+                .map((m) => `<button class="small" data-action="post-mission" data-id="${esc(m.id)}" aria-pressed="${setup.missionId === m.id}">${m.order}. ${esc(m.title)}</button>`)
+                .join('')}</div>${difficultyRow()}`
+        }<p class="muted">A ready commander arrives at the mission's level. The enemy musters a little stronger for two commanders.</p></div>`
+      : `<div class="panel"><h3>Ready commanders fight at level</h3><div class="row" role="group" aria-label="Level for ready commanders">${[1, 10, 20]
+          .map((l) => `<button class="small" data-action="duel-level" data-value="${l}" aria-pressed="${setup.level === l}">Level ${l}</button>`)
+          .join('')}</div><p class="muted">A saved commander fights at its own level. Companions on both sides fight at the higher of the two.</p></div>`;
+  const go = mode === 'local' ? 'Begin the duel' : setup.join ? 'Take the field' : mode === 'coop' ? 'Make the link' : 'Seal the challenge';
+  return `<section class="screen narrow"><h2>${esc(title)}</h2>
+    <p>${esc(intro)}</p>
+    ${levels}
+    ${seats.map(panel).join('')}
+    <p class="muted">${mode === 'coop' ? 'A co-op battle gives no experience, no score and no gear.' : 'A duel gives no experience, no score and no gear.'}</p>
+    <div class="row" style="margin-top:14px"><button class="primary" data-action="duel-start" ${ok ? '' : 'disabled'}>${go}</button><button data-action="${mode === 'local' ? 'title' : 'post'}">Back</button></div>
   </section>`;
 }
 
@@ -2083,21 +2331,33 @@ function viewHandover(): string {
 function viewDuelEnd(): string {
   const d = app.duel;
   if (!d) return viewTitle();
+  const post = d.post;
+  const coop = post?.kind === 'coop';
   const result = duelResult(d.state);
+  const won = d.state.outcome === 'victory';
   const standing = (side: 'player' | 'enemy'): number => d.state.units.filter((u) => u.side === side && u.state === 'active' && !u.decoy).length;
-  const headline = result === 'draw' || !result ? 'The duel is drawn' : `${d.players[result === 'first' ? 0 : 1].name} holds the green`;
+  const headline = coop ? (won ? 'The field is won' : 'The field is lost') : result === 'draw' || !result ? 'The duel is drawn' : `${d.players[result === 'first' ? 0 : 1].name} holds the green`;
+  const line = coop ? pick(won ? chronicler.coop.won : chronicler.coop.lost, d.state.seed) : pick(result === 'draw' || !result ? chronicler.duel.drawn : chronicler.duel.won, d.state.seed);
+  const other = d.players[d.turn === 0 ? 1 : 0].name;
+  const buttons = post
+    ? `${post.unsent ? `<button class="primary" data-action="post-result">Send the result to ${esc(other)}</button>` : ''}<button class="${post.unsent ? '' : 'primary'}" data-action="menu">Main menu</button>`
+    : `<button class="primary" data-action="duel-start">Fight again</button><button data-action="duel-setup" data-keep="1">Change commanders</button><button data-action="menu">Main menu</button>`;
   return `<section class="screen"><div class="dispatch">
     ${postmark()}
-    <p class="chapter">Pass and play. ${esc(duelMission.title)}</p>
+    <p class="chapter">${post ? (coop ? 'Co-op by post' : 'A duel by post') : 'Pass and play'}. ${esc(app.mission?.title ?? duelMission.title)}</p>
     <h1>${esc(headline)}</h1>
     <p class="speaker">The Chronicler:</p>
-    <p>${esc(result === 'draw' || !result ? 'Neither of you will hear the end of this, and neither of you has won it.' : 'One of you planned better and one of you will say the dice were unkind. There were no dice.')}</p>
+    <p>${esc(line)}</p>
     <table class="score-table">
       <tr><td>Turns fought</td><td>${d.state.turn - 1}</td></tr>
-      <tr><td>${esc(d.players[0].name)}: still standing</td><td>${standing('player')}</td></tr>
-      <tr><td>${esc(d.players[1].name)}: still standing</td><td>${standing('enemy')}</td></tr>
+      ${
+        coop
+          ? `<tr><td>${esc(d.players[0].name)} and ${esc(d.players[1].name)}: still standing</td><td>${standing('player')}</td></tr><tr><td>The enemy: still standing</td><td>${standing('enemy')}</td></tr>`
+          : `<tr><td>${esc(d.players[0].name)}: still standing</td><td>${standing('player')}</td></tr><tr><td>${esc(d.players[1].name)}: still standing</td><td>${standing('enemy')}</td></tr>`
+      }
     </table>
-    <div class="row" style="margin-top:10px"><button class="primary" data-action="duel-start">Fight again</button><button data-action="duel-setup">Change commanders</button><button data-action="menu">Main menu</button></div>
+    ${post?.unsent ? `<p class="muted" style="color:#6b5330">${esc(other)} has not seen the last turn yet. Send the result so their game shows it.</p>` : ''}
+    <div class="row" style="margin-top:10px">${buttons}</div>
   </div></section>`;
 }
 
@@ -2123,12 +2383,16 @@ function viewPost(): string {
     <p>No server stands between you. A link or a code carries the battle from one device to the next, as orders once went by post.</p>
     ${sending}
     <div class="panel"><h3>Open a link or a code</h3>
-      <p>Paste what you were sent. A score code is fought again here before the board accepts it.</p>
+      <p>Paste what you were sent: a score, a challenge or a sealed turn. A score is fought again here before the board accepts it.</p>
       <textarea id="post-in" class="code-box" rows="4" aria-label="Link or code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MGP1."></textarea>
       ${msg}
       <div class="row"><button class="${out ? '' : 'primary'}" data-action="post-open">Open</button>${post.ok ? `<button data-action="hall">Hall of Commanders</button><button data-action="dispatch">The Weekly Dispatch</button>` : ''}</div>
     </div>
-    <p class="muted">To share a score, open the Hall of Commanders and press Share beside it. Duels and co-op by post are coming in the next expansion.</p>
+    <div class="panel"><h3>Start a game by post</h3>
+      <p>Each turn travels as a link. You seal your orders, send the link, and the other player's game resolves the turn when they seal theirs.</p>
+      <div class="row"><button data-action="post-new" data-kind="duel">Challenge someone to a duel</button><button data-action="post-new" data-kind="coop">Share a command in co-op</button></div>
+    </div>
+    <p class="muted">To share a score, open the Hall of Commanders and press Share beside it.</p>
     <div class="row" style="margin-top:14px"><button data-action="title">Back</button></div>
   </section>`;
 }

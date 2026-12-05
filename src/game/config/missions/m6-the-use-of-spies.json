@@ -255,5 +255,10 @@
       "normal": 0.86,
       "hard": 0.78
     }
+  },
+  "enemyDamageByClass": {
+    "wizard": {
+      "hard": 1.04
+    }
   }
 }

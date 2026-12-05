@@ -230,7 +230,7 @@
       "hard": 0.77
     },
     "warrior": {
-      "normal": 0.84,
+      "normal": 0.87,
       "hard": 0.63
     },
     "priest": {
@@ -238,7 +238,7 @@
       "hard": 0.74
     },
     "witch-doctor": {
-      "normal": 0.99,
+      "normal": 1.01,
       "hard": 0.75
     },
     "warlock": {
@@ -246,7 +246,7 @@
       "hard": 0.87
     },
     "titan": {
-      "normal": 0.9,
+      "normal": 0.89,
       "hard": 0.67
     },
     "warden": {

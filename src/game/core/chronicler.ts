@@ -29,6 +29,9 @@ export const chroniclerSchema = z.object({
   gambitLost: lines,
   /** Said above the reports of a battle the commander had simulated. */
   simulated: lines,
+  /** Said when a duel ends, and when a shared command wins or loses. */
+  duel: z.object({ won: lines, drawn: lines }),
+  coop: z.object({ won: lines, lost: lines }),
   /** The Weekly Dispatch: the announcement, the word on who leads, and the word when no one has scored. */
   dispatch: z.object({ announce: lines, leader: lines, empty: lines }),
   /** The lines for each twist: the warning, the arrival and, for a storm, the end. */

@@ -228,6 +228,22 @@
    "arrives": "The wagons are in. Every unit still standing has recovered up to a quarter of its HP."
   }
  },
+ "duel": {
+  "won": [
+   "One of you planned better and one of you will say the dice were unkind. There were no dice."
+  ],
+  "drawn": [
+   "Neither of you will hear the end of this, and neither of you has won it."
+  ]
+ },
+ "coop": {
+  "won": [
+   "Two commanders, one plan, and nobody argued about whose it was. I have written it down before that changes."
+  ],
+  "lost": [
+   "Two commanders and still the field went the other way. Compare notes, then send fresh orders."
+  ]
+ },
  "dispatch": {
   "announce": [
    "The week's dispatch has gone out to every commander. The field is {mission}, and it is the same field for all of you.",

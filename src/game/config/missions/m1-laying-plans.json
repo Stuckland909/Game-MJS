@@ -182,7 +182,7 @@
   ],
   "enemyHpByClass": {
     "wizard": {
-      "normal": 1.17,
+      "normal": 1.15,
       "hard": 1.02
     },
     "spellcaster": {
@@ -210,7 +210,7 @@
       "hard": 1.02
     },
     "warden": {
-      "normal": 1.17,
+      "normal": 1.12,
       "hard": 1.02
     },
     "ranger": {

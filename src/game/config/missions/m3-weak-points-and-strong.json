@@ -219,7 +219,7 @@
   "enemyHpByClass": {
     "wizard": {
       "normal": 0.66,
-      "hard": 0.62
+      "hard": 0.6
     },
     "spellcaster": {
       "normal": 0.64,
@@ -239,7 +239,7 @@
     },
     "warlock": {
       "normal": 0.52,
-      "hard": 0.56
+      "hard": 0.54
     },
     "titan": {
       "normal": 0.56,
@@ -252,6 +252,11 @@
     "ranger": {
       "normal": 0.51,
       "hard": 0.43
+    }
+  },
+  "enemyDamageByClass": {
+    "wizard": {
+      "hard": 1.14
     }
   }
 }
