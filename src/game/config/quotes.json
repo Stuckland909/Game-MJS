@@ -1,5 +1,13 @@
 {
-  "_note": "Every Sun Tzu quote lives here and only here. Quotes must be copied word for word from docs/sources/ (Lionel Giles, 1910, Project Gutenberg eBook 17405). Empty until the source text is downloaded. The game reads well with no quotes.",
+  "_note": "Every Sun Tzu quote lives here and only here. Each must appear word for word in docs/sources/art-of-war-giles-1910-pg17405.txt. A test checks this. Delete an entry to remove a quote. The game reads well without them.",
   "source": "Sun Tzu, The Art of War, translated by Lionel Giles (1910)",
-  "quotes": {}
+  "quotes": {
+    "laying-plans": { "chapter": "I", "verse": 26, "text": "The general who loses a battle makes but few calculations beforehand." },
+    "attack-by-stratagem": { "chapter": "III", "verse": 2, "text": "supreme excellence consists in breaking the enemy’s resistance without fighting." },
+    "weak-points-and-strong": { "chapter": "VI", "verse": 30, "text": "So in war, the way is to avoid what is strong and to strike at what is weak." },
+    "manoeuvring": { "chapter": "VII", "verse": 19, "text": "Let your plans be dark and impenetrable as night, and when you move, fall like a thunderbolt." },
+    "terrain": { "chapter": "X", "verse": 21, "text": "The natural formation of the country is the soldier’s best ally" },
+    "the-use-of-spies": { "chapter": "XIII", "verse": 27, "text": "Spies are a most important element in war, because on them depends an army’s ability to move." },
+    "the-nine-situations": { "chapter": "XI", "verse": 24, "text": "Soldiers when in desperate straits lose the sense of fear." }
+  }
 }

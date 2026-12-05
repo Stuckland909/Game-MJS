@@ -12,7 +12,7 @@ import { content, getMission, missions } from '../config';
 import { renderBoard } from './board';
 import { DAMAGE_LABEL, esc, fill, reportLines } from './text';
 
-type Screen = 'dedication' | 'title' | 'briefing' | 'battle' | 'debrief' | 'settings';
+type Screen = 'dedication' | 'title' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter';
 
 interface Settings {
   reducedMotion: boolean;
@@ -49,6 +49,8 @@ const STORE = {
   seenDedication: 'mg.seenDedication.v1',
   scores: 'mg.scores.v1',
   titles: 'mg.titles.v1',
+  letterSeen: 'mg.letterSeen.v1',
+  campaignDone: 'mg.campaignDone.v1',
 };
 
 const BANNER = '#d4a84b';
@@ -224,6 +226,7 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   store(STORE.scores, scores.slice(-100));
   const titles = load<string[]>(STORE.titles, []);
   if (!titles.includes(mission.honour)) store(STORE.titles, [...titles, mission.honour]);
+  if (missions[missions.length - 1]?.id === mission.id) store(STORE.campaignDone, true);
 }
 
 /* ---------- order helpers ---------- */
@@ -465,6 +468,10 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'title':
       app.screen = 'title';
       break;
+    case 'letter':
+      store(STORE.letterSeen, true);
+      app.screen = 'letter';
+      break;
   }
 }
 
@@ -491,6 +498,9 @@ function render(): void {
       break;
     case 'debrief':
       html = viewDebrief();
+      break;
+    case 'letter':
+      html = viewLetter();
       break;
   }
   root.innerHTML = html;
@@ -530,6 +540,7 @@ function viewTitle(): string {
       <div><p class="muted" style="margin:6px 0">Difficulty</p><div class="row" style="justify-content:center">${diffBtn('easy', 'Easy')}${diffBtn('normal', 'Normal')}${diffBtn('hard', 'Hard')}</div></div>
       <button class="ghost" data-action="settings">Settings</button>
       <button class="ghost" data-action="show-dedication">Dedication</button>
+      ${load<boolean>(STORE.campaignDone, false) ? `<button class="ghost" data-action="letter">Your letter from ${esc(personal.from)}</button>` : ''}
     </div>
     <p class="muted" style="margin-top:28px;font-size:16px">More missions, classes and the character creator are coming in the next expansion.</p>
   </section>`;
@@ -556,8 +567,8 @@ function envelope(): string {
 }
 
 function quoteFor(m: MissionData): string {
-  const q = m.quoteId ? (quotes.quotes as Record<string, string | undefined>)[m.quoteId] : undefined;
-  return q ? `<p class="quote">"${esc(q)}"<br><span class="speaker">${esc(quotes.source)}</span></p>` : '';
+  const q = m.quoteId ? (quotes.quotes as Record<string, { text: string; chapter: string; verse: number } | undefined>)[m.quoteId] : undefined;
+  return q ? `<p class="quote">"${esc(q.text)}"<br><span class="speaker">${esc(quotes.source)}, ${esc(q.chapter)}.${q.verse}</span></p>` : '';
 }
 
 function viewBriefing(): string {
@@ -731,6 +742,22 @@ function viewDebrief(): string {
       <tr><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
     </table>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
-    <div class="row"><button class="primary" data-action="retry">Fight it again</button><button data-action="title">Main menu</button></div>
+    ${won && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
+    <div class="row" style="margin-top:10px"><button class="${won && isLastMission(m) ? '' : 'primary'}" data-action="retry">Fight it again</button><button data-action="title">Main menu</button></div>
+  </div></section>`;
+}
+
+function isLastMission(m: MissionData): boolean {
+  return missions[missions.length - 1]?.id === m.id;
+}
+
+function viewLetter(): string {
+  const text: unknown = personal.birthdayLetter;
+  return `<section class="screen"><div class="dispatch">
+    ${postmark()}${envelope()}
+    <p class="chapter">A letter, delivered by the Chronicler</p>
+    <p class="speaker">${esc(fill(chronicler.letterIntro, { name: heroName(), from: personal.from }))}</p>
+    ${typeof text === 'string' && text.trim() ? text.split('\n').map((p) => `<p style="font-size:20px">${esc(p)}</p>`).join('') : missingMarker('the birthday letter')}
+    <div class="row"><button class="primary" data-action="title">Main menu</button></div>
   </div></section>`;
 }

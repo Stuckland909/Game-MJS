@@ -33,16 +33,14 @@
       ]
     },
     {
-      "templateId": "guard",
-      "name": "Guard",
+      "templateId": "justine",
       "at": [
         2,
         6
       ]
     },
     {
-      "templateId": "archer",
-      "name": "Archer",
+      "templateId": "ethan",
       "at": [
         4,
         7

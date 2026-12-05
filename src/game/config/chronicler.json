@@ -12,5 +12,7 @@
     "Both seals broken. Here is what the field saw.",
     "The orders met the ground. The ground had opinions.",
     "Read it slowly. The enemy wrote half of this."
-  ]
+  ],
+  "letterHandover": "One more dispatch, {name}. I did not write this one, and I would not presume to.",
+  "letterIntro": "{name}, these words are not mine. {from} wrote them for you and asked me to carry them."
 }

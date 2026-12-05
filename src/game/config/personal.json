@@ -1,10 +1,18 @@
 {
-  "_note": "Matt edits this file. Leave a value as null until the real text is ready. The game shows a clear marker for anything still missing.",
+  "_note": "Matt edits this file. Leave a value as null until the real text is ready. The game shows a clear marker for anything still missing. First names only.",
   "playerName": "Mark",
   "from": "Matt",
-  "dedication": null,
-  "birthdayLetter": null,
-  "birthday": null,
-  "personalTraits": [],
-  "companions": []
+  "birthday": "12-10",
+  "dedication": "In honour of Mark, the ultimate explorer across legends and tales from a whole host of complex universes and existences.",
+  "birthdayLetter": "Happy Birthday Dad, I hope that you have an amazing day!\nI wanted to create a customised game for you that draws upon aspects from the games that you have loved across the years! There obviously can't be everything included here, but I am certain that you'll pick up on a few at least, and hopefully these draw on some great memories for you!\nLots of love, and I truly hope that playing this game brings you tremendous joy and happiness!\nLove from Matt! X",
+  "personalTraits": [
+    { "id": "unshakeable-doggedness", "name": "Unshakeable Doggedness", "about": "Never gives up when he is on the quest for something." },
+    { "id": "fighting-fit", "name": "Fighting Fit", "about": "Very fit, healthy and well, thanks to a near-crazed fitness obsession." },
+    { "id": "mind-over-matter", "name": "Mind over Matter", "about": "Can convince himself of anything, and sometimes of the most outlandish things." },
+    { "id": "family-pride", "name": "Family Pride", "about": "Supports, defends and takes pride in his family." }
+  ],
+  "companions": [
+    { "name": "Justine", "trait": "Mumma Bear", "about": "Will do anything to support and defend her family. Spots the detail everyone else misses and never forgets a thing." },
+    { "name": "Ethan", "trait": "Tabletop General", "about": "A detective and a ranked tabletop wargamer. Once a 'Gunna', now a man who follows through." }
+  ]
 }

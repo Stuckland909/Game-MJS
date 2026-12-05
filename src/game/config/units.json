@@ -307,5 +307,107 @@
         ]
       }
     ]
+  },
+  {
+    "id": "justine",
+    "name": "Justine",
+    "title": "Mumma Bear",
+    "role": "tank",
+    "shape": "square",
+    "maxHp": 44,
+    "move": 3,
+    "initiative": 3,
+    "defence": 0.3,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "strike",
+        "name": "Strike",
+        "desc": "A sword blow.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 7,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "challenge",
+        "name": "Challenge",
+        "desc": "Taunt every enemy within 3 hexes for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "taunt",
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "stand-behind-me",
+        "name": "Stand Behind Me",
+        "desc": "Mumma Bear shields an ally from 12 damage for 2 turns.",
+        "target": "ally",
+        "range": 2,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "shield",
+            "amount": 12,
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ethan",
+    "name": "Ethan",
+    "title": "Tabletop General",
+    "role": "damage",
+    "shape": "triangle",
+    "maxHp": 26,
+    "move": 3,
+    "initiative": 7,
+    "defence": 0.1,
+    "vision": 5,
+    "abilities": [
+      {
+        "id": "shot",
+        "name": "Shot",
+        "desc": "A steady arrow.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "aimed-shot",
+        "name": "Follow Through",
+        "desc": "No more \"gunna\". A careful, heavy arrow.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 13,
+            "dtype": "physical"
+          }
+        ]
+      }
+    ]
   }
 ]
