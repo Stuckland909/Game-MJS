@@ -138,6 +138,7 @@ describe('the Chronicler', () => {
     ...chronicler.loss,
     ...Object.values(chronicler.asides).flat(),
     ...Object.values(chronicler.companions).flat(),
+    ...chronicler.simulated,
     chronicler.styleTitle,
     chronicler.letterHandover,
     chronicler.letterIntro,

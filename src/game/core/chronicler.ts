@@ -27,6 +27,8 @@ export const chroniclerSchema = z.object({
   gambits: z.array(gambitSchema),
   gambitWon: lines,
   gambitLost: lines,
+  /** Said above the reports of a battle the commander had simulated. */
+  simulated: lines,
   /** The lines for each twist: the warning, the arrival and, for a storm, the end. */
   twists: z.record(z.string(), z.object({ warning: z.string(), arrives: z.string(), ends: z.string().optional() })),
 });

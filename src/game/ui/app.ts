@@ -23,7 +23,7 @@ import { viewHall } from './hall';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
 
-type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter' | 'hall' | 'campaign';
+type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'settings' | 'letter' | 'hall' | 'campaign';
 
 interface Settings {
   reducedMotion: boolean;
@@ -73,6 +73,9 @@ interface App {
   hallFilter: string;
   /** Spy tokens spent this battle, and whether the next tap on an enemy spends one. */
   spies: { turn: number; unitId: string }[];
+  /** True when the bot commanded this battle. The turn reports are kept to be read afterwards. */
+  simulated?: boolean;
+  simReports?: Report[];
   /** Gear the last battle's enemies dropped, with how each piece compared to what was held. */
   loot?: (Drop & { status: ReturnType<typeof compare> })[];
   /** The Chronicler's choice taken for this battle and the wager accepted, by id. */
@@ -345,6 +348,8 @@ function resetBattleView(): void {
   app.score = undefined;
   app.xp = undefined;
   app.loot = undefined;
+  app.simulated = false;
+  app.simReports = undefined;
   app.hintTurnDismissed = 0;
 }
 
@@ -392,11 +397,11 @@ function pushHistory(): void {
   if (app.history.length > 50) app.history.shift();
 }
 
-function seal(): void {
+/** Resolve one turn with the given orders for the player's side and write its report. */
+function resolveWith(playerOrders: Order[]): Report | undefined {
   const game = app.game;
-  if (!game || game.outcome !== 'ongoing') return;
+  if (!game || game.outcome !== 'ongoing') return undefined;
   const enemyOrders = planOrders(content, game, 'enemy', game.difficulty);
-  const playerOrders = [...app.orders.values()];
   const before = game;
   const result = resolveTurn(content, before, playerOrders, enemyOrders);
   app.game = result.state;
@@ -410,23 +415,48 @@ function seal(): void {
     return vis.has(key(u.pos)) || (b ? visBefore.has(key(b.pos)) : false);
   };
   const openers = chronicler.reportOpen;
-  app.report = {
+  const report: Report = {
     turn: before.turn,
     lines: reportLines(content, before, result.state, result.events, seen, chronicler.twists),
     opener: openers[before.turn % openers.length] ?? '',
   };
   const aside = asideFor(before, result.state);
-  if (aside) app.report.aside = aside;
+  if (aside) report.aside = aside;
+  return report;
+}
+
+function seal(): void {
+  const report = resolveWith([...app.orders.values()]);
+  const game = app.game;
+  if (!report || !game) return;
+  app.report = report;
   app.orders = new Map();
   app.history = [];
   app.selectedId = undefined;
   app.inspectId = undefined;
   app.spying = false;
-  if (result.state.outcome === 'ongoing') saveBattle();
+  if (game.outcome === 'ongoing') saveBattle();
   else if (app.mission && !app.practice) {
-    app.score = scoreBattle(app.mission, result.state, false, wagerBonus(app.mission, result.state));
-    recordScore(app.mission, result.state, app.score);
+    app.score = scoreBattle(app.mission, game, false, wagerBonus(app.mission, game));
+    recordScore(app.mission, game, app.score);
   }
+}
+
+/** Have the battle fought by the bot. Every turn report is kept, and the score is halved. */
+function simulate(): void {
+  const mission = app.mission;
+  if (!app.game || !mission || app.practice) return;
+  app.simulated = true;
+  app.simReports = [];
+  app.orders = new Map();
+  while (app.game.outcome === 'ongoing') {
+    const report = resolveWith(planOrders(content, app.game, 'player', 'normal', 1));
+    if (!report) break;
+    app.simReports.push(report);
+  }
+  app.score = scoreBattle(mission, app.game, true, wagerBonus(mission, app.game));
+  recordScore(mission, app.game, app.score);
+  app.screen = 'simulated';
 }
 
 /** Bonus score for a wager won. Nothing without a wager, and nothing for a wager lost. */
@@ -477,6 +507,7 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
       party: app.party,
       ...(app.choice ? { choice: app.choice } : {}),
       ...(app.gambit ? { gambit: app.gambit } : {}),
+      ...(app.simulated ? { simulated: true } : {}),
       date: new Date().toISOString(),
     });
     store(STORE.scores, scores.slice(-MAX_SCORES));
@@ -909,16 +940,24 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'difficulty':
       if (data.value === 'easy' || data.value === 'normal' || data.value === 'hard') app.difficulty = data.value;
       break;
-    case 'begin': {
+    case 'begin':
+    case 'simulate': {
       const m = app.mission;
       if (!m || !validParty(baseContent, m, app.party)) break;
       if (!app.practice && m.choice && !app.choice) break;
       const p = activeProfile();
       if (p && !app.practice) writeProfile(slots().active, { ...p, party: [...app.party], seen: [...new Set([...(p.seen ?? []), 'opening'])] });
+      if (action === 'simulate') {
+        simulate();
+        break;
+      }
       app.screen = 'battle';
       saveBattle();
       break;
     }
+    case 'sim-debrief':
+      if (app.simulated && app.game) app.screen = 'debrief';
+      break;
     case 'tutorial':
       startTutorial();
       break;
@@ -1124,6 +1163,9 @@ function render(): void {
       break;
     case 'battle':
       html = viewBattle();
+      break;
+    case 'simulated':
+      html = viewSimulated();
       break;
     case 'debrief':
       html = viewDebrief();
@@ -1454,7 +1496,8 @@ function viewBriefing(): string {
     ${viewWager(m, vars)}
     ${app.practice ? '' : `<p class="muted" style="color:#6b5330">Difficulty: ${esc(app.difficulty)}.</p>`}
     ${ready && !decided ? `<p class="muted" style="color:#6b5330">Answer the Chronicler before you take command.</p>` : ''}
-    <div class="row"><button class="primary" data-action="begin" ${ready && decided ? '' : 'disabled'}>Take command</button><button data-action="title">Back</button></div>
+    <div class="row"><button class="primary" data-action="begin" ${ready && decided ? '' : 'disabled'}>Take command</button>${app.practice ? '' : `<button data-action="simulate" ${ready && decided ? '' : 'disabled'}>Have it simulated</button>`}<button data-action="title">Back</button></div>
+    ${app.practice ? '' : `<p class="muted" style="color:#6b5330">A simulated battle is fought by your captains. You read the turn reports, and the score is halved.</p>`}
   </div></section>`;
 }
 
@@ -1681,6 +1724,32 @@ function viewReport(game: GameState, r: Report): string {
   </div></div>`;
 }
 
+/** The turn reports of a battle the bot fought for the commander, one fold per turn. */
+function viewSimulated(): string {
+  const game = app.game;
+  const m = app.mission;
+  const reports = app.simReports ?? [];
+  if (!game || !m) return viewTitle();
+  const won = game.outcome === 'victory';
+  return `<section class="screen"><div class="dispatch report">
+    ${postmark()}
+    <p class="chapter">Simulated battle. Chapter ${esc(m.chapter)}: ${esc(m.chapterTitle)}</p>
+    <h1>${esc(m.title)}</h1>
+    <p class="speaker">The Chronicler:</p>
+    <p>${esc(fill(pick(chronicler.simulated, game.seed), chroniclerVars()))}</p>
+    <p><strong>${won ? 'Victory' : 'Defeat'} in ${game.turn - 1} turn${game.turn - 1 === 1 ? '' : 's'}.</strong> Open a turn to read its report.</p>
+    ${reports
+      .map(
+        (r, i) => `<details class="sim-turn" ${i === reports.length - 1 ? 'open' : ''}><summary>Turn report No. ${r.turn}</summary>
+      <p><em>${esc(r.opener)}</em></p>
+      <ol>${r.lines.map((l) => `<li>${l}</li>`).join('')}</ol>
+      ${r.aside ? `<p class="aside"><strong>In the margin, in the Chronicler's hand:</strong> ${esc(r.aside)}</p>` : ''}</details>`,
+      )
+      .join('')}
+    <div class="row" style="margin-top:12px"><button class="primary" data-action="sim-debrief">Read the debrief</button></div>
+  </div></section>`;
+}
+
 function rating(art: number): string {
   if (art >= 270) return 'Masterly';
   if (art >= 210) return 'Sound';
@@ -1705,7 +1774,7 @@ function viewDebrief(): string {
       <div class="row"><button class="${won ? '' : 'primary'}" data-action="retry">Run the drill again</button><button class="${won ? 'primary' : ''}" data-action="title">Main menu</button></div>
     </div></section>`;
   }
-  const s = app.score ?? scoreBattle(m, game, false, wagerBonus(m, game));
+  const s = app.score ?? scoreBattle(m, game, !!app.simulated, wagerBonus(m, game));
   const vars = chroniclerVars();
   const xp = app.xp;
   const profile = activeProfile();
@@ -1740,6 +1809,7 @@ function viewDebrief(): string {
       <tr><td>Economy</td><td>${s.economy} / 300</td></tr>
       <tr><td>Art (${esc(m.chapterTitle)}): ${rating(s.art)}</td><td>${s.art} / 300</td></tr>
       <tr><td>Difficulty</td><td>x ${s.multiplier}</td></tr>
+      ${s.simulated ? `<tr><td>Simulated battle</td><td>x 0.5</td></tr>` : ''}
       ${wager ? `<tr><td>Wager (${esc(wager.name)})</td><td>${s.gambit > 0 ? `+ ${s.gambit}` : 'lost'}</td></tr>` : ''}
       <tr><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
     </table>

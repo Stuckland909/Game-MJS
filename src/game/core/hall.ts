@@ -18,6 +18,8 @@ export const scoreSchema = z.object({
   /** The Chronicler's choice taken and the wager accepted. A replay needs both. */
   choice: z.string().max(40).optional(),
   gambit: z.string().max(40).optional(),
+  /** True when the bot fought the battle for the commander. Such a score is halved. */
+  simulated: z.boolean().optional(),
   date: z.string().max(40),
 });
 export type ScoreEntry = z.infer<typeof scoreSchema>;

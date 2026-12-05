@@ -227,5 +227,10 @@
    "warning": "I hear wheels. Supply wagons reach both sides next turn.",
    "arrives": "The wagons are in. Every unit still standing has recovered up to a quarter of its HP."
   }
- }
+ },
+ "simulated": [
+  "You sent the orders and stayed by the fire, {name}. I wrote down what the runners told me.",
+  "A battle read is worth half a battle fought, {name}. Here is how the runners say it went.",
+  "Your captains fought this one without you, {name}. I have their reports here, mud and all."
+ ]
 }

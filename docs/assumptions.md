@@ -157,3 +157,11 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Common mounts: Saltmarsh Pony (mission 2), Hill Mule (mission 4) and Courier Strider (mission 6). Each adds movement and saddlebags. A saddlebag carries one healing potion into battle. The player does not choose what the saddlebag holds.
 - Gear makes the hero stronger than the bot's hero, which carries none. The win-rate targets are measured without gear.
 - Stored saves and save codes are untrusted. A save that wears gear it does not hold loses that gear on load.
+
+## Battle simulation mode (queue item 11)
+
+- The briefing offers two buttons: "Take command" and "Have it simulated". The second has the bot command the player's party against the same enemy. The bot plays the player's side at its normal skill on every difficulty.
+- Every turn report is kept and shown on one screen, one fold per turn, with the last turn open. The debrief follows.
+- A simulated battle scores half, as the brief asks. It still gives experience, gear and the mission's title on a win, and the Hall of Commanders stores the score with a mark that it was simulated.
+- The Chronicler's question and the wager apply to a simulated battle as they do to a fought one. Spy tokens go unused.
+- The tutorial cannot be simulated.

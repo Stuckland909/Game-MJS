@@ -611,6 +611,9 @@ Six more chapters follow later: Waging War (II), Tactical Dispositions (IV), Ene
 ### Beyond the main campaign
 **Planned in the design brief.** The level 10 specialisation choice arrives during mission 3 or 4. The campaign closes with a finale and a private letter from Matt. Other modes include skirmish battles on generated maps, a weekly seeded battle called the Weekly Dispatch, a duel and co-op play by post, and dungeons.
 
+### Command or simulate
+**In the game now.** Before each battle the commander chooses to take command in person or to have the battle simulated. In a simulated battle the party's captains fight it. The Chronicler prints every turn report, one after another, and the commander reads how it went. A simulated battle scores half. It still earns experience, gear and the mission's title on a win.
+
 ## 11. How things interact
 
 These are the rules of the world, told as world logic.
