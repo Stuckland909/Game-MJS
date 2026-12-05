@@ -279,5 +279,23 @@
   "rareMount": [
     "I have written many things in this book. I did not expect to write that the {mount} chose to follow you. Find a rider of level {level} and see what it does to a battle line.",
     "Word travels, and so do beasts. The {mount} was waiting at the edge of camp this morning, and it would not go to anyone else."
-  ]
+  ],
+  "dungeon": {
+    "enter": [
+      "Four rooms, {name}, and no rest between them. What you lose in the first you will miss in the last.",
+      "A dungeon is one long battle with three doors in it. Spend your company slowly."
+    ],
+    "deeper": [
+      "Room {room} is behind you. Nobody mends on the stair, so count who is still standing before you open the next door.",
+      "That is {room} of four. The wounds come with you, and so does whatever is left in the packs."
+    ],
+    "cleared": [
+      "{dungeon} is cleared, and I have the whole of it written down. You went in with four and you chose well how to spend them.",
+      "The last door is open and nothing behind it is moving. {dungeon} goes in the book under your name."
+    ],
+    "lost": [
+      "The delve ends here. {dungeon} will be the same tomorrow, and you will be wiser by one attempt.",
+      "Not every door opens the first time. Rest, mend, and go down again when you are whole."
+    ]
+  }
 }

@@ -34,6 +34,8 @@ export const chroniclerSchema = z.object({
   coop: z.object({ won: lines, lost: lines }),
   /** The Weekly Dispatch: the announcement, the word on who leads, and the word when no one has scored. */
   dispatch: z.object({ announce: lines, leader: lines, empty: lines }),
+  /** A dungeon: at the door, between rooms, at the boss's fall and when the delve fails. */
+  dungeon: z.object({ enter: lines, deeper: lines, cleared: lines, lost: lines }),
   /** Said when a rare combat mount joins the company. */
   rareMount: lines,
   /** The travel map: a march on foot, a march on a mount, and a portal. */

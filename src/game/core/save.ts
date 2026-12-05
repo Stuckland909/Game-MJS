@@ -4,6 +4,7 @@ import { LEVEL_CAP, TIER_COUNT, XP_PER_LEVEL, levelOf, sheetSchema, validateShee
 import { cleanKit, gearOf, takeGear } from './loot';
 import { battleSaveSchema } from './schemas';
 import { STYLES, STYLE_TITLES, STYLE_TITLE_AT, type Style } from './style';
+import { runSchema } from './dungeon';
 import { featsSchema } from './mounts';
 import { travelSchema } from './travel';
 import type { Difficulty } from './types';
@@ -38,6 +39,8 @@ export const profileSchema = z.object({
   gear: z.record(z.string().max(40), z.number().int().min(0).max(TIER_COUNT - 1)).optional(),
   /** The choice of three a win has offered and the commander has not yet taken. */
   spoils: z.object({ missionId: z.string().max(40), options: z.array(z.object({ id: z.string().max(40), tier: z.number().int().min(0).max(TIER_COUNT - 1) })).max(3) }).optional(),
+  /** A dungeon delve in progress: the room reached and the state the party is in. */
+  dungeon: runSchema.optional(),
   /** Progress toward the rare mounts. */
   feats: featsSchema.optional(),
   /** Where the party stands on the travel map, and the days it has marched. */
@@ -110,18 +113,18 @@ export interface XpAward {
 /** Record a finished battle on a profile: experience, best score and the title earned. Returns a new profile. */
 export function recordResult(
   profile: Profile,
-  result: { missionId: string; honour: string; won: boolean; total: number; difficulty: Difficulty; turns: number; style?: Style },
+  result: { missionId: string; honour: string; won: boolean; total: number; difficulty: Difficulty; turns: number; style?: Style; /** Never a first win: a room on the way to a boss pays the smaller award. */ repeat?: boolean },
   now: number,
 ): { profile: Profile; xp: XpAward } {
   const prior = profile.wins[result.missionId];
-  const firstWin = result.won && !prior;
+  const firstWin = result.won && !prior && !result.repeat;
   const gained = result.won ? (firstWin ? XP_FIRST_WIN : XP_REPEAT_WIN) : XP_DEFEAT;
   const before = levelOf(profile.sheet);
   const xp = Math.min((LEVEL_CAP - 1) * XP_PER_LEVEL, profile.sheet.xp + gained);
   const sheet: Sheet = { ...profile.sheet, xp };
   const wins = { ...profile.wins };
   if (result.won && (!prior || result.total > prior.best)) wins[result.missionId] = { best: result.total, difficulty: result.difficulty, turns: result.turns };
-  let titles = result.won && !profile.titles.includes(result.honour) ? [...profile.titles, result.honour] : profile.titles;
+  let titles = result.won && result.honour && !profile.titles.includes(result.honour) ? [...profile.titles, result.honour] : profile.titles;
   // The Chronicler's memory: a style that keeps winning earns its own title.
   const styles = { ...(profile.styles ?? {}) };
   let styleTitle: string | undefined;

@@ -17,19 +17,20 @@ import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from 
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
-import { chronicler, content as baseContent, duelMission, findMission, gameData, missions, roster, tutorialMission } from '../config';
+import { chronicler, content as baseContent, duelMission, dungeons, findMission, gameData, missions, roster, tutorialMission } from '../config';
 import { isSkirmish, skirmishId } from '../core/skirmish';
 import { renderBoard } from './board';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
 import { badge } from './crest';
 import { viewCampaign, viewMarch } from './campaign';
+import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { viewHall } from './hall';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
 
-type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'post' | 'dispatch' | 'march' | 'settings' | 'letter' | 'hall' | 'campaign';
+type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'post' | 'dispatch' | 'march' | 'dungeons' | 'settings' | 'letter' | 'hall' | 'campaign';
 
 interface Settings {
   reducedMotion: boolean;
@@ -108,6 +109,10 @@ interface App {
   post?: { out?: { title: string; about: string; code: string }; msg?: string; ok?: boolean; copied?: string };
   /** Set while the battle in hand is the Weekly Dispatch: the week it belongs to. */
   dispatch?: string;
+  /** How the dungeon room just fought left the delve: gone deeper, cleared or lost. */
+  delve?: { dungeonId: string; room: number; cleared?: number; lost?: boolean };
+  /** Asked once before a delve in progress is given up. */
+  confirmAbandon?: boolean;
   /** The mission the company is about to march to. */
   march?: string;
   /** The score entry of the battle just won, kept so it can be shared. */
@@ -295,6 +300,8 @@ function loadBattle(): BattleSave | undefined {
   const save = activeProfile()?.battle;
   if (!save || save.rulesVersion !== RULES_VERSION) return undefined;
   if (!findMission(save.missionId)) return undefined;
+  // A battle inside a dungeon stands only while its delve does.
+  if (isDungeon(save.missionId) && !delveOf(save.missionId)) return undefined;
   return save;
 }
 
@@ -306,7 +313,8 @@ function resumeBattle(): void {
   if (!mission) return;
   const party = save.party && validParty(baseContent, mission, save.party) ? save.party : defaultParty(mission);
   const built = buildBattle(baseContent, gameData, mission, profile.sheet, party);
-  const opts = shapeBattle(mission, built.opts, save.choice, gambitById(save.gambit));
+  const run = delveOf(mission.id);
+  const opts = run ? carryInto(run, built.opts) : shapeBattle(mission, built.opts, save.choice, gambitById(save.gambit));
   let game: GameState;
   try {
     game = replay(mission, built.content, save.difficulty, save.seed, save.log, opts);
@@ -364,8 +372,55 @@ const sight = (g: GameState) => (u: Unit): number => sightOf(g, template(content
 /** The one wager the Chronicler offers on this mission. It moves on after each win here. */
 function wagerFor(m: MissionData): Gambit | undefined {
   const p = activeProfile();
-  if (app.practice || app.dispatch || !p) return undefined;
+  if (app.practice || app.dispatch || !p || isDungeon(m.id)) return undefined;
   return offeredGambit(m, chronicler.gambits, Object.keys(p.wins).length + (p.wins[m.id] ? 1 : 0));
+}
+
+/** The delve a dungeon room belongs to, when it is the room the commander's run has reached. */
+function delveOf(missionId: string | undefined): Run | undefined {
+  const run = activeProfile()?.dungeon;
+  const r = missionId ? parseRoomId(missionId) : undefined;
+  return r && run && run.id === r.dungeonId && run.seed === r.seed && run.level === r.level && run.room === r.room ? run : undefined;
+}
+
+/** Start a delve: a run is written to the commander and the first room opens. */
+function startDungeon(dungeonId: string): void {
+  const p = activeProfile();
+  const def = dungeons.find((d) => d.id === dungeonId);
+  if (!p || !def || p.dungeon || loadBattle() || levelOf(p.sheet) < def.from) return;
+  const run = startRun(def.id, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1, levelOf(p.sheet), app.difficulty);
+  writeProfile(slots().active, { ...p, dungeon: run, updated: Date.now() });
+  enterRoom();
+}
+
+/** Open the room the delve has reached. The party is fixed once the first room is won. */
+function enterRoom(): void {
+  const p = activeProfile();
+  const run = p?.dungeon;
+  const mission = run ? findMission(runRoomId(run)) : undefined;
+  if (!p || !run || !mission || loadBattle()) return;
+  app.practice = false;
+  app.duel = undefined;
+  app.dispatch = undefined;
+  app.delve = undefined;
+  app.mission = mission;
+  app.difficulty = run.difficulty;
+  app.party = run.party && validParty(baseContent, mission, run.party) ? [...run.party] : suggestedParty(baseContent, gameData, mission, p.sheet);
+  app.choice = undefined;
+  app.gambit = undefined;
+  buildGame(p.sheet, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1);
+  resetBattleView();
+  app.screen = 'briefing';
+}
+
+/** Give up a delve. The run and any battle saved inside it are dropped. */
+function abandonDungeon(): void {
+  const p = activeProfile();
+  if (!p?.dungeon) return;
+  const next = { ...p, updated: Date.now() };
+  delete next.dungeon;
+  if (next.battle && isDungeon(next.battle.missionId)) delete next.battle;
+  writeProfile(slots().active, next);
 }
 
 /** Build the battle in hand from the mission, the sheet and the chosen party. */
@@ -375,7 +430,9 @@ function buildGame(sheet: Sheet, seed: number): void {
   const party = validParty(baseContent, mission, app.party) ? app.party : suggestedParty(baseContent, gameData, mission, sheet);
   const built = buildBattle(baseContent, gameData, mission, sheet, party, app.dispatch ? levelOf(sheet) : undefined);
   content = built.content;
-  app.opts = app.practice ? built.opts : shapeBattle(mission, built.opts, app.choice, gambitById(app.gambit));
+  // A dungeon room after the first takes the party as the last room left it.
+  const run = delveOf(mission.id);
+  app.opts = app.practice ? built.opts : run ? carryInto(run, built.opts) : shapeBattle(mission, built.opts, app.choice, gambitById(app.gambit));
   app.game = createGame(mission, content, app.difficulty, seed, app.opts);
 }
 
@@ -535,7 +592,8 @@ function shareScore(entry: ScoreEntry | undefined): void {
 }
 
 /** "Chapter I: Laying Plans" for a campaign mission. A skirmish belongs to no chapter. */
-const chapterLine = (m: MissionData): string => (isSkirmish(m.id) ? `${m.chapter}: ${m.chapterTitle}` : `Chapter ${m.chapter}: ${m.chapterTitle}`);
+const chapterLine = (m: MissionData): string =>
+  isDungeon(m.id) ? `${m.chapterTitle}, room ${(parseRoomId(m.id)?.room ?? 0) + 1} of ${ROOM_COUNT}` : isSkirmish(m.id) ? `${m.chapter}: ${m.chapterTitle}` : `Chapter ${m.chapter}: ${m.chapterTitle}`;
 
 /** A new skirmish at the commander's level, on ground made from a fresh seed. */
 function startSkirmish(): void {
@@ -901,6 +959,12 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   if (!profile) return;
   const won = state.outcome === 'victory';
   app.lastScore = undefined;
+  app.delve = undefined;
+  const run = delveOf(mission.id);
+  if (isDungeon(mission.id)) {
+    recordRoom(profile, mission, state, score, run);
+    return;
+  }
   if (won) {
     // Each score carries what a replay needs to confirm it: seed, rules version, order log and the sheet.
     const entry: ScoreEntry = {
@@ -969,6 +1033,42 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   }
   writeProfile(slots().active, next);
 }
+
+/**
+ * Close a dungeon room. A win moves the delve one room on with the party as the battle left it.
+ * The boss's fall clears the dungeon: its honour, its gear and a best total are recorded. A loss ends the delve.
+ * Rooms do not go to the Hall of Commanders: a room's battle depends on the rooms before it.
+ */
+function recordRoom(profile: Profile, mission: MissionData, state: GameState, score: ScoreBreakdown, run: Run | undefined): void {
+  const won = state.outcome === 'victory';
+  const style = styleOf(state);
+  const room = run?.room ?? 0;
+  const boss = room === BOSS_ROOM;
+  const total = Math.min(4000, runTotal([...(run?.scores ?? []), score.total]));
+  const result = recordResult(
+    profile,
+    { missionId: won && boss && run ? clearKey(run.id) : 'dungeon-room', honour: won && boss ? mission.honour : '', won, total: boss ? total : score.total, difficulty: state.difficulty, turns: state.turn - 1, repeat: !boss, ...(style ? { style } : {}) },
+    Date.now(),
+  );
+  app.xp = result.xp;
+  app.rare = [];
+  let next = result.profile;
+  app.loot = rollDrops(gameData.loot, content, mission, state).map((d) => {
+    const status = compare(next.gear ?? {}, d.id, d.tier);
+    const got = takeGear(gameData, next.gear ?? {}, next.sheet, d.id, d.tier);
+    next = { ...next, gear: got.owned, sheet: got.sheet };
+    return { ...d, status };
+  });
+  const options = rollSpoils(gameData.loot, mission, state, false);
+  if (options.length) next = { ...next, spoils: { missionId: mission.id, options } };
+  const deeper = run && won ? afterRoom(run, state, app.opts?.party?.length ?? PARTY_OF_FOUR, score.total, app.party) : undefined;
+  if (deeper) next = { ...next, dungeon: deeper };
+  else delete next.dungeon;
+  if (run) app.delve = { dungeonId: run.id, room, ...(won && boss ? { cleared: total } : {}), ...(won ? {} : { lost: true }) };
+  writeProfile(slots().active, next);
+}
+
+const PARTY_OF_FOUR = 4;
 
 const campaignDone = (p: Profile | undefined): boolean => !!p && missions.every((m) => p.wins[m.id]);
 
@@ -1273,6 +1373,25 @@ function handleAction(action: string, data: DOMStringMap): void {
       } else startMission(m.id, app.difficulty);
       break;
     }
+    case 'dungeons':
+      app.confirmAbandon = false;
+      app.screen = 'dungeons';
+      break;
+    case 'dungeon-enter':
+      if (data.id) startDungeon(data.id);
+      break;
+    case 'dungeon-next':
+      enterRoom();
+      break;
+    case 'dungeon-abandon':
+      if (app.confirmAbandon) {
+        abandonDungeon();
+        app.confirmAbandon = false;
+      } else app.confirmAbandon = true;
+      break;
+    case 'dungeon-keep':
+      app.confirmAbandon = false;
+      break;
     case 'march-go': {
       const p = activeProfile();
       const route = app.march ? routeFor(app.march) : undefined;
@@ -1653,6 +1772,7 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'retry':
       if (app.practice) startTutorial();
       else if (app.dispatch) startDispatch();
+      else if (app.mission && isDungeon(app.mission.id)) app.screen = 'dungeons';
       else if (app.mission) startMission(app.mission.id, app.difficulty);
       break;
     case 'settings':
@@ -1759,6 +1879,9 @@ function render(): void {
     case 'hall':
       html = viewHall(allScores(), app.hallFilter, RULES_VERSION);
       break;
+    case 'dungeons':
+      html = viewDungeons();
+      break;
     case 'march': {
       const route = app.march ? routeFor(app.march) : undefined;
       const p = activeProfile();
@@ -1806,7 +1929,7 @@ function difficultyRow(): string {
 function viewTitle(): string {
   const p = activeProfile();
   const head = `${crest()}<h1>Mark's Gambit</h1><p class="muted">Seal your orders. Read the report. Outthink the field.</p>`;
-  const foot = `<p class="muted menu-label">More ways to play</p>${p ? `<button data-action="skirmish" ${loadBattle() ? 'disabled' : ''}>Skirmish: a new field every time</button>` : ''}<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><p class="muted menu-label">The record</p><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
+  const foot = `<p class="muted menu-label">More ways to play</p>${p ? `<button data-action="skirmish" ${loadBattle() ? 'disabled' : ''}>Skirmish: a new field every time</button><button data-action="dungeons">Dungeons: three rooms and a boss</button>` : ''}<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><p class="muted menu-label">The record</p><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
   const soon = `<p class="muted" style="margin-top:28px">More missions and modes are coming in the next expansion.</p>`;
   if (!p) {
     return `<section class="screen title-screen">${head}
@@ -2016,6 +2139,76 @@ function viewSpoils(p: Profile | undefined): string {
   </div>`;
 }
 
+/** How each member of a delve stands: a share of full HP, or down. The hero comes first. */
+function partyState(run: Run): string[] {
+  const names = [heroName(), ...(run.party ?? []).map((t) => baseContent.templates[t]?.name ?? t)];
+  return run.hp.map((share, i) => `${names[i] ?? `Companion ${i}`}: ${share <= 0 ? 'down' : `${Math.max(1, Math.round(share * 100))}% HP`}${share > 0 && run.items?.[i]?.length ? `, ${run.items[i]!.length} in the pack` : ''}`);
+}
+
+/** The party as the last room left it, in place of the party choice. */
+function viewCarried(run: Run): string {
+  return `<h3>The company as it stands</h3>
+    <ul>${partyState(run).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
+}
+
+/** After a dungeon room: the way on, the clear or the end of the delve. */
+function viewDelveEnd(): string {
+  const d = app.delve;
+  const def = d ? dungeons.find((x) => x.id === d.dungeonId) : undefined;
+  if (!d || !def) return '';
+  const run = activeProfile()?.dungeon;
+  const n = (app.game?.seed ?? 0) + d.room;
+  const say2 = (pool: readonly string[]): string => `<div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(fill(pick(pool, n), { ...chroniclerVars(), dungeon: def.name, room: String(d.room + 1) }))}</p></div>`;
+  if (d.lost) return `${say2(chronicler.dungeon.lost)}<p><strong>The delve is over.</strong> ${esc(def.name)} is lost at room ${d.room + 1} of ${ROOM_COUNT}. A new delve starts at the first door.</p>`;
+  if (d.cleared !== undefined) return `${say2(chronicler.dungeon.cleared)}<p><strong>${esc(def.name)} is cleared.</strong> Score for the four rooms: ${d.cleared}.</p>`;
+  if (!run) return '';
+  return `${say2(chronicler.dungeon.deeper)}<p><strong>Room ${d.room + 1} of ${ROOM_COUNT} is cleared.</strong> The company goes on as it stands.</p>
+    <ul>${partyState(run).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    <div class="row"><button class="primary" data-action="dungeon-next">Go deeper: room ${run.room + 1} of ${ROOM_COUNT}</button></div>`;
+}
+
+/** The dungeons: what each one is, the level it asks, the best clear and any delve in progress. */
+function viewDungeons(): string {
+  const p = activeProfile();
+  if (!p) return viewTitle();
+  const run = p.dungeon;
+  const busy = !!loadBattle();
+  const level = levelOf(p.sheet);
+  const here = run ? dungeons.find((d) => d.id === run.id) : undefined;
+  const progress =
+    run && here
+      ? `<div class="panel delve"><h3>A delve in progress: ${esc(here.name)}</h3>
+          <p>Room ${run.room + 1} of ${ROOM_COUNT} is next, on ${esc(run.difficulty)}.${run.hp.length ? '' : ' The company is fresh.'}</p>
+          ${run.hp.length ? `<ul class="plain">${partyState(run).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+          ${busy ? `<p class="notice" role="status">A battle is in progress. Continue it from the main menu.</p>` : ''}
+          <div class="row">${
+            app.confirmAbandon
+              ? `<button data-action="dungeon-abandon">Yes, abandon the delve</button><button class="primary" data-action="dungeon-keep">No, keep it</button>`
+              : `<button class="primary" data-action="dungeon-next" ${busy ? 'disabled' : ''}>Go on</button><button data-action="dungeon-abandon">Abandon the delve</button>`
+          }</div></div>`
+      : '';
+  const cards = dungeons
+    .map((d) => {
+      const best = p.wins[clearKey(d.id)];
+      const low = level < d.from;
+      return `<div class="panel dungeon-card"><h3>${esc(d.name)}${best ? ` <span class="pill">best ${best.best}</span>` : ''}</h3>
+        <p>${esc(d.about)}</p>
+        <p class="muted">Level ${d.from} and above. Three rooms, then ${esc(baseContent.templates[d.boss.templateId]?.name ?? 'the boss')}.${best ? ` Title: ${esc(d.honour)}.` : ''}</p>
+        <div class="row"><button class="${run ? '' : 'primary'}" data-action="dungeon-enter" data-id="${esc(d.id)}" ${low || run || busy ? 'disabled' : ''}>${low ? `Needs level ${d.from}` : 'Enter'}</button></div></div>`;
+    })
+    .join('');
+  return `<section class="screen narrow"><h2>Dungeons</h2>
+    <p>A dungeon is three linked battles and then a boss. Nothing heals between rooms. You take the usual party of four and command all of it.</p>
+    <div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(fill(pick(chronicler.dungeon.enter, level), chroniclerVars()))}</p></div>
+    <p class="muted">A boss strikes whoever holds the most threat. Damage builds threat and a taunt builds more. Each boss wipes all threat from time to time, and the tank must take its eye back.</p>
+    ${!run && busy ? `<p class="notice" role="status">A battle is in progress. Finish it, or continue it from the main menu.</p>` : ''}
+    ${progress}
+    <div class="stack" style="margin-top:14px">${cards}</div>
+    <p class="muted">The difficulty is set on the main menu and holds for the whole delve: ${esc(run?.difficulty ?? app.difficulty)}.</p>
+    <div class="row" style="margin-top:14px"><button data-action="title">Back</button></div>
+  </section>`;
+}
+
 /** A rare mount earned by the battle just won, with the Chronicler's word on it. */
 function viewRareEarned(): string {
   if (!app.rare?.length) return '';
@@ -2051,6 +2244,8 @@ function viewStable(p: Profile): string {
 /** What the defeated dropped in the battle just won. */
 function viewDrops(): string {
   if (!app.loot) return '';
+  // A field with no gear of its own, such as a dungeon room before the boss, says nothing of drops.
+  if (!app.loot.length && !app.mission?.rewards?.length) return '';
   if (!app.loot.length) return `<p><strong>Dropped gear:</strong> none this time. Every defeated enemy has a chance to drop a piece, and a boss always does.</p>`;
   return `<h3>Dropped gear</h3><ul class="plain drops">${app.loot
     .map((d) => `<li>${gearLine(d.id, d.tier)}<br><span class="gear-kind">Dropped by ${esc(d.from)}${d.boss ? ', a boss' : ''}. ${esc(COMPARE_WORDS[d.status])}${d.status === 'new' || d.status === 'better' ? ' Kept.' : ''}</span></li>`)
@@ -2121,13 +2316,14 @@ function viewBriefing(): string {
     ${app.practice ? '' : `<p>${esc(say('missionStart', plays))}</p>`}
     <h3>Orders</h3>
     <ul>${m.objectives.map((o) => `<li>${esc(o.text)}${o.optional ? ' <em>(optional)</em>' : ''}</li>`).join('')}</ul>
-    ${viewParty(m)}
+    ${delveOf(m.id) && delveOf(m.id)!.room > 0 ? viewCarried(delveOf(m.id)!) : viewParty(m)}
+    ${isDungeon(m.id) ? `<p class="muted" style="color:#6b5330">Nothing heals between rooms. Wounds, losses and spent potions go with you to the next door.</p>` : ''}
     ${viewChoice(m, vars)}
     ${viewWager(m, vars)}
     ${app.practice ? '' : `<p class="muted" style="color:#6b5330">Difficulty: ${esc(app.difficulty)}.</p>`}
     ${ready && !decided ? `<p class="muted" style="color:#6b5330">Answer the Chronicler before you take command.</p>` : ''}
-    <div class="row"><button class="primary" data-action="begin" ${ready && decided ? '' : 'disabled'}>Take command</button>${app.practice ? '' : `<button data-action="simulate" ${ready && decided ? '' : 'disabled'}>Have it simulated</button>`}<button data-action="title">Back</button></div>
-    ${app.practice ? '' : `<p class="muted" style="color:#6b5330">A simulated battle is fought by your captains. You read the turn reports, and the score is halved.</p>`}
+    <div class="row"><button class="primary" data-action="begin" ${ready && decided ? '' : 'disabled'}>Take command</button>${app.practice || isDungeon(m.id) ? '' : `<button data-action="simulate" ${ready && decided ? '' : 'disabled'}>Have it simulated</button>`}<button data-action="${isDungeon(m.id) ? 'dungeons' : 'title'}">Back</button></div>
+    ${app.practice || isDungeon(m.id) ? '' : `<p class="muted" style="color:#6b5330">A simulated battle is fought by your captains. You read the turn reports, and the score is halved.</p>`}
   </div></section>`;
 }
 
@@ -2625,7 +2821,8 @@ function viewDebrief(): string {
     <p>${esc(won ? m.debrief.win : m.debrief.loss)}</p>
     <p class="speaker">The Chronicler:</p>
     <p>${esc(fill(line, vars))}</p>
-    ${app.dispatch ? `<p><strong>The Weekly Dispatch, ${esc(weekWords(app.dispatch))}.</strong> ${won ? 'The score stands on the week\'s board.' : 'Only a win goes on the board. The same field waits for another try.'}</p>` : won ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
+    ${app.dispatch ? `<p><strong>The Weekly Dispatch, ${esc(weekWords(app.dispatch))}.</strong> ${won ? 'The score stands on the week\'s board.' : 'Only a win goes on the board. The same field waits for another try.'}</p>` : won && (!isDungeon(m.id) || app.delve?.cleared !== undefined) ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
+    ${viewDelveEnd()}
     ${memory}
     ${wager ? `<p><strong>The wager:</strong> ${esc(fill(pick(s.gambit > 0 ? chronicler.gambitWon : chronicler.gambitLost, turn), vars))}</p>` : ''}
     ${xpLine}
@@ -2643,7 +2840,7 @@ function viewDebrief(): string {
     ${won && !app.dispatch ? viewDrops() : ''}
     ${won && !app.dispatch ? viewSpoils(profile) : ''}
     ${won && !app.dispatch && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
-    <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button>${isSkirmish(m.id) ? `<button data-action="skirmish">A new skirmish</button>` : ''}${won && app.lastScore ? `<button data-action="score-share">Share this score</button>` : ''}${app.dispatch ? `<button data-action="dispatch">The week's board</button>` : ''}<button data-action="title">Main menu</button></div>
+    <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="${isDungeon(m.id) ? 'dungeons' : 'retry'}">${isDungeon(m.id) ? 'The dungeons' : 'Fight it again'}</button>${isSkirmish(m.id) ? `<button data-action="skirmish">A new skirmish</button>` : ''}${won && app.lastScore ? `<button data-action="score-share">Share this score</button>` : ''}${app.dispatch ? `<button data-action="dispatch">The week's board</button>` : ''}<button data-action="title">Main menu</button></div>
   </div></section>`;
 }
 

@@ -110,6 +110,8 @@ export function abilityLine(a: AbilityDef): string {
         return [`knocks back ${e.hexes}`];
       case 'morale':
         return [`morale -${e.amount}`];
+      case 'calm':
+        return ['wipes all threat'];
       case 'recoil':
         return [`costs you ${Math.round(e.fraction * 100)}% of the damage`];
       case 'drain':

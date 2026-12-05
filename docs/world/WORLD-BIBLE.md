@@ -651,6 +651,26 @@ Four mounts fight beside their rider. No enemy drops one. Each is earned by a fe
 
 The Olophant is the slow wall, Momma Bear keeps the company alive, Draco is fast and thin-skinned, and the Basilisk controls the field. A simulated battle earns none of them. The character sheet lists all four in "The rare stable" with the progress of each feat.
 
+### Dungeons
+
+A dungeon is three linked battles and then a boss. Nothing heals between rooms: wounds, fallen companions and spent potions are carried to the next door. The player takes the usual party of four and commands all of it.
+
+| Dungeon | Level | Who holds it | Boss | Title for a clear |
+| --- | --- | --- | --- | --- |
+| The Drowned Cellars | 5 | Smugglers under the Saltmarsh quay: brigands, shieldmen, slingers, crossbowmen | The Cellar King | the Cellar-Breaker |
+| The Ashen Vault | 10 | The Ashen Company's pay garrison behind Signal Hill: marauders, shieldmen, crossbowmen, a war-shaman, cinder imps | The Vault Warden | the Vault-Breaker |
+| The Hollow Crown | 15 | A buried king's guard at Greywater Mouth: risen soldiers, hollow wardens, hounds and wraiths | The Hollow King | the Crown-Breaker |
+
+Boss rules. A boss strikes whoever holds the most threat within its reach. Damage builds threat, and a taunt builds more. Each boss also wipes all threat on a cooldown, so the tank must take its eye back before the wizard does.
+
+| Boss | Main attack | Second attack | Threat wipe |
+| --- | --- | --- | --- |
+| The Cellar King | Slab Fist | Sunder: a heavy single blow | Bellow |
+| The Vault Warden | Hammer Arm | Seismic Slam: earth damage and a slow to the target and all beside it | Reset: also a shield of 12 |
+| The Hollow King | Reaping Stroke: heals him for part of the damage | Dread Command: shadow damage and a silence at range 3 | Forget the Living: also haste for 2 turns |
+
+A lost room ends the delve. A clear pays the boss's gear, the title and a best score for the four rooms.
+
 ## 11. How things interact
 
 These are the rules of the world, told as world logic.

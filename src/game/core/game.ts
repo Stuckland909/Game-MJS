@@ -54,6 +54,10 @@ export interface PartyMember {
   items?: string[];
   /** Added to starting morale. Presence sets it for companions. */
   morale?: number;
+  /** The share of full HP this member starts with, for linked battles with no healing between them. */
+  hp?: number;
+  /** Down in an earlier linked battle. The member does not take the field. */
+  out?: boolean;
 }
 
 export interface GameOptions {
@@ -200,13 +204,14 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
 
   mission.party.forEach((slot, i) => {
     const custom = opts.party?.[i];
-    if (opts.party && !custom) return;
+    if ((opts.party && !custom) || custom?.out) return;
     const t = need(custom?.templateId ?? slot.templateId);
     const hero = custom ? (custom.hero ?? false) : (slot.hero ?? false);
     const name = custom ? custom.name : hero && opts.heroName ? opts.heroName : slot.name;
     const unit = newUnit(state, t, 'player', offsetToAxial(slot.at[0], slot.at[1]), 1 + (opts.partyHpPct ?? 0) / 100, name, hero);
     if (custom?.items?.length) unit.items = [...custom.items];
     if (custom?.morale) unit.morale = Math.max(4, MAX_MORALE + custom.morale);
+    if (custom?.hp !== undefined) unit.hp = Math.max(1, Math.min(unit.maxHp, Math.round(unit.maxHp * custom.hp)));
     state.units.push(unit);
   });
   // Reinforcements promised before the battle stand beside the party's own supply point.
@@ -707,6 +712,11 @@ function applyEffect(ctx: Ctx, caster: Unit, target: Unit | undefined, hex: Hex,
     case 'rest':
       caster.statuses.push({ kind: 'stun', turns: effect.turns + 1, sourceId: caster.id });
       fx(ctx, 'rest', caster.id, { n: effect.turns });
+      return;
+    case 'calm':
+      // The grudge is forgotten: every foe's threat falls to nothing.
+      for (const x of activeUnits(state)) if (x.side !== caster.side) x.threat = 0;
+      fx(ctx, 'calm', caster.id);
       return;
     case 'morale':
       if (live && hasPassive(content, live, 'unaware')) {

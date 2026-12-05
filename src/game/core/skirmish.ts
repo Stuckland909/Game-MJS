@@ -12,7 +12,7 @@ export const SKIRMISH_PREFIX = 'skirmish:';
 const COLS = 7;
 const ROWS = 9;
 
-const hpRow = z.object({ from: z.number().int().min(1).max(20), easy: z.number().min(0.3).max(3), normal: z.number().min(0.3).max(3), hard: z.number().min(0.3).max(3) });
+export const hpRow = z.object({ from: z.number().int().min(1).max(20), easy: z.number().min(0.3).max(3), normal: z.number().min(0.3).max(3), hard: z.number().min(0.3).max(3) });
 const kindText = z.object({ title: z.string(), briefing: z.array(z.string()).min(1), objective: z.string(), win: z.string(), loss: z.string() });
 export const skirmishSchema = z.object({
   foes: z.array(z.object({ id: z.string(), from: z.number().int().min(1).max(20), line: z.enum(['front', 'back']), max: z.number().int().min(1).optional() })).min(2),
@@ -41,18 +41,18 @@ export function parseSkirmishId(id: string): { seed: number; level: number } | u
 }
 
 /** Where each side stands. These hexes are always open ground. */
-const PARTY: [number, number][] = [[3, 7], [2, 7], [4, 7], [3, 8]];
-const HOME: [number, number] = [3, 8];
-const CAMP: [number, number] = [3, 0];
-const LEADER: [number, number] = [3, 1];
-const FRONT: [number, number][] = [[2, 2], [4, 2], [3, 2], [1, 2], [5, 2]];
-const BACK: [number, number][] = [[2, 1], [4, 1], [1, 0], [5, 0]];
+export const PARTY: [number, number][] = [[3, 7], [2, 7], [4, 7], [3, 8]];
+export const HOME: [number, number] = [3, 8];
+export const CAMP: [number, number] = [3, 0];
+export const LEADER: [number, number] = [3, 1];
+export const FRONT: [number, number][] = [[2, 2], [4, 2], [3, 2], [1, 2], [5, 2]];
+export const BACK: [number, number][] = [[2, 1], [4, 1], [1, 0], [5, 0]];
 const KEEP_CLEAR: [number, number][] = [...PARTY, HOME, CAMP, LEADER, ...FRONT, ...BACK];
 
-const fill = (text: string, vars: Record<string, string>): string => text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+export const fill = (text: string, vars: Record<string, string>): string => text.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
 
 /** Scatter terrain, keep every start hex open, and make sure the two camps are joined by passable ground. */
-function drawMap(rng: Rng): string[] {
+export function drawMap(rng: Rng): string[] {
   const clear = new Set(KEEP_CLEAR.map(([c, r]) => `${c},${r}`));
   for (let attempt = 0; attempt < 30; attempt++) {
     const grid: string[][] = [];

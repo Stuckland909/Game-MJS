@@ -119,6 +119,11 @@ function effectValue(content: Content, state: GameState, u: Unit, from: Hex, e: 
       return -8;
     case 'morale':
       return target && !target.isHero ? e.amount * 2 : 0;
+    case 'calm': {
+      // Worth a turn only once a foe has built a real lead in threat.
+      const top = Math.max(0, ...activeUnits(state, other(u.side)).map((x) => x.threat));
+      return top >= 25 ? 9 : -6;
+    }
     case 'recoil':
       return -3;
     case 'drain':
@@ -143,7 +148,9 @@ function abilityValue(content: Content, state: GameState, u: Unit, from: Hex, ab
     v += effectValue(content, state, u, from, e, target, difficulty, focus);
   }
   // Translation rule: enemies favour the unit holding the most threat within reach.
-  if (ab.target === 'enemy' && target && difficulty !== 'easy') v += target.threat * 0.15;
+  // A unit that fixates strikes whoever holds the most threat, on every difficulty.
+  if (ab.target === 'enemy' && target && template(content, u).fixates) v += target.threat;
+  else if (ab.target === 'enemy' && target && difficulty !== 'easy') v += target.threat * 0.15;
   if (ab.charges !== undefined) v -= 6;
   if (ab.id.startsWith('item:')) v -= 3;
   return v;

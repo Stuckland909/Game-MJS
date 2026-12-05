@@ -1,0 +1,334 @@
+{
+  "hero": "Keep your hero standing.",
+  "rout": "Clear the room. Every foe must fall or yield.",
+  "bossObjective": "Bring down {boss}.",
+  "noLosses": "Lose no one.",
+  "principle": "No rest between rooms. Spend HP as carefully as you spend soldiers.",
+  "enemyHp": {
+    "easy": 0.7,
+    "normal": 0.75,
+    "hard": 0.8
+  },
+  "bossHp": {
+    "easy": 0.8,
+    "normal": 0.9,
+    "hard": 1
+  },
+  "dungeons": [
+    {
+      "id": "drowned-cellars",
+      "name": "The Drowned Cellars",
+      "from": 5,
+      "about": "Smugglers' cellars under the Saltmarsh quay, half under water. The brigands who use them answer to something that never comes up for air.",
+      "foes": [
+        {
+          "id": "brigand",
+          "line": "front"
+        },
+        {
+          "id": "shieldman",
+          "line": "front"
+        },
+        {
+          "id": "slinger",
+          "line": "back"
+        },
+        {
+          "id": "crossbowman",
+          "line": "back"
+        }
+      ],
+      "rooms": [
+        {
+          "title": "The Quay Stair",
+          "briefing": [
+            "The stair goes down under the quay and the tide comes with it. A watch is posted at the bottom.",
+            "There is no way back up to rest. What you spend here, you do not get back before the end."
+          ],
+          "win": "The stair is yours. The water is at your knees and rising with the tide."
+        },
+        {
+          "title": "The Cask Hall",
+          "briefing": [
+            "Rows of casks, and brigands among them who know every gap. They have had time to hear you coming."
+          ],
+          "win": "The casks are split and the hall is quiet. Something below has stopped moving to listen."
+        },
+        {
+          "title": "The Sluice",
+          "briefing": [
+            "The last door stands behind a sluice gate, and the last of the watch stands in front of it."
+          ],
+          "win": "The sluice is open. Beyond it the floor is bones and river mud."
+        }
+      ],
+      "boss": {
+        "templateId": "cellar-king",
+        "briefing": [
+          "The Cellar King has been fed by the smugglers for years, and it has grown on the arrangement.",
+          "It strikes whoever holds its eye. Let your tank hold it, and be ready to take it back when the King bellows and forgets."
+        ],
+        "win": "The Cellar King is down and the tide is already tidying it away. The quay will smell better by spring."
+      },
+      "honour": "the Cellar-Breaker",
+      "loss": "The cellars keep what goes into them. The company comes up the stair fewer than it went down.",
+      "rewards": [
+        "fordstone",
+        "saltmarsh-pony",
+        "beacon-ember"
+      ],
+      "hp": 0.8,
+      "hpByClass": {
+        "wizard": {
+          "normal": 1.23,
+          "hard": 0.98
+        },
+        "spellcaster": {
+          "normal": 1.32,
+          "hard": 1.02
+        },
+        "warrior": {
+          "normal": 0.82,
+          "hard": 0.67
+        },
+        "priest": {
+          "normal": 1.18,
+          "hard": 0.91
+        },
+        "witch-doctor": {
+          "normal": 1.14,
+          "hard": 0.95
+        },
+        "warlock": {
+          "normal": 1.2,
+          "hard": 0.98
+        },
+        "titan": {
+          "normal": 0.79,
+          "hard": 0.68
+        },
+        "warden": {
+          "normal": 1.0,
+          "hard": 0.76
+        },
+        "ranger": {
+          "normal": 1.0,
+          "hard": 0.78
+        }
+      }
+    },
+    {
+      "id": "ashen-vault",
+      "name": "The Ashen Vault",
+      "from": 10,
+      "about": "The Ashen Company's pay vault, cut into the hill behind Signal Hill. The Company left a garrison, and the builders left a sentry that needs no pay.",
+      "foes": [
+        {
+          "id": "marauder",
+          "line": "front"
+        },
+        {
+          "id": "shieldman",
+          "line": "front"
+        },
+        {
+          "id": "crossbowman",
+          "line": "back"
+        },
+        {
+          "id": "war-shaman",
+          "line": "back",
+          "max": 1
+        },
+        {
+          "id": "cinder-imp",
+          "line": "back"
+        }
+      ],
+      "rooms": [
+        {
+          "title": "The Counting Room",
+          "briefing": [
+            "The garrison counts the Company's silver here and does not welcome an audit.",
+            "Every wound you take in this room walks into the next one with you."
+          ],
+          "win": "The counting room is yours. The ledgers will make interesting reading later."
+        },
+        {
+          "title": "The Long Gallery",
+          "briefing": [
+            "A gallery with no cover worth the name, and crossbows at the far end of it."
+          ],
+          "win": "The gallery is cleared. Your boots are the only sound in it now."
+        },
+        {
+          "title": "The Strong Door",
+          "briefing": [
+            "The strong door is open, which is worse than finding it shut. The last of the garrison waits in the frame."
+          ],
+          "win": "The door is held. Behind it, something heavy has begun to walk."
+        }
+      ],
+      "boss": {
+        "templateId": "vault-warden",
+        "briefing": [
+          "The Vault Warden was built to stand here until the hill falls down. It keeps a ledger of who has struck it and settles with the worst offender first.",
+          "When it resets, the ledger is blank. Your tank must sign it again before your wizard does."
+        ],
+        "win": "The Warden has stopped, one arm still raised. The vault is open and the Company's pay belongs to whoever carries it out."
+      },
+      "honour": "the Vault-Breaker",
+      "loss": "The vault is still shut, or shut again. The Warden has added your company to its ledger.",
+      "rewards": [
+        "shield-boss",
+        "hill-mule",
+        "supply-seal"
+      ],
+      "hp": 1.0,
+      "hpByClass": {
+        "wizard": {
+          "normal": 1.23,
+          "hard": 1.02
+        },
+        "spellcaster": {
+          "normal": 1.14,
+          "hard": 0.91
+        },
+        "warrior": {
+          "normal": 0.76,
+          "hard": 0.63
+        },
+        "priest": {
+          "normal": 1.23,
+          "hard": 1.02
+        },
+        "witch-doctor": {
+          "normal": 1.47,
+          "hard": 1.27
+        },
+        "warlock": {
+          "normal": 1.37,
+          "hard": 1.32
+        },
+        "titan": {
+          "normal": 0.76,
+          "hard": 0.64
+        },
+        "warden": {
+          "normal": 0.81,
+          "hard": 0.71
+        },
+        "ranger": {
+          "normal": 1.45,
+          "hard": 1.18
+        }
+      }
+    },
+    {
+      "id": "hollow-crown",
+      "name": "The Hollow Crown",
+      "from": 15,
+      "about": "A barrow at Greywater Mouth, older than the road. A king was buried there with his guard, and the guard has kept its post.",
+      "foes": [
+        {
+          "id": "risen-soldier",
+          "line": "front"
+        },
+        {
+          "id": "hollow-warden",
+          "line": "front"
+        },
+        {
+          "id": "gloom-hound",
+          "line": "front"
+        },
+        {
+          "id": "leech-wraith",
+          "line": "back"
+        },
+        {
+          "id": "spite-hound",
+          "line": "back"
+        }
+      ],
+      "rooms": [
+        {
+          "title": "The Barrow Door",
+          "briefing": [
+            "The door stone has been rolled aside from within. The first of the old guard stands in the passage.",
+            "Nothing in this barrow tires, and nothing in it will give you time to mend."
+          ],
+          "win": "The passage is clear. The air beyond it has not moved in an age."
+        },
+        {
+          "title": "The Hall of Shields",
+          "briefing": [
+            "The king's guard was buried standing, shields locked. They have not unlocked them."
+          ],
+          "win": "The shields are down. The dust has barely settled before the next door opens by itself."
+        },
+        {
+          "title": "The Antechamber",
+          "briefing": [
+            "Hounds and wraiths keep the last door. They were the king's, and they are the king's still."
+          ],
+          "win": "The antechamber is silent. One door is left, and there is a light under it that is not a lamp."
+        }
+      ],
+      "boss": {
+        "templateId": "hollow-king",
+        "briefing": [
+          "The Hollow King kept his crown and nothing else. He strikes at whoever has earned his attention, and he drinks from the wound.",
+          "He forgets the living from time to time. In that moment he will turn on whoever hurt him last, unless your tank reminds him."
+        ],
+        "win": "The crown rolls across the floor and stops against your boot. Leave it. Some things are easier to bury twice."
+      },
+      "honour": "the Crown-Breaker",
+      "loss": "The Hollow King keeps his barrow, and the old guard has a few new shields in its line.",
+      "rewards": [
+        "ashen-standard",
+        "courier-strider",
+        "greywater-compass"
+      ],
+      "hp": 2.2,
+      "hpByClass": {
+        "wizard": {
+          "normal": 1.15,
+          "hard": 0.94
+        },
+        "spellcaster": {
+          "normal": 0.98,
+          "hard": 0.76
+        },
+        "warrior": {
+          "normal": 1.14,
+          "hard": 0.94
+        },
+        "priest": {
+          "normal": 1.47,
+          "hard": 1.06
+        },
+        "witch-doctor": {
+          "normal": 1.38,
+          "hard": 0.98
+        },
+        "warlock": {
+          "normal": 1.59,
+          "hard": 1.33
+        },
+        "titan": {
+          "normal": 0.98,
+          "hard": 0.91
+        },
+        "warden": {
+          "normal": 1.18,
+          "hard": 0.85
+        },
+        "ranger": {
+          "normal": 1.65,
+          "hard": 1.32
+        }
+      }
+    }
+  ]
+}

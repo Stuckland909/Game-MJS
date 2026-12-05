@@ -3,10 +3,12 @@ import { chroniclerSchema, type ChroniclerLines } from '../core/chronicler';
 import { backgroundSchema, classSchema, companionSchema, gearSchema, lootSchema, raceSchema, traitSchema, type Companion, type GameData } from '../core/character';
 import { itemsSchema, missionSchema, unitTemplatesSchema, type MissionData } from '../core/schemas';
 import type { Content } from '../core/game';
+import { buildRoom, dungeonsSchema, parseRoomId, type Dungeon, type DungeonText } from '../core/dungeon';
 import { droppable } from '../core/mounts';
 import { generateSkirmish, parseSkirmishId, skirmishSchema, type SkirmishText } from '../core/skirmish';
 import quotesRaw from './quotes.json';
 import skirmishRaw from './skirmish.json';
+import dungeonsRaw from './dungeons.json';
 import backgroundsRaw from './backgrounds.json';
 import chroniclerRaw from './chronicler.json';
 import classesRaw from './classes.json';
@@ -72,11 +74,29 @@ export function makeSkirmish(seed: number, level: number): MissionData {
   return generateSkirmish(skirmishText, droppable(gameData).map((r) => r.id), Object.keys(quotesRaw.quotes), seed, level);
 }
 
-/** Any mission by id: a campaign mission, the tutorial, or a skirmish rebuilt from the seed and level in its id. */
+/** Dungeons: three linked rooms and a boss. Every foe, boss and reward must be one the game knows. */
+export const dungeonText: DungeonText = dungeonsSchema.parse(dungeonsRaw);
+export const dungeons: Dungeon[] = dungeonText.dungeons;
+for (const d of dungeons) {
+  for (const id of [...d.foes.map((f) => f.id), d.boss.templateId]) if (!content.templates[id]) throw new Error(`Dungeon ${d.id} fields an unknown unit: ${id}`);
+  if (content.templates[d.boss.templateId]?.boss !== true) throw new Error(`Dungeon ${d.id} ends on a unit that is no boss: ${d.boss.templateId}`);
+  for (const id of d.rewards) if (!droppable(gameData).some((r) => r.id === id)) throw new Error(`Dungeon ${d.id} offers unknown or rare gear: ${id}`);
+}
+
+/** One room of a dungeon for a seed and a level. The same four values always give the same room. */
+export function makeRoom(dungeonId: string, seed: number, level: number, room: number): MissionData | undefined {
+  const def = dungeons.find((d) => d.id === dungeonId);
+  return def ? buildRoom(dungeonText, skirmishText.enemyHp, content.templates[def.boss.templateId]?.name ?? def.name, def, seed, level, room) : undefined;
+}
+
+/** Any mission by id: a campaign mission, the tutorial, or a skirmish or dungeon room rebuilt from the values in its id. */
 export function findMission(id: string): MissionData | undefined {
   if (id === tutorialMission.id) return tutorialMission;
   const s = parseSkirmishId(id);
-  return s ? makeSkirmish(s.seed, s.level) : missions.find((x) => x.id === id);
+  if (s) return makeSkirmish(s.seed, s.level);
+  const r = parseRoomId(id);
+  if (r) return makeRoom(r.dungeonId, r.seed, r.level, r.room);
+  return missions.find((x) => x.id === id);
 }
 
 export function getMission(id: string): MissionData {

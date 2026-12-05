@@ -36,6 +36,7 @@ export const effectSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('movement'), mode: z.enum(['blink', 'charge', 'glide']), turns: z.number().int().min(0) }),
   z.object({ kind: z.literal('rest'), turns: pos }),
   z.object({ kind: z.literal('morale'), amount: pos }),
+  z.object({ kind: z.literal('calm') }),
   z.object({ kind: z.literal('recoil'), fraction: z.number().min(0.05).max(1) }),
   z.object({ kind: z.literal('drain'), fraction: z.number().min(0.05).max(1) }),
 ]);
@@ -70,6 +71,8 @@ export const unitTemplateSchema = z.object({
   passives: z.array(z.string()).optional(),
   /** A boss always drops gear, and better gear. */
   boss: z.boolean().optional(),
+  /** Always strikes the foe holding the most threat within reach. */
+  fixates: z.boolean().optional(),
 });
 
 export const unitTemplatesSchema = z.array(unitTemplateSchema);

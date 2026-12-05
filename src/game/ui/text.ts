@@ -207,6 +207,8 @@ function fxLine(e: FxEvent, N: (id: string) => string, n: (id: string) => string
       return `${who} is revealed.`;
     case 'morale':
       return `${who} is shaken: morale ${e.n ?? 0} of 10.`;
+    case 'calm':
+      return `${who} shakes off every grudge. All threat is wiped, and its eye is free to wander.`;
     case 'recoil':
       return `${who} takes ${e.n ?? 0} damage from the backlash.`;
     case 'drain':

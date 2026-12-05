@@ -263,3 +263,23 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Progress on the counted feats is saved on the commander and shown in "The rare stable" on the character sheet.
 - Rare mounts join at the Rare tier. They carry stronger stats than common mounts. They sit outside the win-rate targets, the same as all kit, since the bot fights without kit.
 - The Chronicler has two new lines for the moment a rare mount joins. Matt should read them in `chronicler.json` under `rareMount`.
+
+## Item 17: dungeons
+
+- A dungeon is four rooms: three battles against a watch, then a boss with a small guard. There are three dungeons: The Drowned Cellars (level 5), The Ashen Vault (level 10) and The Hollow Crown (level 15). The names, bosses and text are mine.
+- Rooms are generated from the dungeon, a seed, the commander's level and the room number. The same four values always give the same room, so a saved battle rebuilds its room from the id.
+- "No healing between them" is taken literally. Each member starts a room with the share of HP held at the end of the last one. A companion who falls stays out for the rest of the delve. Potions spent stay spent. Healing inside a battle works as usual.
+- The party is the usual four: the commander and three companions. It is chosen at the first door and fixed after the first room is won. Every class is offered a tank, a striker and a healer.
+- If the commander falls, the delve ends. A lost room ends the delve. There is no second try at a room. A new delve starts at the first door with a new seed.
+- The delve is saved on the commander. It can be left and picked up again, or abandoned after one confirmation. A battle saved inside a room resumes with the carried party.
+- Difficulty is fixed for the whole delve when it starts.
+- Boss threat mechanics, three parts:
+  1. A boss fixates. It strikes the unit that holds the most threat within reach, on every difficulty. Other enemies only lean toward threat.
+  2. Each boss has a heavy blow or a second attack on a cooldown, so the unit holding its eye must be able to take it.
+  3. Each boss has a threat wipe on a cooldown (Bellow, Reset, Forget the Living). All threat falls to zero and the tank must draw the boss again.
+- The threat wipe is a new effect, `calm`. No older battle uses it, so the rules version stays at 3.
+- Rewards: each room pays the repeat-win experience (100). The boss pays the first-win award (300) on the first clear and 100 after. The boss always drops a piece from the dungeon's three, and a clear offers the choice of three. Rooms before the boss drop nothing.
+- A clear records the title and the best total of the four room scores under the dungeon's name. Rooms do not go to the Hall of Commanders and cannot be shared by score code, since a room depends on the rooms before it.
+- Dungeon rooms offer no wager, no Chronicler question and no simulated battle. They do not count toward the rare mounts.
+- Balance: the bot target is for the whole delve, with the same bands as a mission (easy 80%+, normal 55 to 70%, hard 35 to 50%). Enemy HP is set for each dungeon and each class. Tuned at 30 delves a step. Only the first specialisation of each class is tuned. The check on fresh seeds is in the section below.
+- The Chronicler has eight new lines for dungeons. Matt should read them in `chronicler.json` under `dungeon`.

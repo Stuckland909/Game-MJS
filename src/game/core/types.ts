@@ -94,6 +94,8 @@ export type Effect =
   | { kind: 'movement'; mode: 'blink' | 'charge' | 'glide'; turns: number }
   | { kind: 'rest'; turns: number }
   | { kind: 'morale'; amount: number }
+  /** Wipes the threat every foe has built up. The tank must draw the eye again. */
+  | { kind: 'calm' }
   | { kind: 'recoil'; fraction: number }
   | { kind: 'drain'; fraction: number };
 
@@ -137,6 +139,8 @@ export interface UnitTemplate {
   passives?: string[];
   /** A boss always drops gear, and better gear. */
   boss?: boolean | undefined;
+  /** Always strikes the foe holding the most threat within reach. */
+  fixates?: boolean | undefined;
 }
 
 export type StatusKind =
@@ -342,7 +346,8 @@ export type FxCode =
   | 'dogged'
   | 'unmoved'
   | 'void-touched'
-  | 'unfazed';
+  | 'unfazed'
+  | 'calm';
 
 export interface Conditions {
   /** Added to every unit's sight. */
