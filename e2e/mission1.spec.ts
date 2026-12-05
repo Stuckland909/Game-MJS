@@ -8,7 +8,7 @@ test('a player wins mission 1 through the interface', async ({ page }) => {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
   await page.goto('/?e2e');
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Easy' }).click();
   await page.getByRole('button', { name: /Quick start/ }).click();
   await page.getByRole('button', { name: 'Take command' }).click();
@@ -33,5 +33,13 @@ test('a player wins mission 1 through the interface', async ({ page }) => {
     await page.locator('button[data-action="close-report"]').click();
   }
   await expect(page.getByRole('heading', { name: 'Victory' })).toBeVisible();
+  // A first win is worth three levels and earns the mission's title.
+  await expect(page.getByText(/rises from level 1 to level 4/)).toBeVisible();
+  await expect(page.getByText('Mark the Prepared').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Choose a talent' }).click();
+  await page.locator('button[data-action="talent"][data-id="quick-mind"]').click();
+  await expect(page.getByText('Level 3: Quick Mind.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Human Wizard, level 4/)).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -1,18 +1,23 @@
 import { planOrders } from '../core/ai';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
-import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, replay, resolveTurn, RULES_VERSION, template } from '../core/game';
+import { buildBattle, classOf, derive, levelOf, LEVEL_CAP, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, replay, resolveTurn, RULES_VERSION, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
-import { battleSaveSchema, type BattleSave, type MissionData } from '../core/schemas';
+import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, type Profile, type XpAward } from '../core/save';
+import type { BattleSave, MissionData } from '../core/schemas';
 import { scoreBattle, type ScoreBreakdown } from '../core/score';
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
 import chronicler from '../config/chronicler.json';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
-import { content, getMission, missions } from '../config';
+import { content as baseContent, gameData, getMission, missions } from '../config';
 import { renderBoard } from './board';
+import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
+import { badge } from './crest';
+import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, reportLines } from './text';
 
-type Screen = 'dedication' | 'title' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter';
+type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter';
 
 interface Settings {
   reducedMotion: boolean;
@@ -42,37 +47,44 @@ interface App {
   report?: Report;
   hintTurnDismissed: number;
   score?: ScoreBreakdown;
+  xp?: XpAward;
   settings: Settings;
+  /** Options the current battle was created with. Replays need the same ones. */
+  opts: GameOptions;
+  draft?: Draft;
+  code?: { slot: number; mode: 'export' | 'import'; msg?: string; ok?: boolean };
+  confirmDelete?: number;
+  notice?: string;
 }
 
-const STORE = {
-  settings: 'mg.settings.v1',
-  battle: 'mg.battle.v1',
-  seenDedication: 'mg.seenDedication.v1',
-  scores: 'mg.scores.v1',
-  titles: 'mg.titles.v1',
-  letterSeen: 'mg.letterSeen.v1',
-  campaignDone: 'mg.campaignDone.v1',
+/** Content for the battle in hand: ready-made units plus the hero built from the active sheet. */
+let content: Content = baseContent;
+
+const DEFAULT_NAME = typeof personal.playerName === 'string' && personal.playerName ? personal.playerName : 'Mark';
+const heroName = (): string => activeProfile()?.sheet.name ?? DEFAULT_NAME;
+const banner = (): { colour: string; crest: string } => {
+  const p = activeProfile();
+  return p ? bannerOf(p.sheet) : { colour: '#d4a84b', crest: 'star' };
 };
 
-const BANNER = '#d4a84b';
-const heroName = (): string => (typeof personal.playerName === 'string' && personal.playerName ? personal.playerName : 'Mark');
-
-function load<T>(k: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(k);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
+/** "Human Wizard" or, once specialised, "Human Arcane Wizard". */
+function calling(sheet: Sheet): string {
+  const race = gameData.races.find((r) => r.id === sheet.raceId);
+  const cls = classOf(gameData, sheet);
+  const spec = specOf(gameData, sheet);
+  return `${race?.name ?? ''} ${spec ? `${spec.name} ` : ''}${cls.name}`.trim();
 }
 
-function store(k: string, v: unknown): void {
-  try {
-    localStorage.setItem(k, JSON.stringify(v));
-  } catch {
-    /* storage full or blocked: the game still plays */
-  }
+/** The hero's name with the latest earned title, as it appears on every turn report. */
+function styled(p: Profile | undefined): string {
+  if (!p) return DEFAULT_NAME;
+  const title = p.titles[p.titles.length - 1];
+  return title ? `${p.sheet.name} ${title}` : p.sheet.name;
+}
+
+function chroniclerVars(): { name: string; title: string } {
+  const p = activeProfile();
+  return { name: heroName(), title: p ? classOf(gameData, p.sheet).name : 'Commander' };
 }
 
 const app: App = {
@@ -83,6 +95,7 @@ const app: App = {
   abilityChoice: new Map(),
   aiming: false,
   hintTurnDismissed: 0,
+  opts: {},
   settings: { reducedMotion: false, sound: false, showThreat: true, hints: true, ...load<Partial<Settings>>(STORE.settings, {}) },
 };
 
@@ -96,8 +109,26 @@ export function startApp(el: HTMLElement): void {
   if (new URLSearchParams(location.search).has('e2e')) {
     (window as unknown as { __mg: unknown }).__mg = {
       botOrders: (): Order[] => (app.game && app.game.outcome === 'ongoing' ? planOrders(content, app.game, 'player', 'normal', 1) : []),
+      grantXp: (n: number): void => {
+        const p = activeProfile();
+        if (p) writeProfile(slots().active, { ...p, sheet: { ...p.sheet, xp: Math.max(0, Math.min((LEVEL_CAP - 1) * XP_PER_LEVEL, p.sheet.xp + n)) } });
+        render();
+      },
     };
   }
+  root.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el instanceof HTMLInputElement && el.id === 'cr-name' && app.draft) {
+      const clean = cleanName(el.value);
+      if (clean !== el.value) el.value = clean;
+      app.draft.sheet.name = clean;
+      const next = root.querySelector<HTMLButtonElement>('button[data-action="cr-next"]');
+      if (next) next.disabled = !clean.trim();
+    }
+  });
+  root.addEventListener('focusin', (e) => {
+    if (e.target instanceof HTMLTextAreaElement && e.target.readOnly) e.target.select();
+  });
   root.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.closest('[data-hex],[data-unit]')) {
       e.preventDefault();
@@ -110,7 +141,8 @@ export function startApp(el: HTMLElement): void {
 /* ---------- persistence ---------- */
 
 function saveBattle(): void {
-  if (!app.game || !app.mission) return;
+  const profile = activeProfile();
+  if (!app.game || !app.mission || !profile) return;
   const save: BattleSave = {
     v: 1,
     missionId: app.mission.id,
@@ -120,27 +152,44 @@ function saveBattle(): void {
     log: app.game.log,
     pending: [...app.orders.values()],
   };
-  store(STORE.battle, save);
+  writeProfile(slots().active, { ...profile, battle: save, updated: Date.now() });
 }
 
+function clearBattle(): void {
+  const profile = activeProfile();
+  if (!profile?.battle) return;
+  const next = { ...profile };
+  delete next.battle;
+  writeProfile(slots().active, next);
+}
+
+/** The active commander's battle in progress, if it still fits this build's rules and missions. */
 function loadBattle(): BattleSave | undefined {
-  const raw = load<unknown>(STORE.battle, undefined);
-  if (!raw) return undefined;
-  const parsed = battleSaveSchema.safeParse(raw);
-  if (!parsed.success || parsed.data.rulesVersion !== RULES_VERSION) return undefined;
-  if (!missions.some((m) => m.id === parsed.data.missionId)) return undefined;
-  return parsed.data;
+  const save = activeProfile()?.battle;
+  if (!save || save.rulesVersion !== RULES_VERSION) return undefined;
+  if (!missions.some((m) => m.id === save.missionId)) return undefined;
+  return save;
 }
 
 function resumeBattle(): void {
   const save = loadBattle();
-  if (!save) return;
+  const profile = activeProfile();
+  if (!save || !profile) return;
   const mission = getMission(save.missionId);
-  const game = replay(mission, content, save.difficulty, save.seed, save.log, { heroName: heroName() });
-  if (game.outcome !== 'ongoing') {
-    localStorage.removeItem(STORE.battle);
+  const built = buildBattle(baseContent, gameData, mission, profile.sheet);
+  let game: GameState;
+  try {
+    game = replay(mission, built.content, save.difficulty, save.seed, save.log, built.opts);
+  } catch {
+    clearBattle();
     return;
   }
+  if (game.outcome !== 'ongoing') {
+    clearBattle();
+    return;
+  }
+  content = built.content;
+  app.opts = built.opts;
   app.mission = mission;
   app.game = game;
   app.difficulty = save.difficulty;
@@ -153,19 +202,65 @@ function resumeBattle(): void {
 /* ---------- flow ---------- */
 
 function startMission(id: string, difficulty: Difficulty): void {
+  const profile = activeProfile();
+  if (!profile) return;
   const mission = getMission(id);
+  const built = buildBattle(baseContent, gameData, mission, profile.sheet);
+  content = built.content;
+  app.opts = built.opts;
   app.mission = mission;
   app.difficulty = difficulty;
   const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1;
-  app.game = createGame(mission, content, difficulty, seed, { heroName: heroName() });
+  app.game = createGame(mission, content, difficulty, seed, built.opts);
   app.orders = new Map();
   app.history = [];
   app.abilityChoice = new Map();
   app.selectedId = undefined;
   app.inspectId = undefined;
   app.report = undefined;
+  app.score = undefined;
+  app.xp = undefined;
   app.hintTurnDismissed = 0;
   app.screen = 'briefing';
+}
+
+/** Build the ready Wizard in the first free slot and go straight to the first briefing. */
+function quickStart(slot = firstEmptySlot()): void {
+  if (slot < 0 || slot >= SLOT_COUNT) {
+    app.notice = 'All three save slots are in use. Delete one to start a new commander.';
+    app.screen = 'slots';
+    return;
+  }
+  writeProfile(slot, newProfile(quickStartSheet(DEFAULT_NAME), Date.now()));
+  startMission(missions[0]?.id ?? 'm1-laying-plans', app.difficulty);
+}
+
+function openCreator(slot = firstEmptySlot()): void {
+  if (slot < 0 || slot >= SLOT_COUNT) {
+    app.notice = 'All three save slots are in use. Delete one to start a new commander.';
+    app.screen = 'slots';
+    return;
+  }
+  app.draft = newDraft(slot, DEFAULT_NAME);
+  app.screen = 'creator';
+}
+
+function finishCreator(): void {
+  const d = app.draft;
+  if (!d) return;
+  if (d.refit) {
+    const profile = slots().slots[d.slot];
+    if (profile) {
+      const next: Profile = { ...profile, sheet: d.sheet, updated: Date.now() };
+      delete next.battle;
+      writeProfile(d.slot, next);
+    }
+    app.screen = 'sheet';
+  } else {
+    writeProfile(d.slot, newProfile(d.sheet, Date.now()));
+    app.screen = 'title';
+  }
+  app.draft = undefined;
 }
 
 function pushHistory(): void {
@@ -201,36 +296,42 @@ function seal(): void {
   app.selectedId = undefined;
   app.inspectId = undefined;
   if (result.state.outcome === 'ongoing') saveBattle();
-  else {
-    localStorage.removeItem(STORE.battle);
-    if (app.mission) {
-      app.score = scoreBattle(app.mission, result.state);
-      recordScore(app.mission, result.state, app.score);
-    }
+  else if (app.mission) {
+    app.score = scoreBattle(app.mission, result.state);
+    recordScore(app.mission, result.state, app.score);
   }
 }
 
 function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdown): void {
-  if (state.outcome !== 'victory') return;
-  const scores = load<unknown[]>(STORE.scores, []);
-  scores.push({
-    missionId: mission.id,
-    difficulty: state.difficulty,
-    total: score.total,
-    seed: state.seed,
-    rulesVersion: state.rulesVersion,
-    log: state.log,
-    race: 'Human',
-    className: 'Wizard',
-    specialisation: null,
-    level: 1,
-    date: new Date().toISOString(),
-  });
-  store(STORE.scores, scores.slice(-100));
-  const titles = load<string[]>(STORE.titles, []);
-  if (!titles.includes(mission.honour)) store(STORE.titles, [...titles, mission.honour]);
-  if (missions[missions.length - 1]?.id === mission.id) store(STORE.campaignDone, true);
+  const profile = activeProfile();
+  if (!profile) return;
+  const won = state.outcome === 'victory';
+  if (won) {
+    // Each score carries what a replay needs to confirm it: seed, rules version, order log and the sheet.
+    const scores = load<unknown[]>(STORE.scores, []);
+    scores.push({
+      missionId: mission.id,
+      difficulty: state.difficulty,
+      total: score.total,
+      seed: state.seed,
+      rulesVersion: state.rulesVersion,
+      log: state.log,
+      name: profile.sheet.name,
+      race: profile.sheet.raceId,
+      className: profile.sheet.classId,
+      specialisation: profile.sheet.specId ?? null,
+      level: levelOf(profile.sheet),
+      sheet: profile.sheet,
+      date: new Date().toISOString(),
+    });
+    store(STORE.scores, Array.isArray(scores) ? scores.slice(-100) : []);
+  }
+  const result = recordResult(profile, { missionId: mission.id, honour: mission.honour, won, total: score.total, difficulty: state.difficulty, turns: state.turn - 1 }, Date.now());
+  app.xp = result.xp;
+  writeProfile(slots().active, result.profile);
 }
+
+const campaignDone = (p: Profile | undefined): boolean => !!p && missions.every((m) => p.wins[m.id]);
 
 /* ---------- order helpers ---------- */
 
@@ -430,8 +531,115 @@ function handleAction(action: string, data: DOMStringMap): void {
       app.screen = 'dedication';
       break;
     case 'quick-start':
-      startMission(missions[0]?.id ?? 'm1-laying-plans', app.difficulty);
+      quickStart(data.slot !== undefined ? Number(data.slot) : undefined);
       break;
+    case 'create':
+      openCreator(data.slot !== undefined ? Number(data.slot) : undefined);
+      break;
+    case 'cr-cancel':
+      app.screen = app.draft?.refit ? 'sheet' : 'title';
+      app.draft = undefined;
+      break;
+    case 'mission': {
+      const m = missions.find((x) => x.id === data.id);
+      if (m && activeProfile() && missionOpen(activeProfile(), m)) startMission(m.id, app.difficulty);
+      break;
+    }
+    case 'slots':
+      app.confirmDelete = undefined;
+      app.screen = 'slots';
+      break;
+    case 'slot-play': {
+      const i = Number(data.slot);
+      if (slots().slots[i]) {
+        setActive(i);
+        app.screen = 'title';
+      }
+      break;
+    }
+    case 'slot-delete':
+      app.confirmDelete = Number(data.slot);
+      break;
+    case 'slot-delete-no':
+      app.confirmDelete = undefined;
+      break;
+    case 'slot-delete-yes': {
+      const i = Number(data.slot);
+      if (i === app.confirmDelete && i >= 0 && i < SLOT_COUNT) {
+        writeProfile(i, null);
+        const s = slots();
+        if (!s.slots[s.active]) {
+          const other = s.slots.findIndex((p) => p !== null);
+          if (other >= 0) setActive(other);
+        }
+      }
+      app.confirmDelete = undefined;
+      break;
+    }
+    case 'slot-code': {
+      const i = Number(data.slot);
+      if (i >= 0 && i < SLOT_COUNT) {
+        app.code = { slot: i, mode: slots().slots[i] ? 'export' : 'import' };
+        app.screen = 'code';
+      }
+      break;
+    }
+    case 'code-copy': {
+      const p = app.code ? slots().slots[app.code.slot] : undefined;
+      if (p && app.code) {
+        const text = encodeProfile(p);
+        const done = (ok: boolean): void => {
+          if (app.code) app.code.msg = ok ? 'Copied. Paste it into a message to yourself, or into the game on another device.' : 'Copy failed. Press and hold the code to select it, then copy.';
+          render();
+        };
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+        else done(false);
+      }
+      break;
+    }
+    case 'code-load': {
+      const field = document.getElementById('code-in');
+      const raw = field instanceof HTMLTextAreaElement ? field.value : '';
+      if (!app.code) break;
+      const res = decodeProfile(gameData, missions.map((m) => m.id), raw);
+      if (res.ok) {
+        writeProfile(app.code.slot, { ...res.profile, updated: Date.now() });
+        app.notice = `${res.profile.sheet.name} is loaded into slot ${app.code.slot + 1}.`;
+        app.code = undefined;
+        app.screen = 'slots';
+      } else {
+        app.code.msg = res.error;
+        app.code.ok = false;
+      }
+      break;
+    }
+    case 'sheet':
+      if (activeProfile()) app.screen = 'sheet';
+      break;
+    case 'talent': {
+      const p = activeProfile();
+      if (!p || loadBattle()) break;
+      const tier = pendingTalents(gameData, p.sheet).find((t) => String(t.level) === data.level);
+      if (tier?.options.some((o) => o.id === data.id) && data.level && data.id) {
+        writeProfile(slots().active, { ...p, sheet: { ...p.sheet, talents: { ...p.sheet.talents, [data.level]: data.id } }, updated: Date.now() });
+      }
+      break;
+    }
+    case 'reset-talents': {
+      const p = activeProfile();
+      if (!p || loadBattle()) break;
+      const sheet: Sheet = { ...p.sheet, talents: {} };
+      delete sheet.specId;
+      writeProfile(slots().active, { ...p, sheet, updated: Date.now() });
+      break;
+    }
+    case 'refit': {
+      const p = activeProfile();
+      if (!p || loadBattle()) break;
+      app.draft = refitDraft(slots().active, p.sheet);
+      app.screen = 'creator';
+      break;
+    }
     case 'continue':
       resumeBattle();
       break;
@@ -527,13 +735,25 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     }
     case 'title':
+      app.notice = undefined;
       app.screen = 'title';
       break;
-    case 'letter':
-      store(STORE.letterSeen, true);
+    case 'letter': {
+      const p = activeProfile();
+      if (p && !p.letterSeen) writeProfile(slots().active, { ...p, letterSeen: true });
       app.screen = 'letter';
       break;
+    }
+    default:
+      if (action.startsWith('cr-') && app.draft && creatorAction(app.draft, action, data)) finishCreator();
   }
+}
+
+/** A mission opens once the one before it is won. */
+function missionOpen(p: Profile | undefined, m: MissionData): boolean {
+  const idx = missions.findIndex((x) => x.id === m.id);
+  const prev = missions[idx - 1];
+  return idx === 0 || (!!p && !!prev && !!p.wins[prev.id]);
 }
 
 /* ---------- views ---------- */
@@ -550,6 +770,18 @@ function render(): void {
       break;
     case 'settings':
       html = viewSettings();
+      break;
+    case 'slots':
+      html = viewSlots();
+      break;
+    case 'creator':
+      html = app.draft ? viewCreator(app.draft) : viewTitle();
+      break;
+    case 'sheet':
+      html = viewSheet();
+      break;
+    case 'code':
+      html = viewCode();
       break;
     case 'briefing':
       html = viewBriefing();
@@ -572,38 +804,168 @@ function missingMarker(what: string): string {
 }
 
 function crest(): string {
-  return `<svg class="crest" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 92,28 92,72 50,96 8,72 8,28" fill="#132a3e" stroke="#d4a84b" stroke-width="4"/><polygon points="50,20 56,42 78,42 60,55 67,77 50,64 33,77 40,55 22,42 44,42" fill="#d4a84b"/></svg>`;
+  const b = banner();
+  return badge(b.colour, b.crest);
 }
 
 function viewDedication(): string {
   const text: unknown = personal.dedication;
   return `<section class="screen"><div class="dispatch">
     <p class="chapter">A dedication</p>
-    <h1>For ${esc(heroName())}</h1>
+    <h1>For ${esc(DEFAULT_NAME)}</h1>
     ${typeof text === 'string' && text.trim() ? text.split('\n').map((p) => `<p>${esc(p)}</p>`).join('') : missingMarker('the dedication text')}
     <p class="speaker">From ${esc(personal.from)}</p>
     <button class="primary" data-action="dismiss-dedication">Continue</button>
   </div></section>`;
 }
 
-function viewTitle(): string {
-  const save = loadBattle();
-  const titles = load<string[]>(STORE.titles, []);
+function difficultyRow(): string {
   const diffBtn = (d: Difficulty, label: string): string => `<button class="small" data-action="difficulty" data-value="${d}" aria-pressed="${app.difficulty === d}">${label}</button>`;
-  return `<section class="screen title-screen">
-    ${crest()}
-    <h1>Mark's Gambit</h1>
-    <p class="muted">Seal your orders. Read the report. Outthink the field.</p>
-    ${titles.length ? `<p>${esc(heroName())} ${esc(titles.join(', '))}</p>` : ''}
+  return `<div><p class="muted" style="margin:6px 0">Difficulty</p><div class="row" style="justify-content:center">${diffBtn('easy', 'Easy')}${diffBtn('normal', 'Normal')}${diffBtn('hard', 'Hard')}</div></div>`;
+}
+
+function viewTitle(): string {
+  const p = activeProfile();
+  const head = `${crest()}<h1>Mark's Gambit</h1><p class="muted">Seal your orders. Read the report. Outthink the field.</p>`;
+  const foot = `<button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
+  const soon = `<p class="muted" style="margin-top:28px">More missions and classes are coming in the next expansion.</p>`;
+  if (!p) {
+    return `<section class="screen title-screen">${head}
+      <div class="stack">
+        <button class="primary" data-action="quick-start">Quick start: ${esc(DEFAULT_NAME)} the Wizard</button>
+        <button data-action="create">Create your commander</button>
+        ${difficultyRow()}
+        <button class="ghost" data-action="slots">Save slots and save codes</button>
+        ${foot}
+      </div>${soon}</section>`;
+  }
+  const save = loadBattle();
+  const pending = save ? [] : pendingTalents(gameData, p.sheet);
+  const nextId = missions.find((m) => !p.wins[m.id])?.id;
+  const missionButtons = missions
+    .map((m) => {
+      const won = p.wins[m.id];
+      const open = missionOpen(p, m);
+      const primary = !save && !pending.length && m.id === nextId;
+      return `<button class="${primary ? 'primary' : ''}" data-action="mission" data-id="${esc(m.id)}" ${open ? '' : 'disabled'}>${won ? 'Fight again' : 'Begin'}: ${esc(m.title)}${won ? ` <span class="pill">best ${won.best}</span>` : ''}</button>`;
+    })
+    .join('');
+  return `<section class="screen title-screen">${head}
+    <p class="commander-line"><strong>${esc(styled(p))}</strong><br>${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}</p>
     <div class="stack">
-      ${save ? `<button class="primary" data-action="continue">Continue battle</button>` : ''}
-      <button class="${save ? '' : 'primary'}" data-action="quick-start">Quick start: ${esc(heroName())} the Wizard</button>
-      <div><p class="muted" style="margin:6px 0">Difficulty</p><div class="row" style="justify-content:center">${diffBtn('easy', 'Easy')}${diffBtn('normal', 'Normal')}${diffBtn('hard', 'Hard')}</div></div>
-      <button class="ghost" data-action="settings">Settings</button>
-      <button class="ghost" data-action="show-dedication">Dedication</button>
-      ${load<boolean>(STORE.campaignDone, false) ? `<button class="ghost" data-action="letter">Your letter from ${esc(personal.from)}</button>` : ''}
-    </div>
-    <p class="muted" style="margin-top:28px;font-size:16px">More missions, classes and the character creator are coming in the next expansion.</p>
+      ${pending.length ? `<button class="primary" data-action="sheet">Choose a new talent</button>` : ''}
+      ${save ? `<button class="primary" data-action="continue">Continue battle: ${esc(getMission(save.missionId).title)}</button>` : ''}
+      ${missionButtons}
+      ${difficultyRow()}
+      <button data-action="sheet">Commander's sheet</button>
+      <button class="ghost" data-action="slots">Save slots and save codes</button>
+      ${campaignDone(p) ? `<button class="ghost" data-action="letter">Your letter from ${esc(personal.from)}</button>` : ''}
+      ${foot}
+    </div>${soon}</section>`;
+}
+
+function viewSlots(): string {
+  const s = slots();
+  const cards = s.slots
+    .map((p, i) => {
+      if (!p) {
+        return `<div class="panel slot"><h3>Slot ${i + 1}: empty</h3>
+          <div class="row"><button class="small" data-action="quick-start" data-slot="${i}">Quick start</button><button class="small" data-action="create" data-slot="${i}">Create a commander</button><button class="small ghost" data-action="slot-code" data-slot="${i}">Enter a save code</button></div></div>`;
+      }
+      const b = bannerOf(p.sheet);
+      const won = Object.keys(p.wins).length;
+      const confirm = app.confirmDelete === i;
+      return `<div class="panel slot ${i === s.active ? 'active' : ''}">
+        <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h3>Slot ${i + 1}: ${esc(styled(p))}</h3><p class="muted" style="margin:0">${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}. Missions won: ${won} of ${missions.length}.${p.battle ? ' Battle in progress.' : ''}</p></div></div>
+        ${
+          confirm
+            ? `<p class="warn-line" role="alert">Delete ${esc(p.sheet.name)} for good? This cannot be undone.</p><div class="row"><button class="small danger" data-action="slot-delete-yes" data-slot="${i}">Yes, delete</button><button class="small" data-action="slot-delete-no">Keep</button></div>`
+            : `<div class="row"><button class="small ${i === s.active ? '' : 'primary'}" data-action="slot-play" data-slot="${i}">${i === s.active ? 'Playing now' : 'Play this commander'}</button><button class="small" data-action="slot-code" data-slot="${i}">Save code</button><button class="small ghost" data-action="slot-delete" data-slot="${i}">Delete</button></div>`
+        }
+      </div>`;
+    })
+    .join('');
+  return `<section class="screen narrow"><h2>Save slots</h2>
+    <p>Three commanders, side by side. The game saves after every turn. A save code moves a commander to another device.</p>
+    ${app.notice ? `<p class="notice" role="status">${esc(app.notice)}</p>` : ''}
+    <div class="stack">${cards}</div>
+    <div class="row" style="margin-top:14px"><button class="primary" data-action="title">Back</button></div>
+  </section>`;
+}
+
+function viewCode(): string {
+  const c = app.code;
+  if (!c) return viewSlots();
+  const p = slots().slots[c.slot];
+  const msg = c.msg ? `<p class="${c.ok === false ? 'warn-line' : 'notice'}" role="status">${esc(c.msg)}</p>` : '';
+  if (c.mode === 'export' && p) {
+    return `<section class="screen narrow"><h2>Save code for ${esc(p.sheet.name)}</h2>
+      <p>This code holds the whole commander: sheet, level, titles and any battle in progress. Keep it somewhere safe, or enter it on another device.</p>
+      <textarea class="code-box" readonly rows="6" aria-label="Save code">${esc(encodeProfile(p))}</textarea>
+      ${msg}
+      <div class="row"><button class="primary" data-action="code-copy">Copy the code</button><button data-action="slots">Back</button></div>
+    </section>`;
+  }
+  return `<section class="screen narrow"><h2>Enter a save code</h2>
+    <p>Paste a code from another device. It loads into slot ${c.slot + 1}.</p>
+    <textarea id="code-in" class="code-box" rows="6" aria-label="Save code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MG1."></textarea>
+    ${msg}
+    <div class="row"><button class="primary" data-action="code-load">Load the commander</button><button data-action="slots">Back</button></div>
+  </section>`;
+}
+
+function viewSheet(): string {
+  const p = activeProfile();
+  if (!p) return viewTitle();
+  const sheet = p.sheet;
+  const d = derive(gameData, sheet);
+  const level = d.level;
+  const race = gameData.races.find((r) => r.id === sheet.raceId);
+  const cls = classOf(gameData, sheet);
+  const b = bannerOf(sheet);
+  const locked = !!loadBattle();
+  const into = sheet.xp - (level - 1) * XP_PER_LEVEL;
+  const xpLine = level >= LEVEL_CAP ? 'Level 20. The highest rank.' : `Level ${level}. ${into} of ${XP_PER_LEVEL} experience towards level ${level + 1}.`;
+  const stats = STAT_KEYS.map((k) => `<span>${esc(STAT_NAMES[k])} <strong>${d.stats[k]}</strong></span>`).join('');
+  const traits = sheet.traits
+    .map((id) => gameData.traits.find((t) => t.id === id))
+    .map((t) => (t ? `<li><strong>${esc(t.name)}.</strong> ${esc(t.benefit.text)} ${esc(t.cost.text)}</li>` : ''))
+    .join('');
+  const bg = gameData.backgrounds.find((x) => x.id === sheet.backgroundId);
+  const gearName = (id: string): string => [...gameData.gear.armour, ...gameData.gear.weapons, ...gameData.gear.offhands].find((g) => g.id === id)?.name ?? id;
+  const tiers = [...(cls.talents ?? []), ...(specOf(gameData, sheet)?.talents ?? [])]
+    .map((tier) => {
+      const chosen = tier.options.find((o) => o.id === sheet.talents[String(tier.level)]);
+      if (chosen) return `<li><strong>Level ${tier.level}: ${esc(chosen.name)}.</strong> ${esc(chosen.desc)}</li>`;
+      if (tier.level > level) return `<li class="muted">Level ${tier.level}: ${esc(tier.options.map((o) => o.name).join(' or '))}. Not yet reached.</li>`;
+      return `<li><strong>Level ${tier.level}: choose one.</strong><div class="cards">${tier.options
+        .map(
+          (o) =>
+            `<button class="card" data-action="talent" data-level="${tier.level}" data-id="${esc(o.id)}" ${locked ? 'disabled' : ''}><span class="card-title">${esc(o.name)}</span><span class="card-body">${esc(o.desc)}${o.mods ? ` <span class="muted">(${esc(modsText(o.mods))})</span>` : ''}</span></button>`,
+        )
+        .join('')}</div></li>`;
+    })
+    .join('');
+  const specs = (cls.specs ?? []).map((sp) => `<li class="muted"><strong>${esc(sp.name)}.</strong> ${esc(sp.blurb)}${sp.available ? '' : ' <span class="pill">Coming in the next expansion</span>'}</li>`).join('');
+  return `<section class="screen narrow">
+    <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h2 style="margin:0">${esc(styled(p))}</h2><p class="muted" style="margin:0">${esc(calling(sheet))}</p></div></div>
+    <p>${esc(xpLine)}</p>
+    <div class="xpbar" role="img" aria-label="${esc(xpLine)}"><span style="width:${level >= LEVEL_CAP ? 100 : Math.round((100 * into) / XP_PER_LEVEL)}%"></span></div>
+    ${locked ? `<p class="notice" role="status">A battle is in progress. Finish it before changing talents or gear.</p>` : ''}
+    <div class="panel"><h3>Stats</h3><div class="stat-grid">${stats}</div></div>
+    ${sheetSummary(sheet)}
+    <div class="panel"><h3>Talents</h3><ul class="plain">${tiers}</ul>
+      <div class="row"><button class="small" data-action="reset-talents" ${locked || !Object.keys(sheet.talents).length ? 'disabled' : ''}>Reset talents (free)</button></div></div>
+    <div class="panel"><h3>Specialisation at level 10</h3><ul class="plain">${specs}</ul></div>
+    <div class="panel"><h3>Who ${esc(sheet.name)} is</h3><ul class="plain">
+      <li><strong>${esc(race?.name ?? '')}: ${esc(race?.trait.name ?? '')}.</strong> ${esc(race?.trait.desc ?? '')}</li>
+      ${traits}
+      <li><strong>Background: ${esc(bg?.name ?? '')}.</strong> ${esc(bg?.perk ?? '')}</li>
+      <li><strong>Gear.</strong> ${esc(gearName(sheet.armour))}, ${esc(gearName(sheet.weapon).toLowerCase())}${sheet.offhand === 'none' ? '' : `, ${esc(gearName(sheet.offhand).toLowerCase())}`}.</li>
+      ${p.titles.length ? `<li><strong>Titles.</strong> ${esc(p.titles.join(', '))}.</li>` : ''}
+    </ul>
+      <div class="row"><button class="small" data-action="refit" ${locked ? 'disabled' : ''}>Change gear and banner</button><button class="small" data-action="slot-code" data-slot="${slots().active}">Save code</button></div></div>
+    <div class="row" style="margin-top:14px"><button class="primary" data-action="title">Back</button></div>
   </section>`;
 }
 
@@ -635,7 +997,7 @@ function quoteFor(m: MissionData): string {
 function viewBriefing(): string {
   const m = app.mission;
   if (!m) return viewTitle();
-  const vars = { name: heroName(), title: 'Wizard' };
+  const vars = chroniclerVars();
   return `<section class="screen"><div class="dispatch">
     ${postmark()}${envelope()}
     <p class="chapter">Dispatch. Chapter ${esc(m.chapter)}: ${esc(m.chapterTitle)}</p>
@@ -668,8 +1030,8 @@ function viewUnitCard(game: GameState, u: Unit): string {
           const cd = u.cooldowns[a.id] ?? 0;
           const left = chargesLeft(u, a);
           const spent = left <= 0;
-          const label = `${a.name}${a.cooldown ? ` (cooldown ${a.cooldown})` : ''}${a.charges !== undefined ? ` (${Math.max(0, left)} use${left === 1 ? '' : 's'} left)` : ''}${a.id.startsWith('item:') ? ' (item)' : ''}`;
-          const reach = a.target === 'self' ? '' : ` Range ${a.range}.`;
+          const label = `${a.name}${a.charges !== undefined ? ` (${Math.max(0, left)} use${left === 1 ? '' : 's'} left)` : ''}${a.id.startsWith('item:') ? ' (item)' : ''}`;
+          const reach = ` ${abilityLine(a)}`;
           return isMine
             ? `<button class="small ability" data-action="select-ability" data-id="${esc(a.id)}" aria-pressed="${chosen === a.id}" ${cd || spent ? 'disabled' : ''}><span>${esc(label)}<br><span class="muted" style="font-size:15px">${esc(a.desc)}${reach}</span></span><span class="cd">${spent ? 'spent' : cd ? `ready in ${cd}` : 'ready'}</span></button>`
             : `<div class="tag" style="border-radius:8px">${esc(label)}: ${esc(a.desc)}${reach}${cd ? ` Ready in ${cd}.` : ''}</div>`;
@@ -718,7 +1080,8 @@ function viewBattle(): string {
     targets,
     threat: app.settings.showThreat ? threatHexes(game, visible) : undefined,
     orders: app.orders,
-    banner: BANNER,
+    banner: banner().colour,
+    crest: banner().crest,
     showThreat: app.settings.showThreat,
   });
 
@@ -749,7 +1112,7 @@ function viewBattle(): string {
     <div class="battle" style="margin-top:8px">
       <div>
         <div class="board-wrap">${board}</div>
-        <div class="legend"><span>Your units: gold, solid edge</span><span>Enemy: red, dashed edge</span><span>Blue: move</span><span>Red shade: enemy reach</span></div>
+        <div class="legend"><span>Your units: banner colour, solid edge</span><span>Enemy: red, dashed edge</span><span>Blue: move</span><span>Red shade: enemy reach</span></div>
       </div>
       <div class="stack">
         ${hint}
@@ -771,7 +1134,7 @@ function viewReport(game: GameState, r: Report): string {
   const done = game.outcome !== 'ongoing';
   return `<div class="overlay" role="dialog" aria-modal="true" aria-label="Turn report"><div class="dispatch report">
     <div class="head"><span>TURN REPORT No. ${r.turn}</span><span>${esc(app.mission?.title ?? '')}</span></div>
-    <div>Commander: ${esc(heroName())} the Wizard</div>
+    <div>Commander: ${esc(styled(activeProfile()))}, ${esc(activeProfile() ? calling(activeProfile()!.sheet) : '')}</div>
     <div class="rule"></div>
     <p><em>${esc(r.opener)}</em></p>
     <ol>${r.lines.map((l) => `<li>${l}</li>`).join('')}</ol>
@@ -794,7 +1157,13 @@ function viewDebrief(): string {
   if (!game || !m) return viewTitle();
   const won = game.outcome === 'victory';
   const s = app.score ?? scoreBattle(m, game);
-  const vars = { name: heroName(), title: 'Wizard' };
+  const vars = chroniclerVars();
+  const xp = app.xp;
+  const profile = activeProfile();
+  const pending = profile ? pendingTalents(gameData, profile.sheet) : [];
+  const xpLine = xp
+    ? `<p><strong>Experience:</strong> +${xp.gained}.${xp.after > xp.before ? ` ${esc(heroName())} rises from level ${xp.before} to level ${xp.after}.` : ` Level ${xp.after}.`}${pending.length ? ' A new talent is ready to choose.' : ''}</p>`
+    : '';
   const line = !won
     ? chronicler.loss
     : game.stats.playerLosses > 0
@@ -810,6 +1179,7 @@ function viewDebrief(): string {
     <p class="speaker">The Chronicler:</p>
     <p>${esc(fill(line, vars))}</p>
     ${won ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
+    ${xpLine}
     <table class="score-table">
       <tr><td>Outcome</td><td>${s.outcome} / 400</td></tr>
       <tr><td>Economy</td><td>${s.economy} / 300</td></tr>
@@ -819,7 +1189,7 @@ function viewDebrief(): string {
     </table>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
     ${won && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
-    <div class="row" style="margin-top:10px"><button class="${won && isLastMission(m) ? '' : 'primary'}" data-action="retry">Fight it again</button><button data-action="title">Main menu</button></div>
+    <div class="row" style="margin-top:10px">${pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button><button data-action="title">Main menu</button></div>
   </div></section>`;
 }
 

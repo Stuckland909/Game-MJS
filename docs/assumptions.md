@@ -5,7 +5,7 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 ## Content and scope
 - Mission 1 uses a fixed party (Mark the Wizard, Guard, Archer, Medic) until the character creator (queue item 3) and companion roster (item 5) exist.
 - The Wizard in mission 1 is a starter kit (Arcane Bolt, Ember Burst, Frost Bind). The full Wizard with three specialisations arrives in queue item 4.
-- Sun Tzu quotes: Project Gutenberg answered HTTP 503 "Temporarily Down for Maintenance" on 4 December 2026. `src/game/config/quotes.json` is empty and the game shows the principle text alone. Retry the download, then fill quotes word for word from `docs/sources/`.
+- Sun Tzu quotes: the Giles 1910 text comes from Project Gutenberg eBook 17405, saved at `docs/sources/art-of-war-giles-1910-pg17405.txt`. `src/game/config/quotes.json` holds seven quotes, one per planned mission. A test checks each one against the source word for word.
 - The damage type "water and frost" is stored as `frost` in data and shown as "water and frost".
 
 ## Rules
@@ -56,3 +56,20 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Glide: each hex costs 1, zones of control are ignored, and water may be crossed but not stopped on.
 - Abilities may carry an `area` radius, a `spell` flag (silence blocks spells) and `charges` (uses per battle).
 - Rules data version is now 2. Saves from version 1 are ignored.
+
+## Character, levels and saves (queue item 3)
+
+- Stats: each starts at 4, with 10 points to spend, a floor of 2 and a ceiling of 8 before the race lean. Each point above or below 4 changes its number by 6%: Strength for physical damage, Vigour for HP, Intellect for spell damage, Spirit for healing, shields and wards. Agility adds 0.75 initiative per point, rounded. Presence adds one point of starting morale to each companion per point, and will scale summons and minions by 6% per point once a class uses them.
+- Race lean: Elf +1 Agility and Intellect. Dwarf +1 Vigour and Strength. Starborn +1 Intellect and Presence. Forgeborn +1 Strength and Vigour, -1 Agility. Human places 2 free points on two different stats.
+- Racial traits: Human Resolve halves morale loss. Elf Keen Sight adds 1 sight. Dwarf Stoneblood stops knockback. Starborn Void-touched removes the cooldown from the first spell of a battle. Forgeborn Self-repair restores 2 HP a turn.
+- Traits: eight standard and the four from Matt. Benefits and costs are set by me to be small and visible. Matt's wording decides the theme, and the numbers are mine: Unshakeable Doggedness survives one lethal blow per battle at the cost of 1 initiative. Fighting Fit adds 1 move and costs 1 sight. Mind over Matter adds 12% spell damage and costs 10% HP. Family Pride adds 12% companion HP and costs 6% HP.
+- HP tiers at level 1: lowest 24, low 30, medium 38, high 46, highest 56.
+- Levels: 100 experience per level, cap 20. A first win on a mission gives 300, so about three levels. A repeat win gives 100 and a defeat gives 40. Each level adds 6% HP and 5% to damage, healing and shields. Companions level with the hero. Enemies scale to the mission's own level.
+- Talents and specialisation reset free from the character sheet. Gear and banner change free between missions. Race, class, stats, traits and background are fixed once the commander is made, so the three slots hold three different builds.
+- Sheet changes are locked while a battle is in progress, because a saved battle replays from its order log and needs the same sheet.
+- Quick start builds a Human Wizard named Mark: Intellect 8, Strength 2, the rest 6, free points on Intellect and Vigour, traits Mind over Matter and Unshakeable Doggedness, Scholar background, cloth, staff, brass banner with a star.
+- Names keep letters, digits, spaces, hyphens and apostrophes, up to 20 characters. Everything else is removed as it is typed.
+- Save slots: three, in one versioned localStorage key. Each slot holds the sheet, best scores, titles and any battle in progress. Stored data is checked against the schema and the game rules on every load. A slot that fails is treated as empty.
+- Save code: the slot as JSON, compressed with lz-string, with the prefix `MG1.`. Import checks length, schema and the game rules, so a code cannot carry an illegal character.
+- Balance: mission 1 pivots on the hero. A hero who acts before the brigands wins far more often. The bot targets are measured with the Quick start hero. Rules version 3 sets enemy HP to 144% on normal and 155% on hard.
+- The banner colour fills every unit in the party and the crest sits on a small plate at the top right of each one.

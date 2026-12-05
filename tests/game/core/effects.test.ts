@@ -295,4 +295,55 @@ describe('effect engine', () => {
     const r = turn(t.content, t.state, [{ unitId: 'p0', path: [] }]);
     expect(u(r.state, 'p0').statuses.some((s) => s.kind === 'stealth')).toBe(true);
   });
+
+  it('dogged: one blow that would fell the unit leaves it on 1 HP, once per battle', () => {
+    const t = setup([], [hit(99)], {}, { passives: ['dogged'] });
+    const order = [{ unitId: 'e0', path: [], abilityId: 'hit', targetId: 'p0' }];
+    const r1 = turn(t.content, t.state, [], order);
+    expect(u(r1.state, 'p0').hp).toBe(1);
+    expect(has(r1.events, 'dogged')).toBe(true);
+    const r2 = turn(t.content, r1.state, [], order);
+    expect(u(r2.state, 'p0').state).toBe('fallen');
+  });
+
+  it('stoneblood: the unit cannot be knocked back', () => {
+    const push = ab([{ kind: 'knockback', hexes: 2 }], { id: 'push' });
+    const moved = setup([], [push]);
+    const stood = setup([], [push], {}, { passives: ['stoneblood'] });
+    const order = [{ unitId: 'e0', path: [], abilityId: 'push', targetId: 'p0' }];
+    const a = turn(moved.content, moved.state, [], order);
+    const b = turn(stood.content, stood.state, [], order);
+    expect(key(u(a.state, 'p0').pos)).not.toBe(key(moved.caster.pos));
+    expect(key(u(b.state, 'p0').pos)).toBe(key(stood.caster.pos));
+    expect(has(b.events, 'unmoved')).toBe(true);
+  });
+
+  it('void-touched: the first spell of a battle carries no cooldown, the second does', () => {
+    const spell = ab([{ kind: 'damage', amount: 5, dtype: 'arcane' }], { id: 'spell', cooldown: 3, spell: true });
+    const t = setup([spell], [], {}, { passives: ['void-touched'] });
+    const order = [{ unitId: 'p0', path: [], abilityId: 'spell', targetId: 'e0' }];
+    const r1 = turn(t.content, t.state, order);
+    expect(u(r1.state, 'p0').cooldowns['spell'] ?? 0).toBe(0);
+    const r2 = turn(t.content, r1.state, order);
+    expect(u(r2.state, 'p0').cooldowns['spell']).toBeGreaterThan(0);
+  });
+
+  it('stout-brace: bracing blocks 30% in place of 20%', () => {
+    const plain = setup([], [hit(20)]);
+    const stout = setup([], [hit(20)], {}, { passives: ['stout-brace'] });
+    const order = [{ unitId: 'e0', path: [], abilityId: 'hit', targetId: 'p0' }];
+    expect(u(turn(plain.content, plain.state, [], order).state, 'p0').hp).toBe(40 - 16);
+    expect(u(turn(stout.content, stout.state, [], order).state, 'p0').hp).toBe(40 - 14);
+  });
+
+  it('resolve: morale loss is halved', () => {
+    const scare = ab([{ kind: 'morale', amount: 4 }], { id: 'scare' });
+    const order = [{ unitId: 'p0', path: [], abilityId: 'scare', targetId: 'e0' }];
+    const plain = setup([scare]);
+    const firm = setup([scare]);
+    firm.content.templates['foe']!.passives = ['resolve'];
+    // A supplied unit steadies by one point at the end of the turn.
+    expect(u(turn(plain.content, plain.state, order).state, 'e0').morale).toBe(10 - 4 + 1);
+    expect(u(turn(firm.content, firm.state, order).state, 'e0').morale).toBe(10 - 2 + 1);
+  });
 });

@@ -2,6 +2,7 @@ import { seesUnit } from '../core/board';
 import { template, type Content } from '../core/game';
 import { key, offsetToAxial, toPixel, type Hex } from '../core/hex';
 import type { GameState, Order, Shape, Terrain, Unit } from '../core/types';
+import { crestGlyph } from './crest';
 import { esc, grid } from './text';
 
 export const HEX_SIZE = 26; // centre to corner; width = 45 px at scale 1
@@ -23,6 +24,8 @@ export interface BoardView {
   threat?: Set<string>;
   orders: Map<string, Order>;
   banner: string;
+  /** Crest carried by every unit in the player's party. */
+  crest?: string;
   showThreat: boolean;
 }
 
@@ -87,7 +90,7 @@ function unitSvg(content: Content, u: Unit, x: number, y: number, view: BoardVie
   const selected = view.selectedId === u.id;
   const status = u.statuses
     .filter((s) => s.kind !== 'braced')
-    .slice(0, 4)
+    .slice(0, isPlayer ? 3 : 4)
     .map((s, i) => `<circle cx="${x - 14 + i * 7}" cy="${y - 18}" r="3" fill="${s.kind === 'dot' ? '#e07a3a' : s.kind === 'shield' ? '#5fd4c4' : '#d4a84b'}"/>`)
     .join('');
   const label = `${u.side === 'enemy' ? 'Enemy ' : ''}${u.name}, ${u.hp} of ${u.maxHp} HP, ${grid(u.pos)}`;
@@ -99,6 +102,7 @@ function unitSvg(content: Content, u: Unit, x: number, y: number, view: BoardVie
     <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${isPlayer ? '#0d1b2a' : '#fff'}" font-family="system-ui" pointer-events="none">${esc(t.role === 'healer' && !u.isHero ? '+' : u.name.charAt(0))}</text>
     ${ghost ? '' : `<rect x="${x - 14}" y="${y + 15}" width="28" height="4" fill="#1a1a1a"/><rect x="${x - 14}" y="${y + 15}" width="${(28 * hpFrac).toFixed(1)}" height="4" fill="${isPlayer ? '#5fd4c4' : '#ff7a6b'}"/>`}
     ${ghost ? '' : status}
+    ${!ghost && isPlayer && view.crest ? `<rect x="${x + 8}" y="${y - 23}" width="13" height="13" rx="2" fill="#0d1b2a" stroke="${view.banner}" stroke-width="1" pointer-events="none"/>${crestGlyph(view.crest, x + 9.5, y - 21.5, 10, view.banner)}` : ''}
   </g>`;
 }
 

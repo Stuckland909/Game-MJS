@@ -1,0 +1,66 @@
+import { gameData } from '../config';
+import { emptySlots, parseSlots, type Profile, type Slots } from '../core/save';
+
+/** Every key the game writes to localStorage. Each is versioned. */
+export const STORE = {
+  settings: 'mg.settings.v1',
+  slots: 'mg.slots.v1',
+  seenDedication: 'mg.seenDedication.v1',
+  scores: 'mg.scores.v2',
+};
+
+export function load<T>(k: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(k);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function store(k: string, v: unknown): void {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* storage full or blocked: the game still plays */
+  }
+}
+
+let cache: Slots | undefined;
+
+/** The three save slots. Stored data is treated as untrusted and checked against the schema and the rules. */
+export function slots(): Slots {
+  if (!cache) cache = parseSlots(gameData, load<unknown>(STORE.slots, null));
+  return cache;
+}
+
+export function activeProfile(): Profile | undefined {
+  const s = slots();
+  return s.slots[s.active] ?? undefined;
+}
+
+export function writeProfile(index: number, profile: Profile | null, makeActive = true): void {
+  const s = slots();
+  s.slots[index] = profile;
+  if (makeActive && profile) s.active = index;
+  store(STORE.slots, s);
+}
+
+export function setActive(index: number): void {
+  const s = slots();
+  if (s.slots[index]) {
+    s.active = index;
+    store(STORE.slots, s);
+  }
+}
+
+export function firstEmptySlot(): number {
+  return slots().slots.findIndex((p) => p === null);
+}
+
+/** For tests and a full reset. */
+export function resetSlotsCache(): void {
+  cache = undefined;
+}
+
+export { emptySlots };
