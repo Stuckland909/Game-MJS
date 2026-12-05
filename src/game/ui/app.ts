@@ -27,6 +27,7 @@ import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { viewHall } from './hall';
+import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
 
@@ -45,6 +46,8 @@ interface Report {
   opener: string;
   /** An unannounced word from the Chronicler, written in the margin. */
   aside?: string;
+  /** What the turn sounds like, for a player who has turned sound on. */
+  cues?: Cue[];
 }
 
 interface App {
@@ -223,6 +226,7 @@ let root: HTMLElement;
 export function startApp(el: HTMLElement): void {
   root = el;
   app.screen = load<boolean>(STORE.seenDedication, false) ? 'title' : 'dedication';
+  setSound(app.settings.sound);
   root.addEventListener('click', onClick);
   openLink();
   window.addEventListener('hashchange', () => {
@@ -540,7 +544,7 @@ function makeReport(before: GameState, after: GameState, events: Parameters<type
     return vis.has(key(u.pos)) || (b ? visBefore.has(key(b.pos)) : false);
   };
   const openers = chronicler.reportOpen;
-  return { turn: before.turn, lines: reportLines(content, before, after, events, seen, chronicler.twists), opener: openers[before.turn % openers.length] ?? '' };
+  return { turn: before.turn, lines: reportLines(content, before, after, events, seen, chronicler.twists), opener: openers[before.turn % openers.length] ?? '', cues: cuesFor(events) };
 }
 
 /** Resolve one turn with the given orders for the player's side and write its report. */
@@ -878,6 +882,8 @@ function duelReport(before: GameState, after: GameState, events: Parameters<type
   const d = app.duel;
   const result = duelResult(d?.state ?? after);
   report.lines = report.lines.filter((l) => !/^<strong>(VICTORY|DEFEAT)\.<\/strong>$/.test(l));
+  // One of the two at the table has won, so a duel never ends on the losing tune.
+  report.cues = report.cues?.map((c) => (c === 'defeat' ? 'victory' : c));
   if (d && result) report.lines.push(`<strong>${result === 'draw' ? 'The duel is drawn.' : `${esc(d.players[result === 'first' ? 0 : 1].name)} holds the green.`}</strong>`);
   return report;
 }
@@ -1287,7 +1293,9 @@ function onClick(ev: Event): void {
   if (!el) return;
   const actionEl = el.closest<HTMLElement>('[data-action]');
   if (actionEl) {
-    handleAction(actionEl.dataset.action ?? '', actionEl.dataset);
+    const action = actionEl.dataset.action ?? '';
+    handleAction(action, actionEl.dataset);
+    soundFor(action, actionEl.dataset);
     render();
     return;
   }
@@ -1299,9 +1307,30 @@ function onClick(ev: Event): void {
       const u = getUnit(app.game, unitEl.dataset.unit);
       if (u) hexKey = key(u.pos);
     }
-    if (hexKey) tapHex(hexKey);
+    if (hexKey) {
+      tapHex(hexKey);
+      play('select');
+    }
     render();
   }
+}
+
+/** The sound a button makes, after it has done its work. Silent unless the player turned sound on. */
+function soundFor(action: string, data: DOMStringMap): void {
+  if (action === 'toggle-setting') {
+    if (data.key !== 'sound') return play('tap');
+    setSound(app.settings.sound);
+    // Turning sound on answers with a sound, so the player knows it works.
+    return play('reward');
+  }
+  if (action === 'seal') {
+    // The seal comes down, then the turn is heard in the order it was fought.
+    play('seal');
+    return playAll(app.report?.cues ?? [], 0.35);
+  }
+  if (action === 'simulate' && app.game && app.game.outcome !== 'ongoing') return play(app.game.outcome === 'victory' ? 'victory' : 'defeat');
+  const cue = cueForAction(action);
+  if (cue) play(cue);
 }
 
 function tapHex(k: string): void {
@@ -2369,7 +2398,7 @@ function viewSettings(): string {
     ${toggle('reducedMotion', 'Reduced motion')}
     ${toggle('hints', "The Chronicler's hints")}
     ${toggle('showThreat', 'Show enemy reach')}
-    ${toggle('sound', 'Sound (coming soon)')}
+    ${toggle('sound', 'Sound')}
     <button class="primary" data-action="title">Back</button>
   </div></section>`;
 }

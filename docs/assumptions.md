@@ -352,3 +352,15 @@ Whole delves fought by the bot at each dungeon's entry level, on seeds the tunin
 - Mission 10 wizard on hard has the largest damage figure, 1.6. Its HP cliff runs from 92% to 32%.
 - After the closing check I removed the damage figure for mission 8 warrior hard. That pair was not checked again.
 - The bot takes the first specialisation, the first companion and the suggested party. Other specialisations, tamed beasts and gear sit outside these numbers, as in the first book.
+
+## Item 20: sound
+
+- Every sound is made in the browser from oscillators and filtered noise. No sound file is loaded.
+- Sound is off until the player turns it on in Settings. No audio context exists before that. The choice is kept with the other settings on the device.
+- Fifteen cues: a tick for buttons, a softer one for the board, the seal, a march drum, hit, heal, fall, surrender, capture, a bell for a twist, fire, the taming call, a reward chime, a victory fanfare and a defeat tune.
+- A sealed turn plays the seal and then at most five cues: each kind of event once, in the order it first happened, with the outcome last. A turn with twelve blows plays one hit, not twelve.
+- The cues come from the turn's events alone, so the same turn sounds the same on every device.
+- There is no music. A looping tune made from oscillators wears thin, and the brief asks for sound, not a score.
+- There is no volume control. The device's own volume does that.
+- A duel at one table never plays the defeat tune, because one of the two has won.
+- I cannot hear the result from here. The tests prove that notes start when they should and that nothing plays while sound is off. Matt should listen to it once on a phone.
