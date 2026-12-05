@@ -26,6 +26,8 @@ export const skirmishSchema = z.object({
   kinds: z.object({ rout: kindText, capture: kindText }),
   optional: z.object({ noLosses: z.string(), swift: z.string(), spare: z.string() }),
   hero: z.string(),
+  /** Wild beasts that may be met on a field, each with the level a tamer needs. */
+  wild: z.array(z.object({ id: z.string(), level: z.number().int().min(1).max(20), dragon: z.boolean().optional() })).optional(),
 });
 export type SkirmishText = z.infer<typeof skirmishSchema>;
 
@@ -135,6 +137,14 @@ export function generateSkirmish(text: SkirmishText, rewardIds: readonly string[
   while (three.length < 3 && rewards.length) three.push(rewards.splice(rng.int(rewards.length), 1)[0]!);
   const hp = [...text.enemyHp].filter((row) => row.from <= level).sort((a, b) => b.from - a.from)[0] ?? text.enemyHp[0]!;
   const twistRoll = rng.next();
+  // One field in two holds a wild beast in the middle ground. Its own dice keep older fields as they were.
+  const wildRng = new Rng(hashSeed('wild', seed, level));
+  const known = (text.wild ?? []).filter((w) => w.level <= level + 4);
+  const clear = new Set(KEEP_CLEAR.map(([c, r]) => `${c},${r}`));
+  const lairs: [number, number][] = [];
+  for (let r = 3; r <= 5; r++) for (let c = 0; c < COLS; c++) if (!clear.has(`${c},${r}`) && map[r]![c] !== '#' && map[r]![c] !== '~') lairs.push([c, r]);
+  const beast = known.length && lairs.length && wildRng.next() < 0.5 ? wildRng.pick(known) : undefined;
+  const lair = beast ? wildRng.pick(lairs) : undefined;
   const mission = {
     id: skirmishId(seed, level),
     order: 99,
@@ -164,6 +174,7 @@ export function generateSkirmish(text: SkirmishText, rewardIds: readonly string[
     art: kind === 'rout' ? ('focus' as const) : ('capture' as const),
     enemyHp: { easy: hp.easy, normal: hp.normal, hard: hp.hard },
     ...(three.length === 3 ? { rewards: three } : {}),
+    ...(beast && lair ? { wild: [{ templateId: beast.id, at: lair, level: beast.level, ...(beast.dragon ? { dragon: true } : {}) }] } : {}),
     // One battle in three has weather or a failing light.
     ...(twistRoll < 0.17 ? { twist: { kind: 'storm' as const, turn: 5, turns: 2 } } : twistRoll < 0.34 ? { twist: { kind: 'nightfall' as const, turn: 6 } } : {}),
     debrief: { win: fill(words.win, { place }), loss: fill(words.loss, { place }) },

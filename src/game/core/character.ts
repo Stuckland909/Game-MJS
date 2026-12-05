@@ -58,6 +58,8 @@ export const raceSchema = z.object({
   freeLean: z.number().int().min(0),
   trait: z.object({ id: z.string(), name: z.string(), desc: z.string(), passive: z.string().optional(), mods: modsSchema.optional() }),
   beast: z.string(),
+  /** The unit a Naturalist of this race may keep from the start, once it is built. */
+  beastId: z.string().optional(),
   forms: z.array(z.string()).length(3),
   /** Unit templates for the forms that are built, in the same order as forms. */
   formIds: z.array(z.string()).max(3).optional(),
@@ -114,6 +116,10 @@ export const specSchema = z.object({
   /** When set, two one-handed weapons may be carried. */
   dualWield: z.boolean().optional(),
   minion: z.string().optional(),
+  /** Other companions the specialisation may keep in place of its first, each from a level. */
+  bonds: z.array(z.object({ id: z.string(), level: z.number().int().min(1).max(20) })).optional(),
+  /** The specialisation may keep its race's beast and any wild beast it has tamed. */
+  tames: z.boolean().optional(),
   passives: z.array(z.string()).optional(),
   mods: modsSchema.optional(),
   /** Extra mods that apply only while no armour is worn. */
@@ -227,7 +233,16 @@ export function tierMods(loot: Loot, reward: Reward, tier: number): Mods {
   return out;
 }
 
+/** A wild beast a Naturalist may tame: the unit and the level it asks. */
+export interface WildDef {
+  id: string;
+  level: number;
+  dragon?: boolean | undefined;
+}
+
 export interface GameData {
+  /** The wild beasts of the world. Absent in tests that need none. */
+  wild?: WildDef[];
   races: Race[];
   classes: ClassDef[];
   traits: Trait[];
@@ -257,6 +272,8 @@ export const sheetSchema = z.object({
   /** Talent choices keyed by level. */
   talents: z.record(z.string().max(4), z.string().max(40)),
   /** Rewards in use: one mount, one charm and one relic at most. */
+  /** The companion kept at the commander's side, where the specialisation offers a choice. */
+  bond: z.string().max(40).optional(),
   kit: z.partialRecord(z.enum(KIT_SLOTS), z.object({ id: z.string().max(40), tier: z.number().int().min(0).max(2) })).optional(),
 });
 export type Sheet = z.infer<typeof sheetSchema>;
@@ -290,6 +307,49 @@ function find<T extends { id: string }>(list: T[], id: string, what: string): T 
 
 export function classOf(data: GameData, sheet: Sheet): ClassDef {
   return find(data.classes, sheet.classId, 'class');
+}
+
+export const DRAGON_TALENT = 'dragon-speaker';
+/** The level at which a specialisation is chosen, and so the level a race's beast is first kept. */
+const SPEC_LEVEL = 10;
+
+export interface BondChoice {
+  id: string;
+  /** The level the commander needs to keep it. */
+  level: number;
+  /** Where it comes from: the specialisation's first companion, a later one, the race's beast or the wild. */
+  kind: 'first' | 'spec' | 'race' | 'wild';
+  dragon?: boolean;
+}
+
+/** Every companion the commander's specialisation could keep, whatever the level. A tamer's list includes the wild. */
+export function bondChoices(data: GameData, sheet: Sheet): BondChoice[] {
+  const spec = specOf(data, sheet);
+  if (!spec?.minion) return [];
+  const out: BondChoice[] = [{ id: spec.minion, level: 1, kind: 'first' }];
+  const add = (c: BondChoice): void => {
+    if (!out.some((x) => x.id === c.id)) out.push(c);
+  };
+  for (const b of spec.bonds ?? []) add({ id: b.id, level: b.level, kind: 'spec' });
+  if (spec.tames) {
+    const beast = data.races.find((r) => r.id === sheet.raceId)?.beastId;
+    if (beast) add({ id: beast, level: SPEC_LEVEL, kind: 'race' });
+    for (const w of data.wild ?? []) add({ id: w.id, level: w.level, kind: 'wild', ...(w.dragon ? { dragon: true } : {}) });
+  }
+  return out;
+}
+
+/** May this commander keep that companion now? Level decides, and a dragon wants the talent as well. Ownership of a tamed beast is checked on the profile. */
+export function canBond(data: GameData, sheet: Sheet, id: string): boolean {
+  const c = bondChoices(data, sheet).find((x) => x.id === id);
+  return !!c && levelOf(sheet) >= c.level && (!c.dragon || Object.values(sheet.talents).includes(DRAGON_TALENT));
+}
+
+/** The companion at the commander's side: the chosen one where the choice stands, else the specialisation's first. */
+export function bondOf(data: GameData, sheet: Sheet): string | undefined {
+  const spec = specOf(data, sheet);
+  if (!spec?.minion) return undefined;
+  return sheet.bond && canBond(data, sheet, sheet.bond) ? sheet.bond : spec.minion;
 }
 
 export function specOf(data: GameData, sheet: Sheet): Spec | undefined {
@@ -333,6 +393,7 @@ export function validateSheet(data: GameData, sheet: Sheet): string[] {
   if (!data.gear.banner.colours.some((c) => c.id === sheet.banner.colour)) errors.push('Unknown banner colour.');
   if (!data.gear.banner.crests.includes(sheet.banner.crest)) errors.push('Unknown crest.');
 
+  if (sheet.bond && !canBond(data, sheet, sheet.bond)) errors.push(`${sheet.bond} cannot be kept as a companion.`);
   for (const slot of KIT_SLOTS) {
     const worn = sheet.kit?.[slot];
     if (worn && data.loot.items.find((r) => r.id === worn.id)?.kind !== slot) errors.push(`Unknown ${KIT_NAMES[slot].toLowerCase()}: ${worn.id}.`);
@@ -466,7 +527,8 @@ function scaleEffect(e: Effect, dmg: number, spellOrPhys: (dtype: string) => num
 /** Scale an ability's numbers by level and stat multipliers. Text and shape are untouched. */
 export function scaleAbility(ab: AbilityDef, level: number, physMult = 1, spellMult = 1, healMult = 1): AbilityDef {
   const dmg = damageScale(level);
-  return { ...ab, effects: ab.effects.map((e) => scaleEffect(e, dmg, (dtype) => (dtype === 'physical' ? physMult : spellMult), healMult)) };
+  // A tamer's reach is the tamer's level.
+  return { ...ab, effects: ab.effects.map((e) => (e.kind === 'tame' ? { ...e, level } : scaleEffect(e, dmg, (dtype) => (dtype === 'physical' ? physMult : spellMult), healMult))) };
 }
 
 /** Scale a ready-made unit (an enemy or a companion) to a level. */
@@ -620,7 +682,7 @@ export function heroTemplate(data: GameData, sheet: Sheet): UnitTemplate {
     vision: d.vision,
     abilities: d.abilities,
     passives: d.passives,
-    ...(spec?.minion ? { minion: spec.minion } : {}),
+    ...(spec?.minion ? { minion: bondOf(data, sheet) ?? spec.minion } : {}),
   };
 }
 

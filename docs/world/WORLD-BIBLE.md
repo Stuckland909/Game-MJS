@@ -345,7 +345,7 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
   - Siege Walker (level 14): a slow gun platform. Bolt Thrower fires a heavy bolt from long range, and Mortar burns every enemy within 1 hex of the target.
   - Titan Frame (level 20): "a steel fist on a driving rod". Shockwave throws the target back a hex and stuns it, and Plating cuts the damage it takes by 40% for 2 turns.
 
-The Naturalist's beasts (section 7) have racial affinities. The brief says only that each race has its own starting beast with its own affinities. The affinities themselves are not described.
+The Naturalist's beasts (section 7) have racial affinities. The brief says only that each race has its own starting beast with its own affinities. The affinities themselves are not described. In the game now, a Naturalist of level 10 or more may keep the beast of their race at their side.
 
 ## 7. The nine classes
 
@@ -439,7 +439,7 @@ Class talents: at level 3, Keen Eye (physical damage +8%) or Light Step (initiat
 
 - **Marksman.** "Leather and a bow or crossbow. Low HP and high damage. Bursts enemies down from range, and falls fast once they reach you." Level 10: **Piercing Shot**, a hard shot from range 4 that bites deep. Level 14: **Rapid Fire**, two quick shots at one target from range 3. Level 20: **Killing Shot**, one huge shot from range 5. Talents: Long Draw (physical damage +8%) or Quick Nock (Piercing Shot is ready again after 2 turns), Poisoned Tips (a shot that poisons for 3 turns) or Steady Hands (initiative +1), Deadeye (physical damage +10%) or Arrow Storm (a storm of arrows that hits every enemy within 1 hex of the target).
 - **Scout.** "Light and quick. Moves one hex further each turn. Holding position for a turn hides you for 3 turns, or until you attack. Entering brush hides you at once." Medium HP. Level 10: **Ambush Shot**, a shot from range 3 that suits an unseen archer. Level 14: **Smoke Bomb**, a smoke pot at the caster's feet. The caster is hidden for 2 turns and every enemy within 1 hex is slowed for 2. Level 20: **Shadow Run**, a dash of up to 4 hexes to an enemy and a strike, with 1 turn hidden after. Talents: Fleet Foot (move one hex further) or Knife Edge (physical damage +8%), Trip Wire (a snare that roots an enemy at range 3 for 1 turn) or Quick Reflexes (initiative +2), Sure Footed (armour +6%) or Vanish (a trick that hides you and hastens you for 2 turns).
-- **Naturalist.** "Commands beasts that fight as separate units. Weak with the bow, but never alone. More beasts answer the call with levels." Medium HP. Bow, staff or dagger. It starts with a **Grey Wolf** at its side, a pack hunter whose Howl shakes the nerve of every enemy within 2 hexes. Level 10: **Call Bear**, a bear for 4 turns. Level 14: **Call Hawk**, a hawk that strikes from the air for 4 turns. Level 20: **Call Boar**, a mighty boar that breaks the line for 4 turns. Each call has a range of 2. Talents: Thick Hides (companions have 15% more HP) or Pack Bond (HP +10%), Beast Lore (a salve that heals an ally within 2 hexes, beasts too) or Wild Cry (a call that hastens you and every ally within 2 hexes for 2 turns), Alpha (companions have 20% more HP) or Second Pack (a call for a second wolf for 4 turns). Taming wild beasts on maps, and the greater beasts of the brief, are planned and not built.
+- **Naturalist.** "Commands beasts that fight as separate units. Weak with the bow, but never alone. More beasts answer the call with levels." Medium HP. Bow, staff or dagger. It starts with a **Grey Wolf** at its side, a pack hunter whose Howl shakes the nerve of every enemy within 2 hexes. Level 10: **Call Bear**, a bear for 4 turns. Level 14: **Call Hawk**, a hawk that strikes from the air for 4 turns. Level 20: **Call Boar**, a mighty boar that breaks the line for 4 turns. Each call has a range of 2. Talents: Thick Hides (companions have 15% more HP) or Pack Bond (HP +10%), Beast Lore (a salve that heals an ally within 2 hexes, beasts too) or Wild Cry (a call that hastens you and every ally within 2 hexes for 2 turns), Alpha (companions have 20% more HP) or Second Pack (a call for a second wolf for 4 turns). From level 10 the Naturalist also has **Tame** and may keep the beast of their own race in place of the wolf. A third level 18 talent, **Dragon-Speaker**, lets a level 20 Naturalist tame a drake. See "Beasts, demons and taming" in section 10.
 
 ### How the roles lean on each other
 The brief names three roles for a sound party: tank, healer and damage.
@@ -544,7 +544,7 @@ All three belong to the band of raiders who tax barges. Mission 2 reveals that t
 - **Warlord**, title "Captain of the Ashen Company". 25% defence, initiative 5. "Great Cleave" and "War Shout". He leads the host in missions 5, 6 and 7.
 
 ### Planned
-**Planned in the design brief.** Enemy forces use the same effects and statuses as the player, with simpler kits. The brief gives no enemy factions, bosses or monsters by name. Wild beasts on maps, up to a dragon, are mentioned as tameable.
+**Planned in the design brief.** Enemy forces use the same effects and statuses as the player, with simpler kits. The brief gives no enemy factions, bosses or monsters by name. Wild beasts on maps, up to a dragon, are mentioned as tameable. Taming is now built for skirmish fields. See "Beasts, demons and taming" in section 10.
 
 ## 10. The campaign
 
@@ -670,6 +670,33 @@ Boss rules. A boss strikes whoever holds the most threat within its reach. Damag
 | The Hollow King | Reaping Stroke: heals him for part of the damage | Dread Command: shadow damage and a silence at range 3 | Forget the Living: also haste for 2 turns |
 
 A lost room ends the delve. A clear pays the boss's gear, the title and a best score for the four rooms.
+
+### Beasts, demons and taming
+
+**In the game now.** A Naturalist and a Warlock each keep one permanent companion. The commander's sheet lists the choices and which one stands at their side. The choice is free and can change between battles.
+
+**The kennel (Naturalist).**
+
+- **Grey Wolf.** The first companion. "Hunts in packs."
+- **The beast of the race**, from level 10. Human: **Warhound**, "loyal past sense", whose Harry slows. Elf: **Sky Hawk**, "eyes from above". Dwarf: **Tusked Boar**, "charges anything". Starborn: **Star Lynx**, "quiet as the dark between stars", whose Dazzle stuns. Forgeborn: **Clockwork Hound**, "wound tight and never tired", whose Brace makes foes beside it face it.
+- **Wild beasts**, once tamed. Each asks a tamer of a certain level:
+  - **Forest Bear**, level 10. "Slow, huge and angry."
+  - **Dire Wolf**, level 12. "A wolf the size of a pony." Its Howl shakes the nerve of every enemy within 2 hexes.
+  - **Great Elk**, level 12. "Antlers like a hedge of spears." Its Charge throws the target back a hex.
+  - **Sabre Cat**, level 14. "Patient, then very fast." Its Hamstring bleeds and slows.
+  - **Storm Eagle**, level 16. "Rides the front edge of the weather." Its Thunderclap stuns.
+  - **Young Drake**, level 20, and only for a Naturalist with the Dragon-Speaker talent. "Not yet grown, and already a problem." Its Flame Gout burns at range.
+
+**Taming.** Wild beasts stand on some skirmish fields, about one field in two, on open ground between the two lines. The board marks one with a paw print in a ring. A wild beast harms no one and does not block the way. A Naturalist of level 10 or more uses **Tame** on it from up to 2 hexes away. "Offer your hand to a wild beast within 2 hexes." If the Naturalist's level is high enough, the beast fights for them for the rest of the battle. If the battle is won, the beast waits in the kennel afterwards. A beast above the tamer's level refuses, and the turn report says what level it wants.
+
+**Bound demons (Warlock).** Each school keeps its first demon and binds stronger ones with levels.
+
+- Desolation: the Ember Imp, then the **Ash Fiend** at level 14. "What a fire leaves behind." Its Smother silences.
+- Suffering: the Leech Wraith, then the **Whisper Shade** at level 14. "It knows what you regret." Its Unravel deals damage over 3 turns.
+- Malice: the Spite Hound, then the **Brand Hound** at level 14. "Its bite leaves a mark that glows." Its Run Down charges up to 3 hexes.
+- Every school: the **Pit Warden** at level 18. "A gaoler from somewhere worse." Its Drag to the Pit makes foes beside it face it for 2 turns.
+
+**Not yet built.** Wild beasts on campaign missions. Racial affinities beyond the starting beast.
 
 ## 11. How things interact
 

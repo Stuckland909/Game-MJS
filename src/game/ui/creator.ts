@@ -112,6 +112,8 @@ export function abilityLine(a: AbilityDef): string {
         return [`morale -${e.amount}`];
       case 'calm':
         return ['wipes all threat'];
+      case 'tame':
+        return ['tames a wild beast'];
       case 'recoil':
         return [`costs you ${Math.round(e.fraction * 100)}% of the damage`];
       case 'drain':

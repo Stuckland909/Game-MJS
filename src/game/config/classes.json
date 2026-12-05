@@ -5406,6 +5406,16 @@
        }
       ]
      }
+    ],
+    "bonds": [
+     {
+      "id": "ash-fiend",
+      "level": 14
+     },
+     {
+      "id": "pit-warden",
+      "level": 18
+     }
     ]
    },
    {
@@ -5627,6 +5637,16 @@
        }
       ]
      }
+    ],
+    "bonds": [
+     {
+      "id": "whisper-shade",
+      "level": 14
+     },
+     {
+      "id": "pit-warden",
+      "level": 18
+     }
     ]
    },
    {
@@ -5821,6 +5841,16 @@
         ]
        }
       ]
+     }
+    ],
+    "bonds": [
+     {
+      "id": "brand-hound",
+      "level": 14
+     },
+     {
+      "id": "pit-warden",
+      "level": 18
      }
     ]
    }
@@ -8086,7 +8116,7 @@
     "available": true,
     "role": "damage",
     "hpTier": "medium",
-    "blurb": "Commands beasts that fight as separate units. Weak with the bow, but never alone. More beasts answer the call with levels.",
+    "blurb": "Commands beasts that fight as separate units. Weak with the bow, but never alone. Keeps a beast of its people, calls more with levels and tames the wild ones it meets.",
     "armour": [
      "none",
      "cloth",
@@ -8105,6 +8135,23 @@
     },
     "minion": "grey-wolf",
     "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "tame",
+       "name": "Tame",
+       "desc": "Offer your hand to a wild beast within 2 hexes. If your level is high enough it joins you for the battle, and it waits in your kennel after a win.",
+       "target": "hex",
+       "range": 2,
+       "cooldown": 1,
+       "effects": [
+        {
+         "kind": "tame",
+         "level": 1
+        }
+       ]
+      }
+     },
      {
       "level": 10,
       "ability": {
@@ -8262,10 +8309,17 @@
           ]
          }
         ]
+       },
+       {
+        "id": "dragon-speaker",
+        "name": "Dragon-Speaker",
+        "desc": "A drake will hear you out. At level 20 you may tame one.",
+        "passive": "dragon-speaker"
        }
       ]
      }
-    ]
+    ],
+    "tames": true
    }
   ],
   "growth": {

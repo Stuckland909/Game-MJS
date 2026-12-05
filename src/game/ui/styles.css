@@ -361,5 +361,8 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 .rare-mount { border: 2px solid var(--brass); border-radius: 10px; padding: 12px 14px; margin: 14px 0; background: rgba(212, 168, 75, 0.08); }
 .rare-mount h3 { margin-top: 0; }
 .stable li { margin: 10px 0; }
+.companions li { margin: 10px 0; }
+.companions button { margin-left: 6px; }
+.wild-note { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid rgba(143, 209, 138, 0.4); }
 .dungeon-card h3, .delve h3 { margin-top: 0; }
 .delve { border-color: var(--brass); }

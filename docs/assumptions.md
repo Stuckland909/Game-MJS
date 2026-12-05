@@ -298,3 +298,23 @@ Whole delves fought by the bot at each dungeon's entry level, on seeds the tunin
 - After the last check three values moved by hand and were not checked again: the warden on normal in the Cellars, the witch-doctor on normal and the ranger on hard in the Hollow Crown. Each sat on a cliff between two tested values, and the new value is the midpoint.
 - Easy is far above its floor in every dungeon. I left it there. A first delve should be winnable.
 - Most failed delves fail at the boss. On normal, about nine delves in ten pass the second room and about three in four reach the boss.
+
+## Item 18: larger beast and demon rosters, and taming
+
+- The brief asks for "larger beast and demon rosters" and "wild beast taming on maps". I read the first as more companions to choose from and the second as a Naturalist ability used during a battle.
+- Twelve new units. Three race beasts: Warhound, Star Lynx and Clockwork Hound. The Hawk and the Boar already existed. Five wild beasts: Dire Wolf, Great Elk, Sabre Cat, Storm Eagle and Young Drake. Four demons: Ash Fiend, Whisper Shade, Brand Hound and Pit Warden.
+- A commander with a permanent companion now chooses which one stands at their side. The choice is on the sheet, is free, and is locked while a battle is in progress. One companion at a time, as before.
+- Naturalist: the Grey Wolf comes first. From level 10 the beast of the commander's race can be kept. Wild beasts can be kept once tamed and once the commander's level reaches the beast's level.
+- Tame levels are my numbers: Forest Bear 10, Dire Wolf 12, Great Elk 12, Sabre Cat 14, Storm Eagle 16, Young Drake 20. The brief says "A dragon needs a high level and the right talents", so the drake asks level 20 and the new Dragon-Speaker talent. Dragon-Speaker is a third choice in the Naturalist's level 18 tier.
+- Tame is a new Naturalist ability at level 10: range 2, a wait of 1 turn. It works on a wild beast only. A beast above the commander's level refuses, and the turn report says what level it wants.
+- A tamed beast fights for the commander for the rest of that battle, beside the usual companion. It joins the kennel only if the battle is won. A beast is tamed once. A Weekly Dispatch battle keeps nothing, as with gear.
+- Wild beasts appear on skirmish fields. About one field in two holds one, on open ground in the middle three rows. A field shows no beast more than four levels above the commander. The beast uses its own dice, so every older skirmish code still rebuilds the same field.
+- A wild beast is not a unit. It does not fight, block movement or take damage until it is tamed. Anyone can stand on its hex.
+- Campaign missions hold no wild beasts yet. The mission format supports up to three, and the new missions in item 19 can use them.
+- Warlock: each school binds a second demon at level 14 (Desolation the Ash Fiend, Suffering the Whisper Shade, Malice the Brand Hound) and every school can bind the Pit Warden at level 18.
+- "Each race has its own starting beast and affinities." The starting beast is built. I did not invent affinities beyond that, since the brief does not describe them.
+- A save that names a wild beast the commander never tamed loses that choice when it is read. Unknown beasts are dropped from the kennel.
+- The captains who fight a simulated battle tame a beast when the commander can keep it and it is in reach.
+- Balance: the bot fights with the first specialisation of each class and the first companion, so the tuned win rates did not move. Stronger companions sit outside the targets in the same way as gear. The drake has about twice the HP and damage of the Grey Wolf.
+- `tame` is a new effect. No older battle uses it, so the rules version stays at 3.
+- No new Chronicler lines in this item.

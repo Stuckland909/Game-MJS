@@ -54,5 +54,6 @@
     "swift": "Win within {turns} turns.",
     "spare": "Kill no more than two of the band."
   },
-  "hero": "Keep your hero standing."
+  "hero": "Keep your hero standing.",
+  "wild": [{"id": "forest-bear", "level": 10}, {"id": "dire-wolf", "level": 12}, {"id": "great-elk", "level": 12}, {"id": "sabre-cat", "level": 14}, {"id": "storm-eagle", "level": 16}, {"id": "young-drake", "level": 20, "dragon": true}]
 }

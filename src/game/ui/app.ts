@@ -1,7 +1,7 @@
 import { planOrders } from '../core/ai';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { buildBattle, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { buildBattle, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
@@ -124,6 +124,8 @@ interface App {
   loot?: (Drop & { status: ReturnType<typeof compare> })[];
   /** Rare mounts earned by the battle just won. */
   rare?: string[];
+  /** Wild beasts tamed in the battle just won. */
+  tamed?: string[];
   /** The Chronicler's choice taken for this battle and the wager accepted, by id. */
   choice?: string;
   gambit?: string;
@@ -235,6 +237,17 @@ export function startApp(el: HTMLElement): void {
         if (!app.game || app.game.outcome !== 'ongoing') return;
         app.orders = new Map(planOrders(content, app.game, 'player', 'normal', 1).map((o) => [o.unitId, o]));
         handleAction('seal', {});
+        render();
+      },
+      // A commander of a given calling and level, and a skirmish on a known field.
+      become: (classId: string, level: number, specId?: string): void => {
+        const p = activeProfile();
+        if (p) writeProfile(slots().active, { ...p, sheet: { ...readyHero(gameData, classId, level, p.sheet.name, specId), banner: p.sheet.banner } });
+        render();
+      },
+      skirmish: (seed: number): void => {
+        const p = activeProfile();
+        if (p && !loadBattle()) startMission(skirmishId(seed, levelOf(p.sheet)), app.difficulty);
         render();
       },
       grantXp: (n: number): void => {
@@ -992,6 +1005,7 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   }
   // The Weekly Dispatch is fought for the board alone: no experience, no gear, no campaign progress.
   app.rare = [];
+  app.tamed = [];
   if (app.dispatch) {
     app.xp = undefined;
     app.loot = [];
@@ -1031,6 +1045,15 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
     next = { ...next, gear: got.owned, sheet: got.sheet };
     app.rare.push(id);
   }
+  // A wild beast tamed in a battle that was won goes home with the company.
+  app.tamed = [];
+  if (won) {
+    for (const w of state.wild ?? []) {
+      if (w.tamedBy !== 'player' || next.beasts?.includes(w.templateId) || !gameData.wild?.some((x) => x.id === w.templateId)) continue;
+      next = { ...next, beasts: [...(next.beasts ?? []), w.templateId] };
+      app.tamed.push(w.templateId);
+    }
+  }
   writeProfile(slots().active, next);
 }
 
@@ -1052,6 +1075,7 @@ function recordRoom(profile: Profile, mission: MissionData, state: GameState, sc
   );
   app.xp = result.xp;
   app.rare = [];
+  app.tamed = [];
   let next = result.profile;
   app.loot = rollDrops(gameData.loot, content, mission, state).map((d) => {
     const status = compare(next.gear ?? {}, d.id, d.tier);
@@ -1219,6 +1243,17 @@ function objectiveProgress(game: GameState, o: GameState['objectives'][number]):
   }
 }
 
+/** A wild beast on the field: where it stands and whom it will answer. */
+function viewWild(game: GameState): string {
+  const lines = (game.wild ?? [])
+    .filter((w) => !w.tamedBy)
+    .map((w) => {
+      const t = content.templates[w.templateId];
+      return t ? `<p class="wild-note"><strong>Wild ${esc(t.name)} at ${esc(grid(w.pos))}.</strong> It answers a Naturalist of level ${w.level}${w.dragon ? ' who speaks to dragons' : ''}. It harms no one until it is tamed.</p>` : '';
+    });
+  return lines.join('');
+}
+
 function viewObjectives(game: GameState): string {
   const failed = (o: GameState['objectives'][number]): boolean =>
     (o.kind === 'no-losses' && game.stats.playerLosses > 0) || (o.kind === 'spare' && game.stats.enemyFallen > (o.value ?? 0)) || (o.kind === 'turn-limit' && game.turn > (o.value ?? game.maxTurns));
@@ -1228,7 +1263,7 @@ function viewObjectives(game: GameState): string {
       const done = (o.kind === 'hold' || o.kind === 'capture') && objectiveMet(game, o.id);
       return `<li class="${done ? 'done' : failed(o) ? 'muted' : ''}">${esc(o.text)}${o.optional ? ' <em>(optional)</em>' : ''}${failed(o) ? ' <em>Missed.</em>' : progress ? `<br><span class="muted">${esc(progress[0]?.toUpperCase() + progress.slice(1))}.</span>` : ''}</li>`;
     })
-    .join('')}</ul>${viewConditions(game)}</div>`;
+    .join('')}</ul>${viewWild(game)}${viewConditions(game)}</div>`;
 }
 
 /** What the weather, the hour and the wager have changed on this field. */
@@ -1479,6 +1514,16 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (tier?.options.some((o) => o.id === data.id) && data.level && data.id) {
         writeProfile(slots().active, { ...p, sheet: { ...p.sheet, talents: { ...p.sheet.talents, [data.level]: data.id } }, updated: Date.now() });
       }
+      break;
+    }
+    case 'bond': {
+      const p = activeProfile();
+      if (!p || loadBattle() || !data.id) break;
+      const choice = bondChoices(gameData, p.sheet).find((c) => c.id === data.id);
+      if (!choice || !canBond(gameData, p.sheet, choice.id) || !holdsBond(p, choice)) break;
+      const sheet: Sheet = { ...p.sheet, bond: choice.id };
+      if (choice.kind === 'first') delete sheet.bond;
+      writeProfile(slots().active, { ...p, sheet, updated: Date.now() });
       break;
     }
     case 'reset-talents': {
@@ -2073,6 +2118,7 @@ function viewSheet(): string {
     <div class="panel"><h3>Specialisation${spec ? '' : ' at level 10'}</h3><ul class="plain">${specs}</ul>
       ${spec ? `<div class="row"><button class="small" data-action="reset-talents" ${locked ? 'disabled' : ''}>Change specialisation (free)</button></div>` : ''}</div>
     ${p.spoils ? `<div class="dispatch">${viewSpoils(p)}</div>` : ''}
+    ${viewCompanions(p, locked)}
     ${viewKit(p, locked)}
     ${viewStable(p)}
     <div class="panel"><h3>Talents</h3><ul class="plain">${tiers}</ul>
@@ -2220,6 +2266,50 @@ function viewRareEarned(): string {
       return `<div class="rare-mount"><h3>A rare mount joins you: ${esc(item.name)}</h3>
         <div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(line)}</p></div>
         <p>${gearLine(id, RARE_TIER)}</p></div>`;
+    })
+    .join('');
+}
+
+/** A wild beast must be tamed before it can be kept. Every other companion comes with the calling. */
+function holdsBond(p: Profile, c: BondChoice): boolean {
+  return c.kind !== 'wild' || !!p.beasts?.includes(c.id);
+}
+
+/** The companion panel on the sheet: the kennel of a tamer, or the demons a warlock may bind. */
+function viewCompanions(p: Profile, locked: boolean): string {
+  const choices = bondChoices(gameData, p.sheet);
+  if (choices.length < 2) return '';
+  const spec = specOf(gameData, p.sheet);
+  const level = levelOf(p.sheet);
+  const at = bondOf(gameData, p.sheet);
+  const speaks = Object.values(p.sheet.talents).includes(DRAGON_TALENT);
+  const rows = choices
+    .map((c) => {
+      const t = baseContent.templates[c.id];
+      if (!t) return '';
+      const held = holdsBond(p, c);
+      const ready = held && canBond(gameData, p.sheet, c.id);
+      const needs = [level < c.level ? `Needs level ${c.level}.` : '', c.dragon && !speaks ? 'Needs the Dragon-Speaker talent.' : '', held ? '' : `Not yet tamed. It runs wild on some skirmish fields and answers a tamer of level ${c.level}.`].filter(Boolean).join(' ');
+      const status = c.id === at ? 'At your side.' : ready ? 'Ready.' : needs;
+      const facts = `${t.maxHp} HP, moves ${t.move}. ${t.abilities.map((a) => a.name).join(', ')}.`;
+      return `<li><strong>${esc(t.name)}.</strong> ${esc(t.title ?? '')}.<br><span class="gear-kind">${esc(facts)} ${esc(status)}</span>${
+        ready && c.id !== at ? ` <button class="small" data-action="bond" data-id="${esc(c.id)}" ${locked ? 'disabled' : ''}>Keep at your side</button>` : ''
+      }</li>`;
+    })
+    .join('');
+  const tamer = !!spec?.tames;
+  return `<div class="panel kit companions"><h3>${tamer ? 'The kennel' : 'Bound demons'}</h3>
+    <p class="muted">${tamer ? 'One beast fights at your side. Your people gave you the first. Tame a wild beast on a skirmish field, win the battle, and it joins the kennel.' : 'One demon answers the circle at a time. Stronger ones answer at higher levels.'}</p>
+    <ul class="plain">${rows}</ul></div>`;
+}
+
+/** Wild beasts tamed in the battle just won. */
+function viewTamed(): string {
+  if (!app.tamed?.length) return '';
+  return app.tamed
+    .map((id) => {
+      const t = baseContent.templates[id];
+      return t ? `<div class="rare-mount"><h3>Tamed: ${esc(t.name)}</h3><p>${esc(t.title ?? '')}. It waits in your kennel. Choose it on your sheet to keep it at your side.</p></div>` : '';
     })
     .join('');
 }
@@ -2837,6 +2927,7 @@ function viewDebrief(): string {
     </table>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
     ${won && !app.dispatch ? viewRareEarned() : ''}
+    ${won && !app.dispatch ? viewTamed() : ''}
     ${won && !app.dispatch ? viewDrops() : ''}
     ${won && !app.dispatch ? viewSpoils(profile) : ''}
     ${won && !app.dispatch && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}

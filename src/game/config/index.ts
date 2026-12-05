@@ -68,6 +68,9 @@ export const roster: Companion[] = z.array(companionSchema).parse(companionsRaw.
 /** The words and the enemy roster for skirmish mode. Every unit named must exist. */
 export const skirmishText: SkirmishText = skirmishSchema.parse(skirmishRaw);
 for (const f of [...skirmishText.foes, ...skirmishText.leaders]) if (!content.templates[f.id]) throw new Error(`Skirmish fields an unknown unit: ${f.id}`);
+for (const w of skirmishText.wild ?? []) if (!content.templates[w.id]) throw new Error(`An unknown beast runs wild: ${w.id}`);
+// The wild beasts are part of the game's data: a tamer's choices are checked against them.
+gameData.wild = skirmishText.wild ?? [];
 
 /** A skirmish for a seed and a level. The same pair always gives the same field. */
 export function makeSkirmish(seed: number, level: number): MissionData {

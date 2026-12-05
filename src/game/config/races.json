@@ -11,7 +11,7 @@
    "desc": "Morale loss is halved.",
    "passive": "resolve"
   },
-  "beast": "Warhound",
+  "beast": "Warhound", "beastId": "warhound",
   "forms": [
    "Warhound",
    "Bear",
@@ -40,7 +40,7 @@
     "vision": 1
    }
   },
-  "beast": "Hawk",
+  "beast": "Hawk", "beastId": "sky-hawk",
   "forms": [
    "Stag",
    "Great Owl",
@@ -67,7 +67,7 @@
    "desc": "Cannot be knocked back.",
    "passive": "stoneblood"
   },
-  "beast": "Boar",
+  "beast": "Boar", "beastId": "tusked-boar",
   "forms": [
    "Boar",
    "Cave Bear",
@@ -94,7 +94,7 @@
    "desc": "The first spell of each battle carries no cooldown.",
    "passive": "void-touched"
   },
-  "beast": "Star Lynx",
+  "beast": "Star Lynx", "beastId": "star-lynx",
   "forms": [
    "Star Lynx",
    "Void Ray",
@@ -122,7 +122,7 @@
    "desc": "Regains 2 HP at the end of each turn.",
    "passive": "regen"
   },
-  "beast": "Clockwork Hound",
+  "beast": "Clockwork Hound", "beastId": "clockwork-hound",
   "forms": [
    "Scout Drone",
    "Siege Walker",

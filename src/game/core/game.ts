@@ -192,6 +192,7 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     ...(opts.enemyDamage?.[difficulty] !== undefined ? { enemyDamage: opts.enemyDamage[difficulty] } : {}),
     portals: [],
     terrainChanges: [],
+    ...(mission.wild?.length ? { wild: mission.wild.map((w) => ({ pos: offsetToAxial(w.at[0], w.at[1]), templateId: w.templateId, level: w.level, ...(w.dragon ? { dragon: true } : {}) })) } : {}),
     visited: [],
     nextId: 0,
   };
@@ -713,6 +714,30 @@ function applyEffect(ctx: Ctx, caster: Unit, target: Unit | undefined, hex: Hex,
       caster.statuses.push({ kind: 'stun', turns: effect.turns + 1, sourceId: caster.id });
       fx(ctx, 'rest', caster.id, { n: effect.turns });
       return;
+    case 'tame': {
+      const beast = state.wild?.find((w) => !w.tamedBy && w.pos.q === hex.q && w.pos.r === hex.r);
+      const t = beast ? content.templates[beast.templateId] : undefined;
+      if (!beast || !t) {
+        fx(ctx, 'fizzle', caster.id, { name: 'Tame' });
+        return;
+      }
+      // The beast judges the tamer: level first, and a dragon wants the talent as well.
+      if (effect.level < beast.level || (beast.dragon && !hasPassive(content, caster, 'dragon-speaker'))) {
+        fx(ctx, 'untamed', caster.id, { hex, name: t.name, n: beast.level });
+        return;
+      }
+      const spot = !unitAt(state, hex) ? hex : freeHexNear(state, hex);
+      if (!spot) {
+        fx(ctx, 'fizzle', caster.id, { name: 'Tame' });
+        return;
+      }
+      const u = newUnit(state, t, caster.side, spot, 1);
+      u.summonerId = caster.id;
+      state.units.push(u);
+      beast.tamedBy = caster.side;
+      fx(ctx, 'tame', caster.id, { targetId: u.id, hex: spot, name: t.name });
+      return;
+    }
     case 'calm':
       // The grudge is forgotten: every foe's threat falls to nothing.
       for (const x of activeUnits(state)) if (x.side !== caster.side) x.threat = 0;

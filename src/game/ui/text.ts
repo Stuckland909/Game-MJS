@@ -207,6 +207,10 @@ function fxLine(e: FxEvent, N: (id: string) => string, n: (id: string) => string
       return `${who} is revealed.`;
     case 'morale':
       return `${who} is shaken: morale ${e.n ?? 0} of 10.`;
+    case 'tame':
+      return `${who} tames the wild ${e.name ?? 'beast'}. It fights for the company now.`;
+    case 'untamed':
+      return `The wild ${e.name ?? 'beast'} will not answer ${who}. It wants a tamer of level ${e.n ?? 0}${e.name === 'Young Drake' ? ' who speaks to dragons' : ''}.`;
     case 'calm':
       return `${who} shakes off every grudge. All threat is wiped, and its eye is free to wander.`;
     case 'recoil':

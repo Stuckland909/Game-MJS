@@ -94,6 +94,8 @@ export type Effect =
   | { kind: 'movement'; mode: 'blink' | 'charge' | 'glide'; turns: number }
   | { kind: 'rest'; turns: number }
   | { kind: 'morale'; amount: number }
+  /** Tames a wild beast on the target hex, if the tamer's level allows it. The beast then fights for the tamer. */
+  | { kind: 'tame'; level: number }
   /** Wipes the threat every foe has built up. The tank must draw the eye again. */
   | { kind: 'calm' }
   | { kind: 'recoil'; fraction: number }
@@ -197,6 +199,16 @@ export interface Unit {
   hpSacrificed?: number;
 }
 
+export interface WildBeast {
+  pos: Hex;
+  templateId: string;
+  /** The level a tamer needs. */
+  level: number;
+  /** A dragon answers only a tamer with the right talent. */
+  dragon?: boolean;
+  tamedBy?: Side;
+}
+
 export interface Order {
   unitId: string;
   /** Hexes to walk through, excluding the start. Empty means stay. */
@@ -256,6 +268,8 @@ export interface GameState {
   twist?: Twist;
   portals: { a: Hex; b: Hex; side: Side; turns: number }[];
   terrainChanges: { hex: Hex; original: Terrain; turns: number }[];
+  /** Wild beasts on the field. A Naturalist of the right level may tame one, and it then fights for that side. */
+  wild?: WildBeast[];
   /** Hex keys the player's party has stood on, for portals. */
   visited: string[];
   nextId: number;
@@ -347,7 +361,9 @@ export type FxCode =
   | 'unmoved'
   | 'void-touched'
   | 'unfazed'
-  | 'calm';
+  | 'calm'
+  | 'tame'
+  | 'untamed';
 
 export interface Conditions {
   /** Added to every unit's sight. */

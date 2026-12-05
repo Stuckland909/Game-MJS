@@ -39,6 +39,8 @@ export const profileSchema = z.object({
   gear: z.record(z.string().max(40), z.number().int().min(0).max(TIER_COUNT - 1)).optional(),
   /** The choice of three a win has offered and the commander has not yet taken. */
   spoils: z.object({ missionId: z.string().max(40), options: z.array(z.object({ id: z.string().max(40), tier: z.number().int().min(0).max(TIER_COUNT - 1) })).max(3) }).optional(),
+  /** Wild beasts tamed and kept. */
+  beasts: z.array(z.string().max(40)).max(40).optional(),
   /** A dungeon delve in progress: the room reached and the state the party is in. */
   dungeon: runSchema.optional(),
   /** Progress toward the rare mounts. */
@@ -81,7 +83,16 @@ export function parseSlots(data: GameData, raw: unknown): Slots {
 }
 
 /** Keep only gear the game knows, and only wear what is held. Stored data and save codes are untrusted. */
-export function tidyGear(data: GameData, profile: Profile): Profile {
+export function tidyGear(data: GameData, stored: Profile): Profile {
+  // A tamed beast may be kept only if the commander tamed it.
+  const wild = (data.wild ?? []).some((w) => w.id === stored.sheet.bond);
+  let profile = stored;
+  if (wild && !stored.beasts?.includes(stored.sheet.bond ?? '')) {
+    const sheet = { ...stored.sheet };
+    delete sheet.bond;
+    profile = { ...stored, sheet };
+  }
+  if (profile.beasts) profile = { ...profile, beasts: profile.beasts.filter((id) => (data.wild ?? []).some((w) => w.id === id)) };
   if (!profile.gear && !profile.sheet.kit && !profile.spoils) return profile;
   const gear = Object.fromEntries(Object.entries(profile.gear ?? {}).filter(([id]) => !!gearOf(data, id)));
   const next: Profile = { ...profile, gear, sheet: cleanKit(data, gear, profile.sheet) };

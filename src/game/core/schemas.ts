@@ -37,6 +37,7 @@ export const effectSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('rest'), turns: pos }),
   z.object({ kind: z.literal('morale'), amount: pos }),
   z.object({ kind: z.literal('calm') }),
+  z.object({ kind: z.literal('tame'), level: z.number().int().min(1).max(20) }),
   z.object({ kind: z.literal('recoil'), fraction: z.number().min(0.05).max(1) }),
   z.object({ kind: z.literal('drain'), fraction: z.number().min(0.05).max(1) }),
 ]);
@@ -120,6 +121,8 @@ export const missionSchema = z.object({
   enemyHpByClass: z.record(z.string(), z.object({ easy: z.number().min(0.2).max(4), normal: z.number().min(0.2).max(4), hard: z.number().min(0.2).max(4) }).partial()).optional(),
   /** Spy tokens: each reads one enemy order before sealing. */
   spyTokens: z.number().int().min(0).max(9).optional(),
+  /** Wild beasts on the field, each with the level a tamer needs. */
+  wild: z.array(z.object({ templateId: z.string(), at, level: z.number().int().min(1).max(20), dragon: z.boolean().optional() })).max(3).optional(),
   /** Where the mission sits on the campaign map, and what the place is called. */
   place: z.string().optional(),
   mapAt: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]).optional(),

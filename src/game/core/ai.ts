@@ -119,6 +119,9 @@ function effectValue(content: Content, state: GameState, u: Unit, from: Hex, e: 
       return -8;
     case 'morale':
       return target && !target.isHero ? e.amount * 2 : 0;
+    case 'tame':
+      // Weighed where the plan is built, since the worth depends on the beast on the hex.
+      return 0;
     case 'calm': {
       // Worth a turn only once a foe has built a real lead in threat.
       const top = Math.max(0, ...activeUnits(state, other(u.side)).map((x) => x.threat));
@@ -198,6 +201,16 @@ export function planOrders(content: Content, state: GameState, side: Side, diffi
       const options: Plan[] = [{ dest: h, score: base }];
       const ghost: Unit = { ...u, pos: h };
       for (const ab of abilities) {
+        if (ab.target === 'hex' && ab.effects.some((e) => e.kind === 'tame')) {
+          // Taming: the only hexes worth a try are the ones a wild beast stands on. A beast won is worth more than a shot.
+          for (const w of state.wild ?? []) {
+            if (w.tamedBy || distance(h, w.pos) > reachOf(state, ab)) continue;
+            const reach = ab.effects.find((e) => e.kind === 'tame');
+            const willing = reach?.kind === 'tame' && reach.level >= w.level && (!w.dragon || !!template(content, u).passives?.includes('dragon-speaker'));
+            if (willing) options.push({ dest: h, abilityId: ab.id, targetHex: w.pos, score: base + 40 });
+          }
+          continue;
+        }
         if (ab.target === 'hex') {
           // Hex abilities: try the free hexes beside this spot and beside the nearest foe.
           const spots = neighbours(h).filter((x) => passable(state, x) && !unitAt(state, x) && !claimed.has(key(x)) && distance(h, x) <= reachOf(state, ab));

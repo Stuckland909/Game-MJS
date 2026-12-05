@@ -121,6 +121,7 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
 
   const hexes: string[] = [];
   const marks: string[] = [];
+  const wildAt = new Map((state.wild ?? []).filter((w) => !w.tamedBy).map((w) => [`${w.pos.q},${w.pos.r}`, content.templates[w.templateId]?.name ?? 'beast']));
   for (const [k, t] of cells) {
     const [q, r] = k.split(',').map(Number);
     const hex: Hex = { q: q ?? 0, r: r ?? 0 };
@@ -130,7 +131,7 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
     if (view.reach?.has(k)) overlay = `<polygon points="${corners(x, y, HEX_SIZE - 3)}" fill="rgba(95,212,196,0.28)" stroke="#5fd4c4" stroke-width="1.5" pointer-events="none"/>`;
     else if (view.showThreat && view.threat?.has(k) && seen) overlay = `<polygon points="${corners(x, y, HEX_SIZE - 2)}" fill="rgba(220,60,50,0.28)" pointer-events="none"/>`;
     hexes.push(
-      `<g data-hex="${k}" class="hex" role="button" aria-label="${esc(`${grid(hex)} ${t}`)}"><polygon points="${corners(x, y, HEX_SIZE - 0.5)}" fill="${TERRAIN_FILL[t]}" stroke="#0d1b2a" stroke-width="1.5"/>${terrainMark(t, x, y)}${seen ? '' : `<polygon points="${corners(x, y, HEX_SIZE - 0.5)}" fill="rgba(5,10,18,0.55)" pointer-events="none"/>`}${overlay}</g>`,
+      `<g data-hex="${k}" class="hex" role="button" aria-label="${esc(`${grid(hex)} ${t}${wildAt.has(k) ? `, wild ${wildAt.get(k)}` : ''}`)}"><polygon points="${corners(x, y, HEX_SIZE - 0.5)}" fill="${TERRAIN_FILL[t]}" stroke="#0d1b2a" stroke-width="1.5"/>${terrainMark(t, x, y)}${seen ? '' : `<polygon points="${corners(x, y, HEX_SIZE - 0.5)}" fill="rgba(5,10,18,0.55)" pointer-events="none"/>`}${overlay}</g>`,
     );
   }
   for (const s of state.supply) {
@@ -148,6 +149,16 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
   for (let r = 0; r < state.map.rows; r++) {
     const p = toPixel(offsetToAxial(0, r), HEX_SIZE);
     labels.push(`<text x="${p.x - HEX_SIZE - 4}" y="${p.y + 4}" text-anchor="end" font-size="11" fill="#a9bccb" font-family="Courier New, monospace" pointer-events="none">${r + 1}</text>`);
+  }
+
+  // A wild beast waits where it stands: a paw print in a ring, until someone tames it.
+  for (const w of state.wild ?? []) {
+    if (w.tamedBy) continue;
+    const { x, y } = toPixel(w.pos, HEX_SIZE);
+    const toes = [-7, -2.5, 2.5, 7].map((dx, i) => `<circle cx="${x + dx}" cy="${y - (i === 0 || i === 3 ? 3 : 7)}" r="2.4"/>`).join('');
+    marks.push(
+      `<g pointer-events="none" class="wild-mark"><circle cx="${x}" cy="${y}" r="15" fill="rgba(13,27,42,0.55)" stroke="#8fd18a" stroke-width="2" stroke-dasharray="4 3"/><g fill="#8fd18a"><ellipse cx="${x}" cy="${y + 4}" rx="5.5" ry="4.5"/>${toes}</g></g>`,
+    );
   }
 
   for (const portal of state.portals) {
