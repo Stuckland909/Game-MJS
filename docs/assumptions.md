@@ -178,3 +178,19 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - A duel gives no experience, score, gear or title, and saves nothing. Closing the page ends it.
 - Fog of war applies to each player in turn, the same as in a mission.
 - The Chronicler's question, wagers, twists and spy tokens do not appear in a duel.
+
+## Play by post, part one: score codes and the Weekly Dispatch (queue item 13)
+
+- The title screen has two new buttons: "The Weekly Dispatch" and "Play by post: links and codes".
+- A play by post code starts with MGP1. A link carries the same code after the # sign, so the code never reaches a server. The game clears it from the address bar once it is read.
+- The post screen shows both the link and the code. It warns when a link passes 2,000 characters and suggests the code.
+- Score codes. Share sits beside each score in the Hall of Commanders, on the week's board and on the debrief. The code holds the commander's sheet, party, seed and sealed orders.
+- The receiving device fights the battle again from those orders. It works out the enemy's orders afresh and never takes them from the code. Only a win with the same score goes on the board, marked "By score code."
+- A code from a different edition of the rules is refused with a plain message.
+- The Weekly Dispatch. The week comes from the device's date as an ISO year and week. The field cycles through the seven missions in order, and week 50 of 2026 is mission 1. The seed comes from the year and week alone.
+- The dispatch is fought on normal difficulty. The enemy musters at the commander's own level, so commanders of different levels meet a fair fight on the same field.
+- The dispatch gives no experience, gear, title or campaign progress. It offers no wager. A dispatch battle left unfinished is not saved.
+- A player may fight the dispatch as often as they like. The week's board keeps each commander's best score.
+- The Chronicler announces the week's field and names the leader. The lines sit in the Chronicler's content file.
+- Dispatch scores stay off the mission and campaign boards, because the enemy is scaled differently.
+- Duel and co-op by post follow in part two.

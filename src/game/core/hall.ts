@@ -20,6 +20,10 @@ export const scoreSchema = z.object({
   gambit: z.string().max(40).optional(),
   /** True when the bot fought the battle for the commander. Such a score is halved. */
   simulated: z.boolean().optional(),
+  /** The Weekly Dispatch this score was won on, as year and ISO week: 2026-W49. */
+  week: z.string().regex(/^\d{4}-W\d{2}$/).optional(),
+  /** True when the score arrived by a score code from another device. */
+  shared: z.boolean().optional(),
   date: z.string().max(40),
 });
 export type ScoreEntry = z.infer<typeof scoreSchema>;
@@ -42,7 +46,7 @@ export function classesOnBoard(scores: readonly ScoreEntry[]): string[] {
   return [...new Set(scores.map((s) => s.className))].sort();
 }
 
-const byClass = (scores: readonly ScoreEntry[], classId?: string): ScoreEntry[] => scores.filter((s) => !classId || s.className === classId);
+const byClass = (scores: readonly ScoreEntry[], classId?: string): ScoreEntry[] => scores.filter((s) => !s.week && (!classId || s.className === classId));
 
 /** Best scores for one mission, highest first. */
 export function missionBoard(scores: readonly ScoreEntry[], missionId: string, classId?: string, limit = 5): ScoreEntry[] {
@@ -75,4 +79,21 @@ export function campaignBoard(scores: readonly ScoreEntry[], missionIds: readonl
     .map(([id, m]) => ({ ...(who.get(id) ?? { name: '', className: '' }), total: [...m.values()].reduce((a, b) => a + b, 0), missions: m.size }))
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
     .slice(0, limit);
+}
+
+/** Best scores for one Weekly Dispatch, one row per commander, highest first. */
+export function weekBoard(scores: readonly ScoreEntry[], week: string, limit = 10): ScoreEntry[] {
+  const best = new Map<string, ScoreEntry>();
+  for (const s of scores) {
+    if (s.week !== week) continue;
+    const id = `${s.name}\u0000${s.className}`;
+    const held = best.get(id);
+    if (!held || s.total > held.total) best.set(id, s);
+  }
+  return [...best.values()].sort((a, b) => b.total - a.total || a.date.localeCompare(b.date)).slice(0, limit);
+}
+
+/** Two entries are the same battle when the commander, the field, the seed and the score all match. */
+export function sameScore(a: ScoreEntry, b: ScoreEntry): boolean {
+  return a.missionId === b.missionId && a.seed === b.seed && a.name === b.name && a.total === b.total && a.difficulty === b.difficulty && (a.week ?? '') === (b.week ?? '');
 }

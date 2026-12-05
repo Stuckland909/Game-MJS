@@ -7,6 +7,7 @@ export const STORE = {
   slots: 'mg.slots.v1',
   seenDedication: 'mg.seenDedication.v1',
   scores: 'mg.scores.v2',
+  post: 'mg.post.v1',
 };
 
 export function load<T>(k: string, fallback: T): T {

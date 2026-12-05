@@ -231,7 +231,7 @@
     },
     "titan": {
       "normal": 1.09,
-      "hard": 0.76
+      "hard": 0.93
     },
     "warden": {
       "normal": 1.28,
@@ -239,7 +239,7 @@
     },
     "ranger": {
       "normal": 1.09,
-      "hard": 0.74
+      "hard": 0.69
     }
   }
 }

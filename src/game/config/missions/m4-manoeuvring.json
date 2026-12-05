@@ -239,7 +239,7 @@
     },
     "witch-doctor": {
       "normal": 0.99,
-      "hard": 0.77
+      "hard": 0.75
     },
     "warlock": {
       "normal": 1.1,

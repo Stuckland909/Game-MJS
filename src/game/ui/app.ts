@@ -6,7 +6,9 @@ import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, repl
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
 import type { BattleSave, MissionData } from '../core/schemas';
-import { MAX_SCORES, parseScores } from '../core/hall';
+import { MAX_SCORES, parseScores, sameScore, weekBoard, type ScoreEntry } from '../core/hall';
+import { dispatchFor, weekId, type Dispatch } from '../core/dispatch';
+import { confirmScore, encodeScore, kindOf, LINK_KEY, POST_PREFIX, unpack, type PostDeps } from '../core/post';
 import { objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
 import { STYLE_NAMES, styleOf } from '../core/style';
 import { buildDuel, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
@@ -24,7 +26,7 @@ import { viewHall } from './hall';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
 
-type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'settings' | 'letter' | 'hall' | 'campaign';
+type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'post' | 'dispatch' | 'settings' | 'letter' | 'hall' | 'campaign';
 
 interface Settings {
   reducedMotion: boolean;
@@ -87,6 +89,12 @@ interface App {
     /** The last turn's report for each player, until read. */
     reports: [Report | undefined, Report | undefined];
   };
+  /** Play by post: a code ready to send, and the word on the last code opened. */
+  post?: { out?: { title: string; about: string; code: string }; msg?: string; ok?: boolean; copied?: string };
+  /** Set while the battle in hand is the Weekly Dispatch: the week it belongs to. */
+  dispatch?: string;
+  /** The score entry of the battle just won, kept so it can be shared. */
+  lastScore?: ScoreEntry;
   /** True when the bot commanded this battle. The turn reports are kept to be read afterwards. */
   simulated?: boolean;
   simReports?: Report[];
@@ -190,6 +198,13 @@ export function startApp(el: HTMLElement): void {
   root = el;
   app.screen = load<boolean>(STORE.seenDedication, false) ? 'title' : 'dedication';
   root.addEventListener('click', onClick);
+  if (openLink()) app.screen = 'post';
+  window.addEventListener('hashchange', () => {
+    if (openLink()) {
+      app.screen = 'post';
+      render();
+    }
+  });
   // End-to-end test hook: lets the Playwright test ask the bot which taps to make. Inert without ?e2e.
   if (new URLSearchParams(location.search).has('e2e')) {
     (window as unknown as { __mg: unknown }).__mg = {
@@ -227,7 +242,7 @@ export function startApp(el: HTMLElement): void {
 
 function saveBattle(): void {
   const profile = activeProfile();
-  if (!app.game || !app.mission || !profile || app.practice) return;
+  if (!app.game || !app.mission || !profile || app.practice || app.dispatch) return;
   const save: BattleSave = {
     v: 1,
     missionId: app.mission.id,
@@ -305,6 +320,7 @@ function startMission(id: string, difficulty: Difficulty): void {
   const mission = getMission(id);
   app.practice = false;
   app.duel = undefined;
+  app.dispatch = undefined;
   app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => roster.some((c) => c.templateId === t)) ? [...profile.party] : suggestedParty(baseContent, gameData, mission, profile.sheet);
   app.mission = mission;
   app.difficulty = difficulty;
@@ -323,7 +339,7 @@ const sight = (g: GameState) => (u: Unit): number => sightOf(g, template(content
 /** The one wager the Chronicler offers on this mission. It moves on after each win here. */
 function wagerFor(m: MissionData): Gambit | undefined {
   const p = activeProfile();
-  if (app.practice || !p) return undefined;
+  if (app.practice || app.dispatch || !p) return undefined;
   return offeredGambit(m, chronicler.gambits, Object.keys(p.wins).length + (p.wins[m.id] ? 1 : 0));
 }
 
@@ -332,7 +348,7 @@ function buildGame(sheet: Sheet, seed: number): void {
   const mission = app.mission;
   if (!mission) return;
   const party = validParty(baseContent, mission, app.party) ? app.party : suggestedParty(baseContent, gameData, mission, sheet);
-  const built = buildBattle(baseContent, gameData, mission, sheet, party);
+  const built = buildBattle(baseContent, gameData, mission, sheet, party, app.dispatch ? levelOf(sheet) : undefined);
   content = built.content;
   app.opts = app.practice ? built.opts : shapeBattle(mission, built.opts, app.choice, gambitById(app.gambit));
   app.game = createGame(mission, content, app.difficulty, seed, app.opts);
@@ -342,6 +358,7 @@ function buildGame(sheet: Sheet, seed: number): void {
 function startTutorial(): void {
   app.practice = true;
   app.duel = undefined;
+  app.dispatch = undefined;
   app.mission = tutorialMission;
   app.difficulty = 'easy';
   app.party = defaultParty(tutorialMission);
@@ -441,6 +458,88 @@ function resolveWith(playerOrders: Order[]): Report | undefined {
   const aside = asideFor(before, result.state);
   if (aside) report.aside = aside;
   return report;
+}
+
+/* ---------- play by post and the Weekly Dispatch ---------- */
+
+const postDeps: PostDeps = { base: baseContent, data: gameData, missions, gambits: chronicler.gambits };
+const thisWeek = (): Dispatch | undefined => dispatchFor(missions, weekId(new Date()));
+const allScores = (): ScoreEntry[] => parseScores(load<unknown>(STORE.scores, []));
+const linkFor = (code: string): string => `${location.origin}${location.pathname}#${LINK_KEY}=${code}`;
+
+/** Take the field for this week's dispatch: a fixed seed, normal difficulty, the enemy at the commander's level. */
+function startDispatch(): void {
+  const profile = activeProfile();
+  const d = thisWeek();
+  if (!profile || !d || loadBattle()) return;
+  app.practice = false;
+  app.duel = undefined;
+  app.dispatch = d.week;
+  app.mission = d.mission;
+  app.difficulty = d.difficulty;
+  app.party = profile.party && validParty(baseContent, d.mission, profile.party) && profile.party.every((t) => roster.some((c) => c.templateId === t)) ? [...profile.party] : suggestedParty(baseContent, gameData, d.mission, profile.sheet);
+  app.choice = undefined;
+  app.gambit = undefined;
+  buildGame(profile.sheet, d.seed);
+  resetBattleView();
+  app.screen = 'briefing';
+}
+
+/** Put a score on this device's board unless the same battle is there already. */
+function addScore(entry: ScoreEntry): boolean {
+  const scores = allScores();
+  if (scores.some((s) => sameScore(s, entry))) return false;
+  store(STORE.scores, [...scores, entry].slice(-MAX_SCORES));
+  return true;
+}
+
+/** Offer a score for sending: a link, and a code for when the link is too long. */
+function shareScore(entry: ScoreEntry | undefined): void {
+  const code = entry ? encodeScore(entry) : undefined;
+  if (!entry || !code) return;
+  const mission = missions.find((m) => m.id === entry.missionId);
+  app.post = {
+    out: {
+      title: `${entry.name}'s score: ${entry.total}`,
+      about: `${mission?.title ?? 'A battle'}${entry.week ? `, the Weekly Dispatch for ${weekWords(entry.week)}` : ''}. Whoever opens this has the battle fought again on their device. If the score holds, it goes on their board.`,
+      code,
+    },
+  };
+  app.screen = 'post';
+}
+
+const weekWords = (week: string): string => `week ${Number(week.slice(6))} of ${week.slice(0, 4)}`;
+
+/** Open a play by post code or link. Everything in it is checked before it is used. */
+function openPost(text: string): void {
+  const u = unpack(text);
+  if (!u.ok) {
+    app.post = { ...(app.post ?? {}), msg: u.error, ok: false };
+    return;
+  }
+  const kind = kindOf(u.payload);
+  if (kind === 'score') {
+    const check = confirmScore(postDeps, u.payload);
+    if (!check.ok) {
+      app.post = { msg: check.error, ok: false };
+      return;
+    }
+    const e = check.entry;
+    const fresh = addScore(e);
+    const where = missions.find((m) => m.id === e.missionId)?.title ?? 'the field';
+    app.post = { msg: `Confirmed. The battle was fought again here and ${e.name} scored ${e.total} on ${where}${e.week ? `, the dispatch for ${weekWords(e.week)}` : ''}. ${fresh ? 'The score is on the board.' : 'The board already held it.'}`, ok: true };
+    return;
+  }
+  app.post = { msg: 'This game cannot open that kind of code yet.', ok: false };
+}
+
+/** A link opened with a code after the hash: take the code, then clear it from the address bar. */
+function openLink(): boolean {
+  const hash = location.hash;
+  if (!hash.includes(POST_PREFIX)) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  openPost(decodeURIComponent(hash));
+  return true;
 }
 
 /* ---------- pass and play ---------- */
@@ -588,10 +687,10 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   const profile = activeProfile();
   if (!profile) return;
   const won = state.outcome === 'victory';
+  app.lastScore = undefined;
   if (won) {
     // Each score carries what a replay needs to confirm it: seed, rules version, order log and the sheet.
-    const scores: unknown[] = parseScores(load<unknown>(STORE.scores, []));
-    scores.push({
+    const entry: ScoreEntry = {
       missionId: mission.id,
       difficulty: state.difficulty,
       total: score.total,
@@ -608,9 +707,17 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
       ...(app.choice ? { choice: app.choice } : {}),
       ...(app.gambit ? { gambit: app.gambit } : {}),
       ...(app.simulated ? { simulated: true } : {}),
+      ...(app.dispatch ? { week: app.dispatch } : {}),
       date: new Date().toISOString(),
-    });
-    store(STORE.scores, scores.slice(-MAX_SCORES));
+    };
+    store(STORE.scores, [...allScores(), entry].slice(-MAX_SCORES));
+    app.lastScore = entry;
+  }
+  // The Weekly Dispatch is fought for the board alone: no experience, no gear, no campaign progress.
+  if (app.dispatch) {
+    app.xp = undefined;
+    app.loot = [];
+    return;
   }
   const style = styleOf(state);
   const result = recordResult(profile, { missionId: mission.id, honour: mission.honour, won, total: score.total, difficulty: state.difficulty, turns: state.turn - 1, ...(style ? { style } : {}) }, Date.now());
@@ -1070,6 +1177,47 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'hall':
       app.screen = 'hall';
       break;
+    case 'post':
+      app.post = app.post?.out ? { out: app.post.out } : {};
+      app.screen = 'post';
+      break;
+    case 'post-open': {
+      const field = document.getElementById('post-in');
+      openPost(field instanceof HTMLTextAreaElement ? field.value : '');
+      break;
+    }
+    case 'post-copy': {
+      const out = app.post?.out;
+      if (!out) break;
+      const what = data.what === 'code' ? 'code' : 'link';
+      const text = what === 'code' ? out.code : linkFor(out.code);
+      const done = (ok: boolean): void => {
+        if (app.post) app.post.copied = ok ? `The ${what} is copied. Paste it into a message.` : 'Copy failed. Press and hold the text to select it, then copy.';
+        render();
+      };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+      else done(false);
+      break;
+    }
+    case 'post-send': {
+      const out = app.post?.out;
+      if (out && typeof navigator.share === 'function') void navigator.share({ title: "Mark's Gambit", text: out.title, url: linkFor(out.code) }).catch(() => undefined);
+      break;
+    }
+    case 'score-share':
+      shareScore(app.lastScore);
+      break;
+    case 'hall-share': {
+      const [seed, total, missionId] = (data.id ?? '').split('|');
+      shareScore(allScores().find((x) => String(x.seed) === seed && String(x.total) === total && x.missionId === missionId && x.name === data.name));
+      break;
+    }
+    case 'dispatch':
+      app.screen = 'dispatch';
+      break;
+    case 'dispatch-start':
+      startDispatch();
+      break;
     case 'hall-filter':
       if (data.id) app.hallFilter = data.id;
       break;
@@ -1232,10 +1380,12 @@ function handleAction(action: string, data: DOMStringMap): void {
       saveBattle();
       app.duel = undefined;
       app.practice = false;
+      app.dispatch = undefined;
       app.screen = 'title';
       break;
     case 'retry':
       if (app.practice) startTutorial();
+      else if (app.dispatch) startDispatch();
       else if (app.mission) startMission(app.mission.id, app.difficulty);
       break;
     case 'settings':
@@ -1252,6 +1402,7 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'title':
       app.notice = undefined;
       app.practice = false;
+      app.dispatch = undefined;
       app.screen = 'title';
       break;
     case 'letter': {
@@ -1324,7 +1475,13 @@ function render(): void {
       html = viewLetter();
       break;
     case 'hall':
-      html = viewHall(parseScores(load<unknown>(STORE.scores, [])), app.hallFilter, RULES_VERSION);
+      html = viewHall(allScores(), app.hallFilter, RULES_VERSION);
+      break;
+    case 'post':
+      html = viewPost();
+      break;
+    case 'dispatch':
+      html = viewDispatch();
       break;
     case 'campaign':
       html = viewCampaign(activeProfile(), (m) => missionOpen(activeProfile(), m), !!loadBattle());
@@ -1361,7 +1518,7 @@ function difficultyRow(): string {
 function viewTitle(): string {
   const p = activeProfile();
   const head = `${crest()}<h1>Mark's Gambit</h1><p class="muted">Seal your orders. Read the report. Outthink the field.</p>`;
-  const foot = `<button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="tutorial">Tutorial: the drill yard</button><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
+  const foot = `<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
   const soon = `<p class="muted" style="margin-top:28px">More missions and modes are coming in the next expansion.</p>`;
   if (!p) {
     return `<section class="screen title-screen">${head}
@@ -1945,6 +2102,75 @@ function viewDuelEnd(): string {
 }
 
 /** The turn reports of a battle the bot fought for the commander, one fold per turn. */
+function viewPost(): string {
+  const post = app.post ?? {};
+  const msg = post.msg ? `<p class="${post.ok === false ? 'warn-line' : 'notice'}" role="status">${esc(post.msg)}</p>` : '';
+  const out = post.out;
+  const link = out ? linkFor(out.code) : '';
+  const sending = out
+    ? `<div class="panel"><h3>${esc(out.title)}</h3>
+      <p>${esc(out.about)}</p>
+      <label for="post-link"><strong>Link.</strong> Send it by message or email.</label>
+      <textarea id="post-link" class="code-box" readonly rows="3">${esc(link)}</textarea>
+      ${link.length > 2000 ? `<p class="muted">This link is long. If a messaging app cuts it short, send the code instead.</p>` : ''}
+      <label for="post-code"><strong>Code.</strong> The same thing as text, for pasting into the box below on another device.</label>
+      <textarea id="post-code" class="code-box" readonly rows="3">${esc(out.code)}</textarea>
+      ${post.copied ? `<p class="notice" role="status">${esc(post.copied)}</p>` : ''}
+      <div class="row"><button class="primary" data-action="post-copy" data-what="link">Copy the link</button><button data-action="post-copy" data-what="code">Copy the code</button>${typeof navigator.share === 'function' ? `<button data-action="post-send">Send</button>` : ''}</div>
+    </div>`
+    : '';
+  return `<section class="screen narrow"><h2>Play by post</h2>
+    <p>No server stands between you. A link or a code carries the battle from one device to the next, as orders once went by post.</p>
+    ${sending}
+    <div class="panel"><h3>Open a link or a code</h3>
+      <p>Paste what you were sent. A score code is fought again here before the board accepts it.</p>
+      <textarea id="post-in" class="code-box" rows="4" aria-label="Link or code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MGP1."></textarea>
+      ${msg}
+      <div class="row"><button class="${out ? '' : 'primary'}" data-action="post-open">Open</button>${post.ok ? `<button data-action="hall">Hall of Commanders</button><button data-action="dispatch">The Weekly Dispatch</button>` : ''}</div>
+    </div>
+    <p class="muted">To share a score, open the Hall of Commanders and press Share beside it. Duels and co-op by post are coming in the next expansion.</p>
+    <div class="row" style="margin-top:14px"><button data-action="title">Back</button></div>
+  </section>`;
+}
+
+function viewDispatch(): string {
+  const d = thisWeek();
+  const p = activeProfile();
+  if (!d) return viewTitle();
+  const rows = weekBoard(allScores(), d.week);
+  const top = rows[0];
+  const n = Number(d.week.slice(6));
+  const vars = { ...chroniclerVars(), mission: d.mission.title, leader: top?.name ?? '', score: String(top?.total ?? 0) };
+  const board = rows.length
+    ? `<table class="hall-table"><tbody>${rows
+        .map(
+          (s, i) =>
+            `<tr><td>${i + 1}</td><td><strong>${esc(s.name)}</strong><br><span class="muted">${esc(gameData.classes.find((c) => c.id === s.className)?.name ?? s.className)}, level ${s.level}.${s.shared ? ' By score code.' : ''}</span></td><td class="num">${s.total}</td><td>${
+              s.shared ? '' : `<button class="small" data-action="hall-share" data-id="${s.seed}|${s.total}|${esc(s.missionId)}" data-name="${esc(s.name)}">Share</button>`
+            }</td></tr>`,
+        )
+        .join('')}</tbody></table>`
+    : `<p class="muted">No score posted yet.</p>`;
+  const busy = !!loadBattle();
+  return `<section class="screen narrow"><h2>The Weekly Dispatch</h2>
+    <p class="muted">${esc(`Week ${n} of ${d.week.slice(0, 4)}`)}. A new battle arrives each Monday.</p>
+    <div class="panel"><p class="speaker">The Chronicler:</p>
+      <p>${esc(fill(pick(chronicler.dispatch.announce, n), vars))}</p>
+      <p>${esc(fill(pick(top ? chronicler.dispatch.leader : chronicler.dispatch.empty, n), vars))}</p>
+    </div>
+    <div class="panel"><h3>${esc(d.mission.title)}</h3>
+      <p>One battle, the same for everyone: the same field, the same enemy, the same luck. Normal difficulty. The enemy musters at your commander's level.</p>
+      <p>The best score of the week wins. Fight it as often as you like. It gives no experience and no gear, and a battle left unfinished is not kept.</p>
+      <div class="row"><button class="primary" data-action="dispatch-start" ${p && !busy ? '' : 'disabled'}>Take the field</button></div>
+      ${!p ? `<p class="muted">Create a commander first.</p>` : busy ? `<p class="muted">Finish or leave your battle in progress first.</p>` : ''}
+    </div>
+    <div class="panel"><h3>This week's board</h3>${board}
+      <p class="muted">Scores from other devices arrive by score code. Press Share beside your score and send it to the family.</p>
+    </div>
+    <div class="row" style="margin-top:14px"><button data-action="post">Open a score code</button><button data-action="title">Back</button></div>
+  </section>`;
+}
+
 function viewSimulated(): string {
   const game = app.game;
   const m = app.mission;
@@ -2020,7 +2246,7 @@ function viewDebrief(): string {
     <p>${esc(won ? m.debrief.win : m.debrief.loss)}</p>
     <p class="speaker">The Chronicler:</p>
     <p>${esc(fill(line, vars))}</p>
-    ${won ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
+    ${app.dispatch ? `<p><strong>The Weekly Dispatch, ${esc(weekWords(app.dispatch))}.</strong> ${won ? 'The score stands on the week\'s board.' : 'Only a win goes on the board. The same field waits for another try.'}</p>` : won ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
     ${memory}
     ${wager ? `<p><strong>The wager:</strong> ${esc(fill(pick(s.gambit > 0 ? chronicler.gambitWon : chronicler.gambitLost, turn), vars))}</p>` : ''}
     ${xpLine}
@@ -2034,10 +2260,10 @@ function viewDebrief(): string {
       <tr><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
     </table>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
-    ${won ? viewDrops() : ''}
-    ${won ? viewSpoils(profile) : ''}
-    ${won && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
-    <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button><button data-action="title">Main menu</button></div>
+    ${won && !app.dispatch ? viewDrops() : ''}
+    ${won && !app.dispatch ? viewSpoils(profile) : ''}
+    ${won && !app.dispatch && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
+    <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button>${won && app.lastScore ? `<button data-action="score-share">Share this score</button>` : ''}${app.dispatch ? `<button data-action="dispatch">The week's board</button>` : ''}<button data-action="title">Main menu</button></div>
   </div></section>`;
 }
 

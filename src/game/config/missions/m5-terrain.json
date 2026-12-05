@@ -248,7 +248,7 @@
       "hard": 1.26
     },
     "spellcaster": {
-      "normal": 0.85,
+      "normal": 0.91,
       "hard": 1.39
     },
     "warrior": {
@@ -260,7 +260,7 @@
       "hard": 1.22
     },
     "witch-doctor": {
-      "normal": 1,
+      "normal": 1.07,
       "hard": 1.8
     },
     "warlock": {

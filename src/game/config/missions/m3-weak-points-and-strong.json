@@ -247,7 +247,7 @@
     },
     "warden": {
       "normal": 0.6,
-      "hard": 0.68
+      "hard": 0.64
     },
     "ranger": {
       "normal": 0.51,

@@ -225,7 +225,7 @@
     },
     "spellcaster": {
       "normal": 0.66,
-      "hard": 0.56
+      "hard": 0.52
     },
     "warrior": {
       "normal": 0.52,

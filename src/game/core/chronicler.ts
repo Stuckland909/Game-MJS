@@ -29,6 +29,8 @@ export const chroniclerSchema = z.object({
   gambitLost: lines,
   /** Said above the reports of a battle the commander had simulated. */
   simulated: lines,
+  /** The Weekly Dispatch: the announcement, the word on who leads, and the word when no one has scored. */
+  dispatch: z.object({ announce: lines, leader: lines, empty: lines }),
   /** The lines for each twist: the warning, the arrival and, for a storm, the end. */
   twists: z.record(z.string(), z.object({ warning: z.string(), arrives: z.string(), ends: z.string().optional() })),
 });

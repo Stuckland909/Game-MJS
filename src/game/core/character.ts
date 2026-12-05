@@ -610,12 +610,12 @@ export function heroTemplate(data: GameData, sheet: Sheet): UnitTemplate {
  * Build the content and options for one battle: enemies scaled to the mission's level,
  * companions scaled to the hero's, and the hero built from the sheet.
  */
-export function buildBattle(base: Content, data: GameData, mission: MissionData, sheet: Sheet, companions?: readonly string[]): { content: Content; opts: GameOptions } {
+export function buildBattle(base: Content, data: GameData, mission: MissionData, sheet: Sheet, companions?: readonly string[], enemyLevel?: number): { content: Content; opts: GameOptions } {
   const d = derive(data, sheet);
   const enemyIds = new Set(mission.enemies.map((e) => e.templateId));
   const templates: Record<string, UnitTemplate> = {};
   for (const [id, t] of Object.entries(base.templates)) {
-    if (enemyIds.has(id)) templates[id] = scaleTemplate(t, mission.level);
+    if (enemyIds.has(id)) templates[id] = scaleTemplate(t, enemyLevel ?? mission.level);
     else if (id.startsWith(FORM_PREFIX)) templates[id] = scaleTemplate(t, d.level, d.formHpMult, d.formDamageMult);
     else templates[id] = scaleTemplate(t, d.level, d.companionHpMult);
   }

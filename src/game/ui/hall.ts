@@ -13,7 +13,9 @@ export function viewHall(scores: readonly ScoreEntry[], filter: string, rulesVer
     .map((id) => `<button class="small" data-action="hall-filter" data-id="${esc(id)}" aria-pressed="${filter === id}">${esc(id === 'all' ? 'All classes' : className(id))}</button>`)
     .join('');
   const row = (i: number, s: ScoreEntry): string =>
-    `<tr><td>${i + 1}</td><td><strong>${esc(s.name)}</strong><br><span class="muted">${esc(raceName(s.race))} ${esc(specName(s.className, s.specialisation))} ${esc(className(s.className))}, level ${s.level}. ${esc(s.difficulty)}.${s.rulesVersion !== rulesVersion ? ' <span class="pill">legacy</span>' : ''}</span></td><td class="num">${s.total}</td></tr>`;
+    `<tr><td>${i + 1}</td><td><strong>${esc(s.name)}</strong><br><span class="muted">${esc(raceName(s.race))} ${esc(specName(s.className, s.specialisation))} ${esc(className(s.className))}, level ${s.level}. ${esc(s.difficulty)}.${s.simulated ? ' Simulated.' : ''}${s.shared ? ' By score code.' : ''}${s.rulesVersion !== rulesVersion ? ' <span class="pill">legacy</span>' : ''}</span></td><td class="num">${s.total}</td><td>${
+      s.shared || s.rulesVersion !== rulesVersion ? '' : `<button class="small" data-action="hall-share" data-id="${s.seed}|${s.total}|${esc(s.missionId)}" data-name="${esc(s.name)}">Share</button>`
+    }</td></tr>`;
   const perMission = missions
     .map((m) => {
       const rows = missionBoard(scores, m.id, classId);
@@ -27,10 +29,10 @@ export function viewHall(scores: readonly ScoreEntry[], filter: string, rulesVer
     .map((c, i) => `<tr><td>${i + 1}</td><td><strong>${esc(c.name)}</strong><br><span class="muted">${esc(className(c.className))}. Missions won: ${c.missions} of ${missions.length}.</span></td><td class="num">${c.total}</td></tr>`)
     .join('');
   return `<section class="screen narrow"><h2>Hall of Commanders</h2>
-    <p>The best scores won on this device. Each one is stored with its sealed orders, so the game can replay it and confirm it.</p>
+    <p>The family board on this device. Each score is stored with its sealed orders, so the game can replay it and confirm it. Press Share to send a score to another device.</p>
     <div class="row hall-filters" role="group" aria-label="Filter by class">${filters}</div>
     <div class="panel"><h3>The campaign</h3>${campaign.length ? `<table class="hall-table"><tbody>${campaignRows}</tbody></table>` : `<p class="muted">No victory recorded yet.</p>`}</div>
     ${perMission}
-    <div class="row" style="margin-top:14px"><button class="primary" data-action="title">Back</button></div>
+    <div class="row" style="margin-top:14px"><button class="primary" data-action="title">Back</button><button data-action="post">Open a score code</button><button data-action="dispatch">The Weekly Dispatch</button></div>
   </section>`;
 }

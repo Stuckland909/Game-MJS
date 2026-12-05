@@ -228,6 +228,19 @@
    "arrives": "The wagons are in. Every unit still standing has recovered up to a quarter of its HP."
   }
  },
+ "dispatch": {
+  "announce": [
+   "The week's dispatch has gone out to every commander. The field is {mission}, and it is the same field for all of you.",
+   "One battle this week, the same for every commander who opens the dispatch. The field is {mission}."
+  ],
+  "leader": [
+   "{leader} holds the week with {score}. The ink is not dry until Sunday night.",
+   "The best score this week is {score}, and it belongs to {leader}."
+  ],
+  "empty": [
+   "No one has posted a score this week. The first name on the board is easy to earn and hard to keep."
+  ]
+ },
  "simulated": [
   "You sent the orders and stayed by the fire, {name}. I wrote down what the runners told me.",
   "A battle read is worth half a battle fought, {name}. Here is how the runners say it went.",
