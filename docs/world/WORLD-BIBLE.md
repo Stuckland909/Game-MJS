@@ -638,6 +638,19 @@ The campaign map is also the travel map. The company's banner stands at the plac
 
 A mount also brings its saddlebags, and each saddlebag carries a healing potion into the battle. An Arcane wizard can open a portal to any place the company has stood at before. A portal costs no days. Days on the road are kept as a record beside the commander. They do not change a battle or a score.
 
+### Rare combat mounts
+
+Four mounts fight beside their rider. No enemy drops one. Each is earned by a feat on hard, and each needs a rider of level 15.
+
+| Mount | Strikes with | Guards with | Saddlebags | How it is earned |
+| --- | --- | --- | --- | --- |
+| Olophant | Trample: heavy physical damage and a one-hex knockback | Tusk Wall: an adjacent ally takes 30% less damage for 2 turns | 3 | Win Desperate Ground on hard |
+| Momma Bear | Maul: physical damage and a 2-turn bleed | Stand Over: a shield of 9 and one affliction lifted | 2 | Win four different campaign missions on hard with no one lost |
+| Draco | Fire Breath: fire damage at range 3 and a 2-turn burn | Wing Cover: haste for 2 turns and a shield of 5 | 1 | Finish the campaign, then win a hard skirmish at level 18 or above with no one lost |
+| Basilisk | Stone Gaze: earth damage and a 1-turn stun | Stone Skin: a stone ward of 8 for 2 turns | 2 | Win the Chronicler's wager on hard in three different campaign missions |
+
+The Olophant is the slow wall, Momma Bear keeps the company alive, Draco is fast and thin-skinned, and the Basilisk controls the field. A simulated battle earns none of them. The character sheet lists all four in "The rare stable" with the progress of each feat.
+
 ## 11. How things interact
 
 These are the rules of the world, told as world logic.

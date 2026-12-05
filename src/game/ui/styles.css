@@ -357,3 +357,7 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 .sim-turn summary { cursor: pointer; font-family: var(--mono); font-weight: 700; padding: 10px 0; }
 
 .menu-label { margin: 14px 0 0; font-size: 18px; text-align: center; }
+
+.rare-mount { border: 2px solid var(--brass); border-radius: 10px; padding: 12px 14px; margin: 14px 0; background: rgba(212, 168, 75, 0.08); }
+.rare-mount h3 { margin-top: 0; }
+.stable li { margin: 10px 0; }

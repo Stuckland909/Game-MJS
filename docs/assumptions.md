@@ -247,3 +247,19 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Stored travel data is checked against the schema. An unknown place sends the company back to Greywater Ford with the days set to zero.
 - The Chronicler has six new lines for the road, written by me in the existing voice. Matt should read them in `chronicler.json` under `travel`.
 - Fixed on the way: the next mission's card on the campaign list showed its title in brass on brass. The title is now navy.
+
+## Item 16: rare combat mounts
+
+- The four names come from the brief: Olophant, Momma Bear, Draco and Basilisk. Their descriptions and abilities are mine.
+- "Support and attack" means each mount gives its rider two abilities: one that strikes an enemy and one that guards an ally. The mount is not a separate unit on the field.
+- A mount's abilities scale with the rider's level and with the better of the rider's physical and spell strength, so a wizard gets as much from a mount as a warrior.
+- "At high levels" means a rider of level 15. Below that the mount gives nothing: no stats, no abilities, no saddlebags and no speed on the travel map.
+- "Hard to earn" means no enemy drops one and no spoils offer one. Each is earned by a feat on hard difficulty:
+  - Olophant: win Desperate Ground, the seventh mission, on hard.
+  - Momma Bear: win four different campaign missions on hard with no party member down at the end.
+  - Basilisk: win the Chronicler's wager on hard in three different campaign missions.
+  - Draco: finish the campaign, then at level 18 or above win a hard skirmish with no party member down.
+- A simulated battle earns no mount and counts toward no feat. Summons that fall do not count as losses.
+- Progress on the counted feats is saved on the commander and shown in "The rare stable" on the character sheet.
+- Rare mounts join at the Rare tier. They carry stronger stats than common mounts. They sit outside the win-rate targets, the same as all kit, since the bot fights without kit.
+- The Chronicler has two new lines for the moment a rare mount joins. Matt should read them in `chronicler.json` under `rareMount`.

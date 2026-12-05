@@ -167,6 +167,14 @@ export const rewardSchema = z.object({
   mods: modsSchema.optional(),
   /** Saddlebag slots. Each one carries a healing potion into battle. */
   carry: z.number().int().min(1).max(3).optional(),
+  /** A rare combat mount. It never drops. It is earned by a feat and fights beside its rider. */
+  rare: z.boolean().optional(),
+  /** The level a rider needs. Below it the mount gives nothing. */
+  minLevel: z.number().int().min(1).max(20).optional(),
+  /** What the mount does in battle: its rider gains these abilities. */
+  abilities: z.array(abilitySchema).max(2).optional(),
+  /** How the mount is earned, in the game's own words. */
+  feat: z.string().optional(),
 });
 export type Reward = z.infer<typeof rewardSchema>;
 
@@ -494,12 +502,15 @@ export function derive(data: GameData, sheet: Sheet): Derived {
   total.initiative += armour?.initiative ?? 0;
   addMods(total, data.gear.weapons.find((w) => w.id === sheet.weapon)?.mods);
   addMods(total, (data.gear.offhands.find((o) => o.id === sheet.offhand) ?? data.gear.weapons.find((w) => w.id === sheet.offhand))?.mods);
+  // A combat mount's own attacks and guards. They scale with the rider's better arm, so the mount serves any class.
+  const ridden: AbilityDef[] = [];
   for (const slot of KIT_SLOTS) {
     const worn = sheet.kit?.[slot];
     const reward = worn ? data.loot.items.find((r) => r.id === worn.id && r.kind === slot) : undefined;
-    if (!worn || !reward) continue;
+    if (!worn || !reward || level < (reward.minLevel ?? 1)) continue;
     addMods(total, tierMods(data.loot, reward, worn.tier));
     for (let i = 0; i < (reward.carry ?? 0); i++) total.startItems.push(CARRIED_ITEM);
+    ridden.push(...(reward.abilities ?? []));
   }
 
   // Abilities: class and specialisation abilities unlocked by level, then talents patch or add.
@@ -565,7 +576,7 @@ export function derive(data: GameData, sheet: Sheet): Derived {
     formDamageMult: 1 + total.formDamagePct / 100,
     startItems: total.startItems,
     passives: [...new Set(passives)],
-    abilities: [...abilities.map((a) => scaleAbility(a, level, physMult, spellMult, healMult)), ...shifts],
+    abilities: [...abilities.map((a) => scaleAbility(a, level, physMult, spellMult, healMult)), ...shifts, ...ridden.map((a) => scaleAbility(a, level, Math.max(physMult, spellMult), Math.max(physMult, spellMult), 1))],
   };
 }
 

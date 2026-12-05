@@ -48,7 +48,7 @@ describe('gear tiers', () => {
   });
 
   it('there are three common mounts, each adds movement and saddlebags', () => {
-    const mounts = loot.items.filter((r) => r.kind === 'mount');
+    const mounts = loot.items.filter((r) => r.kind === 'mount' && !r.rare);
     expect(mounts).toHaveLength(3);
     for (const m of mounts) {
       expect(m.mods?.move ?? 0).toBeGreaterThan(0);
@@ -58,10 +58,10 @@ describe('gear tiers', () => {
       expect(m.rewards, m.id).toHaveLength(3);
       for (const id of m.rewards!) expect(gearOf(gameData, id), id).toBeDefined();
     }
-    // Every piece is found on exactly one field.
+    // Every piece that can drop is found on exactly one field. Rare mounts are earned, never found.
     const all = missions.flatMap((m) => m.rewards ?? []);
     expect(new Set(all).size).toBe(all.length);
-    expect(all.length).toBe(loot.items.length);
+    expect(all.length).toBe(loot.items.filter((r) => !r.rare).length);
   });
 });
 

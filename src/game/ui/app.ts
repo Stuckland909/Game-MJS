@@ -23,6 +23,7 @@ import { renderBoard } from './board';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
 import { badge } from './crest';
 import { viewCampaign, viewMarch } from './campaign';
+import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { viewHall } from './hall';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
@@ -116,6 +117,8 @@ interface App {
   simReports?: Report[];
   /** Gear the last battle's enemies dropped, with how each piece compared to what was held. */
   loot?: (Drop & { status: ReturnType<typeof compare> })[];
+  /** Rare mounts earned by the battle just won. */
+  rare?: string[];
   /** The Chronicler's choice taken for this battle and the wager accepted, by id. */
   choice?: string;
   gambit?: string;
@@ -405,6 +408,7 @@ function resetBattleView(): void {
   app.score = undefined;
   app.xp = undefined;
   app.loot = undefined;
+  app.rare = undefined;
   app.simulated = false;
   app.simReports = undefined;
   app.hintTurnDismissed = 0;
@@ -923,6 +927,7 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
     app.lastScore = entry;
   }
   // The Weekly Dispatch is fought for the board alone: no experience, no gear, no campaign progress.
+  app.rare = [];
   if (app.dispatch) {
     app.xp = undefined;
     app.loot = [];
@@ -941,6 +946,27 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   });
   const options = rollSpoils(gameData.loot, mission, state, score.gambit > 0);
   if (options.length) next = { ...next, spoils: { missionId: mission.id, options } };
+  // Rare mounts are earned by feats, never found. A feat that takes several battles is counted here.
+  const facts: BattleFacts = {
+    missionId: mission.id,
+    kind: isSkirmish(mission.id) ? 'skirmish' : missions.some((m) => m.id === mission.id) ? 'campaign' : 'other',
+    last: mission.id === missions[missions.length - 1]?.id,
+    won,
+    difficulty: state.difficulty,
+    lost: state.units.filter((u) => u.side === 'player' && !u.summonerId && u.state !== 'active').length,
+    wagerWon: score.gambit > 0,
+    simulated: !!app.simulated,
+    level: levelOf(profile.sheet),
+    campaignDone: campaignDone(next),
+  };
+  const feats = noteFeats(next.feats, facts);
+  next = { ...next, feats };
+  for (const id of rareEarned(feats, facts)) {
+    if ((next.gear ?? {})[id] !== undefined) continue;
+    const got = takeGear(gameData, next.gear ?? {}, next.sheet, id, RARE_TIER);
+    next = { ...next, gear: got.owned, sheet: got.sheet };
+    app.rare.push(id);
+  }
   writeProfile(slots().active, next);
 }
 
@@ -1925,6 +1951,7 @@ function viewSheet(): string {
       ${spec ? `<div class="row"><button class="small" data-action="reset-talents" ${locked ? 'disabled' : ''}>Change specialisation (free)</button></div>` : ''}</div>
     ${p.spoils ? `<div class="dispatch">${viewSpoils(p)}</div>` : ''}
     ${viewKit(p, locked)}
+    ${viewStable(p)}
     <div class="panel"><h3>Talents</h3><ul class="plain">${tiers}</ul>
       <div class="row"><button class="small" data-action="reset-talents" data-all="yes" ${locked || !Object.keys(sheet.talents).length ? 'disabled' : ''}>Reset all talents (free)</button></div></div>
     <div class="panel"><h3>Who ${esc(sheet.name)} is</h3><ul class="plain">
@@ -1958,7 +1985,9 @@ function gearEffects(id: string, tier: number): string {
   const parts = [modsText(tierMods(gameData.loot, item, tier)).replace('starts with a potion', 'starts each battle with a healing potion')];
   if (item.carry) parts.push(`carries ${item.carry} more healing potion${item.carry === 1 ? '' : 's'} into battle`);
   const text = parts.filter((x) => x).join(', ');
-  return text ? `${text[0]!.toUpperCase()}${text.slice(1)}.` : '';
+  const fights = item.abilities?.length ? ` In battle: ${item.abilities.map((a) => a.name).join(' and ')}.` : '';
+  const needs = item.minLevel ? ` Needs a rider of level ${item.minLevel}.` : '';
+  return `${text ? `${text[0]!.toUpperCase()}${text.slice(1)}.` : ''}${fights}${needs}`.trim();
 }
 
 function gearLine(id: string, tier: number): string {
@@ -1985,6 +2014,38 @@ function viewSpoils(p: Profile | undefined): string {
       .join('')}</div>
     <p class="muted" style="color:#6b5330">Only the best tier of each piece is kept. Higher tiers carry a higher rating and stronger numbers.</p>
   </div>`;
+}
+
+/** A rare mount earned by the battle just won, with the Chronicler's word on it. */
+function viewRareEarned(): string {
+  if (!app.rare?.length) return '';
+  return app.rare
+    .map((id, i) => {
+      const item = gearOf(gameData, id);
+      if (!item) return '';
+      const line = fill(pick(chronicler.rareMount, (app.game?.seed ?? 0) + i), { ...chroniclerVars(), mount: item.name, level: String(item.minLevel ?? 1) });
+      return `<div class="rare-mount"><h3>A rare mount joins you: ${esc(item.name)}</h3>
+        <div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(line)}</p></div>
+        <p>${gearLine(id, RARE_TIER)}</p></div>`;
+    })
+    .join('');
+}
+
+/** The four rare mounts: which are held, how each is earned and how far the counted feats have come. */
+function viewStable(p: Profile): string {
+  const owned = p.gear ?? {};
+  const level = levelOf(p.sheet);
+  const rows = rareMounts(gameData)
+    .map((r) => {
+      const held = owned[r.id] !== undefined;
+      const progress = featProgress(r.id, p.feats);
+      const status = held ? (level >= (r.minLevel ?? 1) ? 'In your stable.' : `In your stable. It waits for a rider of level ${r.minLevel}.`) : `Not yet earned.${progress ? ` Progress: ${progress}.` : ''}`;
+      return `<li><strong>${esc(r.name)}.</strong> ${esc(r.desc)}<br><span class="gear-kind">${esc(r.feat ?? '')} ${esc(status)}</span>${r.abilities?.length ? `<br><span class="gear-kind">In battle: ${r.abilities.map((a) => `${esc(a.name)}. ${esc(a.desc)}`).join(' ')}</span>` : ''}</li>`;
+    })
+    .join('');
+  return `<div class="panel kit stable"><h3>The rare stable</h3>
+    <p class="muted">Four combat mounts that no enemy drops. Each is earned by a feat on hard and needs a rider of high level. A simulated battle earns none.</p>
+    <ul class="plain">${rows}</ul></div>`;
 }
 
 /** What the defeated dropped in the battle just won. */
@@ -2578,6 +2639,7 @@ function viewDebrief(): string {
       <tr><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
     </table>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
+    ${won && !app.dispatch ? viewRareEarned() : ''}
     ${won && !app.dispatch ? viewDrops() : ''}
     ${won && !app.dispatch ? viewSpoils(profile) : ''}
     ${won && !app.dispatch && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}

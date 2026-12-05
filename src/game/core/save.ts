@@ -4,6 +4,7 @@ import { LEVEL_CAP, TIER_COUNT, XP_PER_LEVEL, levelOf, sheetSchema, validateShee
 import { cleanKit, gearOf, takeGear } from './loot';
 import { battleSaveSchema } from './schemas';
 import { STYLES, STYLE_TITLES, STYLE_TITLE_AT, type Style } from './style';
+import { featsSchema } from './mounts';
 import { travelSchema } from './travel';
 import type { Difficulty } from './types';
 
@@ -37,6 +38,8 @@ export const profileSchema = z.object({
   gear: z.record(z.string().max(40), z.number().int().min(0).max(TIER_COUNT - 1)).optional(),
   /** The choice of three a win has offered and the commander has not yet taken. */
   spoils: z.object({ missionId: z.string().max(40), options: z.array(z.object({ id: z.string().max(40), tier: z.number().int().min(0).max(TIER_COUNT - 1) })).max(3) }).optional(),
+  /** Progress toward the rare mounts. */
+  feats: featsSchema.optional(),
   /** Where the party stands on the travel map, and the days it has marched. */
   travel: travelSchema.optional(),
   battle: battleSaveSchema.optional(),

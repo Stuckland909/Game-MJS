@@ -3,6 +3,7 @@ import { chroniclerSchema, type ChroniclerLines } from '../core/chronicler';
 import { backgroundSchema, classSchema, companionSchema, gearSchema, lootSchema, raceSchema, traitSchema, type Companion, type GameData } from '../core/character';
 import { itemsSchema, missionSchema, unitTemplatesSchema, type MissionData } from '../core/schemas';
 import type { Content } from '../core/game';
+import { droppable } from '../core/mounts';
 import { generateSkirmish, parseSkirmishId, skirmishSchema, type SkirmishText } from '../core/skirmish';
 import quotesRaw from './quotes.json';
 import skirmishRaw from './skirmish.json';
@@ -48,7 +49,7 @@ for (const r of gameData.loot.items) if (gameData.loot.items.filter((x) => x.id 
 
 export const missions: MissionData[] = [m1, m2, m3, m4, m5, m6, m7].map((m) => missionSchema.parse(m)).sort((a, b) => a.order - b.order);
 
-for (const m of missions) for (const id of m.rewards ?? []) if (!gameData.loot.items.some((r) => r.id === id)) throw new Error(`Mission ${m.id} offers unknown gear: ${id}`);
+for (const m of missions) for (const id of m.rewards ?? []) if (!droppable(gameData).some((r) => r.id === id)) throw new Error(`Mission ${m.id} offers unknown or rare gear: ${id}`);
 
 /** The Chronicler's lines, checked on load. */
 export const chronicler: ChroniclerLines = chroniclerSchema.parse(chroniclerRaw);
@@ -68,7 +69,7 @@ for (const f of [...skirmishText.foes, ...skirmishText.leaders]) if (!content.te
 
 /** A skirmish for a seed and a level. The same pair always gives the same field. */
 export function makeSkirmish(seed: number, level: number): MissionData {
-  return generateSkirmish(skirmishText, gameData.loot.items.map((r) => r.id), Object.keys(quotesRaw.quotes), seed, level);
+  return generateSkirmish(skirmishText, droppable(gameData).map((r) => r.id), Object.keys(quotesRaw.quotes), seed, level);
 }
 
 /** Any mission by id: a campaign mission, the tutorial, or a skirmish rebuilt from the seed and level in its id. */

@@ -275,5 +275,9 @@
       "You have stood at {place} before, so the Arcane road is open. One step, no days, and the company arrives with dry boots.",
       "A wizard who has seen {place} once can return at will. Open the portal and the march is over before the tea is cold."
     ]
-  }
+  },
+  "rareMount": [
+    "I have written many things in this book. I did not expect to write that the {mount} chose to follow you. Find a rider of level {level} and see what it does to a battle line.",
+    "Word travels, and so do beasts. The {mount} was waiting at the edge of camp this morning, and it would not go to anyone else."
+  ]
 }

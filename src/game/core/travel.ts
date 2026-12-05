@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { GameData, Reward, Sheet } from './character';
+import { levelOf, type GameData, type Reward, type Sheet } from './character';
 import type { MissionData } from './schemas';
 
 /**
@@ -56,11 +56,11 @@ export function leaguesBetween(a: Place, b: Place): number {
   return Math.round(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]));
 }
 
-/** The mount in the kit, if the game knows it. */
+/** The mount in the kit, if the game knows it and the rider is of the level it asks. */
 export function mountOf(data: GameData, sheet: Sheet): Reward | undefined {
   const worn = sheet.kit?.mount;
   const item = worn ? data.loot.items.find((r) => r.id === worn.id) : undefined;
-  return item?.kind === 'mount' ? item : undefined;
+  return item?.kind === 'mount' && levelOf(sheet) >= (item.minLevel ?? 1) ? item : undefined;
 }
 
 /** Leagues a day. A faster mount in battle is a faster mount on the road. */
