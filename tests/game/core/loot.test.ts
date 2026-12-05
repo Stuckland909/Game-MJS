@@ -3,7 +3,7 @@ import { content, gameData, missions } from '../../../src/game/config';
 import { planOrders } from '../../../src/game/core/ai';
 import { buildBattle, derive, quickStartSheet, tierMods, validateSheet, KIT_SLOTS, type Sheet } from '../../../src/game/core/character';
 import { createGame, resolveTurn } from '../../../src/game/core/game';
-import { cleanKit, compare, gearOf, rollDrops, rollSpoils, takeGear, wear } from '../../../src/game/core/loot';
+import { cleanKit, compare, gearOf, rollDrops, rollSpoils, takeGear, tierOdds, wear } from '../../../src/game/core/loot';
 import { decodeProfile, encodeProfile, newProfile, takeSpoils, tidyGear } from '../../../src/game/core/save';
 import type { GameState } from '../../../src/game/core/types';
 
@@ -66,6 +66,29 @@ describe('gear tiers', () => {
 });
 
 describe('drops', () => {
+  it('states the odds of each tier, and more rolls lean toward the higher tiers', () => {
+    const once = tierOdds([70, 26, 4], 1);
+    expect(once.map((x) => Math.round(x * 100))).toEqual([70, 26, 4]);
+    const thrice = tierOdds([70, 26, 4], 3);
+    expect(thrice.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10);
+    expect(thrice[0]!).toBeCloseTo(0.7 ** 3, 10);
+    expect(thrice[2]!).toBeGreaterThan(once[2]!);
+    expect(tierOdds([0, 65, 35], 2)[0]).toBe(0);
+    expect(tierOdds([0, 0, 0], 2)).toEqual([0, 0, 0]);
+    // The tiers themselves: each one rates higher and multiplies more than the one below.
+    for (let t = 1; t < loot.tiers.length; t++) {
+      expect(loot.tiers[t]!.rating).toBeGreaterThan(loot.tiers[t - 1]!.rating);
+      expect(loot.tiers[t]!.scale).toBeGreaterThan(loot.tiers[t - 1]!.scale);
+    }
+    // A boss never drops the lowest tier, and drops the highest more often than a common enemy does.
+    for (const d of ['easy', 'normal', 'hard'] as const) {
+      const boss = tierOdds(loot.drops.boss, loot.drops.rolls[d]);
+      const enemy = tierOdds(loot.drops.enemy, loot.drops.rolls[d]);
+      expect(boss[0]).toBe(0);
+      expect(boss[2]!).toBeGreaterThan(enemy[2]!);
+    }
+  });
+
   it('a boss always drops, a lost battle drops nothing, and the same battle drops the same gear', () => {
     const { state, content: c } = win(11);
     expect(state.outcome).toBe('victory');

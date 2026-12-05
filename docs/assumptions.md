@@ -391,3 +391,10 @@ Whole delves fought by the bot at each dungeon's entry level, on seeds the tunin
 - I added `developers.cloudflare.com` to this environment's allowed hosts, with approval, to read the limits from the live pages.
 - The server was run on Cloudflare's own local runtime with a local D1 database. 16 checks passed there, and a live duel between two browsers crossed a room with no link. The local runtime does not enforce CPU limits.
 - `server/` has its own `package.json`, so the game's build and Cloudflare Pages are untouched by the server's tools.
+
+## Gear ratings and drop chances, asked again on 5 December 2026
+
+- Matt sent the gear request a second time, word for word. The system it asks for has been in the game since queue item 10, so I did not rebuild it. I took the repeat to mean the odds were not visible in play.
+- The Kit panel on the character sheet now has a "Drop chances" section. It gives the chance that an enemy drops a piece, says a boss always drops one, and lists each tier with its rating, its multiplier and its odds from an enemy, from a boss and in the spoils. The figures follow the difficulty chosen.
+- Measured over 910 bot wins on missions 1, 7 and 13: enemies dropped on 10.0% of kills on easy, 15.4% on normal and 17.8% on hard. Every boss killed dropped a piece and none was Common.
+- There are still three tiers, as the brief asks. If Matt wants more tiers, or different odds for different kinds of enemy, both are small changes to `rewards.json` and the schema.

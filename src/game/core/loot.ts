@@ -40,6 +40,23 @@ function rollTier(rng: Rng, weights: readonly number[], rolls: number): number {
   return best;
 }
 
+/**
+ * The chance of each tier when a piece drops, as shares that add to 1. With more than one roll
+ * the best is kept, so the odds lean toward the higher tiers.
+ */
+export function tierOdds(weights: readonly number[], rolls: number): number[] {
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (total <= 0) return weights.map(() => 0);
+  const n = Math.max(1, rolls);
+  let below = 0;
+  return weights.map((w) => {
+    const upTo = below + w / total;
+    const share = upTo ** n - below ** n;
+    below = upTo;
+    return share;
+  });
+}
+
 /** What the defeated enemies of a won battle dropped. A lost battle keeps its gear. */
 export function rollDrops(loot: Loot, content: Content, mission: MissionData, state: GameState): Drop[] {
   const table = mission.rewards ?? [];

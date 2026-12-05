@@ -12,7 +12,7 @@ import { confirmScore, coopSeat, encodeScore, kindOf, LINK_KEY, pack, packOrders
 import { objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
 import { STYLE_NAMES, styleOf } from '../core/style';
 import { buildDuel, COOP_PARTY_SIZE, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
-import { compare, gearOf, rollDrops, rollSpoils, takeGear, wear, type Drop } from '../core/loot';
+import { compare, gearOf, rollDrops, rollSpoils, takeGear, tierOdds, wear, type Drop } from '../core/loot';
 import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
 import type { Difficulty, Effect, GameEvent, GameState, Order, Unit } from '../core/types';
 import personal from '../config/personal.json';
@@ -2446,7 +2446,25 @@ function viewKit(p: Profile, locked: boolean): string {
   };
   return `<div class="panel kit"><h3>Kit</h3>
     <p class="muted">Gear drops from defeated enemies and comes as spoils after a win. A boss always drops a piece. Tiers run ${gameData.loot.tiers.map((t) => t.name).join(', ')}.</p>
+    ${viewOdds()}
     <ul class="plain">${KIT_SLOTS.map(slotRow).join('')}</ul></div>`;
+}
+
+/** The odds, said plainly: how often gear drops, and how likely each tier is from an enemy, a boss and the spoils. */
+function viewOdds(): string {
+  const d = app.difficulty;
+  const { drops, tiers } = gameData.loot;
+  const pct = (x: number): string => `${Math.round(x * 100)}%`;
+  const enemy = tierOdds(drops.enemy, drops.rolls[d]);
+  const boss = tierOdds(drops.boss, drops.rolls[d]);
+  const spoils = tierOdds(drops.victory, drops.rolls[d]);
+  const rows = tiers
+    .map((t, i) => `<li>${tierBadge(i)} Numbers x${t.scale}. From an enemy ${pct(enemy[i] ?? 0)}, from a boss ${pct(boss[i] ?? 0)}, in the spoils ${pct(spoils[i] ?? 0)}.</li>`)
+    .join('');
+  return `<details class="odds"><summary>Drop chances on ${esc(d)}</summary>
+    <p>Each defeated enemy has a ${pct(drops.chance[d])} chance to drop a piece. A boss always drops one. When a piece drops, its tier falls like this:</p>
+    <ul class="plain">${rows}</ul>
+    <p class="muted">Harder battles drop more often and lean toward the higher tiers.</p></details>`;
 }
 
 function viewSettings(): string {
