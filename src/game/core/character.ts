@@ -444,7 +444,7 @@ export function derive(data: GameData, sheet: Sheet): Derived {
       shifts.push({
         id: `shift-${i}`,
         name: `Shape of the ${name}`,
-        desc: `Become a ${name} with its own body and attacks. Your HP share carries over.`,
+        desc: `Become ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name} with its own body and attacks. Your HP share carries over.`,
         target: 'self',
         range: 0,
         cooldown: Math.max(1, 5 + total.formCooldown),
@@ -548,7 +548,9 @@ export function buildBattle(base: Content, data: GameData, mission: MissionData,
     const t = base.templates[templateId];
     return { templateId, name: (picked ? undefined : slot.name) ?? t?.name ?? templateId, morale: d.companionMorale };
   });
-  return { content: { ...base, templates }, opts: { party, enemyMorale: d.enemyMorale, ...(mission.twist ? { twist: mission.twist } : {}) } };
+  // The enemy host is sized to who leads: a specialisation's own entry first, then the class's.
+  const muster = (sheet.specId ? mission.enemyHpByClass?.[`${sheet.classId}/${sheet.specId}`] : undefined) ?? mission.enemyHpByClass?.[sheet.classId];
+  return { content: { ...base, templates }, opts: { party, enemyMorale: d.enemyMorale, ...(mission.twist ? { twist: mission.twist } : {}), ...(muster ? { enemyHp: muster } : {}) } };
 }
 
 /** The companion templates a mission fields when the player makes no choice. */

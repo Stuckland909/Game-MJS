@@ -90,22 +90,36 @@ describe('specialisations', () => {
     expect(validateSheet(gameData, { ...base, talents: { '12': 'gust', '15': 'gust' } }).join(' ')).toMatch(/not open/);
   });
 
-  it('Transfiguration: each race takes its own first form at level 10', () => {
-    const expected: Record<string, string> = { human: 'Warhound', elf: 'Stag', dwarf: 'Boar', starborn: 'Star Lynx', forgeborn: 'Scout Drone' };
+  it('Transfiguration: each race takes its own three forms at levels 10, 14 and 20', () => {
+    const expected: Record<string, string[]> = {
+      human: ['Warhound', 'Bear', 'Griffin'],
+      elf: ['Stag', 'Great Owl', 'Elder Oak'],
+      dwarf: ['Boar', 'Cave Bear', 'Stone Golem'],
+      starborn: ['Star Lynx', 'Void Ray', 'Nebula Wyrm'],
+      forgeborn: ['Scout Drone', 'Siege Walker', 'Titan Frame'],
+    };
+    const seen = new Set<string>();
     for (const race of gameData.races) {
-      const sheet = wizard({ raceId: race.id, freeLean: race.freeLean ? ['int', 'vig'] : [], xp: L20, specId: 'transfiguration' });
-      expect(validateSheet(gameData, sheet)).toEqual([]);
-      const shifts = derive(gameData, sheet).abilities.filter((a) => a.id.startsWith('shift-'));
-      // One form ships now. The level 14 and level 20 forms come later.
-      expect(shifts).toHaveLength(1);
-      expect(shifts[0]!.name).toBe(`Shape of the ${expected[race.id]}`);
-      const effect = shifts[0]!.effects[0]!;
-      expect(effect.kind).toBe('transform');
-      const form = effect.kind === 'transform' ? content.templates[effect.templateId] : undefined;
-      expect(form?.name).toBe(expected[race.id]);
-      expect(form?.id.startsWith(FORM_PREFIX)).toBe(true);
-      expect(form?.abilities.some((a) => a.id === 'own-shape')).toBe(true);
+      const at = (xp: number) => {
+        const sheet = wizard({ raceId: race.id, freeLean: race.freeLean ? ['int', 'vig'] : [], xp, specId: 'transfiguration' });
+        expect(validateSheet(gameData, sheet)).toEqual([]);
+        return derive(gameData, sheet).abilities.filter((a) => a.id.startsWith('shift-'));
+      };
+      expect(at(L10)).toHaveLength(1);
+      expect(at(1300)).toHaveLength(2);
+      const shifts = at(L20);
+      expect(shifts.map((a) => a.name)).toEqual(expected[race.id]!.map((n) => `Shape of the ${n}`));
+      for (const [i, shift] of shifts.entries()) {
+        const effect = shift.effects[0]!;
+        expect(effect.kind).toBe('transform');
+        const form = effect.kind === 'transform' ? content.templates[effect.templateId] : undefined;
+        expect(form?.name).toBe(expected[race.id]![i]);
+        expect(form?.id.startsWith(FORM_PREFIX)).toBe(true);
+        expect(form?.abilities.some((a) => a.id === 'own-shape')).toBe(true);
+        seen.add(form!.id);
+      }
     }
+    expect(seen.size).toBe(15);
     expect(ids(wizard({ xp: 800 }))).not.toContain('shift-0');
   });
 

@@ -18,7 +18,9 @@
    "Griffin"
   ],
   "formIds": [
-   "form-warhound"
+   "form-warhound",
+   "form-bear",
+   "form-griffin"
   ]
  },
  {
@@ -45,7 +47,9 @@
    "Elder Oak"
   ],
   "formIds": [
-   "form-stag"
+   "form-stag",
+   "form-great-owl",
+   "form-elder-oak"
   ]
  },
  {
@@ -70,7 +74,9 @@
    "Stone Golem"
   ],
   "formIds": [
-   "form-boar"
+   "form-boar",
+   "form-cave-bear",
+   "form-stone-golem"
   ]
  },
  {
@@ -95,7 +101,9 @@
    "Nebula Wyrm"
   ],
   "formIds": [
-   "form-star-lynx"
+   "form-star-lynx",
+   "form-void-ray",
+   "form-nebula-wyrm"
   ]
  },
  {
@@ -121,7 +129,9 @@
    "Titan Frame"
   ],
   "formIds": [
-   "form-scout-drone"
+   "form-scout-drone",
+   "form-siege-walker",
+   "form-titan-frame"
   ]
  }
 ]

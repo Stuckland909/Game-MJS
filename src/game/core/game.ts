@@ -68,6 +68,8 @@ export interface GameOptions {
   /** Percent added to starting HP, by side. A well-supplied party or a hungry garrison. */
   partyHpPct?: number;
   enemyHpPct?: number;
+  /** Enemy HP multipliers by difficulty that replace the mission's own, set for the hero's class. */
+  enemyHp?: Partial<Record<Difficulty, number>>;
   /** Extra units that join the party at the start, placed beside its supply point. */
   allies?: string[];
 }
@@ -212,7 +214,7 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
   mission.enemies
     .filter((e) => DIFF_RANK[e.minDifficulty ?? 'easy'] <= DIFF_RANK[difficulty])
     .forEach((e) => {
-      const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty] * (mission.enemyHp?.[difficulty] ?? 1) * (1 + (opts.enemyHpPct ?? 0) / 100), e.name);
+      const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty] * (opts.enemyHp?.[difficulty] ?? mission.enemyHp?.[difficulty] ?? 1) * (1 + (opts.enemyHpPct ?? 0) / 100), e.name);
       unit.morale = Math.max(3, Math.min(MAX_MORALE, MAX_MORALE + (opts.enemyMorale ?? 0)));
       state.units.push(unit);
     });

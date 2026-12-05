@@ -1,7 +1,7 @@
 /**
  * Bot-versus-bot win rates. A competent bot takes the player's seat.
  * Targets: easy 80%+, normal 55-70%, hard 35-50%.
- * Usage: npm run bot [-- runs]
+ * Usage: npm run bot [-- runs] [m3] [--class=ranger,titan] [--diff=normal,hard] [--specs] [--parties]
  */
 import { planOrders } from '../src/game/core/ai';
 import { createGame, resolveTurn } from '../src/game/core/game';
@@ -13,31 +13,44 @@ const runs = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a)) ?? 200);
 const TARGET: Record<Difficulty, [number, number]> = { easy: [80, 100], normal: [55, 70], hard: [35, 50] };
 let failed = false;
 
-// The player's seat fields each ready hero in turn, as a first-time player would.
-const warrior: Sheet = { ...quickStartSheet('Mark'), classId: 'warrior', stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, freeLean: ['str', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'soldier' };
-fitGear(gameData, warrior);
-const priest: Sheet = { ...quickStartSheet('Mark'), classId: 'priest', stats: { str: 2, agi: 6, vig: 6, int: 6, spi: 8, pre: 6 }, freeLean: ['spi', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'scholar' };
-fitGear(gameData, priest);
-const all = process.argv.includes('--parties');
-// Heroes with the mission's own party, then other parties from the roster with the Quick start Wizard.
-const heroes: [string, Sheet, string[] | undefined][] = [
-  ['wizard', quickStartSheet('Mark'), undefined],
-  ['warrior', warrior, undefined],
-  ['priest', priest, undefined],
+// The player's seat fields each class in turn, as a first-time player would.
+const martial: Partial<Sheet> = { stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, freeLean: ['str', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'soldier' };
+const devout: Partial<Sheet> = { stats: { str: 2, agi: 6, vig: 6, int: 6, spi: 8, pre: 6 }, freeLean: ['spi', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'scholar' };
+const BUILD: Record<string, Partial<Sheet>> = { warrior: martial, ranger: martial, warden: martial, titan: martial, priest: devout };
+const sheetFor = (classId: string): Sheet => {
+  const s: Sheet = { ...quickStartSheet('Mark'), ...(BUILD[classId] ?? {}), classId };
+  fitGear(gameData, s);
+  return s;
+};
+const args = process.argv.slice(2);
+const all = args.includes('--parties');
+const everySpec = args.includes('--specs');
+const flag = (name: string): string | undefined => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
+const onlyClass = flag('class')?.split(',');
+const onlyDiff = flag('diff')?.split(',');
+const warrior = sheetFor('warrior');
+// Each class with its suggested party, then other parties from the roster with the Quick start Wizard.
+const heroes: [string, Sheet, string[] | undefined, string | undefined][] = [
+  ...gameData.classes
+    .filter((c) => c.available && (!onlyClass || onlyClass.includes(c.id)))
+    .flatMap((c) => {
+      const specs = everySpec ? (c.specs ?? []).filter((x) => x.available).map((x) => x.id) : [undefined];
+      return specs.map((spec): [string, Sheet, undefined, string | undefined] => [spec ? `${c.id}/${spec}` : c.id, sheetFor(c.id), undefined, spec]);
+    }),
   ...(all
     ? ([
-        ['wiz+maren', quickStartSheet('Mark'), ['justine', 'maren', 'kenny']],
-        ['wiz+osric', quickStartSheet('Mark'), ['osric', 'ethan', 'kenny']],
-        ['war+both', warrior, ['osric', 'maren', 'kenny']],
-      ] as [string, Sheet, string[]][])
+        ['wiz+maren', quickStartSheet('Mark'), ['justine', 'maren', 'kenny'], undefined],
+        ['wiz+osric', quickStartSheet('Mark'), ['osric', 'ethan', 'kenny'], undefined],
+        ['war+both', warrior, ['osric', 'maren', 'kenny'], undefined],
+      ] as [string, Sheet, string[], undefined][])
     : []),
 ];
 
-/** The hero as a player would arrive at this mission: its level, the first specialisation and the first talent of each tier. */
-function heroAt(base: Sheet, level: number): Sheet {
+/** The hero as a player would arrive at this mission: its level, a specialisation (the first unless named) and the first talent of each tier. */
+function heroAt(base: Sheet, level: number, specId?: string): Sheet {
   const s: Sheet = { ...base, xp: (level - 1) * 100, talents: {} };
   if (level >= 10) {
-    const spec = classOf(gameData, s).specs?.find((x) => x.available);
+    const spec = classOf(gameData, s).specs?.find((x) => (specId ? x.id === specId : x.available));
     if (spec) s.specId = spec.id;
   }
   fitGear(gameData, s);
@@ -51,13 +64,14 @@ function heroAt(base: Sheet, level: number): Sheet {
   return s;
 }
 
-const only = process.argv.slice(2).find((a) => a.startsWith('m'));
+const only = args.find((a) => /^m\d/.test(a));
 for (const mission of missions.filter((m) => !only || m.id.startsWith(only))) {
-  for (const [heroName, sheet, party] of heroes) {
-    for (const diff of ['easy', 'normal', 'hard'] as Difficulty[]) {
+  for (const [heroName, sheet, party, specId] of heroes) {
+    if (specId && mission.level < 10) continue;
+    for (const diff of (['easy', 'normal', 'hard'] as Difficulty[]).filter((d) => !onlyDiff || onlyDiff.includes(d))) {
       let wins = 0;
       let turns = 0;
-      const hero = heroAt(sheet, mission.level);
+      const hero = heroAt(sheet, mission.level, specId);
       const { content, opts } = buildBattle(baseContent, gameData, mission, hero, party ?? suggestedParty(baseContent, gameData, mission, hero));
       for (let seed = 1; seed <= runs; seed++) {
         let s = createGame(mission, content, diff, seed * 7919, opts);
@@ -71,7 +85,7 @@ for (const mission of missions.filter((m) => !only || m.id.startsWith(only))) {
       const [lo, hi] = TARGET[diff];
       const ok = rate >= lo && rate <= hi;
       if (!ok) failed = true;
-      console.log(`${mission.id.padEnd(26)} ${heroName.padEnd(10)} ${diff.padEnd(6)} win ${rate.toFixed(1).padStart(5)}%  avg turns ${(turns / runs).toFixed(1)}  target ${lo}-${hi}%  ${ok ? 'OK' : 'OUTSIDE'}`);
+      console.log(`${mission.id.padEnd(26)} ${heroName.padEnd(26)} ${diff.padEnd(6)} win ${rate.toFixed(1).padStart(5)}%  avg turns ${(turns / runs).toFixed(1)}  target ${lo}-${hi}%  ${ok ? 'OK' : 'OUTSIDE'}`);
     }
   }
 }

@@ -926,6 +926,742 @@
     ]
   },
   {
+    "id": "form-bear",
+    "name": "Bear",
+    "title": "Bear shape",
+    "role": "tank",
+    "shape": "hexagon",
+    "maxHp": 58,
+    "move": 4,
+    "initiative": 5,
+    "defence": 0.2,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "maul",
+        "name": "Maul",
+        "desc": "A heavy paw with the whole body behind it.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 13,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "roar",
+        "name": "Roar",
+        "desc": "Rear up and bellow. You take 30% less damage for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "dr",
+            "percent": 30,
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-griffin",
+    "name": "Griffin",
+    "title": "Griffin shape",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 46,
+    "move": 6,
+    "initiative": 9,
+    "defence": 0.1,
+    "vision": 6,
+    "abilities": [
+      {
+        "id": "talon",
+        "name": "Talon",
+        "desc": "Hooked claws from above.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 13,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "stoop",
+        "name": "Stoop",
+        "desc": "Dive on an enemy up to 5 hexes away. It is stunned for a turn.",
+        "target": "enemy",
+        "range": 5,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "movement",
+            "mode": "charge",
+            "turns": 0
+          },
+          {
+            "kind": "damage",
+            "amount": 11,
+            "dtype": "physical"
+          },
+          {
+            "kind": "stun",
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "id": "take-wing",
+        "name": "Take Wing",
+        "desc": "Fly for 2 turns. Rough ground costs nothing and water can be crossed.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "movement",
+            "mode": "glide",
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-great-owl",
+    "name": "Great Owl",
+    "title": "Great Owl shape",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 34,
+    "move": 6,
+    "initiative": 10,
+    "defence": 0.05,
+    "vision": 6,
+    "abilities": [
+      {
+        "id": "owl-talons",
+        "name": "Talons",
+        "desc": "A strike the target never hears coming.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 11,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "silent-flight",
+        "name": "Silent Flight",
+        "desc": "Fly unseen for 2 turns. Water can be crossed.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "movement",
+            "mode": "glide",
+            "turns": 2
+          },
+          {
+            "kind": "stealth",
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-elder-oak",
+    "name": "Elder Oak",
+    "title": "Elder Oak shape",
+    "role": "tank",
+    "shape": "hexagon",
+    "maxHp": 70,
+    "move": 2,
+    "initiative": 3,
+    "defence": 0.25,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "bough",
+        "name": "Bough",
+        "desc": "A long branch swung like a flail.",
+        "target": "enemy",
+        "range": 2,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 12,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "grasping-roots",
+        "name": "Grasping Roots",
+        "desc": "Roots burst up under a target. Every enemy within 1 hex is rooted for 2 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "earth"
+          },
+          {
+            "kind": "root",
+            "turns": 2
+          }
+        ],
+        "area": 1
+      },
+      {
+        "id": "sap",
+        "name": "Sap",
+        "desc": "Healing sap for an ally within 2 hexes.",
+        "target": "ally",
+        "range": 2,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "regen"
+    ]
+  },
+  {
+    "id": "form-cave-bear",
+    "name": "Cave Bear",
+    "title": "Cave Bear shape",
+    "role": "tank",
+    "shape": "hexagon",
+    "maxHp": 60,
+    "move": 4,
+    "initiative": 5,
+    "defence": 0.2,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "cave-maul",
+        "name": "Maul",
+        "desc": "Claws that have dug through rock.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 13,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "crush",
+        "name": "Crush",
+        "desc": "Bear the target to the ground. It is stunned for a turn.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 9,
+            "dtype": "physical"
+          },
+          {
+            "kind": "stun",
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "stoneblood"
+    ]
+  },
+  {
+    "id": "form-stone-golem",
+    "name": "Stone Golem",
+    "title": "Stone Golem shape",
+    "role": "tank",
+    "shape": "square",
+    "maxHp": 80,
+    "move": 3,
+    "initiative": 2,
+    "defence": 0.3,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "stone-fist",
+        "name": "Stone Fist",
+        "desc": "A fist the size of an anvil.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 12,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "quake",
+        "name": "Quake",
+        "desc": "Stamp the ground. Every enemy within 1 hex of the target is slowed for 2 turns.",
+        "target": "enemy",
+        "range": 2,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "earth"
+          },
+          {
+            "kind": "slow",
+            "turns": 2
+          }
+        ],
+        "area": 1
+      },
+      {
+        "id": "bedrock",
+        "name": "Bedrock",
+        "desc": "Stand like the mountain. A stone ward soaks 16 damage for 3 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "ward",
+            "substance": "stone",
+            "amount": 16,
+            "turns": 3
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "stoneblood"
+    ]
+  },
+  {
+    "id": "form-void-ray",
+    "name": "Void Ray",
+    "title": "Void Ray shape",
+    "role": "damage",
+    "shape": "star",
+    "maxHp": 36,
+    "move": 5,
+    "initiative": 8,
+    "defence": 0.05,
+    "vision": 5,
+    "abilities": [
+      {
+        "id": "void-sting",
+        "name": "Sting",
+        "desc": "A barb of cold dark from range.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 9,
+            "dtype": "shadow"
+          }
+        ]
+      },
+      {
+        "id": "drift",
+        "name": "Drift",
+        "desc": "Glide for 2 turns. Rough ground costs nothing and water can be crossed.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "movement",
+            "mode": "glide",
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "numbing-barb",
+        "name": "Numbing Barb",
+        "desc": "A barb that silences the target for a turn.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "shadow"
+          },
+          {
+            "kind": "silence",
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-nebula-wyrm",
+    "name": "Nebula Wyrm",
+    "title": "Nebula Wyrm shape",
+    "role": "damage",
+    "shape": "star",
+    "maxHp": 62,
+    "move": 5,
+    "initiative": 7,
+    "defence": 0.15,
+    "vision": 5,
+    "abilities": [
+      {
+        "id": "wyrm-bite",
+        "name": "Bite",
+        "desc": "Jaws full of small cold stars.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 13,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "star-breath",
+        "name": "Star Breath",
+        "desc": "Breathe starfire over a target. Arcane damage to every enemy within 1 hex.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 11,
+            "dtype": "arcane"
+          }
+        ],
+        "area": 1
+      },
+      {
+        "id": "starlit-scales",
+        "name": "Starlit Scales",
+        "desc": "Scales harden. A shield soaks 14 damage for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "shield",
+            "amount": 14,
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "form-siege-walker",
+    "name": "Siege Walker",
+    "title": "Siege Walker shape",
+    "role": "damage",
+    "shape": "square",
+    "maxHp": 56,
+    "move": 3,
+    "initiative": 4,
+    "defence": 0.25,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "bolt-thrower",
+        "name": "Bolt Thrower",
+        "desc": "A heavy bolt from long range.",
+        "target": "enemy",
+        "range": 4,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 10,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "mortar",
+        "name": "Mortar",
+        "desc": "Lob a shell. Fire damage to every enemy within 1 hex of the target.",
+        "target": "enemy",
+        "range": 5,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 9,
+            "dtype": "fire"
+          }
+        ],
+        "area": 1
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "regen"
+    ]
+  },
+  {
+    "id": "form-titan-frame",
+    "name": "Titan Frame",
+    "title": "Titan Frame shape",
+    "role": "tank",
+    "shape": "square",
+    "maxHp": 84,
+    "move": 3,
+    "initiative": 3,
+    "defence": 0.3,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "piston-fist",
+        "name": "Piston Fist",
+        "desc": "A steel fist on a driving rod.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 14,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "shockwave",
+        "name": "Shockwave",
+        "desc": "Slam the ground. The target is thrown back a hex and stunned for a turn.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "physical"
+          },
+          {
+            "kind": "knockback",
+            "hexes": 1
+          },
+          {
+            "kind": "stun",
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "id": "plating",
+        "name": "Plating",
+        "desc": "Lock the armour plates. You take 40% less damage for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "dr",
+            "percent": 40,
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "own-shape",
+        "name": "Own Shape",
+        "desc": "Return to your own shape at once.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "transform",
+            "templateId": "",
+            "turns": 1
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "regen"
+    ]
+  },
+  {
     "id": "risen-soldier",
     "name": "Risen Soldier",
     "title": "Raised from the field",

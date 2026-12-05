@@ -107,6 +107,8 @@ export const missionSchema = z.object({
   art: z.enum(['planning', 'economy', 'capture', 'bloodless', 'focus', 'tempo', 'ground', 'intelligence', 'mastery']),
   /** Extra enemy HP multiplier per difficulty, for balance. */
   enemyHp: z.object({ easy: z.number().min(0.3).max(3), normal: z.number().min(0.3).max(3), hard: z.number().min(0.3).max(3) }).partial().optional(),
+  /** Enemy HP multipliers for one hero class, in place of enemyHp. The host is sized to who leads, so each class meets a fair fight. */
+  enemyHpByClass: z.record(z.string(), z.object({ easy: z.number().min(0.2).max(4), normal: z.number().min(0.2).max(4), hard: z.number().min(0.2).max(4) }).partial()).optional(),
   /** Spy tokens: each reads one enemy order before sealing. */
   spyTokens: z.number().int().min(0).max(9).optional(),
   /** Where the mission sits on the campaign map, and what the place is called. */
