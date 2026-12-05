@@ -283,3 +283,18 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Dungeon rooms offer no wager, no Chronicler question and no simulated battle. They do not count toward the rare mounts.
 - Balance: the bot target is for the whole delve, with the same bands as a mission (easy 80%+, normal 55 to 70%, hard 35 to 50%). Enemy HP is set for each dungeon and each class. Tuned at 30 delves a step. Only the first specialisation of each class is tuned. The check on fresh seeds is in the section below.
 - The Chronicler has eight new lines for dungeons. Matt should read them in `chronicler.json` under `dungeon`.
+
+### Dungeon balance check
+
+Whole delves fought by the bot at each dungeon's entry level, on seeds the tuning did not use. Fifty to sixty delves for each class and difficulty.
+
+| Dungeon | Normal, class average | Hard, class average | Easy |
+| --- | --- | --- | --- |
+| The Drowned Cellars | 61% | 41 to 49% | 100% |
+| The Ashen Vault | 63 to 64% | 43 to 47% | 100% |
+| The Hollow Crown | 58 to 68% | 41 to 43% | 100% |
+
+- Every class average sits inside the bands. Single classes vary by about 7 points at this sample size, and a few sit just outside a band.
+- After the last check three values moved by hand and were not checked again: the warden on normal in the Cellars, the witch-doctor on normal and the ranger on hard in the Hollow Crown. Each sat on a cliff between two tested values, and the new value is the midpoint.
+- Easy is far above its floor in every dungeon. I left it there. A first delve should be winnable.
+- Most failed delves fail at the boss. On normal, about nine delves in ten pass the second room and about three in four reach the boss.
