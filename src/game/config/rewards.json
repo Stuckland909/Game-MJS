@@ -1,0 +1,260 @@
+{
+  "tiers": [
+    {
+      "id": "common",
+      "name": "Common",
+      "rating": 10,
+      "scale": 1,
+      "colour": "#c9d1d9"
+    },
+    {
+      "id": "fine",
+      "name": "Fine",
+      "rating": 16,
+      "scale": 1.6,
+      "colour": "#7ed48a"
+    },
+    {
+      "id": "rare",
+      "name": "Rare",
+      "rating": 24,
+      "scale": 2.4,
+      "colour": "#f0b84a"
+    }
+  ],
+  "drops": {
+    "chance": {
+      "easy": 0.1,
+      "normal": 0.15,
+      "hard": 0.2
+    },
+    "rolls": {
+      "easy": 1,
+      "normal": 2,
+      "hard": 3
+    },
+    "enemy": [
+      70,
+      26,
+      4
+    ],
+    "boss": [
+      0,
+      65,
+      35
+    ],
+    "victory": [
+      45,
+      40,
+      15
+    ]
+  },
+  "items": [
+    {
+      "id": "quartermasters-ledger",
+      "name": "Quartermaster's Ledger",
+      "kind": "charm",
+      "desc": "Every crate counted twice. There is always one potion more than the enemy expects.",
+      "mods": {
+        "startItem": "potion",
+        "healPct": 3
+      }
+    },
+    {
+      "id": "fordstone",
+      "name": "Fordstone",
+      "kind": "charm",
+      "desc": "A flat grey stone from the ford where it began. Heavy in the pocket and a comfort there.",
+      "mods": {
+        "hpPct": 5
+      }
+    },
+    {
+      "id": "raiders-spyglass",
+      "name": "Raider's Spyglass",
+      "kind": "relic",
+      "desc": "Brass, dented, and better made than the raider who carried it.",
+      "mods": {
+        "vision": 1,
+        "damagePct": 2
+      }
+    },
+    {
+      "id": "saltmarsh-pony",
+      "name": "Saltmarsh Pony",
+      "kind": "mount",
+      "desc": "Short, shaggy and sure of foot in the wet. It has opinions about saddlebags and carries one anyway.",
+      "mods": {
+        "move": 1,
+        "hpPct": 3
+      },
+      "carry": 1
+    },
+    {
+      "id": "beacon-ember",
+      "name": "Beacon Ember",
+      "kind": "relic",
+      "desc": "A coal from the beacon, kept alight in a clay pot. It has not gone out yet.",
+      "mods": {
+        "damagePct": 4
+      }
+    },
+    {
+      "id": "white-pennant",
+      "name": "White Pennant",
+      "kind": "charm",
+      "desc": "The garrison's own flag of truce. Enemies who see it remember that surrender is allowed.",
+      "mods": {
+        "enemyMorale": -1,
+        "companionHpPct": 3
+      }
+    },
+    {
+      "id": "hedgers-billhook",
+      "name": "Hedger's Billhook",
+      "kind": "relic",
+      "desc": "Made to cut a way through the Long Hedge. It cuts other things as well.",
+      "mods": {
+        "physPct": 6
+      }
+    },
+    {
+      "id": "levy-whistle",
+      "name": "Levy Captain's Whistle",
+      "kind": "charm",
+      "desc": "Three short blasts mean hold the line. The river levies taught everyone the tune.",
+      "mods": {
+        "companionHpPct": 6
+      }
+    },
+    {
+      "id": "thin-end-map",
+      "name": "Map of the Thin End",
+      "kind": "relic",
+      "desc": "A sketch of where a line is weakest. It teaches the eye to find that place first.",
+      "mods": {
+        "initiative": 1,
+        "damagePct": 2
+      }
+    },
+    {
+      "id": "hill-mule",
+      "name": "Hill Mule",
+      "kind": "mount",
+      "desc": "Slow to start and impossible to stop. It carries two saddlebags up any slope.",
+      "mods": {
+        "move": 1,
+        "initiative": -1,
+        "hpPct": 4
+      },
+      "carry": 2
+    },
+    {
+      "id": "night-lantern",
+      "name": "Shuttered Lantern",
+      "kind": "charm",
+      "desc": "A lantern with a shutter, for seeing at night without being seen.",
+      "mods": {
+        "vision": 1,
+        "defence": 0.02
+      }
+    },
+    {
+      "id": "supply-seal",
+      "name": "Supply Train Seal",
+      "kind": "relic",
+      "desc": "The Company's own seal, taken from its wagons. Field surgeons open their stores for it.",
+      "mods": {
+        "healPct": 8
+      }
+    },
+    {
+      "id": "pass-cloak",
+      "name": "Pass Warden's Cloak",
+      "kind": "charm",
+      "desc": "Thick grey wool, cut for standing a long watch in a cold pass.",
+      "mods": {
+        "defence": 0.04
+      }
+    },
+    {
+      "id": "shield-boss",
+      "name": "Shieldbearer's Boss",
+      "kind": "relic",
+      "desc": "The iron centre of a levy shield that held when it had to.",
+      "mods": {
+        "hpPct": 6
+      }
+    },
+    {
+      "id": "pass-stone",
+      "name": "Stone of the Pass",
+      "kind": "relic",
+      "desc": "A shard of the narrow place. Spells spoken over it land harder.",
+      "mods": {
+        "spellPct": 6
+      }
+    },
+    {
+      "id": "courier-strider",
+      "name": "Courier Strider",
+      "kind": "mount",
+      "desc": "A long-legged running bird bred for the field post. Fast, and not at all armoured.",
+      "mods": {
+        "move": 2,
+        "defence": -0.03,
+        "damagePct": 3
+      },
+      "carry": 1
+    },
+    {
+      "id": "whisper-ring",
+      "name": "Whisper Ring",
+      "kind": "charm",
+      "desc": "A plain ring from the Whispering Court. Its wearer hears the order a breath before it is given.",
+      "mods": {
+        "initiative": 1,
+        "enemyMorale": -1,
+        "hpPct": 3
+      }
+    },
+    {
+      "id": "court-cipher",
+      "name": "Court Cipher",
+      "kind": "relic",
+      "desc": "The key to the Company's letters. Knowing what they will do makes every blow count.",
+      "mods": {
+        "damagePct": 5
+      }
+    },
+    {
+      "id": "river-pearl",
+      "name": "Greywater Pearl",
+      "kind": "charm",
+      "desc": "Found at the river mouth after the last battle. Nobody knows who dropped it.",
+      "mods": {
+        "hpPct": 8
+      }
+    },
+    {
+      "id": "ashen-standard",
+      "name": "Ashen Standard",
+      "kind": "relic",
+      "desc": "The Company's own banner, carried by the commander who broke it.",
+      "mods": {
+        "enemyMorale": -2,
+        "companionHpPct": 5
+      }
+    },
+    {
+      "id": "greywater-compass",
+      "name": "Greywater Compass",
+      "kind": "relic",
+      "desc": "It points downriver whatever you do. A steady hand follows it.",
+      "mods": {
+        "healPct": 6,
+        "damagePct": 4
+      }
+    }
+  ]
+}

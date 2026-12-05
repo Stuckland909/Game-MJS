@@ -335,3 +335,11 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 .wager { border-style: dashed; }
 .report .twist { display: block; padding: 6px 10px; border-left: 4px solid #7a4f12; background: rgba(122, 79, 18, 0.1); }
 .conditions { margin: 8px 0 0; padding-left: 10px; border-left: 4px solid var(--brass); }
+
+/* Gear tiers, drops and the kit */
+.tier { display: inline-block; padding: 1px 8px; border: 2px solid var(--tier, #c9d1d9); border-radius: 999px; background: #0e1a2b; color: var(--tier, #c9d1d9); font-family: var(--mono); font-size: 18px; font-weight: 700; white-space: nowrap; }
+.gear-kind { opacity: 0.85; }
+.drops li { margin: 0 0 10px; }
+.spoils { border-style: solid; }
+.kit .choice-options { margin-top: 8px; }
+.kit li { margin-bottom: 14px; }

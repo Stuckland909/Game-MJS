@@ -1,7 +1,7 @@
 /**
  * Bot-versus-bot win rates. A competent bot takes the player's seat.
  * Targets: easy 80%+, normal 55-70%, hard 35-50%.
- * Usage: npm run bot [-- runs] [m3] [--class=ranger,titan] [--diff=normal,hard] [--specs] [--parties]
+ * Usage: npm run bot [-- runs] [m3] [--class=ranger,titan] [--diff=normal,hard] [--specs] [--parties] [--offset=1000]
  */
 import { planOrders } from '../src/game/core/ai';
 import { createGame, resolveTurn } from '../src/game/core/game';
@@ -28,6 +28,8 @@ const everySpec = args.includes('--specs');
 const flag = (name: string): string | undefined => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const onlyClass = flag('class')?.split(',');
 const onlyDiff = flag('diff')?.split(',');
+// A different block of seeds from the one the tuning used, so the check is an honest one.
+const offset = Number(flag('offset') ?? 0);
 const warrior = sheetFor('warrior');
 // Each class with its suggested party, then other parties from the roster with the Quick start Wizard.
 const heroes: [string, Sheet, string[] | undefined, string | undefined][] = [
@@ -74,7 +76,7 @@ for (const mission of missions.filter((m) => !only || m.id.startsWith(only))) {
       const hero = heroAt(sheet, mission.level, specId);
       const { content, opts } = buildBattle(baseContent, gameData, mission, hero, party ?? suggestedParty(baseContent, gameData, mission, hero));
       for (let seed = 1; seed <= runs; seed++) {
-        let s = createGame(mission, content, diff, seed * 7919, opts);
+        let s = createGame(mission, content, diff, (seed + offset) * 7919, opts);
         while (s.outcome === 'ongoing') {
           s = resolveTurn(content, s, planOrders(content, s, 'player', 'normal', 1), planOrders(content, s, 'enemy', diff)).state;
         }

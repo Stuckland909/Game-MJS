@@ -210,5 +210,48 @@
         }
       }
     ]
+  },
+  "rewards": [
+    "hedgers-billhook",
+    "levy-whistle",
+    "thin-end-map"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 0.66,
+      "hard": 0.62
+    },
+    "spellcaster": {
+      "normal": 0.64,
+      "hard": 0.6
+    },
+    "warrior": {
+      "normal": 0.51,
+      "hard": 0.52
+    },
+    "priest": {
+      "normal": 0.52,
+      "hard": 0.54
+    },
+    "witch-doctor": {
+      "normal": 0.52,
+      "hard": 0.52
+    },
+    "warlock": {
+      "normal": 0.52,
+      "hard": 0.56
+    },
+    "titan": {
+      "normal": 0.56,
+      "hard": 0.56
+    },
+    "warden": {
+      "normal": 0.6,
+      "hard": 0.68
+    },
+    "ranger": {
+      "normal": 0.51,
+      "hard": 0.43
+    }
   }
 }

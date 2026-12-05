@@ -215,5 +215,48 @@
         }
       }
     ]
+  },
+  "rewards": [
+    "river-pearl",
+    "ashen-standard",
+    "greywater-compass"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 0.4,
+      "hard": 0.35
+    },
+    "spellcaster": {
+      "normal": 0.43,
+      "hard": 0.35
+    },
+    "warrior": {
+      "normal": 0.43,
+      "hard": 0.28
+    },
+    "priest": {
+      "normal": 0.42,
+      "hard": 0.37
+    },
+    "witch-doctor": {
+      "normal": 0.52,
+      "hard": 0.45
+    },
+    "warlock": {
+      "normal": 0.73,
+      "hard": 0.61
+    },
+    "titan": {
+      "normal": 0.43,
+      "hard": 0.37
+    },
+    "warden": {
+      "normal": 0.49,
+      "hard": 0.37
+    },
+    "ranger": {
+      "normal": 0.43,
+      "hard": 0.4
+    }
   }
 }

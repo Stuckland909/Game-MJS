@@ -70,6 +70,8 @@ export interface GameOptions {
   enemyHpPct?: number;
   /** Enemy HP multipliers by difficulty that replace the mission's own, set for the hero's class. */
   enemyHp?: Partial<Record<Difficulty, number>>;
+  /** Enemy damage multipliers by difficulty, set for the hero's class. */
+  enemyDamage?: Partial<Record<Difficulty, number>>;
   /** Extra units that join the party at the start, placed beside its supply point. */
   allies?: string[];
 }
@@ -180,6 +182,7 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     holds: {},
     conditions: { vision: opts.conditions?.vision ?? 0, ranged: opts.conditions?.ranged ?? 0 },
     ...(opts.twist ? { twist: { ...opts.twist } } : {}),
+    ...(opts.enemyDamage?.[difficulty] !== undefined ? { enemyDamage: opts.enemyDamage[difficulty] } : {}),
     portals: [],
     terrainChanges: [],
     visited: [],
@@ -290,7 +293,8 @@ export function hitDamage(
   const flanked = isFlanked(state, attacker, target);
   const resist = template(content, target).resist?.[dtype] ?? 1;
   const dr = target.statuses.find((s) => s.kind === 'dr' && s.turns > 0);
-  const raw = amount * (flanked ? 1.25 : 1) * (1 - defenceOf(content, state, target)) * resist * (1 - (dr?.amount ?? 0) / 100);
+  const muster = attacker.side === 'enemy' ? (state.enemyDamage ?? 1) : 1;
+  const raw = amount * muster * (flanked ? 1.25 : 1) * (1 - defenceOf(content, state, target)) * resist * (1 - (dr?.amount ?? 0) / 100);
   return { amount: Math.max(1, Math.round(raw)), flanked };
 }
 

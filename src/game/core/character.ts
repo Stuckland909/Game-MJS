@@ -153,12 +153,79 @@ export const classSchema = z.object({
 });
 export type ClassDef = z.infer<typeof classSchema>;
 
+/** The three kit slots a piece of gear can fill. A mount is a gear slot like the others. */
+export const KIT_SLOTS = ['mount', 'charm', 'relic'] as const;
+export type KitSlot = (typeof KIT_SLOTS)[number];
+export const KIT_NAMES: Record<KitSlot, string> = { mount: 'Mount', charm: 'Charm', relic: 'Relic' };
+
+/** A piece of gear won in battle. It sits in one kit slot and changes the hero through mods. */
+export const rewardSchema = z.object({
+  id: z.string().max(40),
+  name: z.string(),
+  kind: z.enum(KIT_SLOTS),
+  desc: z.string(),
+  mods: modsSchema.optional(),
+  /** Saddlebag slots. Each one carries a healing potion into battle. */
+  carry: z.number().int().min(1).max(3).optional(),
+});
+export type Reward = z.infer<typeof rewardSchema>;
+
+/** A tier of gear. A higher tier carries a higher rating and multiplies the item's percentages. */
+export const tierSchema = z.object({
+  id: z.string().max(20),
+  name: z.string(),
+  rating: z.number().int().positive(),
+  scale: z.number().min(1).max(5),
+  colour: z.string().regex(/^#[0-9a-f]{6}$/i),
+});
+export type Tier = z.infer<typeof tierSchema>;
+
+/** The brief asks for three tiers of gear. */
+export const TIER_COUNT = 3;
+const odds = z.array(z.number().min(0)).length(TIER_COUNT);
+const byDifficulty = <T extends z.ZodType>(v: T) => z.object({ easy: v, normal: v, hard: v });
+/** Gear, its tiers and how often it drops. */
+export const lootSchema = z.object({
+  tiers: z.array(tierSchema).length(TIER_COUNT),
+  drops: z.object({
+    /** Chance that a defeated enemy drops gear. A boss always drops. */
+    chance: byDifficulty(z.number().min(0).max(1)),
+    /** Rolls taken for the tier, best one kept. Harder battles roll more often. */
+    rolls: byDifficulty(z.number().int().min(1).max(4)),
+    /** Weights for each tier, lowest first. */
+    enemy: odds,
+    boss: odds,
+    victory: odds,
+  }),
+  items: z.array(rewardSchema),
+});
+export type Loot = z.infer<typeof lootSchema>;
+
+/** The consumable a saddlebag slot carries. */
+export const CARRIED_ITEM = 'potion';
+
+/** Mods that are percentages. A higher tier multiplies these when they help. Whole numbers stay as written. */
+const SCALED: (keyof Mods)[] = ['hpPct', 'damagePct', 'physPct', 'spellPct', 'healPct', 'defence', 'companionHpPct', 'formHpPct', 'formDamagePct'];
+
+/** A piece of gear's mods at a tier. */
+export function tierMods(loot: Loot, reward: Reward, tier: number): Mods {
+  const scale = loot.tiers[Math.max(0, Math.min(loot.tiers.length - 1, tier))]?.scale ?? 1;
+  const out: Mods = { ...(reward.mods ?? {}) };
+  for (const k of SCALED) {
+    const v = out[k];
+    if (typeof v !== 'number' || v <= 0) continue;
+    (out as Record<string, number>)[k] = k === 'defence' ? Math.round(v * scale * 1000) / 1000 : Math.round(v * scale * 10) / 10;
+  }
+  return out;
+}
+
 export interface GameData {
   races: Race[];
   classes: ClassDef[];
   traits: Trait[];
   backgrounds: Background[];
   gear: Gear;
+  loot: Loot;
 }
 
 /* ---------- the character sheet ---------- */
@@ -181,6 +248,8 @@ export const sheetSchema = z.object({
   xp: z.number().int().min(0).max(LEVEL_CAP * XP_PER_LEVEL),
   /** Talent choices keyed by level. */
   talents: z.record(z.string().max(4), z.string().max(40)),
+  /** Rewards in use: one mount, one charm and one relic at most. */
+  kit: z.partialRecord(z.enum(KIT_SLOTS), z.object({ id: z.string().max(40), tier: z.number().int().min(0).max(2) })).optional(),
 });
 export type Sheet = z.infer<typeof sheetSchema>;
 
@@ -255,6 +324,11 @@ export function validateSheet(data: GameData, sheet: Sheet): string[] {
   if (!data.backgrounds.some((b) => b.id === sheet.backgroundId)) errors.push('Unknown background.');
   if (!data.gear.banner.colours.some((c) => c.id === sheet.banner.colour)) errors.push('Unknown banner colour.');
   if (!data.gear.banner.crests.includes(sheet.banner.crest)) errors.push('Unknown crest.');
+
+  for (const slot of KIT_SLOTS) {
+    const worn = sheet.kit?.[slot];
+    if (worn && data.loot.items.find((r) => r.id === worn.id)?.kind !== slot) errors.push(`Unknown ${KIT_NAMES[slot].toLowerCase()}: ${worn.id}.`);
+  }
 
   const allowed = allowedGear(data, sheet);
   const weapon = data.gear.weapons.find((w) => w.id === sheet.weapon);
@@ -420,6 +494,13 @@ export function derive(data: GameData, sheet: Sheet): Derived {
   total.initiative += armour?.initiative ?? 0;
   addMods(total, data.gear.weapons.find((w) => w.id === sheet.weapon)?.mods);
   addMods(total, (data.gear.offhands.find((o) => o.id === sheet.offhand) ?? data.gear.weapons.find((w) => w.id === sheet.offhand))?.mods);
+  for (const slot of KIT_SLOTS) {
+    const worn = sheet.kit?.[slot];
+    const reward = worn ? data.loot.items.find((r) => r.id === worn.id && r.kind === slot) : undefined;
+    if (!worn || !reward) continue;
+    addMods(total, tierMods(data.loot, reward, worn.tier));
+    for (let i = 0; i < (reward.carry ?? 0); i++) total.startItems.push(CARRIED_ITEM);
+  }
 
   // Abilities: class and specialisation abilities unlocked by level, then talents patch or add.
   const dropped = new Set(spec?.removes ?? []);
@@ -549,8 +630,13 @@ export function buildBattle(base: Content, data: GameData, mission: MissionData,
     return { templateId, name: (picked ? undefined : slot.name) ?? t?.name ?? templateId, morale: d.companionMorale };
   });
   // The enemy host is sized to who leads: a specialisation's own entry first, then the class's.
-  const muster = (sheet.specId ? mission.enemyHpByClass?.[`${sheet.classId}/${sheet.specId}`] : undefined) ?? mission.enemyHpByClass?.[sheet.classId];
-  return { content: { ...base, templates }, opts: { party, enemyMorale: d.enemyMorale, ...(mission.twist ? { twist: mission.twist } : {}), ...(muster ? { enemyHp: muster } : {}) } };
+  const forClass = <T>(table: Record<string, T> | undefined): T | undefined => (sheet.specId ? table?.[`${sheet.classId}/${sheet.specId}`] : undefined) ?? table?.[sheet.classId];
+  const muster = forClass(mission.enemyHpByClass);
+  const bite = forClass(mission.enemyDamageByClass);
+  return {
+    content: { ...base, templates },
+    opts: { party, enemyMorale: d.enemyMorale, ...(mission.twist ? { twist: mission.twist } : {}), ...(muster ? { enemyHp: muster } : {}), ...(bite ? { enemyDamage: bite } : {}) },
+  };
 }
 
 /** The companion templates a mission fields when the player makes no choice. */

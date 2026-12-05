@@ -126,3 +126,34 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Phone and access (queue item 7): every text size is 18px or larger. The board keeps hexes at 44px and scrolls sideways inside its frame on a 360px screen. The page itself never scrolls sideways.
 - Offline: the build writes a service worker that stores every file on the first visit. Icons are drawn from the game's crest. The game then opens with no network and installs to a home screen.
 
+
+## Six more classes and the remaining forms (queue item 8)
+
+- All nine classes are playable. Ranger, Warden, Warlock, Spellcaster, Titan and Witch Doctor each have three abilities at level 1, talents at levels 3, 6 and 9, and three specialisations with abilities at levels 10, 14 and 20 and talents at 12, 15 and 18. The names, numbers and wording are mine, built from the brief's one-line sketches.
+- Gaps against the brief, kept simple on purpose. There is no true counterspell, so the Spellbreaker silences and dispels. The Demonbinder has three demons and calls them in battle, with no choice of four before it. The Suffering Warlock's minion strikes any target, not only a cursed one. A Ranger's summoned beasts are temporary, and only the starting beast stays for the whole battle.
+- Five more original companions, so every class has one on the roster: Brannoc (Warden), Sable (Warlock), Tamsin (Spellcaster), Garrow (Titan) and Nettle (Witch Doctor). None of them is one of Matt's family. On 5 December 2026 Matt asked who Maren was and chose to keep the invented companions.
+- Transfiguration: every race has its three forms, at levels 10, 14 and 20. The first is a fast striker, the second is sturdier or stranger, the third is the strongest. Forms scale with the hero's level like every other unit.
+- Balance across nine classes: the bot showed wide gaps between classes on the same mission. Each mission now carries an enemy HP multiplier for each class and difficulty, found by search, so each class meets a fight of the intended difficulty. A specialisation can carry its own entry. Mission 5 is a hold-out, where enemy HP barely changes the result, so it carries an enemy damage multiplier per class in its place. The player never sees these numbers.
+- The bot takes the first specialisation and the first talent of each tier. Other specialisations of a class will sit some way off the targets until they are tuned one by one.
+
+## Chronicler choices, gambits and twists (queue item 9)
+
+- The game calls a gambit a wager on screen. The data files call it a gambit.
+- Choices: missions 2 to 7 each ask one question with two answers on the briefing. The battle waits for an answer. Each answer changes the battle through data alone: sight, reach, starting HP on either side, enemy morale or one extra ally. The brief places the choice between missions. It sits on the briefing, which is the screen between them.
+- Wagers: one optional wager is offered on every briefing outside the tutorial. There are five: lose no one, win in three fifths of the turns allowed, fight in mist, leave one companion behind, win without destroying any enemy. A wager pays bonus score only on a win on its terms. It also gives one more roll for the tier of the spoils. Refusing costs nothing.
+- Twists: missions 3, 4, 6 and 7 each have one. A storm shortens ranged attacks by a hex for two turns. Nightfall cuts the party's sight by a hex. Supply wagons heal every unit on both sides by up to a quarter. Reinforcements bring one unit to each side. The Chronicler warns of each one turn ahead, and each treats both sides alike.
+- Sight changes affect only what the player sees. The enemy plans from the whole field, as it always has, so a spy's report stays true.
+- The choice and the wager are saved with the battle in progress and with each recorded score, so a replay rebuilds the same battle.
+
+## Gear rewards and common mounts (queue item 10)
+
+- On 5 December 2026 Matt asked for gear with ratings, tiers and a chance to drop from enemies and bosses, with higher tiers stronger. The brief asks for three tiers and one bonus line per item. The tiers are Common (rating 10), Fine (rating 16) and Rare (rating 24). A higher tier multiplies the percentages on a piece by 1, 1.6 and 2.4. Whole-number perks such as movement, and any drawback, stay as written.
+- There are 21 pieces, three per mission. Each fills one of three kit slots on the character sheet: mount, charm or relic. Their names and numbers are mine.
+- Drops: every defeated enemy, fallen or surrendered, has a chance to drop one piece from that mission's three. The chance is 10% on easy, 15% on normal and 20% on hard. A boss always drops, and never the lowest tier. The bosses are the Raider Captain and the Warlord. Mission 4 has no boss.
+- Tier odds for an ordinary enemy are 70, 26 and 4 in a hundred. For a boss they are 0, 65 and 35. Normal rolls twice and keeps the better result, hard rolls three times. Drops are only collected on a win.
+- Spoils: each win also offers a choice of one piece from the mission's three, each at a rolled tier (45, 40 and 15 in a hundred). A won wager adds one roll. The choice waits on the character sheet if the player leaves the debrief.
+- Only the best tier of each piece is kept. An empty slot takes a new piece at once. Gear is locked while a battle is in progress.
+- Rolls come from the battle's seed, so the same battle always drops the same gear.
+- Common mounts: Saltmarsh Pony (mission 2), Hill Mule (mission 4) and Courier Strider (mission 6). Each adds movement and saddlebags. A saddlebag carries one healing potion into battle. The player does not choose what the saddlebag holds.
+- Gear makes the hero stronger than the bot's hero, which carries none. The win-rate targets are measured without gear.
+- Stored saves and save codes are untrusted. A save that wears gear it does not hold loses that gear on load.

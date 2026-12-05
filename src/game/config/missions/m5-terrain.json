@@ -212,8 +212,8 @@
     "loss": "The host is through the Narrows. Stand where only two can reach you, and let the hills take the blows."
   },
   "enemyHp": {
-    "normal": 0.63,
-    "hard": 2.14
+    "normal": 0.8,
+    "hard": 0.9
   },
   "keepParty": true,
   "choice": {
@@ -236,5 +236,48 @@
         }
       }
     ]
+  },
+  "rewards": [
+    "pass-cloak",
+    "shield-boss",
+    "pass-stone"
+  ],
+  "enemyDamageByClass": {
+    "wizard": {
+      "normal": 0.94,
+      "hard": 1.26
+    },
+    "spellcaster": {
+      "normal": 0.85,
+      "hard": 1.39
+    },
+    "warrior": {
+      "normal": 1.1,
+      "hard": 1.39
+    },
+    "priest": {
+      "normal": 0.88,
+      "hard": 1.22
+    },
+    "witch-doctor": {
+      "normal": 1,
+      "hard": 1.8
+    },
+    "warlock": {
+      "normal": 1.03,
+      "hard": 1.43
+    },
+    "titan": {
+      "normal": 1.1,
+      "hard": 1.48
+    },
+    "warden": {
+      "normal": 1.07,
+      "hard": 1.34
+    },
+    "ranger": {
+      "normal": 1,
+      "hard": 1.58
+    }
   }
 }

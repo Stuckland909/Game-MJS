@@ -198,5 +198,48 @@
         }
       }
     ]
+  },
+  "rewards": [
+    "saltmarsh-pony",
+    "beacon-ember",
+    "white-pennant"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 1.16,
+      "hard": 0.76
+    },
+    "spellcaster": {
+      "normal": 1.09,
+      "hard": 0.93
+    },
+    "warrior": {
+      "normal": 1.09,
+      "hard": 0.74
+    },
+    "priest": {
+      "normal": 0.9,
+      "hard": 0.76
+    },
+    "witch-doctor": {
+      "normal": 0.84,
+      "hard": 0.58
+    },
+    "warlock": {
+      "normal": 1.16,
+      "hard": 0.76
+    },
+    "titan": {
+      "normal": 1.09,
+      "hard": 0.76
+    },
+    "warden": {
+      "normal": 1.28,
+      "hard": 0.87
+    },
+    "ranger": {
+      "normal": 1.09,
+      "hard": 0.74
+    }
   }
 }

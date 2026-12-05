@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { chroniclerSchema, type ChroniclerLines } from '../core/chronicler';
-import { backgroundSchema, classSchema, companionSchema, gearSchema, raceSchema, traitSchema, type Companion, type GameData } from '../core/character';
+import { backgroundSchema, classSchema, companionSchema, gearSchema, lootSchema, raceSchema, traitSchema, type Companion, type GameData } from '../core/character';
 import { itemsSchema, missionSchema, unitTemplatesSchema, type MissionData } from '../core/schemas';
 import type { Content } from '../core/game';
 import backgroundsRaw from './backgrounds.json';
@@ -10,6 +10,7 @@ import companionsRaw from './companions.json';
 import gearRaw from './gear.json';
 import itemsRaw from './items.json';
 import racesRaw from './races.json';
+import rewardsRaw from './rewards.json';
 import traitsRaw from './traits.json';
 import unitsRaw from './units.json';
 import m1 from './missions/m1-laying-plans.json';
@@ -36,9 +37,14 @@ export const gameData: GameData = {
   traits: z.array(traitSchema).parse(traitsRaw),
   backgrounds: z.array(backgroundSchema).parse(backgroundsRaw),
   gear: gearSchema.parse(gearRaw),
+  loot: lootSchema.parse(rewardsRaw),
 };
 
+for (const r of gameData.loot.items) if (gameData.loot.items.filter((x) => x.id === r.id).length > 1) throw new Error(`Gear ${r.id} is listed twice`);
+
 export const missions: MissionData[] = [m1, m2, m3, m4, m5, m6, m7].map((m) => missionSchema.parse(m)).sort((a, b) => a.order - b.order);
+
+for (const m of missions) for (const id of m.rewards ?? []) if (!gameData.loot.items.some((r) => r.id === id)) throw new Error(`Mission ${m.id} offers unknown gear: ${id}`);
 
 /** The Chronicler's lines, checked on load. */
 export const chronicler: ChroniclerLines = chroniclerSchema.parse(chroniclerRaw);

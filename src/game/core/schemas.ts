@@ -68,6 +68,8 @@ export const unitTemplateSchema = z.object({
   resist: z.partialRecord(damageType, z.number().min(0).max(3)).optional(),
   minion: z.string().optional(),
   passives: z.array(z.string()).optional(),
+  /** A boss always drops gear, and better gear. */
+  boss: z.boolean().optional(),
 });
 
 export const unitTemplatesSchema = z.array(unitTemplateSchema);
@@ -107,6 +109,10 @@ export const missionSchema = z.object({
   art: z.enum(['planning', 'economy', 'capture', 'bloodless', 'focus', 'tempo', 'ground', 'intelligence', 'mastery']),
   /** Extra enemy HP multiplier per difficulty, for balance. */
   enemyHp: z.object({ easy: z.number().min(0.3).max(3), normal: z.number().min(0.3).max(3), hard: z.number().min(0.3).max(3) }).partial().optional(),
+  /** Enemy damage multipliers for one hero class. Used where enemy HP alone cannot set the pace, as in a hold-out. */
+  enemyDamageByClass: z.record(z.string(), z.object({ easy: z.number().min(0.3).max(3), normal: z.number().min(0.3).max(3), hard: z.number().min(0.3).max(3) }).partial()).optional(),
+  /** The three pieces of gear found on this field. Enemies drop them, and a win offers one of the three. */
+  rewards: z.array(z.string().max(40)).length(3).optional(),
   /** Enemy HP multipliers for one hero class, in place of enemyHp. The host is sized to who leads, so each class meets a fair fight. */
   enemyHpByClass: z.record(z.string(), z.object({ easy: z.number().min(0.2).max(4), normal: z.number().min(0.2).max(4), hard: z.number().min(0.2).max(4) }).partial()).optional(),
   /** Spy tokens: each reads one enemy order before sealing. */

@@ -1,14 +1,15 @@
 import { planOrders } from '../core/ai';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { buildBattle, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { buildBattle, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
-import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, type Profile, type XpAward } from '../core/save';
+import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
 import type { BattleSave, MissionData } from '../core/schemas';
 import { MAX_SCORES, parseScores } from '../core/hall';
 import { objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
 import { STYLE_NAMES, styleOf } from '../core/style';
+import { compare, gearOf, rollDrops, rollSpoils, takeGear, wear, type Drop } from '../core/loot';
 import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
 import personal from '../config/personal.json';
@@ -72,6 +73,8 @@ interface App {
   hallFilter: string;
   /** Spy tokens spent this battle, and whether the next tap on an enemy spends one. */
   spies: { turn: number; unitId: string }[];
+  /** Gear the last battle's enemies dropped, with how each piece compared to what was held. */
+  loot?: (Drop & { status: ReturnType<typeof compare> })[];
   /** The Chronicler's choice taken for this battle and the wager accepted, by id. */
   choice?: string;
   gambit?: string;
@@ -341,6 +344,7 @@ function resetBattleView(): void {
   app.report = undefined;
   app.score = undefined;
   app.xp = undefined;
+  app.loot = undefined;
   app.hintTurnDismissed = 0;
 }
 
@@ -480,7 +484,17 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   const style = styleOf(state);
   const result = recordResult(profile, { missionId: mission.id, honour: mission.honour, won, total: score.total, difficulty: state.difficulty, turns: state.turn - 1, ...(style ? { style } : {}) }, Date.now());
   app.xp = result.xp;
-  writeProfile(slots().active, result.profile);
+  // Gear: what the defeated dropped is kept at once. The choice of three waits for the commander.
+  let next = result.profile;
+  app.loot = rollDrops(gameData.loot, content, mission, state).map((d) => {
+    const status = compare(next.gear ?? {}, d.id, d.tier);
+    const got = takeGear(gameData, next.gear ?? {}, next.sheet, d.id, d.tier);
+    next = { ...next, gear: got.owned, sheet: got.sheet };
+    return { ...d, status };
+  });
+  const options = rollSpoils(gameData.loot, mission, state, score.gambit > 0);
+  if (options.length) next = { ...next, spoils: { missionId: mission.id, options } };
+  writeProfile(slots().active, next);
 }
 
 const campaignDone = (p: Profile | undefined): boolean => !!p && missions.every((m) => p.wins[m.id]);
@@ -951,6 +965,19 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (validParty(baseContent, m, app.party)) buildGame(p.sheet, app.game.seed);
       break;
     }
+    case 'spoils-take': {
+      const p = activeProfile();
+      if (p && data.id) writeProfile(slots().active, takeSpoils(gameData, p, data.id, Date.now()));
+      break;
+    }
+    case 'kit-wear': {
+      const p = activeProfile();
+      const slot = KIT_SLOTS.find((k) => k === data.slot);
+      if (!p || !slot || loadBattle()) break;
+      const worn = p.sheet.kit?.[slot]?.id;
+      writeProfile(slots().active, { ...p, sheet: wear(gameData, p.gear ?? {}, p.sheet, slot, worn === data.id ? undefined : data.id), updated: Date.now() });
+      break;
+    }
     case 'title-pick': {
       const p = activeProfile();
       if (p && data.id && p.titles.includes(data.id)) writeProfile(slots().active, { ...p, title: data.id });
@@ -1285,6 +1312,8 @@ function viewSheet(): string {
     ${choosing ? `<div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(say('specChoice'))}</p></div>` : ''}
     <div class="panel"><h3>Specialisation${spec ? '' : ' at level 10'}</h3><ul class="plain">${specs}</ul>
       ${spec ? `<div class="row"><button class="small" data-action="reset-talents" ${locked ? 'disabled' : ''}>Change specialisation (free)</button></div>` : ''}</div>
+    ${p.spoils ? `<div class="dispatch">${viewSpoils(p)}</div>` : ''}
+    ${viewKit(p, locked)}
     <div class="panel"><h3>Talents</h3><ul class="plain">${tiers}</ul>
       <div class="row"><button class="small" data-action="reset-talents" data-all="yes" ${locked || !Object.keys(sheet.talents).length ? 'disabled' : ''}>Reset all talents (free)</button></div></div>
     <div class="panel"><h3>Who ${esc(sheet.name)} is</h3><ul class="plain">
@@ -1303,6 +1332,75 @@ function viewSheet(): string {
       <div class="row"><button class="small" data-action="refit" ${locked ? 'disabled' : ''}>Change gear and banner</button><button class="small" data-action="slot-code" data-slot="${slots().active}">Save code</button></div></div>
     <div class="row" style="margin-top:14px"><button class="primary" data-action="title">Back</button></div>
   </section>`;
+}
+
+/** The tier badge: name and rating, in the tier's colour. The words carry the meaning, not the colour. */
+function tierBadge(tier: number): string {
+  const t = gameData.loot.tiers[tier] ?? gameData.loot.tiers[0]!;
+  return `<span class="tier" style="--tier:${esc(t.colour)}">${esc(t.name)} · rating ${t.rating}</span>`;
+}
+
+/** What a piece of gear does at a tier, in plain words. */
+function gearEffects(id: string, tier: number): string {
+  const item = gearOf(gameData, id);
+  if (!item) return '';
+  const parts = [modsText(tierMods(gameData.loot, item, tier)).replace('starts with a potion', 'starts each battle with a healing potion')];
+  if (item.carry) parts.push(`carries ${item.carry} more healing potion${item.carry === 1 ? '' : 's'} into battle`);
+  const text = parts.filter((x) => x).join(', ');
+  return text ? `${text[0]!.toUpperCase()}${text.slice(1)}.` : '';
+}
+
+function gearLine(id: string, tier: number): string {
+  const item = gearOf(gameData, id);
+  if (!item) return '';
+  return `${tierBadge(tier)} <strong>${esc(item.name)}</strong> <span class="gear-kind">(${esc(KIT_NAMES[item.kind].toLowerCase())})</span><br>${esc(gearEffects(id, tier))}`;
+}
+
+const COMPARE_WORDS: Record<ReturnType<typeof compare>, string> = { new: 'New to you.', better: 'Better than the one you hold.', same: 'You hold one the same.', worse: 'You hold a finer one.' };
+
+/** The choice of three a win offers. It waits on the profile until one piece is taken. */
+function viewSpoils(p: Profile | undefined): string {
+  if (!p?.spoils?.options.length) return '';
+  const owned = p.gear ?? {};
+  return `<div class="choice spoils"><h3>Spoils: take one of three</h3>
+    <div class="choice-options">${p.spoils.options
+      .map((o) => {
+        const item = gearOf(gameData, o.id);
+        const status = compare(owned, o.id, o.tier);
+        return item
+          ? `<button class="choice-option" data-action="spoils-take" data-id="${esc(o.id)}"><span>${gearLine(o.id, o.tier)}</span><span><em>${esc(item.desc)}</em></span><span>${esc(COMPARE_WORDS[status])}</span></button>`
+          : '';
+      })
+      .join('')}</div>
+    <p class="muted" style="color:#6b5330">Only the best tier of each piece is kept. Higher tiers carry a higher rating and stronger numbers.</p>
+  </div>`;
+}
+
+/** What the defeated dropped in the battle just won. */
+function viewDrops(): string {
+  if (!app.loot) return '';
+  if (!app.loot.length) return `<p><strong>Dropped gear:</strong> none this time. Every defeated enemy has a chance to drop a piece, and a boss always does.</p>`;
+  return `<h3>Dropped gear</h3><ul class="plain drops">${app.loot
+    .map((d) => `<li>${gearLine(d.id, d.tier)}<br><span class="gear-kind">Dropped by ${esc(d.from)}${d.boss ? ', a boss' : ''}. ${esc(COMPARE_WORDS[d.status])}${d.status === 'new' || d.status === 'better' ? ' Kept.' : ''}</span></li>`)
+    .join('')}</ul>`;
+}
+
+/** The kit panel on the character sheet: one mount, one charm and one relic. */
+function viewKit(p: Profile, locked: boolean): string {
+  const owned = p.gear ?? {};
+  const slotRow = (slot: KitSlot): string => {
+    const held = gameData.loot.items.filter((r) => r.kind === slot && owned[r.id] !== undefined);
+    const worn = p.sheet.kit?.[slot]?.id;
+    return `<li><strong>${esc(KIT_NAMES[slot])}.</strong> ${held.length ? '' : '<span class="muted">Nothing yet.</span>'}<div class="choice-options">${held
+      .map(
+        (r) =>
+          `<button class="choice-option" data-action="kit-wear" data-slot="${slot}" data-id="${esc(r.id)}" aria-pressed="${worn === r.id}" ${locked ? 'disabled' : ''}><span>${gearLine(r.id, owned[r.id] ?? 0)}</span><span>${worn === r.id ? 'In use. Tap to set aside.' : 'Tap to use.'}</span></button>`,
+      )
+      .join('')}</div></li>`;
+  };
+  return `<div class="panel kit"><h3>Kit</h3>
+    <p class="muted">Gear drops from defeated enemies and comes as spoils after a win. A boss always drops a piece. Tiers run ${gameData.loot.tiers.map((t) => t.name).join(', ')}.</p>
+    <ul class="plain">${KIT_SLOTS.map(slotRow).join('')}</ul></div>`;
 }
 
 function viewSettings(): string {
@@ -1440,6 +1538,7 @@ function viewUnitCard(game: GameState, u: Unit): string {
     <div class="hpbar ${isMine ? '' : 'enemy'}"><span style="width:${Math.round((100 * u.hp) / u.maxHp)}%"></span></div>
     ${statuses.length ? `<div class="tags">${statuses.map((s) => `<span class="tag">${esc(s.kind)}${s.amount ? ` ${s.amount}` : ''} · ${s.turns} turn${s.turns === 1 ? '' : 's'}</span>`).join('')}</div>` : ''}
     ${(t.passives ?? []).map((id) => PASSIVE_TEXT[id]).filter((x) => !!x).map((x) => `<p class="passive"><strong>${esc(x.name)}.</strong> ${esc(x.text)}</p>`).join('')}
+    ${t.boss && !isMine ? `<p class="passive"><strong>Boss.</strong> Always drops gear when defeated, and from better odds.</p>` : ''}
     <div class="abilities">
       ${(u.decoy ? [] : abilitiesOf(content, u))
         .map((a) => {
@@ -1645,6 +1744,8 @@ function viewDebrief(): string {
       <tr><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
     </table>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
+    ${won ? viewDrops() : ''}
+    ${won ? viewSpoils(profile) : ''}
     ${won && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
     <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button><button data-action="title">Main menu</button></div>
   </div></section>`;

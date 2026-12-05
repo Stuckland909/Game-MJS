@@ -306,7 +306,8 @@
           }
         ]
       }
-    ]
+    ],
+    "boss": true
   },
   {
     "id": "justine",
@@ -2428,7 +2429,8 @@
           }
         ]
       }
-    ]
+    ],
+    "boss": true
   },
   {
     "id": "grey-wolf",

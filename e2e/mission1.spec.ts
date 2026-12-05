@@ -36,7 +36,17 @@ test('a player wins mission 1 through the interface', async ({ page }) => {
   // A first win is worth three levels and earns the mission's title.
   await expect(page.getByText(/rises from level 1 to level 4/)).toBeVisible();
   await expect(page.getByText('Mark the Prepared').first()).toBeVisible();
+  // The win offers three pieces of gear, each with a tier and a rating. One is taken.
+  await expect(page.getByRole('heading', { name: 'Spoils: take one of three' })).toBeVisible();
+  const spoils = page.locator('button[data-action="spoils-take"]');
+  await expect(spoils).toHaveCount(3);
+  await expect(spoils.first().locator('.tier')).toContainText('rating');
+  await expect(page.getByText(/Dropped gear/).first()).toBeVisible();
+  await spoils.first().click();
+  await expect(spoils).toHaveCount(0);
   await page.getByRole('button', { name: 'Choose a talent' }).click();
+  // The piece taken sits in the kit, already in use.
+  await expect(page.locator('.kit button[data-action="kit-wear"][aria-pressed="true"]').first()).toBeVisible();
   await page.locator('button[data-action="talent"][data-id="quick-mind"]').click();
   await expect(page.getByText('Level 3: Quick Mind.')).toBeVisible();
   await page.reload();

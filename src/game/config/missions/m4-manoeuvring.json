@@ -214,5 +214,48 @@
         }
       }
     ]
+  },
+  "rewards": [
+    "hill-mule",
+    "night-lantern",
+    "supply-seal"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 0.82,
+      "hard": 0.63
+    },
+    "spellcaster": {
+      "normal": 0.9,
+      "hard": 0.77
+    },
+    "warrior": {
+      "normal": 0.84,
+      "hard": 0.63
+    },
+    "priest": {
+      "normal": 0.96,
+      "hard": 0.74
+    },
+    "witch-doctor": {
+      "normal": 0.99,
+      "hard": 0.77
+    },
+    "warlock": {
+      "normal": 1.1,
+      "hard": 0.87
+    },
+    "titan": {
+      "normal": 0.9,
+      "hard": 0.67
+    },
+    "warden": {
+      "normal": 0.9,
+      "hard": 0.67
+    },
+    "ranger": {
+      "normal": 1.17,
+      "hard": 0.93
+    }
   }
 }

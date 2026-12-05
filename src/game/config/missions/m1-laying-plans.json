@@ -174,5 +174,48 @@
   "enemyHp": {
     "normal": 1.03,
     "hard": 1.02
+  },
+  "rewards": [
+    "quartermasters-ledger",
+    "fordstone",
+    "raiders-spyglass"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 1.17,
+      "hard": 1.02
+    },
+    "spellcaster": {
+      "normal": 1.21,
+      "hard": 0.92
+    },
+    "warrior": {
+      "normal": 1.03,
+      "hard": 0.89
+    },
+    "priest": {
+      "normal": 1.03,
+      "hard": 1.02
+    },
+    "witch-doctor": {
+      "normal": 1.03,
+      "hard": 0.99
+    },
+    "warlock": {
+      "normal": 1.17,
+      "hard": 1.02
+    },
+    "titan": {
+      "normal": 1.06,
+      "hard": 1.02
+    },
+    "warden": {
+      "normal": 1.17,
+      "hard": 1.02
+    },
+    "ranger": {
+      "normal": 1.1,
+      "hard": 0.96
+    }
   }
 }

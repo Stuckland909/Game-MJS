@@ -46,7 +46,7 @@ The Sun Tzu text is the only real-world text in this universe. All seven quotes 
 
 ## 3. The Chronicler
 
-**In the game now (lines). Planned in the design brief (full role).**
+**In the game now (lines, choices, wagers and twists). Planned in the design brief (the rest of the full role).**
 
 The Chronicler is the story guide. The in-game name is "the Chronicler". The brief describes the character as an old strategist who has read every campaign and lost a few. The Chronicler is wise, dry and a little mischievous. They speak to the hero by name, race, class and title, and speak to the companions too. They quote Sun Tzu sparingly. They never use the term for a tabletop game master, though the role is the same. They guide the story the way a game master runs a tabletop session.
 
@@ -56,12 +56,61 @@ The Chronicler writes every turn report and every briefing.
 **Planned in the design brief.** Fixed beats are the opening, the start and end of each mission, the level 10 specialisation choice and the finale. There are also one or two unannounced moments per mission. Each appearance runs to three sentences at most.
 
 ### Influence over the story
+The Chronicler has three working tools. Each changes a battle through data, and none needs the player to read a rule. The first two are the player's to use. The third happens to both sides alike. Memory and letters are still planned and are listed last.
+
+#### Choices
+**In the game now.** Before each of missions 2 to 7 the Chronicler asks one question with two answers. Each answer changes the battle that follows. Mission 1 has no question. The question uses the hero's name where it says {name}.
+
+- **Mission 2, The Beacon at Saltmarsh.** "The beacon can be reached at two hours, {name}. Which do you choose?"
+  - "March at dawn." Clear light. The garrison is awake and watching. No change to the battle.
+  - "March at dusk." Everyone in the party sees one hex less. The garrison is tired, and its morale starts 2 lower.
+- **Mission 3, The Long Hedge.** "The river levies have offered you one thing, {name}, not two."
+  - "Take the rations." The party starts with 10% more HP.
+  - "Take the guide." Everyone in the party sees one hex further.
+- **Mission 4, Signal Hill.** "We can strike their supply train on the way, {name}, or save our legs for the hill."
+  - "Raid the train." The enemy starts with 10% less HP. The party starts with 5% less.
+  - "Save your legs." The party starts with 5% more HP.
+- **Mission 5, The Narrows.** "A levy shieldbearer has offered to stand with you in the pass, {name}."
+  - "Take the shieldbearer." A Shieldbearer joins the party for this battle.
+  - "Send word to the valley." The host hears the valley is roused. Enemy morale starts 2 lower.
+- **Mission 6, The Whispering Court.** "My servants can do one more thing tonight, {name}."
+  - "Put out the lamps." Everyone in the party sees one hex less. Enemy morale starts 2 lower.
+  - "Water the wine." The enemy starts with 8% less HP.
+- **Mission 7, Desperate Ground.** "One last choice before the river, {name}."
+  - "Dig in overnight." The party starts with 10% more HP.
+  - "Send word upriver." An Archer joins the party for this battle.
+
+#### Wagers
+**In the game now.** The data calls a wager a gambit. Before a battle the Chronicler may offer one optional wager. The player takes it or leaves it. A wager pays only on a win, and only when the win meets its terms. A loss pays nothing, whatever the terms. A won wager adds bonus score. The practice battle offers none.
+
+There are five wagers. Each has an offer line, which the Chronicler speaks, and plain terms, which the dispatch shows.
+
+- **The Unbroken Line.** Terms: win without losing anyone. Bonus score: 100. Offer: "A wager, {name}. Bring every one of yours home from this field and I will write it in the good ink."
+- **Before the Kettle Boils.** Terms: win within a set number of turns. The limit is three fifths of the turns the mission allows, rounded up, and never fewer than 3. Bonus score: 100. Offer: "I have put a kettle on, {name}. Win before it boils and the dispatch will say so."
+- **Into the Mist.** Terms: everyone in the party sees one hex less. Bonus score: 120. Offer: "There is a mist coming off the water, {name}. March into it by choice and I will count it to your credit."
+- **One Fewer at the Fire.** Terms: the last companion stays behind. Bonus score: 150. Offer: "Leave one companion at the fire tonight, {name}. A win with three is worth more than a win with four."
+- **Not a Drop.** Terms: win without destroying any enemy unit. The win must come by ground or by surrender. Bonus score: 200. Offer: "Here is a hard one, {name}. Win this field without a single enemy killed, by ground or by surrender alone."
+
+One wager is offered per battle. The choice rotates with the mission and with the number of attempts so far, so a replayed mission may offer a different one. Not every wager suits every mission. Not a Drop is offered only where the mission can be won by capture or by holding ground. One Fewer at the Fire is offered only when the party has at least two companions to leave one behind.
+
+When a wager is won the Chronicler says: "The wager is yours, {name}. I pay my debts in ink, and this one is paid." When it is lost: "The wager is mine this time, {name}. The field is still yours, which matters more."
+
+A won wager also improves the odds of a better tier in the spoils of that battle.
+
+#### Twists
+**In the game now.** Four missions carry one twist each, an event that strikes at a set turn and treats both sides alike. The Chronicler warns of it one turn ahead. Missions 1, 2 and 5 have no twist.
+
+- **Storm, mission 3, The Long Hedge.** It breaks on turn 5 and lasts 2 turns. Warning: "The sky is turning. A storm breaks next turn, and no bolt or arrow will carry as far." Arrival: "The storm is here. Every ranged attack reaches one hex less until it passes." End: "The storm has passed. Ranges are as they were."
+- **Nightfall, mission 4, Signal Hill.** It falls on turn 6. Warning: "The light is going. From next turn nobody on this field will see as far." Arrival: "Night has fallen. Every unit sees one hex less." The data gives no line for the night ending.
+- **Supply wagons, mission 6, The Whispering Court.** They arrive on turn 6. Warning: "I hear wheels. Supply wagons reach both sides next turn." Arrival: "The wagons are in. Every unit still standing has recovered up to a quarter of its HP."
+- **Reinforcements, mission 7, Desperate Ground.** They arrive on turn 6. A Shieldbearer joins the party and a Marauder joins the enemy. Warning: "Dust on both roads. Each side has help arriving next turn." Arrival: "Reinforcements have reached both camps."
+
+The brief's starter list also named a flooded ford. That twist is not built.
+
+#### Still planned
 **Planned in the design brief.**
 
-- **Choices.** Between missions the Chronicler offers one choice with two options. It changes the next mission through weather, time of day, reinforcements, supply level or starting ground.
-- **Gambits.** Before a battle the Chronicler offers an optional wager. The starter list is: no losses, fight in fog, one companion fewer, win inside a turn limit, destroy no enemy unit. Success pays bonus score and better gear.
-- **Twists.** At most one event per battle. The Chronicler warns of it one turn ahead and it treats both sides alike. The starter list is: a storm that shortens ranged attacks for 2 turns, nightfall that cuts vision, late reinforcements for both sides, a flooded ford, a supply wagon that arrives mid-battle.
-- **Memory.** The Chronicler notes how the commander wins: by deception, patience, boldness or mercy. They remark on the pattern and award style titles: the Deceiver, the Patient, the Bold, the Merciful.
+- **Memory.** The Chronicler notes how the commander wins: by deception, patience, boldness or mercy. They remark on the pattern and award style titles: the Deceiver, the Patient, the Bold, the Merciful. The data holds win lines and pattern lines for these four styles.
 - **Letters.** The Chronicler hands over the dedication and a closing letter, and makes clear that Matt wrote them.
 
 ### Lines in the game now
@@ -173,7 +222,7 @@ He is a triangle-shaped unit with 26 HP, a move of 3, initiative 7, 10% defence 
 - "Shot": a steady arrow. Range 3. 8 physical damage.
 - "Follow Through": "No more "gunna". A careful, heavy arrow." Range 3. 13 physical damage. Cooldown of 2 turns.
 
-His abilities are those of the stock Archer, with the heavy shot renamed. His long vision suits a detective and a wargamer who reads the whole board.
+The roster lists his calling as "Ranger, Marksman". His abilities are those of the stock Archer, with the heavy shot renamed. His long vision suits a detective and a wargamer who reads the whole board.
 
 ### Kenny, "Heart of Gold"
 **In the game now.** Kenny is the fourth member of the mission 1 party and the party's healer. Matt describes him as fun and loveable, with the lights on and nobody home. He is not a thinker. Matt calls him a crucial character.
@@ -213,7 +262,7 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
 **In the game now.** Two stock units exist in the data without being in the mission 1 party. The "Guard", title "Shieldbearer", is the tank template on which Jus is built. The "Archer" is the ranged template on which Ety is built. The Guard has 44 HP, 30% defence and the same Strike and Challenge abilities as Jus. The Archer has 26 HP and the same Shot and Aimed Shot as Ety.
 
 ### The party and the roster
-**Planned in the design brief.** The party is the hero plus three companions, chosen before each mission from a roster. The roster holds one ready-made companion per finished class, each with a fixed specialisation. Companions level with the hero. The player commands every unit. No computer bots control allies. A sound party covers three roles: tank, healer and damage. The pre-mission screen warns when a role is missing and still lets the player go ahead. Companions take a first name and one trait. Where none is given, the brief asks for original characters.
+**In the game now, in part. The rest is planned in the design brief.** The party is the hero plus three companions, chosen before each mission from a roster. The roster holds one ready-made companion per finished class, each with a fixed specialisation. Companions level with the hero. The player commands every unit. No computer bots control allies. A sound party covers three roles: tank, healer and damage. The pre-mission screen warns when a role is missing and still lets the player go ahead. Companions take a first name and one trait. Where none is given, the brief asks for original characters.
 
 ### Maren, "Storm-reader"
 **In the game now. An original character, not one of Matt's family.** A Wizard of the Elemental school and a ranged damage dealer. The game says: "A weather-witch from the salt marshes. Counts the seconds between flash and thunder out of habit." Her spells are **Spark** ("a crack of lightning from a clear sky"), **Gale** (a wall of wind that throws its target back) and **Mire** (the ground grips the target's boots). The Chronicler says of her: "Maren says rain by evening. She is seldom wrong, and never quiet about it."
@@ -221,15 +270,30 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
 ### Osric, "Oathkeeper"
 **In the game now. An original character, not one of Matt's family.** A Priest of the Crusader order and a second tank. The game says: "A road-chaplain who has kept every promise he ever made, including the foolish ones." He carries **Righteous Blow**, **Holy Strike**, **Oath of the Shield** (he swears to stand in the way, and nearby enemies must attack him) and **Lay on Hands**, which heals only himself. The Chronicler says of him: "Osric swore to see you through this. I have known him to keep worse promises."
 
+### Brannoc, "Gatekeeper"
+**In the game now. An original character, not one of Matt's family.** A Warden of the Controller school, and a tank. The game says: "Kept the gate of a river town for twenty years and let nobody through who had not earned it." He is a square-shaped unit with 40 HP, a move of 3, initiative 4, 20% defence and vision of 3 hexes. He carries **Strike** ("a measured blow"), **Rattle** ("a crack on the helm that stuns for a turn") and **Hobble** ("a thrown weight that slows the target for 2 turns"). The Chronicler says of him: "Brannoc kept a town gate for twenty years, {name}. Nothing passes him that he has not looked at twice."
+
+### Sable, "Pact-bound"
+**In the game now. An original character, not one of Matt's family.** A Warlock of the Malice school and a ranged damage dealer. The game says: "Signed a bargain young and has read every line of it since. Will not say what it cost." Sable is a star-shaped unit with 26 HP, a move of 3, initiative 5, 5% defence and vision of 4 hexes. Sable carries **Wither Bolt** ("a bolt of cold shadow"), **Ember Curse** (the target burns for 3 turns) and **Bone Ward** ("a shield of old bone absorbs 6 damage for 2 turns"). The Chronicler says: "Sable made a bargain once and has kept it to the letter. I would not ask about the letter."
+
+### Tamsin, "Clock-watcher"
+**In the game now. An original character, not one of Matt's family.** A Spellcaster of the Chronomancer school and a ranged damage dealer. The game says: "Mends clocks for a living and is never late. Finds everyone else slightly slow." Tamsin is a star-shaped unit with 26 HP, a move of 3, initiative 6, 5% defence and vision of 4 hexes. Tamsin carries **Gale Lash** ("a whip of hard wind"), **Quicken** (an ally acts sooner for 2 turns) and **Slow Time** ("time drags at the target for 2 turns"). The Chronicler says: "Tamsin says we are four minutes behind, {name}. She is usually right, and it is usually our fault."
+
+### Garrow, "Hill-breaker"
+**In the game now. An original character, not one of Matt's family.** A Titan of the Groundbreaker school, and the party's heaviest tank. The game says: "A quarryman from the high valleys who speaks rarely and carries a club the size of a gatepost." He is a hexagon-shaped unit with 50 HP, a move of 3, initiative 2, 20% defence and vision of 3 hexes. He carries **Slam** ("a two-handed blow with a great club"), **Bellow** (taunt every enemy within 3 hexes for 2 turns) and **Hurl Back** ("a swing that throws the target back 2 hexes"). The Chronicler says: "Garrow has said three words since breakfast, and two of them were to his club. Put him where the line must not move."
+
+### Nettle, "Hedge-witch"
+**In the game now. An original character, not one of Matt's family.** A Witch Doctor of the Hexer school and a ranged damage dealer. The game says: "Sells cures at the front door and curses at the back. Keeps both ledgers honest." Nettle is a diamond-shaped unit with 26 HP, a move of 3, initiative 4, 5% defence and vision of 4 hexes. Nettle carries **Grave Bolt** ("a dart of grave-cold"), **Rot Mark** ("a mark that rots for 3 turns") and **Creeping Blight** (blight spreads to every enemy within 1 hex of the target for 3 turns). The Chronicler says: "Nettle brought a cure for every ill and a curse for every cause. Ask for the right one."
+
 ### The roster and the party
-**In the game now.** The roster holds seven companions: Jus, Ety, Kenny, Becks, Izzee, Maren and Osric. Before each mission the player picks three. A Warrior or Priest hero is offered Jus, Ety and Maren from mission 2, because those heroes need a second damage dealer more than a healer. The Wizard is offered Jus, Ety and Kenny. The game warns when the party lacks a tank, a healer or damage, and lets the player march anyway.
+**In the game now.** The roster holds twelve companions, in this order: Jus, Ety, Kenny, Becks, Izzee, Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Nettle. It holds one ready-made companion for each of the nine classes, with Ety standing for the Ranger, plus the companions Matt named. Before each mission the player picks three. The game suggests a party by class. Warrior, Priest, Spellcaster, Witch Doctor, Titan and Warden heroes are suggested Jus, Ety and Maren. A Warlock hero is suggested Jus, Ety and Kenny. A Wizard or Ranger hero gets the mission's own party, which in mission 1 is Jus, Ety and Kenny. The player may change any of these. The game warns when the party lacks a tank, a healer or damage, and lets the player march anyway.
 
 ### What the Chronicler says of the family companions
 **In the game now.** Of Jus: "Jus has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her." Of Ety: "Ety has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does." Of Kenny: "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt." 
 
 ## 6. The five peoples
 
-**In the game now.** Each race gives a small stat lean, one racial trait, a starting beast and a set of three shape-change forms. The forms are used by the Wizard's Transfiguration specialisation. The pairing of race and class decides the playstyle. The brief gives each race one form at level 10, a second at 14 and a third at 20. The level 10 forms are in the game now. The other two per race are planned. The level 10 form is fast or scouts. The level 14 form absorbs or bruises. The level 20 form is the race's signature.
+**In the game now.** Each race gives a small stat lean, one racial trait, a starting beast and a set of three shape-change forms. The forms are used by the Wizard's Transfiguration specialisation. The pairing of race and class decides the playstyle. Each race has three built forms. The first comes at level 10, the second at level 14 and the third at level 20. Each form is a body of its own, with its own speed, strength and abilities, and each can be left at once with "Own Shape".
 
 ### Human
 "Adaptable and stubborn in the best way. Humans hold their nerve when plans go wrong."
@@ -237,6 +301,9 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
 - Trait **Resolve**: morale loss is halved.
 - Starting beast: Warhound.
 - Forms: Warhound, Bear, Griffin.
+  - Warhound (level 10): fast and low to the ground. It bites, and its Harry slows the target for 2 turns.
+  - Bear (level 14): slow and tough. Its Roar cuts the damage it takes by 30% for 2 turns.
+  - Griffin (level 20): a flyer. Its Stoop dives on an enemy up to 5 hexes away and stuns it for a turn. Take Wing flies for 2 turns over rough ground and water.
 
 ### Elf
 "Long-sighted people of the old forests. Quick of foot and quicker of thought."
@@ -244,6 +311,9 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
 - Trait **Keen Sight**: sees one hex further through the fog.
 - Starting beast: Hawk.
 - Forms: Stag, Great Owl, Elder Oak.
+  - Stag (level 10): a fast runner. Its Bound leaps at an enemy up to 4 hexes away and strikes on landing.
+  - Great Owl (level 14): sees far and strikes unheard. Silent Flight crosses water unseen for 2 turns.
+  - Elder Oak (level 20): a slow, sturdy tree. Grasping Roots roots every enemy within 1 hex for 2 turns, and Sap heals an ally within 2 hexes.
 
 ### Dwarf
 "Miners and masons with stone in the blood. Hard to move and harder to break."
@@ -251,6 +321,9 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
 - Trait **Stoneblood**: cannot be knocked back.
 - Starting beast: Boar.
 - Forms: Boar, Cave Bear, Stone Golem.
+  - Boar (level 10): its Rush runs down an enemy up to 3 hexes away and knocks it back a hex.
+  - Cave Bear (level 14): "claws that have dug through rock". Its Crush bears the target to the ground and stuns it for a turn.
+  - Stone Golem (level 20): the slowest and hardest form. Quake slows every enemy within 1 hex of the target, and Bedrock raises a stone ward that soaks 16 damage for 3 turns.
 
 ### Starborn
 "A star-faring people who carry a little of the void home with them."
@@ -258,6 +331,9 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
 - Trait **Void-touched**: the first spell of each battle carries no cooldown.
 - Starting beast: Star Lynx.
 - Forms: Star Lynx, Void Ray, Nebula Wyrm.
+  - Star Lynx (level 10): "claws like cold starlight". Its Fade slips out of sight for 2 turns.
+  - Void Ray (level 14): a ranged glider. Its Sting strikes from range, and Numbing Barb silences the target for a turn.
+  - Nebula Wyrm (level 20): Star Breath hurts every enemy within 1 hex of the target with arcane fire, and Starlit Scales shield it for 14 damage for 2 turns.
 
 ### Forgeborn
 "Living constructs, built for a war nobody remembers. Strong, sturdy and a little slow."
@@ -265,12 +341,15 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
 - Trait **Self-repair**: regains 2 HP at the end of each turn.
 - Starting beast: Clockwork Hound.
 - Forms: Scout Drone, Siege Walker, Titan Frame.
+  - Scout Drone (level 10): a quick machine that sees 6 hexes. Its Dart fires from range, and Jolt stuns the target for a turn.
+  - Siege Walker (level 14): a slow gun platform. Bolt Thrower fires a heavy bolt from long range, and Mortar burns every enemy within 1 hex of the target.
+  - Titan Frame (level 20): "a steel fist on a driving rod". Shockwave throws the target back a hex and stuns it, and Plating cuts the damage it takes by 40% for 2 turns.
 
 The Naturalist's beasts (section 7) have racial affinities. The brief says only that each race has its own starting beast with its own affinities. The affinities themselves are not described.
 
 ## 7. The nine classes
 
-The Wizard, the Warrior and the Priest are playable now, each with all three specialisations. The other six are listed in the game as unavailable, each with a one-line description. The brief gives full designs for all nine. Each class has three shared abilities from level 1. It has a class tree with one talent from a pair at levels 3, 6 and 9. At level 10 the player picks one of three specialisations. Each specialisation adds abilities at levels 10, 14 and 20 and one talent from a pair at levels 12, 15 and 18. The level cap is 20. Talents and the specialisation itself can be changed freely between missions.
+All nine classes are playable now, each with all three specialisations. Each class has three shared abilities from level 1. It has a class tree with one talent from a pair at levels 3, 6 and 9. At level 10 the player picks one of three specialisations. Each specialisation adds abilities at levels 10, 14 and 20 and one talent from a pair at levels 12, 15 and 18. The level cap is 20. Talents and the specialisation itself can be changed freely between missions.
 
 HP and damage use five tiers: lowest, low, medium, high, highest. The brief says never to merge two classes or specialisations, and never to reuse one kit under two names.
 
@@ -288,14 +367,16 @@ The three specialisations, chosen at level 10:
 
 - **Arcane.** "Magic drawn from another plane. Conjures supplies and opens portals." Low HP. At level 10 it gains **Planar Gate**: a portal for 3 turns between where the wizard stands and a hex the party has already visited. Any ally who ends a move on either end steps through. The wizard rests the following turn, and the gate has the longest cooldown in the game. At level 14 it gains **Conjure Provisions**, which draws rations from another plane and hands them to an ally. At level 20 it gains **Starfall**, which tears the sky open over a target and strikes every enemy within 1 hex. Talents: Steady Gate or Planar Focus, Full Larder or Tonic (a healing potion in place of rations), Phase Step (a short blink) or Attuned. Planned in the design brief: on the travel map a portal returns the party to a place it has visited.
 - **Elemental.** "Earth, wind, water and fire. Damage, and ground the enemy cannot cross." At level 10 it gains **Rock Wall**, a wall of rock on an empty hex that nothing crosses for 3 turns. At level 14 it gains **Quicksand**, which roots and slows every enemy near a target. At level 20 it gains **Convergence**, in which all four elements strike one target at once. The talent tree has four branches of three steps each, and the wizard's three talent points cover one or two branches, so the player specialises. Fire: Flame Lance, Scorch, Inferno. Water: Tide Lash, Ice Prison, Blizzard. Water talents open frost magic. Wind: Gust, Glide, Storm Front. Wind talents open gliding, which crosses any ground, water and gaps. Earth: Stone Skin, Bedrock, Earthquake.
-- **Transfiguration.** "Takes the shape of beasts and stranger things. Each race has its own forms." The wizard changes into a beast or construct with its own body, speed and attacks, and can return to their own shape at will. In the game now, each race has its level 10 form: the Human's Warhound (Bite, Harry), the Elf's Stag (Antlers, Bound), the Dwarf's Boar (Gore, Rush), the Starborn's Star Lynx (Claw, Fade) and the Forgeborn's Scout Drone (Dart, Jolt). The level 14 and level 20 forms are planned in the design brief. Talents: Lasting Shape or Quick Change, Thick Hide or Savage, Primal Bond or Scholar of Shapes.
+- **Transfiguration.** "Takes the shape of beasts and stranger things. Each race has its own forms." The wizard changes into a beast or construct with its own body, speed and attacks, and can return to their own shape at will. In the game now, every race has three forms, at levels 10, 14 and 20. The Human takes the Warhound, the Bear and the Griffin. The Elf takes the Stag, the Great Owl and the Elder Oak. The Dwarf takes the Boar, the Cave Bear and the Stone Golem. The Starborn takes the Star Lynx, the Void Ray and the Nebula Wyrm. The Forgeborn takes the Scout Drone, the Siege Walker and the Titan Frame. Section 6 describes each. Talents: Lasting Shape or Quick Change, Thick Hide or Savage, Primal Bond or Scholar of Shapes.
 
 ### Spellcaster
-**Planned in the design brief.** "Illusion, counter-magic and time itself. Wins by denying the enemy its plan." The second caster class. Cloth. Staff, wand or tome. None of its trees repeats a Wizard tree.
+**In the game now.** "Illusion, counter-magic and time itself. Wins by denying the enemy its plan." The second caster class. Role: damage. Low HP. Cloth or no armour. Dagger, staff or wand. Tome in the off-hand. Starting abilities: **Gale Lash** (a whip of cutting wind, 10 wind damage), **Stone Ward** (wraps an ally in a ward that soaks 7 damage for 2 turns) and **Binding Word** (3 earth damage, and the target is slowed for 1 turn). None of its trees repeats a Wizard tree.
 
-- **Illusionist.** Decoy units, invisibility for allies and false signals that mislead enemy orders. "Sun Tzu's teaching on deception as a class." Low HP, low damage.
-- **Spellbreaker.** Counterspell, silence, and the stripping of enemy wards and enchantments. Low HP, medium damage. Strongest against other casters.
-- **Chronomancer.** Time magic. It hastens allies and delays enemies. Once per battle it rewinds one friendly unit to its position and HP at the start of the turn. Low HP, low damage.
+Class talents: at level 3, Long Reach (Gale Lash reaches one hex further) or Quick Wits (initiative +1). At level 6, Thick Ward (Stone Ward soaks 10 and lasts 3 turns) or Lasting Bind (Binding Word slows for 2 turns). At level 9, Hardy (HP +10%) or Slip Step (a spell that blinks you to a free hex within 3).
+
+- **Illusionist.** "Decoys, hidden allies and false signals. Wins by making the enemy aim at the wrong thing." Low HP. Level 10: **Mirror Image**, a false copy of the caster with 1 HP on a hex within 2, which fades after 3 turns and makes enemies waste orders. Level 14: **Veil**, which bends the light around an ally so enemies cannot see them for 2 turns. Level 20: **Befuddle**, which fills an enemy's head with false signals. It deals arcane damage, stuns for 1 turn and hurts the target's nerve. Talents: Twin Image (the image lasts 5 turns) or Sleight (spell damage +8%), Deep Veil (Veil lasts 3 turns) or Shroud (a spell that hides you for 2 turns), False Alarm (a spell that rattles an enemy's nerve) or Quick Hands (initiative +2). The brief calls this Sun Tzu's teaching on deception as a class.
+- **Spellbreaker.** "Counterspell, silence and the stripping of wards. Strongest against other casters." Low HP. Level 10: **Null Bolt**, a bolt of dead arcane force that also stops the target casting for 1 turn. Level 14: **Unravel**, which tears 1 ward or enchantment off an enemy and deals 6 arcane damage. Level 20: **Anathema**, a field of dead magic. It hurts every enemy within 1 hex, strips each of one ward or enchantment and silences each for 1 turn. Talents: Long Hush (Null Bolt silences for 2 turns) or Spell Study (spell damage +8%), Deep Unravel (strips 3 wards or enchantments) or Break Rhythm (a spell that interrupts a slower spell), First Strike (initiative +2) or Hollow Ground (a spell that silences every enemy near a target).
+- **Chronomancer.** "Time magic. Hastens allies, delays enemies and, once a battle, turns back the clock." Low HP. Level 10: **Quicken**, which makes an ally act much earlier for 2 turns. Level 14: **Slow Time**, 3 arcane damage and a slow for 2 turns. Level 20: **Rewind**. Once per battle it sends one friendly unit back to its position and HP at the start of the turn, and it can lift an ally who fell that turn. Talents: Long Hours (Quicken lasts 3 turns) or Hourglass (initiative +1), Heavy Minutes (Slow Time slows for 3 turns) or Stasis (a spell that freezes one enemy in time), Borrowed Time (a spell that hastens you and every ally within 1 hex) or Time Guard (a spell that makes one ally take 30% less damage for 2 turns).
 
 ### Warrior
 **In the game now.** "Shield, blade and nerve. Holds the line or breaks it." Medium HP before a specialisation. Leather or mail. Starting abilities: **Strike**, **Pommel Blow** (a short stun) and **Guard Up** (takes less damage for 2 turns).
@@ -316,39 +397,49 @@ Class talents: at level 3, Long Light or Gentle Hands. At level 6, Lingering Lig
 - **Crusader.** Mail, a large shield and a holy blow held in reserve. Plate from level 15. One-handed sword or mace. It gives up Mend and Purify and heals only itself. Level 10: **Righteous Blow** and **Holy Strike**, "the weapon blazes". Level 14: **Lay on Hands**, which "works on no one else". Level 20: **Judgement**, "a verdict delivered by hand". Talents: Zeal or Stalwart, Consecrate or Deep Faith, Vow or Rally.
 
 ### Witch Doctor
-**Planned in the design brief.** "Curses, bound demons and bargains with the dead."
+**In the game now.** "Curses, bound demons and bargains with the dead." Role: damage. Low HP before a specialisation. Cloth or leather, or no armour. Staff, dagger, mace or club. Tome in the off-hand. Starting abilities: **Grave Bolt** (a bolt of grave-cold shadow), **Rot Mark** (2 shadow damage each turn for 3 turns) and **Bone Charm** (a charm of knotted bone that absorbs 5 damage for 2 turns).
 
-- **Necromancer.** Sacrifices half of current HP for the rest of the battle to raise a fallen ally at one third of that ally's maximum HP. Medium HP, medium damage. Its strongest attacks return part of their damage to the caster. Leather or lighter. No shields, no wands, and no two-handed axes or swords.
-- **Demonbinder** (working name). Lowest attack, low to medium HP. It summons demons that fight as separate units. Enemies target some demons separately from others. More demons open with levels. The player picks four before each battle. The starter roster is: Imp (ranged and frail), Brute (melee and tough), Shrieker (lowers enemy morale), Lurker (stealth striker), Furnace Giant (from level 14) and Whisperer (from level 18, silences casters).
-- **Hexer** (working name). Curses and dark magic. Stacking damage over time spread across many targets. Low HP, medium to high damage, no burst, constant pressure.
+Class talents: at level 3, Long Sight (Grave Bolt reaches one hex further) or Tough Hide (HP +8%). At level 6, Deep Rot Mark (Rot Mark lasts 4 turns) or Stronger Charm (Bone Charm absorbs 8). At level 9, Quick Hands (initiative +2) or Cleansing Smoke (a smoke that lifts one poison, burn or curse from an ally).
+
+- **Necromancer.** "Sells part of their own life to call back the fallen. Heavy shadow blows that cost the caster a little blood." Medium HP. Cloth or leather. Staff, dagger, mace or club. Level 10: **Raise Fallen**. The caster pays half of current HP for the rest of the battle, and a fallen ally rises with one third of their maximum HP. Level 14: **Soul Lash**, 14 shadow damage, and the caster takes back one fifth of the damage dealt. Level 20: **Grave Rend**, "the strongest blow in the craft", 22 shadow damage with the same one fifth taken back. Talents: Deep Reserves (HP +10%) or Fell Study (spell damage +8%), Quick Grave (Raise Fallen returns after 6 turns instead of 8) or Lingering Lash (Soul Lash also rots its target), Grave Ward (takes 25% off all damage you take for 2 turns) or Bone Reach (Grave Rend reaches one hex further).
+- **Demonbinder.** "Binds demons to fight at their side. Weak in their own hand, strong in the company they keep." Low HP. Cloth or leather. Staff, dagger or club. Each demon fights as a separate unit for a few turns. Level 10: **Call Cinder Imp**, which binds a Cinder Imp for 5 turns. It spits coals at range and sets targets smouldering. Level 14: **Call Gloom Hound**, a Gloom Hound for 5 turns, which bites and slows. Level 20: **Call Hollow Warden**, a Hollow Warden for 6 turns, "empty armour, full of a promise", which holds the line and draws every enemy eye for 2 turns. Talents: Firm Bonds (HP +8%) or Loud Oaths (summons grow stronger, spell damage +10%), Long Leash (the Cinder Imp stays for 7 turns) or Hunter's Pack (the Gloom Hound stays for 7 turns), Shared Pain (takes 25% off all damage you take for 2 turns) or Swift Binder (initiative +2 and move +1).
+- **Hexer.** "Curses and dark magic. Lays rot on many foes at once and lets it stack. Never a burst, always a pressure." Low HP. Cloth or leather. Staff or dagger. Level 10: **Creeping Blight**, a rot that spreads. Every enemy within 1 hex of the target takes 3 shadow damage each turn for 4 turns. Level 14: **Choking Cloud**, a grey cloud. Every enemy within 2 hexes of the target takes 2 shadow damage each turn for 4 turns. Level 20: **Wide Curse**, a curse on a whole crowd. Every enemy within 2 hexes takes 4 shadow damage each turn for 4 turns and is slowed for 1 turn. Talents: Black Study (spell damage +8%) or Steady Curse (Rot Mark lasts 5 turns), Wider Blight (Creeping Blight reaches 2 hexes) or Evil Eye (a spell that silences a target for 1 turn), Deep Rot (Choking Cloud does 3 damage a turn) or Dread Mark (a spell that breaks an enemy's nerve).
 
 ### Warlock
-**Planned in the design brief.** "Fights beside one bound minion and brings ruin in person." Every specialisation fields one permanent minion of its own kind. The Warlock deals its own damage. This sets it apart from the Demonbinder, who commands a squad and barely attacks. Cloth. Wand, staff, or dagger with tome.
+**In the game now.** "Bargains with dark powers. Fights beside a bound minion from level 10." Role: damage. Low HP. Cloth or no armour. Staff, wand or dagger. Tome in the off-hand. Starting abilities: **Wither Bolt** (a bolt of rot from the hand, shadow damage), **Ember Curse** (a slow curse that burns for 3 fire damage a turn for 3 turns) and **Bone Ward** (bones rise around you, a shield of 6 for 2 turns). Every specialisation fields one bound minion of its own kind. The Warlock deals its own damage. This sets it apart from the Demonbinder, who commands summoned demons and barely attacks.
 
-- **Desolation.** Burst damage. Low HP. Minion: Ember Fiend, which strikes hard on the Warlock's burst turn.
-- **Suffering.** Damage over time loaded onto one target. Low HP. Minion: Leech, which drains the target carrying the damage and heals the Warlock. The minion punishes that target, which sets it apart from the Hexer.
-- **Malice** (working name). Balanced damage every turn, between the other two. Medium HP. Minion: Shade Hound, a steady flanker.
+Class talents: at level 3, Dark Bargain (spell damage +6%) or Long Reach (Wither Bolt reaches one hex further). At level 6, Hot Curse (Ember Curse deals 4 a turn) or Thick Bones (Bone Ward shields for 9). At level 9, Soul Pact (HP +10%) or Hex of Weakness (a curse that slows).
+
+- **Desolation.** "Burst damage. Big spells, long waits and an ember imp at your side." Low HP. Minion: the **Ember Imp**, "bound to a flame", whose Flare is 7 fire damage. Level 10: **Ruin**, a crushing blast of shadow with heavy damage. Level 14: **Rain of Cinders**, 10 fire damage to every enemy within 1 hex of the target. Level 20: **Oblivion**, "the target is unmade", 24 arcane damage. Talents: Black Fire (spell damage +8%) or Deeper Ruin (Ruin deals 18), Wide Ash (Rain of Cinders reaches 2 hexes) or Fel Spark (a quick fire spell), Imp Fury (minion HP +20%) or Final Word (Oblivion cools down a turn faster and deals 26).
+- **Suffering.** "Damage over time. Loads its curses onto one target while a leech wraith feeds on it." Low HP. Minion: the **Leech Wraith**, "hungry for pain", whose Feast on Pain deals 5 shadow damage and heals the wraith for half of it. Level 10: **Agony**, 4 shadow damage a turn for 4 turns. Level 14: **Wasting Brand**, 3 fire damage a turn for 5 turns, and the target slows for a turn. Level 20: **Reap Torment**, 10 shadow damage, and the Warlock heals for half of it. Talents: Deep Agony (burns for 5 turns) or Cruel Study (spell damage +8%), Sharper Brand (4 a turn) or Silent Dread (a spell that silences), Hardy Wraith (minion HP +20%) or Hungry Reap (heals for all the damage dealt).
+- **Malice.** "Steady damage every turn. A spite hound runs at your heel and bites whatever you curse." Low HP. Minion: the **Spite Hound**, "bred to bite", whose Pounce deals 6 physical damage and slows the target for a turn. Level 10: **Spiteful Bolt**, a quick bolt of 12 shadow damage. Level 14: **Venom Lash**, 6 fire damage and then 2 a turn for 3 turns. Level 20: **Cruel Flame**, a ring of black flame that deals 12 fire damage to every enemy within 1 hex of the target. Talents: Quick Spite (Spiteful Bolt has no wait) or Grim Focus (spell damage +8%), Lasting Venom (Venom Lash burns for 4 turns) or Quick Hands (initiative +1), Hound Pack (minion HP +20%) or Wider Flame (Cruel Flame deals 14).
 
 ### Titan
-**Planned in the design brief.** "A mountain that walks. Absorbs what would fell an army."
+**In the game now.** "A mountain that walks. Absorbs what would fell an army." Role: tank. High HP before a specialisation. Leather, mail or plate. Sword, mace, axe, hammer, club, great mace or staff. Any shield, or a tome. Starting abilities: **Slam** (a heavy blow with whatever is in hand), **Shoulder Charge** (lean in and shove, and the target is slowed for 2 turns) and **Stone Skin** (take 30% less damage for 2 turns).
 
-- **Bones.** Highest HP, lowest damage. Built to absorb burst. One ability cuts all damage taken by 75% for 1 turn. Another runs for 2 turns and converts all damage taken into damage over time spread across the next 3 turns. Bones depends on a healer to survive that window.
-- **Groundbreaker.** A giant. High HP, low to medium damage. Blunt two-handed weapons only: club, hammer, great mace. It draws threat. Its knockback and stuns interrupt spellcasting.
-- **Earthshaper.** A proposed third tree. It raises walls and high ground and reshapes terrain. High HP, low damage.
+Class talents: at level 3, Big Bones (HP +8%) or Dense Hide (armour +6%). At level 6, Deep Roots (Stone Skin lasts 3 turns) or Rock Catch (a breath that heals you). At level 9, Rumble (a stamp that shakes the morale of every enemy within 2 hexes) or Mountain Blood (HP +10%).
+
+- **Bones.** "The deepest well of HP in the field and the weakest blows. Turns aside or delays the worst bursts, and needs a healer to survive the wait." The highest HP tier. Mail or plate. Sword, mace or axe, with a shield. Level 10: **Bone Plate**, which takes 75% less damage for 1 turn. Level 14: **Borrowed Time**. For 2 turns all damage taken is held back, and it then lands as damage over time across the next 3 turns. Level 20: **Last Pillar**, a shield of living stone that absorbs 25 damage for 3 turns, with 25% less damage taken for 2 turns. Talents: Short Wait (Bone Plate is ready again after 3 turns) or Thick Bones (HP +10%), Share the Load (a guard that cuts an ally's damage taken) or Plate Skin (armour +8%), Long Patience (Borrowed Time holds damage for 3 turns) or Unbowed (HP +8% and initiative +1).
+- **Groundbreaker.** "A giant with a great club. Draws every eye, hurls enemies back and stuns casters mid-spell. Blunt two-handed weapons only." High HP. Leather or mail. Club, hammer or great mace. Level 10: **Bellow**, which taunts every enemy within 3 hexes for 2 turns, so they must attack if they can reach. Level 14: **Hurl Back**, a sweep that knocks the target back 2 hexes. Level 20: **Skull Cracker**, a crushing overhead blow that stuns for 2 turns. A fast stun stops a slower spell. Talents: Big Lungs (Bellow lasts 3 turns) or Giant Frame (HP +10%), Ground Pound (a stamp that stuns every enemy next to you) or Heavy Swing (physical damage +10%), Boulder Throw (a throw that hits from range and slows) or Living Cliff (HP +8% and armour +4%).
+- **Earthshaper.** "Raises walls and high ground and reshapes the field. Sturdy, and not much of a fighter. Walls are spells and need a calm hand." High HP. Leather or mail. Staff, mace or club. Level 10: **Raise Wall**, a wall of rock on an empty hex for 3 turns that nothing crosses. Level 14: **High Ground**, a hill lifted under a hex for 4 turns, where whoever stands sees and fights better. Level 20: **Sink the Field**, which turns a hex to water for 3 turns. Enemies in it are rooted for 2 turns and take 6 damage. Talents: Lasting Stone (Raise Wall lasts 5 turns) or Deep Footing (HP +10%), Thicket (a spell that grows brush to hide in) or Quarry Eye (spell damage +10%), Earthen Guard (a ward of stone for an ally) or Bedrock (HP +8% and armour +4%).
 
 ### Warden
-**Planned in the design brief.** "Controls the field, guards the weak and wards the party."
+**In the game now.** "A watchful guardian who denies the enemy room to act. Stuns, slows and holds them, or stands in the way." Role: tank. High HP before a specialisation. Cloth, leather or mail. Sword, mace, axe, dagger, wand or staff. Small shield, shield or tome. Starting abilities: **Strike** (a steady blow), **Rattle** (a hard knock to the head that stuns for a turn) and **Hobble** (a cut at the legs that slows for 2 turns).
 
-- **Controller.** Crowd control first: stuns, interrupts, roots and slows. Medium HP, low damage. The brief says it should be frustrating to fight against.
-- **Defender.** Swaps places with a friendly unit within 4 hexes. This pulls the ally out of danger so that healers stay effective, and the Defender takes the hits. High HP, low damage. Mail, never plate. Two one-handed weapons, or one with a small shield.
-- **Aegis** (working name, for the "Bubble" tree). Medium HP, low damage. It casts bubbles and wards on itself and allies. They strengthen with level and depend on the armour and weapons carried. Each ward is made of one substance (below).
+Class talents: at level 3, Hard Lessons (armour +5%) or Quick Feet (initiative +1). At level 6, Snare (a snare that roots one enemy within 3 hexes for 1 turn) or Deep Cut (Hobble slows for 3 turns). At level 9, Watchful (vision +1) or Sturdy (HP +10%).
+
+- **Controller.** "Stuns, silences and roots. Hits softly and never lets the enemy act as planned." Medium HP. Cloth or leather. Staff, wand, dagger or sword. Level 10: **Hush**, which silences an enemy within 3 hexes for 2 turns. Level 14: **Grasping Roots**, which roots every enemy within 1 hex of the target for 2 turns. Level 20: **Lockdown**, which stuns every enemy within 2 hexes for 1 turn and slows them for 2. The brief says it should be frustrating to fight against. Talents: Long Hush (Hush lasts 3 turns) or Quick Mind (initiative +2), Blinding Dust (a cloud that slows and silences one enemy within 3 hexes) or Stripped Bare (a spell that removes 1 beneficial effect from an enemy within 3 hexes), Iron Grip (Grasping Roots hold for 3 turns) or Keen Will (spell damage +10% and HP +6%).
+- **Defender.** "Swaps places with an ally to pull them from danger, then takes the hits. Mail, never plate. High HP, low damage." Two one-handed weapons, or one with a small shield. Level 10: **Interpose**, which swaps places with a friendly unit within 4 hexes. The ally leaves the threat and the Defender takes it. Level 14: **Brace**, which takes 40% less damage for 2 turns. Level 20: **Bodyguard**, which swaps places with an ally within 4 hexes, then takes 30% less damage for 2 turns and taunts enemies within 2 hexes for 1 turn. Talents: Quick Step (Interpose is ready again after 2 turns) or Fitted Mail (armour +6%), Shove (a shove that knocks an enemy back a hex) or Broad Back (HP +12%), Rally Round (an order that makes you and every ally within 1 hex take 25% less damage for 2 turns) or Stalwart (HP +8% and armour +4%).
+- **Aegis.** "Casts wards of stone, tide, radiance and gale on itself and its allies. Each substance turns some blows and fails against others." Medium HP. Cloth, leather or mail. The data gives it the healer role. Level 10: **Rampart Ward**, a stone ward on an ally within 4 hexes for 3 turns that soaks 14 damage. Stone blunts physical and wind hits, and frost wears it at double speed. Level 14: **Tide Bulwark**, a wall of water around the caster and every ally within 1 hex for 3 turns, each soaking 10. Tide blunts fire and earth hits, and wind wears it at double speed. Level 20: **Radiant Aegis**, light around an ally within 4 hexes for 3 turns that soaks 20 and clears 1 harmful effect. Light blunts shadow and arcane hits, and physical blows wear it at double speed. Talents: Gale Ward (a ward of wind for one ally) or Deep Stone (Rampart Ward soaks 20), Plain Bubble (a bubble that soaks any damage equally) or Warded Mind (shields and wards are 10% stronger), Gale Surge (a gale that wards you and every ally within 2 hexes) or Tidal Heart (HP +10%).
 
 ### Ranger
-**Planned in the design brief.** "Bow, stealth and beasts. Strikes from where the enemy is not looking."
+**In the game now.** "Bow, stealth and beasts. Strikes from where the enemy is not looking." Role: damage. Low HP before a specialisation. Cloth or leather, or no armour. Bow, crossbow, dagger, sword or staff. No off-hand. Starting abilities: **Aimed Shot** (a steady shot from range 3), **Hobbling Shot** (a shot at the legs from range 3 that slows for 2 turns) and **Slip Away** (melt into cover, hidden for 2 turns or until you attack).
 
-- **Marksman.** Leather. Bow or crossbow. Low HP, high damage, burst at range. Enemies bring it down fast once they reach it.
-- **Scout.** Medium HP, medium damage, extra movement. Holding position for one full turn grants stealth for 3 turns or until the Scout attacks. Entering a brush hex grants stealth at once.
-- **Naturalist.** Medium HP, lowest weapon damage. It commands beasts that fight as separate units, deal medium damage and carry their own abilities. The starting beasts are wolf, bear, hawk and boar. Great cat and wyvern come at higher levels. A dragon needs level 20 and the right talents. The Naturalist can tame wild beasts found on maps, limited by level.
+Class talents: at level 3, Keen Eye (physical damage +8%) or Light Step (initiative +1). At level 6, Pinning Shot (Hobbling Shot slows for 3 turns) or Long Cover (Slip Away hides you for 3 turns). At level 9, Volley (a volley that hits every enemy within 1 hex of the target) or Wide Eyes (vision +1).
+
+- **Marksman.** "Leather and a bow or crossbow. Low HP and high damage. Bursts enemies down from range, and falls fast once they reach you." Level 10: **Piercing Shot**, a hard shot from range 4 that bites deep. Level 14: **Rapid Fire**, two quick shots at one target from range 3. Level 20: **Killing Shot**, one huge shot from range 5. Talents: Long Draw (physical damage +8%) or Quick Nock (Piercing Shot is ready again after 2 turns), Poisoned Tips (a shot that poisons for 3 turns) or Steady Hands (initiative +1), Deadeye (physical damage +10%) or Arrow Storm (a storm of arrows that hits every enemy within 1 hex of the target).
+- **Scout.** "Light and quick. Moves one hex further each turn. Holding position for a turn hides you for 3 turns, or until you attack. Entering brush hides you at once." Medium HP. Level 10: **Ambush Shot**, a shot from range 3 that suits an unseen archer. Level 14: **Smoke Bomb**, a smoke pot at the caster's feet. The caster is hidden for 2 turns and every enemy within 1 hex is slowed for 2. Level 20: **Shadow Run**, a dash of up to 4 hexes to an enemy and a strike, with 1 turn hidden after. Talents: Fleet Foot (move one hex further) or Knife Edge (physical damage +8%), Trip Wire (a snare that roots an enemy at range 3 for 1 turn) or Quick Reflexes (initiative +2), Sure Footed (armour +6%) or Vanish (a trick that hides you and hastens you for 2 turns).
+- **Naturalist.** "Commands beasts that fight as separate units. Weak with the bow, but never alone. More beasts answer the call with levels." Medium HP. Bow, staff or dagger. It starts with a **Grey Wolf** at its side, a pack hunter whose Howl shakes the nerve of every enemy within 2 hexes. Level 10: **Call Bear**, a bear for 4 turns. Level 14: **Call Hawk**, a hawk that strikes from the air for 4 turns. Level 20: **Call Boar**, a mighty boar that breaks the line for 4 turns. Each call has a range of 2. Talents: Thick Hides (companions have 15% more HP) or Pack Bond (HP +10%), Beast Lore (a salve that heals an ally within 2 hexes, beasts too) or Wild Cry (a call that hastens you and every ally within 2 hexes for 2 turns), Alpha (companions have 20% more HP) or Second Pack (a call for a second wolf for 4 turns). Taming wild beasts on maps, and the greater beasts of the brief, are planned and not built.
 
 ### How the roles lean on each other
 The brief names three roles for a sound party: tank, healer and damage.
@@ -362,7 +453,7 @@ The brief names three roles for a sound party: tank, healer and damage.
 Minions, beasts, demons and summons all fight as separate units. They vanish when their summoner falls or surrenders. They have no morale, never surrender and do not count as losses.
 
 ### Wards and their substances
-**Planned in the design brief, with the rules built in the engine.** Each ward is made of one substance. A strong match blunts most of the hit and wears slowly. A weak match breaks fast.
+**In the game now.** The Aegis casts them. Each ward is made of one substance. A strong match blunts most of the hit and wears slowly. A weak match breaks fast.
 
 - **Stone.** Strong against physical and wind. Weak to water and frost.
 - **Tide.** Strong against fire and earth. Weak to wind.
@@ -395,10 +486,38 @@ Every attack carries one: physical, fire, water and frost, wind, earth, shadow, 
 **In the game now.** The "Healing potion" restores 14 HP. "Conjured rations" restore 8 HP. The Tinkerer trait starts each battle with a potion. The Arcane Wizard is meant to conjure such items for the party.
 
 ### Gear rewards
-**Planned in the design brief.** Missions award gear in three tiers, one bonus line per item. Each victory offers one gear choice from three.
+**In the game now.** Gear comes in three tiers. Each tier has a rating, and a higher tier makes the same piece stronger.
+
+| Tier | Rating | Strength of the piece's percentages |
+|---|---|---|
+| Common | 10 | as written |
+| Fine | 16 | 1.6 times |
+| Rare | 24 | 2.4 times |
+
+Whole-number perks, such as one more hex of movement, do not change with the tier. Neither do drawbacks.
+
+A piece fills one of three kit slots on the character sheet: **mount**, **charm** or **relic**. The commander keeps only the best tier found of each piece.
+
+**How gear is found.** Every defeated enemy has a chance to drop a piece from that field's three: one in ten on easy, three in twenty on normal, one in five on hard. A **boss** always drops a piece, and never a Common one. The bosses met so far are the Raider Captain and the Warlord. A win also offers **spoils**: a choice of one piece from the field's three, each at its own tier. A won wager improves the odds of a better tier in the spoils. Harder difficulties roll more often for the tier and keep the best roll. A lost battle yields nothing.
+
+**The 21 pieces, by field.**
+- Mission 1, the ford: Quartermaster's Ledger (charm), Fordstone (charm), Raider's Spyglass (relic).
+- Mission 2, the beacon: Saltmarsh Pony (mount), Beacon Ember (relic), White Pennant (charm).
+- Mission 3, the Long Hedge: Hedger's Billhook (relic), Levy Captain's Whistle (charm), Map of the Thin End (relic).
+- Mission 4, the hill: Hill Mule (mount), Shuttered Lantern (charm), Supply Train Seal (relic).
+- Mission 5, the pass: Pass Warden's Cloak (charm), Shieldbearer's Boss (relic), Stone of the Pass (relic).
+- Mission 6, the Whispering Court: Courier Strider (mount), Whisper Ring (charm), Court Cipher (relic).
+- Mission 7, the river mouth: Greywater Pearl (charm), Ashen Standard (relic), Greywater Compass (relic).
+
+Each piece has a line of description in `rewards.json`. The names and numbers are the game's own, not the brief's.
 
 ### Mounts
-**Planned in the design brief.** A mount is a gear slot. A common mount adds movement range and carry slots for consumables. Three common mounts are offered as mission rewards. A travel map sits between missions, where mounts cut travel time. Four rare combat mounts support and attack at high levels: **Olophant, Momma Bear, Draco and Basilisk.** They are meant to be hard to earn. The brief gives no further description of them.
+**Common mounts are in the game now.** A mount is a kit slot. A common mount adds movement range and saddlebags. Each saddlebag carries one healing potion into battle.
+- **Saltmarsh Pony.** Short, shaggy and sure of foot in the wet. One more hex of movement, one saddlebag, a little more HP.
+- **Hill Mule.** Slow to start and impossible to stop. One more hex of movement, two saddlebags, more HP, one less initiative.
+- **Courier Strider.** A long-legged running bird bred for the field post. Two more hexes of movement, one saddlebag, a little more damage, and less armour.
+
+**Still planned in the design brief.** A travel map sits between missions, where mounts cut travel time. Four rare combat mounts support and attack at high levels: **Olophant, Momma Bear, Draco and Basilisk.** They are meant to be hard to earn. The brief gives no further description of them.
 
 ### Dungeons
 **Planned in the design brief.** A dungeon is three linked battles with no healing between them, then a boss with threat mechanics.
@@ -429,7 +548,7 @@ All three belong to the band of raiders who tax barges. Mission 2 reveals that t
 
 ## 10. The campaign
 
-The campaign has seven missions first. Each maps to one chapter of the Lionel Giles 1910 translation of The Art of War. A mission lasts 10 to 20 minutes, with the party of four against forces of four to eight. There are three difficulty levels. Each mission is scored out of 1,000 in three parts: outcome, economy (fewer turns and losses, with surrenders counting in the player's favour) and art (how well the principle was applied).
+The campaign has seven missions first. Each maps to one chapter of the Lionel Giles 1910 translation of The Art of War. A mission lasts 10 to 20 minutes, with the party of four against forces of four to eight. There are three difficulty levels. Each mission is scored out of 1,000 in three parts: outcome, economy (fewer turns and losses, with surrenders counting in the player's favour) and art (how well the principle was applied). A won wager adds bonus score on top. From mission 2 the Chronicler asks a question before each battle, and four missions carry a twist (section 3).
 
 ### Mission 1: Laying Plans
 **In the game now.**
@@ -448,6 +567,7 @@ The campaign has seven missions first. Each maps to one chapter of the Lionel Gi
 - **Turn limit:** 16 turns.
 - **Objectives:** "Defeat or force the surrender of every raider." "Keep your hero standing." Optional: "Lose no one." Optional: "Win within 10 turns."
 - **Art rating:** planning, measured by the share of ordered attacks that found their target.
+- **Question and twist:** none. The Chronicler's questions begin with mission 2. A wager may still be offered on the briefing.
 - **Tutorial hints shown during the mission:**
   - "Tap one of your units, then tap a blue hex to plan its move. Tap a red-ringed enemy to plan an attack from where your unit will stand."
   - "Nothing happens yet. You are writing orders. When every unit has one, press Seal orders."
@@ -472,17 +592,17 @@ The campaign has seven missions first. Each maps to one chapter of the Lionel Gi
 | 6 | XIII, The Use of Spies | The Whispering Court | Whisper Fen | 16 | the Spymaster | "Spies are a most important element in war, because on them depends an army's ability to move." (XIII, verse 27) |
 | 7 | XI, The Nine Situations | Desperate Ground | Greywater Mouth | 19 | the Undaunted | "Soldiers when in desperate straits lose the sense of fear." (XI, verse 24) |
 
-**Mission 2, The Beacon at Saltmarsh.** The Company holds an old supply beacon that feeds its garrison. The party wins by ending a turn with one unit on the beacon. The garrison then lays down its arms. Optional: lose no one, and kill no more than two of the garrison. Principle: "The best victory breaks the enemy's will without a battle. Take what feeds them and the fighting ends itself." The garrison: a Shieldman, Brigands, Slingers, a Crossbowman and a Raider Captain. Win line: "The beacon is yours and the garrison has stacked its arms. Nobody will sing about this battle, which is the point."
+**Mission 2, The Beacon at Saltmarsh.** The Company holds an old supply beacon that feeds its garrison. The party wins by ending a turn with one unit on the beacon. The garrison then lays down its arms. Optional: lose no one, and kill no more than two of the garrison. Principle: "The best victory breaks the enemy's will without a battle. Take what feeds them and the fighting ends itself." The garrison: a Shieldman, Brigands, Slingers, a Crossbowman and a Raider Captain. Win line: "The beacon is yours and the garrison has stacked its arms. Nobody will sing about this battle, which is the point." Question: march at dawn, or march at dusk, when the party sees one hex less and the garrison's morale starts 2 lower. Twist: none.
 
-**Mission 3, The Long Hedge.** The Company has drawn a line along a hedge. One end is thin. The party scouts, finds it and strikes there together. Principle: "Find where the enemy is thin and bring everything you have to that one place." The art rating counts attacks that strike a target another ally struck in the same turn. The line: a Shieldman, Marauders, a Crossbowman, two Slingers and a Raider Captain, with a War Shaman on hard.
+**Mission 3, The Long Hedge.** The Company has drawn a line along a hedge. One end is thin. The party scouts, finds it and strikes there together. Principle: "Find where the enemy is thin and bring everything you have to that one place." The art rating counts attacks that strike a target another ally struck in the same turn. The line: a Shieldman, Marauders, a Crossbowman, two Slingers and a Raider Captain, with a War Shaman on hard. Question: take the rations (party HP +10%) or the guide (party sees one hex further). Twist: a storm on turn 5 shortens every ranged attack by one hex for 2 turns.
 
-**Mission 4, Signal Hill.** A race for a hill that sees the whole valley. The party must take the hill and keep a unit on it for three turns in a row. The Company's Outriders move four hexes a turn. Principle: "Reach the ground that matters first, and hide your true road until you are on it." Win line: "The hill is yours and the valley lies open below it. They were fast. You were first where it counted."
+**Mission 4, Signal Hill.** A race for a hill that sees the whole valley. The party must take the hill and keep a unit on it for three turns in a row. The Company's Outriders move four hexes a turn. Principle: "Reach the ground that matters first, and hide your true road until you are on it." Win line: "The hill is yours and the valley lies open below it. They were fast. You were first where it counted." Question: raid the supply train (enemy HP -10%, party HP -5%) or save your legs (party HP +5%). Twist: nightfall on turn 6 cuts every unit's sight by one hex.
 
-**Mission 5, The Narrows.** From Signal Hill the party sees the Company's main host on the march. It must pass the Narrows. The party holds the pass until the end of turn 8, when the river levies arrive behind the host. A rout also wins. Principle: "Let the ground do the fighting. A narrow pass makes a large army small." The host is the largest force in the campaign, eight to twelve strong, led by the Warlord. The art rating counts turns spent on hills, in forest or in brush.
+**Mission 5, The Narrows.** From Signal Hill the party sees the Company's main host on the march. It must pass the Narrows. The party holds the pass until the end of turn 8, when the river levies arrive behind the host. A rout also wins. Principle: "Let the ground do the fighting. A narrow pass makes a large army small." The host is the largest force in the campaign, eight to twelve strong, led by the Warlord. The art rating counts turns spent on hills, in forest or in brush. Question: take a levy Shieldbearer into the party, or send word to the valley (enemy morale starts 2 lower). Twist: none.
 
-**Mission 6, The Whispering Court.** The Warlord meets his paymaster in a ruined court at Whisper Fen. Three of the servants there answer to the Chronicler. The player holds three spy tokens. Each one reads a single visible enemy's order for the turn before the player seals. The report is always true. The win puts the paymaster's ledger in the Chronicler's hands. Principle: "Knowing the enemy's next move is worth more than a hundred soldiers. Pay for knowledge and spend it well."
+**Mission 6, The Whispering Court.** The Warlord meets his paymaster in a ruined court at Whisper Fen. Three of the servants there answer to the Chronicler. The player holds three spy tokens. Each one reads a single visible enemy's order for the turn before the player seals. The report is always true. The win puts the paymaster's ledger in the Chronicler's hands. Principle: "Knowing the enemy's next move is worth more than a hundred soldiers. Pay for knowledge and spend it well." Question: put out the lamps (party sees one hex less, enemy morale starts 2 lower) or water the wine (enemy HP -8%). Twist: supply wagons reach both sides on turn 6, and every unit still standing recovers up to a quarter of its HP.
 
-**Mission 7, Desperate Ground.** The ledger named every garrison the Company had left, and all of them come. The party is pinned against the river where the Greywater meets the sea. No road leads back. The Company's baggage train can be captured to cut the host from supply. Principle: "On ground with no way out, fight at once and with everything. An army with nowhere to run does not break." The art rating averages the ratings of the six earlier lessons. Win line: "The Ashen Company is finished, on the same water where you first met its hirelings. You began at this river as a pupil." The Chronicler's finale and the letter follow.
+**Mission 7, Desperate Ground.** The ledger named every garrison the Company had left, and all of them come. The party is pinned against the river where the Greywater meets the sea. No road leads back. The Company's baggage train can be captured to cut the host from supply. Principle: "On ground with no way out, fight at once and with everything. An army with nowhere to run does not break." The art rating averages the ratings of the six earlier lessons. Question: dig in overnight (party HP +10%) or send word upriver (an Archer joins the party). Twist: reinforcements reach both camps on turn 6, a Shieldbearer for the party and a Marauder for the Company. Win line: "The Ashen Company is finished, on the same water where you first met its hirelings. You began at this river as a pupil." The Chronicler's finale and the letter follow.
 
 **The campaign map.** A screen shows the seven places along the Greywater and its valley, joined by a dotted road. A mission opens when the one before it is won. Finished missions show a tick and the best score.
 
@@ -517,13 +637,13 @@ A unit with no move and no ability braces and takes 20% less. The Stubborn trait
 Entering a hex next to an enemy ends movement. An occupied hex stops a unit one hex short, and the report says so.
 
 ### Terrain
-Terrain types: plain, forest, hill, brush, water and rock. Forest gives 20% defence and slows movement. Hill gives 10% defence and slows movement. Water and rock cannot be crossed. Gliding, a Wind talent, crosses water but cannot stop on it. Earthshaper terrain change is planned.
+Terrain types: plain, forest, hill, brush, water and rock. Forest gives 20% defence and slows movement. Hill gives 10% defence and slows movement. Water and rock cannot be crossed. Gliding, a Wind talent, crosses water but cannot stop on it. The Earthshaper reshapes terrain with walls, hills and flooded hexes.
 
 ### Fog and scouting
 Every unit has a vision range. Forest and brush conceal. A unit there is seen only from an adjacent hex. The Elf's Keen Sight, the Night Owl and Wanderer perks, and a Scout's reach all help in the fog. The enemy computer sees through fog. It never reads the player's orders.
 
 ### Stealth
-A stealthed unit can be targeted only from an adjacent hex. Attacking reveals it. Stealthed enemies are hidden from the player's map unless a party member is adjacent. The Scout and Lurker use stealth.
+A stealthed unit can be targeted only from an adjacent hex. Attacking reveals it. Stealthed enemies are hidden from the player's map unless a party member is adjacent. The Scout and the Ranger's Slip Away use stealth.
 
 ### Threat and protecting the frail
 Damage dealt adds threat. Healing adds half as much. Taunts add 30. Threat fades by 20% a turn. Each enemy attacks the unit with the most threat within reach. Taunt forces the victim's attack onto the taunter if in range. This is how a tank protects a wizard, a priest or an archer.
@@ -536,15 +656,16 @@ A decoy copies its maker's look and name, has 1 HP and cannot use abilities. The
 
 ## 12. Glossary
 
-- **Aegis.** Warden tree of bubbles and wards (working name).
+- **Aegis.** Warden tree of bubbles and wards.
 - **Banner.** The colour and crest shown on every unit in the party.
 - **Brace.** To stand without orders and take less damage.
+- **Choice.** The question the Chronicler asks before missions 2 to 7. Each of its two answers changes the battle.
 - **Chronicler, the.** The story guide.
 - **Companion.** One of three party members besides the hero.
 - **Dedication.** A short line that greets Mark on first launch.
 - **Dispatch.** A mission briefing, delivered with an envelope and postmark.
 - **Forgeborn.** A race of living constructs.
-- **Gambit.** An optional wager offered before a battle.
+- **Gambit.** An optional wager offered before a battle. It pays bonus score on a win that meets its terms.
 - **Giles.** Lionel Giles, whose 1910 translation supplies every quotation.
 - **Honour.** A title earned in a mission, such as "the Prepared".
 - **Mumma Bear.** Jus's title and trait.
@@ -554,7 +675,7 @@ A decoy copies its maker's look and name, has 1 HP and cannot use abilities. The
 - **Tabletop General.** Ety's title and trait.
 - **Threat.** The measure that decides whom an enemy attacks.
 - **Turn report.** The printed-style account of what happened in a turn.
-- **Twist.** An event that affects both sides in a battle.
+- **Twist.** An event that affects both sides in a battle. The Chronicler warns of it one turn ahead.
 - **Ward.** A protective bubble made of one substance.
 - **Weekly Dispatch.** A shared weekly battle.
 
@@ -572,10 +693,10 @@ A decoy copies its maker's look and name, has 1 HP and cannot use abilities. The
 - Where do the Starborn come from, and what is the void?
 - What are the Human, Elf and Dwarf homelands?
 - Where does Kenny come from, and how did he join the party?
-- Who are the other roster companions, one per finished class?
+- What did Sable's bargain cost, and who holds the other end of it?
+- Where do Brannoc, Tamsin, Garrow and Nettle come from, and how did each join the party?
 - What do Olophant, Momma Bear, Draco and Basilisk look like?
 - What do the nine classes call their orders, schools or guilds?
-- What do the missions 2 to 7 look like in place names, enemies and briefing text?
 - What are the enemy factions, if any?
 
 ### Optional ideas (suggestions, not canon)
@@ -586,4 +707,4 @@ A decoy copies its maker's look and name, has 1 HP and cannot use abilities. The
 
 ## Source note
 
-Compiled from the game's design brief, assumptions notes and content data (races, classes, traits, backgrounds, gear, items, units, Chronicler lines, personal content, quotations and mission 1).
+Compiled from the game's design brief, assumptions notes and content data (races, classes, traits, backgrounds, gear, items, units, companions, Chronicler lines, personal content, quotations and the missions, including their choices and twists) and the wager rules.

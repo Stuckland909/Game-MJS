@@ -1,6 +1,7 @@
 import LZString from 'lz-string';
 import { z } from 'zod';
-import { LEVEL_CAP, XP_PER_LEVEL, levelOf, sheetSchema, validateSheet, type GameData, type Sheet } from './character';
+import { LEVEL_CAP, TIER_COUNT, XP_PER_LEVEL, levelOf, sheetSchema, validateSheet, type GameData, type Sheet } from './character';
+import { cleanKit, gearOf, takeGear } from './loot';
 import { battleSaveSchema } from './schemas';
 import { STYLES, STYLE_TITLES, STYLE_TITLE_AT, type Style } from './style';
 import type { Difficulty } from './types';
@@ -31,6 +32,10 @@ export const profileSchema = z.object({
   party: z.array(z.string().max(40)).max(6).optional(),
   /** Story beats already shown. */
   seen: z.array(z.string().max(40)).max(60).optional(),
+  /** Gear held: the best tier found of each piece. */
+  gear: z.record(z.string().max(40), z.number().int().min(0).max(TIER_COUNT - 1)).optional(),
+  /** The choice of three a win has offered and the commander has not yet taken. */
+  spoils: z.object({ missionId: z.string().max(40), options: z.array(z.object({ id: z.string().max(40), tier: z.number().int().min(0).max(TIER_COUNT - 1) })).max(3) }).optional(),
   battle: battleSaveSchema.optional(),
   updated: z.number().int().nonnegative(),
 });
@@ -59,11 +64,30 @@ export function parseSlots(data: GameData, raw: unknown): Slots {
   if (Array.isArray(r.slots)) {
     r.slots.slice(0, SLOT_COUNT).forEach((s, i) => {
       const p = profileSchema.safeParse(s);
-      if (p.success && validateSheet(data, p.data.sheet).length === 0) out.slots[i] = p.data;
+      if (p.success && validateSheet(data, p.data.sheet).length === 0) out.slots[i] = tidyGear(data, p.data);
     });
   }
   if (typeof r.active === 'number' && Number.isInteger(r.active) && r.active >= 0 && r.active < SLOT_COUNT) out.active = r.active;
   return out;
+}
+
+/** Keep only gear the game knows, and only wear what is held. Stored data and save codes are untrusted. */
+export function tidyGear(data: GameData, profile: Profile): Profile {
+  if (!profile.gear && !profile.sheet.kit && !profile.spoils) return profile;
+  const gear = Object.fromEntries(Object.entries(profile.gear ?? {}).filter(([id]) => !!gearOf(data, id)));
+  const next: Profile = { ...profile, gear, sheet: cleanKit(data, gear, profile.sheet) };
+  if (next.spoils && !next.spoils.options.every((o) => !!gearOf(data, o.id))) delete next.spoils;
+  return next;
+}
+
+/** Take one piece from the choice a win offered. The choice is then spent. */
+export function takeSpoils(data: GameData, profile: Profile, id: string, now: number): Profile {
+  const pick = profile.spoils?.options.find((o) => o.id === id);
+  if (!pick) return profile;
+  const got = takeGear(data, profile.gear ?? {}, profile.sheet, pick.id, pick.tier);
+  const next: Profile = { ...profile, gear: got.owned, sheet: got.sheet, updated: Math.floor(now) };
+  delete next.spoils;
+  return next;
 }
 
 export interface XpAward {
@@ -139,5 +163,5 @@ export function decodeProfile(data: GameData, missionIds: string[], code: string
   if (problems.length) return { ok: false, error: `The character in that code breaks the rules: ${problems[0]}` };
   if (profile.battle && !missionIds.includes(profile.battle.missionId)) delete profile.battle;
   if (profile.title && !profile.titles.includes(profile.title)) delete profile.title;
-  return { ok: true, profile };
+  return { ok: true, profile: tidyGear(data, profile) };
 }

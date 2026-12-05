@@ -135,6 +135,8 @@ export interface UnitTemplate {
   minion?: string;
   /** Named passive rules handled by the engine, such as 'stealth-on-hold'. */
   passives?: string[];
+  /** A boss always drops gear, and better gear. */
+  boss?: boolean | undefined;
 }
 
 export type StatusKind =
@@ -242,6 +244,8 @@ export interface GameState {
   holds: Record<string, number>;
   /** Battle-wide conditions. Sight and the reach of ranged abilities change with weather and the hour. */
   conditions?: Conditions;
+  /** Multiplier on damage dealt by the enemy side, set for the mission and the hero's class. */
+  enemyDamage?: number;
   /** At most one event per battle. It is announced one turn ahead and treats both sides alike. */
   twist?: Twist;
   portals: { a: Hex; b: Hex; side: Side; turns: number }[];
