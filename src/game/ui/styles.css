@@ -366,3 +366,26 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 .wild-note { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid rgba(143, 209, 138, 0.4); }
 .dungeon-card h3, .delve h3 { margin-top: 0; }
 .delve { border-color: var(--brass); }
+
+/* The first-person clash */
+.clash-body { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+@media (min-width: 900px) { .clash-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; } }
+.clash-scene { width: 100%; height: auto; display: block; border: 2px solid var(--brass-dim); border-radius: 8px; background: #16263d; }
+.clash-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
+.clash-stats div { min-width: 0; }
+.clash-stats dt { font-weight: 700; }
+.clash-stats dd { margin: 0; color: var(--muted); }
+.clash-choices { display: grid; gap: 8px; margin-bottom: 10px; }
+.clash-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; text-align: left; min-height: 56px; width: 100%; }
+.clash-choice .note { font-family: var(--mono); }
+.clash-choice .desc { grid-column: 1 / -1; font-weight: 400; }
+.clash-choice.guard { border-color: var(--teal); }
+.clash-log { margin: 0 0 8px; padding-left: 22px; }
+.clash-report summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.clash-offer { margin: 10px 0; }
+.clash-foe { animation: clash-step 0.45s ease-out; transform-box: fill-box; }
+.clash-scene.struck .clash-hands { animation: clash-jolt 0.35s ease-out; }
+.clash-num { animation: clash-rise 0.9s ease-out both; }
+@keyframes clash-step { from { opacity: 0.5; } to { opacity: 1; } }
+@keyframes clash-jolt { 0% { transform: translate(0, 0); } 30% { transform: translate(-6px, 8px); } 100% { transform: translate(0, 0); } }
+@keyframes clash-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }

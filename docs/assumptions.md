@@ -364,3 +364,18 @@ Whole delves fought by the bot at each dungeon's entry level, on seeds the tunin
 - There is no volume control. The device's own volume does that.
 - A duel at one table never plays the defeat tune, because one of the two has won.
 - I cannot hear the result from here. The tests prove that notes start when they should and that nothing plays while sound is off. Matt should listen to it once on a phone.
+
+## Item 21: the first-person clash
+
+- The clash is a second way to give the commander's order. It is offered on the battle screen when an enemy the party can see is within reach of a strike the commander has ready. The player never has to use it.
+- One choice is one turn. The choice becomes the commander's order for that turn and the turn resolves by the ordinary rules. Nothing is timed and nothing tests reflexes. The screen says so.
+- The commander does not move in a clash. Movement stays on the board.
+- Choices are the commander's strikes, aimed at the enemy in front, the abilities used on the commander, and holding ground. Abilities aimed at allies or at a hex stay on the board.
+- Companions keep any orders the player gave them on the board that turn. The captains, the same bot that fights a simulated battle, order the rest. The score is not halved for this. A player who only holds ground in a clash could let the captains fight a whole battle at full score. The captains win less often than a person does, so I left it.
+- Because a clash is ordinary turns, saves, save codes, replays, the Weekly Dispatch and score codes work with no change. The clash itself is never saved. A reload returns to the board on the same turn.
+- The scene is drawn in SVG: a floor in perspective, the enemy as a figure in the enemy's red, sized by its distance, with the badge and letter of its piece on the board. A tank carries a shield, a healer a staff, a boss a crown. The commander's shield arm is in the banner colour.
+- The damage shown beside a strike is the figure the board shows, before anything the enemy does that turn.
+- An enemy whose taunt holds the commander is offered first, and the screen warns when a strike will be pulled onto another enemy.
+- When the battle ends inside a clash, the last exchange is shown first and one button leads to the full report and the debrief.
+- The clash is not offered in duels at one table or by post. Two players would each need the view, and a duel is fought on the board.
+- The motion is a short jolt and rising numbers. Both stop with Reduced motion on.

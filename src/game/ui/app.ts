@@ -14,7 +14,7 @@ import { STYLE_NAMES, styleOf } from '../core/style';
 import { buildDuel, COOP_PARTY_SIZE, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
 import { compare, gearOf, rollDrops, rollSpoils, takeGear, wear, type Drop } from '../core/loot';
 import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
-import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
+import type { Difficulty, Effect, GameEvent, GameState, Order, Unit } from '../core/types';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
 import { bookOne, chronicler, content as baseContent, duelMission, dungeons, findMission, gameData, missions, roster, tutorialMission } from '../config';
@@ -26,6 +26,8 @@ import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
+import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
+import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
@@ -63,6 +65,8 @@ interface App {
   /** True while the player is picking a hex for a hex-target ability. */
   aiming: boolean;
   report?: Report;
+  /** The first-person clash, while the player fights one. It is a view of the battle, so it is never saved. */
+  clash?: { foeId: string; last?: Exchange; lines?: string[] };
   hintTurnDismissed: number;
   score?: ScoreBreakdown;
   xp?: XpAward;
@@ -548,12 +552,18 @@ function makeReport(before: GameState, after: GameState, events: Parameters<type
 }
 
 /** Resolve one turn with the given orders for the player's side and write its report. */
+/** The events of the turn resolved last, for the first-person clash to read. */
+let lastEvents: readonly GameEvent[] = [];
+let lastCues: Cue[] = [];
+
 function resolveWith(playerOrders: Order[]): Report | undefined {
   const game = app.game;
   if (!game || game.outcome !== 'ongoing') return undefined;
   const before = game;
   const result = resolveTurn(content, before, playerOrders, planOrders(content, game, 'enemy', game.difficulty));
   app.game = result.state;
+  lastEvents = result.events;
+  lastCues = cuesFor(result.events);
   const report = makeReport(before, result.state, result.events);
   const aside = asideFor(before, result.state);
   if (aside) report.aside = aside;
@@ -1323,10 +1333,10 @@ function soundFor(action: string, data: DOMStringMap): void {
     // Turning sound on answers with a sound, so the player knows it works.
     return play('reward');
   }
-  if (action === 'seal') {
+  if (action === 'seal' || action === 'clash-pick') {
     // The seal comes down, then the turn is heard in the order it was fought.
     play('seal');
-    return playAll(app.report?.cues ?? [], 0.35);
+    return playAll(action === 'seal' ? (app.report?.cues ?? []) : lastCues, 0.35);
   }
   if (action === 'simulate' && app.game && app.game.outcome !== 'ongoing') return play(app.game.outcome === 'victory' ? 'victory' : 'defeat');
   const cue = cueForAction(action);
@@ -1768,6 +1778,38 @@ function handleAction(action: string, data: DOMStringMap): void {
       app.inspectId = next?.id;
       break;
     }
+    case 'clash-open': {
+      const game = app.game;
+      if (!game || app.duel || app.report) break;
+      const foes = clashFoes(content, game);
+      const foe = foes.find((f) => f.id === data.id) ?? foes[0];
+      if (!foe) break;
+      app.clash = { foeId: foe.id };
+      app.selectedId = undefined;
+      app.inspectId = undefined;
+      app.aiming = false;
+      app.spying = false;
+      break;
+    }
+    case 'clash-leave':
+      app.clash = undefined;
+      break;
+    case 'clash-pick': {
+      const game = app.game;
+      const c = app.clash;
+      const hero = game ? heroOf(game) : undefined;
+      const foe = game && c ? getUnit(game, c.foeId) : undefined;
+      if (!game || !c || !hero || !foe || app.duel || game.outcome !== 'ongoing' || !clashFoes(content, game).some((f) => f.id === foe.id)) break;
+      // The choice is the commander's order. The turn is then sealed and resolved like any other.
+      const choice = clashChoices(content, game, hero, foe).find((x) => x.ability.id === data.id);
+      app.orders = new Map(clashOrders(content, game, clashOrder(hero, foe, choice), [...app.orders.values()]).map((o) => [o.unitId, o]));
+      seal();
+      c.last = exchangeOf(lastEvents, hero.id, foe.id);
+      if (app.report) c.lines = app.report.lines;
+      // While the battle goes on, the report is read inside the clash. The last report is read in full when the player steps out.
+      if (app.game?.outcome === 'ongoing') app.report = undefined;
+      break;
+    }
     case 'seal':
       if (app.duel?.post) postSeal();
       else if (app.duel) duelSeal();
@@ -1905,6 +1947,7 @@ function missionOpen(p: Profile | undefined, m: MissionData): boolean {
 
 function render(): void {
   document.documentElement.classList.toggle('reduce-motion', app.settings.reducedMotion);
+  if (app.screen !== 'battle') app.clash = undefined;
   let html = '';
   switch (app.screen) {
     case 'dedication':
@@ -1932,7 +1975,7 @@ function render(): void {
       html = viewBriefing();
       break;
     case 'battle':
-      html = viewBattle();
+      html = app.clash ? viewClashScreen() : viewBattle();
       break;
     case 'simulated':
       html = viewSimulated();
@@ -2630,6 +2673,7 @@ function viewBattle(): string {
           <h3>Orders for turn ${game.turn}</h3>
           <ul class="orders-list">${ordersList}</ul>
           <div class="row"><button class="small" data-action="undo" ${app.history.length ? '' : 'disabled'}>Undo</button></div>
+          ${viewClashOffer(game)}
           ${viewSpies(game)}
           ${postNote()}
           <button class="primary seal" data-action="seal">Seal orders</button>
@@ -2640,6 +2684,58 @@ function viewBattle(): string {
     </div>
     ${report}
   </section>`;
+}
+
+/** The offer to fight the next exchange in first person. It is always a choice, never a step the battle needs. */
+function viewClashOffer(game: GameState): string {
+  if (app.duel) return '';
+  const foe = clashFoes(content, game)[0];
+  if (!foe) return `<p class="muted clash-offer">First person: when an enemy is within your commander's reach, you can fight it through the commander's eyes.</p>`;
+  return `<div class="clash-offer"><button class="small" data-action="clash-open" data-id="${esc(foe.id)}">Fight ${esc(foe.name)} through the commander's eyes</button></div>`;
+}
+
+/** The first-person clash, drawn from the battle as it stands. */
+function viewClashScreen(): string {
+  const game = app.game;
+  const c = app.clash;
+  const hero = game?.units.find((u) => u.side === 'player' && u.isHero);
+  const foe = game && c ? getUnit(game, c.foeId) : undefined;
+  if (!game || !c || !hero || !foe) {
+    app.clash = undefined;
+    return viewBattle();
+  }
+  const over = game.outcome !== 'ongoing';
+  const foes = over ? [] : clashFoes(content, game);
+  const facing = foes.some((f) => f.id === foe.id);
+  const t = template(content, foe);
+  const seen = visibleHexes(game, 'player', sight(game));
+  const choices = clashChoices(content, game, hero, foe).map((x) => {
+    if (x.aim !== 'strike') return x;
+    const damage = x.ability.effects.reduce((sum, e) => (e.kind === 'damage' ? sum + hitDamage(content, game, hero, foe, e.amount, e.dtype).amount : sum), 0);
+    return damage ? { ...x, damage } : x;
+  });
+  // Another enemy's taunt outranks the foe in front, so it is the one offered next.
+  const pull = isActive(hero) ? taunter(game, hero) : undefined;
+  const next = foes.find((f) => f.id !== foe.id);
+  const scene: ClashScene = {
+    missionTitle: app.mission?.title ?? '',
+    turn: game.turn,
+    maxTurns: game.maxTurns,
+    hero: { name: hero.name, hp: hero.hp, maxHp: hero.maxHp, down: !isActive(hero), statuses: hero.statuses.map((x) => x.kind), caster: abilitiesOf(content, hero).find((a) => a.target === 'enemy')?.spell === true },
+    foe: { name: foe.name, title: t.title, hp: foe.hp, maxHp: foe.maxHp, role: t.role, shape: t.shape, boss: t.boss === true, down: !isActive(foe), distance: distance(hero.pos, foe.pos), statuses: foe.statuses.map((x) => x.kind) },
+    banner: banner().colour,
+    terrain: terrainAt(game, foe.pos),
+    others: activeUnits(game, 'enemy').filter((u) => u.id !== foe.id && seesUnit(game, 'player', seen, u)).length,
+    choices,
+    facing,
+    over,
+    stunned: hero.statuses.some((x) => x.kind === 'stun'),
+    ...(c.last ? { last: c.last } : {}),
+    ...(c.lines ? { reportLines: c.lines } : {}),
+    ...(next ? { next: { id: next.id, name: next.name } } : {}),
+    ...(pull && pull.id !== foe.id && facing ? { tauntedBy: pull.name } : {}),
+  };
+  return viewClash(scene);
 }
 
 /** By post: what sealing does on this turn, said above the seal button. */
