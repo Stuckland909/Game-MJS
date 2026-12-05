@@ -22,12 +22,13 @@ import { isSkirmish, skirmishId } from '../core/skirmish';
 import { renderBoard } from './board';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
 import { badge } from './crest';
-import { viewCampaign } from './campaign';
+import { viewCampaign, viewMarch } from './campaign';
+import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { viewHall } from './hall';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
 
-type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'post' | 'dispatch' | 'settings' | 'letter' | 'hall' | 'campaign';
+type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'post' | 'dispatch' | 'march' | 'settings' | 'letter' | 'hall' | 'campaign';
 
 interface Settings {
   reducedMotion: boolean;
@@ -106,6 +107,8 @@ interface App {
   post?: { out?: { title: string; about: string; code: string }; msg?: string; ok?: boolean; copied?: string };
   /** Set while the battle in hand is the Weekly Dispatch: the week it belongs to. */
   dispatch?: string;
+  /** The mission the company is about to march to. */
+  march?: string;
   /** The score entry of the battle just won, kept so it can be shared. */
   lastScore?: ScoreEntry;
   /** True when the bot commanded this battle. The turn reports are kept to be read afterwards. */
@@ -1236,7 +1239,21 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     case 'mission': {
       const m = missions.find((x) => x.id === data.id);
-      if (m && activeProfile() && !loadBattle() && missionOpen(activeProfile(), m)) startMission(m.id, app.difficulty);
+      if (!m || !activeProfile() || loadBattle() || !missionOpen(activeProfile(), m)) break;
+      // A mission elsewhere on the map is a march away.
+      if (routeFor(m.id)) {
+        app.march = m.id;
+        app.screen = 'march';
+      } else startMission(m.id, app.difficulty);
+      break;
+    }
+    case 'march-go': {
+      const p = activeProfile();
+      const route = app.march ? routeFor(app.march) : undefined;
+      if (!p || !route || loadBattle() || app.screen !== 'march') break;
+      writeProfile(slots().active, { ...p, travel: arrive(places, p.travel, route, data.how === 'portal'), updated: Date.now() });
+      app.march = undefined;
+      startMission(route.to.id, app.difficulty);
       break;
     }
     case 'slots':
@@ -1640,6 +1657,21 @@ function handleAction(action: string, data: DOMStringMap): void {
   }
 }
 
+/** The places on the travel map, one for each campaign mission. */
+const places = placesOf(missions);
+
+/** The road from camp to a mission's place. Undefined when the company is already there. */
+function routeFor(missionId: string): Route | undefined {
+  const p = activeProfile();
+  return p ? routeTo(gameData, places, p.sheet, p.travel, missionId) : undefined;
+}
+
+/** What the Chronicler says of a road: a portal if one is open, else the march on a mount or on foot. */
+function marchLine(route: Route, n: number): string {
+  const pool = route.portal ? chronicler.travel.portal : route.mount ? chronicler.travel.mounted : chronicler.travel.foot;
+  return fill(pick(pool, n), { ...chroniclerVars(), place: route.to.name, leagues: String(route.leagues), days: String(route.days), foot: String(route.footDays), mount: route.mount?.name ?? '' });
+}
+
 /** A mission opens once the one before it is won. */
 function missionOpen(p: Profile | undefined, m: MissionData): boolean {
   const idx = missions.findIndex((x) => x.id === m.id);
@@ -1701,6 +1733,12 @@ function render(): void {
     case 'hall':
       html = viewHall(allScores(), app.hallFilter, RULES_VERSION);
       break;
+    case 'march': {
+      const route = app.march ? routeFor(app.march) : undefined;
+      const p = activeProfile();
+      html = route && p ? viewMarch(route, marchLine(route, travelOf(places, p.travel).days), canPortal(p.sheet)) : viewCampaign(p, (m) => missionOpen(p, m), !!loadBattle(), travelOf(places, p?.travel), places, (m) => routeFor(m.id));
+      break;
+    }
     case 'post':
       html = viewPost();
       break;
@@ -1708,7 +1746,7 @@ function render(): void {
       html = viewDispatch();
       break;
     case 'campaign':
-      html = viewCampaign(activeProfile(), (m) => missionOpen(activeProfile(), m), !!loadBattle());
+      html = viewCampaign(activeProfile(), (m) => missionOpen(activeProfile(), m), !!loadBattle(), travelOf(places, activeProfile()?.travel), places, (m) => routeFor(m.id));
       break;
   }
   root.innerHTML = html;

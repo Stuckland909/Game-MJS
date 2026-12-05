@@ -34,6 +34,8 @@ export const chroniclerSchema = z.object({
   coop: z.object({ won: lines, lost: lines }),
   /** The Weekly Dispatch: the announcement, the word on who leads, and the word when no one has scored. */
   dispatch: z.object({ announce: lines, leader: lines, empty: lines }),
+  /** The travel map: a march on foot, a march on a mount, and a portal. */
+  travel: z.object({ foot: lines, mounted: lines, portal: lines }),
   /** The lines for each twist: the warning, the arrival and, for a storm, the end. */
   twists: z.record(z.string(), z.object({ warning: z.string(), arrives: z.string(), ends: z.string().optional() })),
 });

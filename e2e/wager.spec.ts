@@ -26,6 +26,7 @@ test("the Chronicler's question and wager shape the battle and survive a reload"
   await page.reload();
   await page.getByRole('button', { name: 'Campaign map' }).click();
   await page.locator('button.card[data-id="m2-attack-by-stratagem"]').click();
+  await page.locator('button[data-action="march-go"][data-how="road"]').click();
 
   // The question has two answers and the battle waits for one.
   await expect(page.getByRole('heading', { name: 'The Chronicler asks' })).toBeVisible();

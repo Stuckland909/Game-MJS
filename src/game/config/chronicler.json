@@ -261,5 +261,19 @@
   "You sent the orders and stayed by the fire, {name}. I wrote down what the runners told me.",
   "A battle read is worth half a battle fought, {name}. Here is how the runners say it went.",
   "Your captains fought this one without you, {name}. I have their reports here, mud and all."
- ]
+ ],
+  "travel": {
+    "foot": [
+      "{leagues} leagues to {place}, and every one of them on your own boots. Call it {days} days. A mount would shorten the road and carry the potions.",
+      "The road to {place} is {leagues} leagues. On foot that is {days} days, and the enemy will use each of them."
+    ],
+    "mounted": [
+      "{leagues} leagues to {place}. The {mount} makes it {days} days where boots would take {foot}, and it carries the saddlebags without complaint.",
+      "With the {mount} under you, {place} is {days} days off. On foot I would have written {foot}."
+    ],
+    "portal": [
+      "You have stood at {place} before, so the Arcane road is open. One step, no days, and the company arrives with dry boots.",
+      "A wizard who has seen {place} once can return at will. Open the portal and the march is over before the tea is cold."
+    ]
+  }
 }

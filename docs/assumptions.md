@@ -233,3 +233,17 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Easy passed 80 percent or better in every case on the previous full run.
 - Win rates jump sharply at some enemy health values, because one point of health decides whether a blow fells a unit. That limits how tightly the bands can be hit.
 - Only the first specialisation of each class is tuned.
+
+## Item 15: the travel map
+
+- The travel map is the campaign map. A banner marks where the company is camped. Each mission is a place. One map unit is one league.
+- The company starts at Greywater Ford. Choosing a mission at another place opens "The march" first. A mission at the camp opens its briefing at once.
+- A march costs days: leagues divided by pace, rounded up, and never less than one day. Pace is 8 leagues a day on foot. Each point of movement a mount gives adds 4 leagues a day. The Saltmarsh Pony and Hill Mule march at 12, the Courier Strider at 16.
+- "Carry more gear" is the saddlebags that item 11 gave each mount. The march screen states how many the mount carries. Each one holds a healing potion.
+- An Arcane wizard may open a portal to any place the company has visited. A portal costs no days. No other class or specialisation has it.
+- Days on the road are a record only. They are shown on the map and saved with the commander. They do not change a battle, a score or the win rates, so the balance work of items 8 to 14 stands.
+- Marches run in a straight line between two places. The dashed road on the map is decoration.
+- Skirmishes, the Weekly Dispatch, duels and co-op take place off the map and cost no days.
+- Stored travel data is checked against the schema. An unknown place sends the company back to Greywater Ford with the days set to zero.
+- The Chronicler has six new lines for the road, written by me in the existing voice. Matt should read them in `chronicler.json` under `travel`.
+- Fixed on the way: the next mission's card on the campaign list showed its title in brass on brass. The title is now navy.

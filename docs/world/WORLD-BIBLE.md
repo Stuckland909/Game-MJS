@@ -626,6 +626,18 @@ Six more chapters follow later: Waging War (II), Tactical Dispositions (IV), Ene
 ### Skirmish
 **In the game now.** A battle on ground no one has drawn before, at the commander's own level. Each skirmish names its place from the old words of the marches, such as Crowbarrow or Thornwick. The band is a raiding party of the Company. The commander either routs it or takes its camp.
 
+### The travel map
+
+The campaign map is also the travel map. The company's banner stands at the place where it last fought. A mission at another place is a march away, and the march is counted in days.
+
+| Travelling | Leagues a day | Greywater Ford to Saltmarsh (26 leagues) |
+| --- | --- | --- |
+| On foot | 8 | 4 days |
+| Saltmarsh Pony or Hill Mule | 12 | 3 days |
+| Courier Strider | 16 | 2 days |
+
+A mount also brings its saddlebags, and each saddlebag carries a healing potion into the battle. An Arcane wizard can open a portal to any place the company has stood at before. A portal costs no days. Days on the road are kept as a record beside the commander. They do not change a battle or a score.
+
 ## 11. How things interact
 
 These are the rules of the world, told as world logic.

@@ -29,8 +29,16 @@ test('the campaign map opens missions in order and mission six offers spy tokens
   await page.getByRole('button', { name: 'Campaign map' }).click();
   await expect(page.getByText('Missions won: 5 of 7.')).toBeVisible();
   await expect(page.locator('button.card[data-id="m7-the-nine-situations"]')).toBeDisabled();
+  // The company is still camped at the first field, so mission six is a march away.
+  await expect(page.getByText('The company is camped at Greywater Ford. Days on the road: 0.')).toBeVisible();
   await page.locator('button.card[data-id="m6-the-use-of-spies"]').click();
+  await expect(page.getByRole('heading', { name: 'The march' })).toBeVisible();
+  await expect(page.getByText('From Greywater Ford to The Whispering Court: 56 leagues.')).toBeVisible();
+  await expect(page.getByText('On foot: 7 days.')).toBeVisible();
+  await expect(page.locator('button[data-how="portal"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'March, 7 days' }).click();
   await expect(page.getByRole('heading', { name: 'The Whispering Court' })).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mg.slots.v1')!).slots[0].travel)).toEqual({ at: 'm6-the-use-of-spies', days: 7, visited: ['m1-laying-plans', 'm6-the-use-of-spies'] });
   // The Chronicler asks a question first. The battle waits for an answer.
   await expect(page.getByRole('button', { name: 'Take command' })).toBeDisabled();
   await page.locator('button[data-action="choice-pick"][data-id="wine"]').click();
