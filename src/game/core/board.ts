@@ -47,39 +47,51 @@ export function moveAllowance(u: Unit, base: number): number {
   return Math.max(0, m);
 }
 
+export interface ReachNode {
+  hex: Hex;
+  cost: number;
+  prev: string | null;
+  /** False for hexes a glider may cross but not stop on, such as water. */
+  land: boolean;
+}
+
 /**
  * Hexes the unit can reach this turn, ignoring other units' planned moves.
  * Movement stops on entering an enemy zone of control. Occupied hexes block.
+ * A gliding unit pays 1 per hex, ignores zones of control and may cross water.
  */
-export function reachable(state: GameState, u: Unit, allowance: number): Map<string, { hex: Hex; cost: number; prev: string | null }> {
+export function reachable(state: GameState, u: Unit, allowance: number): Map<string, ReachNode> {
   const start = key(u.pos);
-  const out = new Map<string, { hex: Hex; cost: number; prev: string | null }>();
-  out.set(start, { hex: u.pos, cost: 0, prev: null });
+  const gliding = hasStatus(u, 'glide');
+  const out = new Map<string, ReachNode>();
+  out.set(start, { hex: u.pos, cost: 0, prev: null, land: true });
   const frontier: { hex: Hex; cost: number }[] = [{ hex: u.pos, cost: 0 }];
   while (frontier.length > 0) {
     frontier.sort((a, b) => a.cost - b.cost || a.hex.r - b.hex.r || a.hex.q - b.hex.q);
     const cur = frontier.shift();
     if (!cur) break;
     const curKey = key(cur.hex);
-    if (curKey !== start && inEnemyZone(state, cur.hex, u.side)) continue;
+    if (curKey !== start && !gliding && inEnemyZone(state, cur.hex, u.side)) continue;
     for (const n of neighbours(cur.hex)) {
       const t = terrainAt(state, n);
-      if (t === undefined || !TERRAIN[t].passable) continue;
+      if (t === undefined) continue;
+      const land = TERRAIN[t].passable;
+      if (!land && !(gliding && t === 'water')) continue;
       const occupant = unitAt(state, n);
       if (occupant && occupant.id !== u.id) continue;
-      const cost = cur.cost + TERRAIN[t].cost;
+      const cost = cur.cost + (gliding ? 1 : TERRAIN[t].cost);
       if (cost > allowance) continue;
       const nk = key(n);
       const seen = out.get(nk);
       if (seen && seen.cost <= cost) continue;
-      out.set(nk, { hex: n, cost, prev: curKey });
+      out.set(nk, { hex: n, cost, prev: curKey, land });
       frontier.push({ hex: n, cost });
     }
   }
   return out;
 }
 
-export function pathTo(reach: ReturnType<typeof reachable>, dest: Hex): Hex[] {
+export function pathTo(reach: Map<string, ReachNode>, dest: Hex): Hex[] {
   const path: Hex[] = [];
   let k: string | null = key(dest);
   while (k) {
@@ -152,4 +164,12 @@ export function surrounded(state: GameState, u: Unit): boolean {
     else if (!occ && passable(state, n) && !inEnemyZone(state, n, u.side)) free++;
   }
   return enemies >= 3 || (enemies >= 2 && free === 0);
+}
+
+/** Can `side` see this unit? Own units always. Enemies need a seen hex, and stealth hides beyond one hex. */
+export function seesUnit(state: GameState, side: Side, visible: Set<string>, u: Unit): boolean {
+  if (u.side === side) return true;
+  if (!visible.has(key(u.pos))) return false;
+  if (!hasStatus(u, 'stealth')) return true;
+  return state.units.some((m) => isActive(m) && m.side === side && distance(m.pos, u.pos) <= 1);
 }

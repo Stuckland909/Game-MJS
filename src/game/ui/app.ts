@@ -1,16 +1,16 @@
 import { planOrders } from '../core/ai';
-import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, unitAt, visibleHexes } from '../core/board';
-import { ability, createGame, hitDamage, replay, resolveTurn, RULES_VERSION, template } from '../core/game';
+import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
+import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, replay, resolveTurn, RULES_VERSION, template } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { battleSaveSchema, type BattleSave, type MissionData } from '../core/schemas';
 import { scoreBattle, type ScoreBreakdown } from '../core/score';
-import type { Difficulty, GameState, Order, Unit } from '../core/types';
+import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
 import chronicler from '../config/chronicler.json';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
 import { content, getMission, missions } from '../config';
 import { renderBoard } from './board';
-import { DAMAGE_LABEL, esc, fill, reportLines } from './text';
+import { DAMAGE_LABEL, esc, fill, grid, reportLines } from './text';
 
 type Screen = 'dedication' | 'title' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter';
 
@@ -37,6 +37,8 @@ interface App {
   selectedId?: string;
   inspectId?: string;
   abilityChoice: Map<string, string>;
+  /** True while the player is picking a hex for a hex-target ability. */
+  aiming: boolean;
   report?: Report;
   hintTurnDismissed: number;
   score?: ScoreBreakdown;
@@ -79,6 +81,7 @@ const app: App = {
   orders: new Map(),
   history: [],
   abilityChoice: new Map(),
+  aiming: false,
   hintTurnDismissed: 0,
   settings: { reducedMotion: false, sound: false, showThreat: true, hints: true, ...load<Partial<Settings>>(STORE.settings, {}) },
 };
@@ -232,10 +235,10 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
 /* ---------- order helpers ---------- */
 
 function currentAbility(u: Unit): string | undefined {
-  const t = template(content, u);
+  const all = abilitiesOf(content, u);
   const chosen = app.abilityChoice.get(u.id);
-  if (chosen && t.abilities.some((a) => a.id === chosen)) return chosen;
-  return t.abilities[0]?.id;
+  if (chosen && all.some((a) => a.id === chosen)) return chosen;
+  return all[0]?.id;
 }
 
 function plannedEnd(u: Unit): { q: number; r: number } {
@@ -249,41 +252,76 @@ function plannedState(game: GameState): GameState {
   return { ...game, units: game.units.map((u) => (u.side === 'player' && isActive(u) ? { ...u, pos: plannedEnd(u) } : u)) };
 }
 
+function effectWords(e: Effect): string {
+  switch (e.kind) {
+    case 'shield':
+      return `shield ${e.amount}`;
+    case 'ward':
+      return `${e.substance} ward ${e.amount}`;
+    case 'dot':
+      return `${e.amount} ${DAMAGE_LABEL[e.dtype]} per turn for ${e.turns} turns`;
+    case 'dr':
+      return `takes ${e.percent}% less damage for ${e.turns} turn${e.turns === 1 ? '' : 's'}`;
+    case 'taunt':
+      return 'taunts nearby enemies';
+    case 'stun':
+    case 'silence':
+    case 'root':
+    case 'slow':
+    case 'haste':
+    case 'stealth':
+      return `${e.kind} for ${e.turns} turn${e.turns === 1 ? '' : 's'}`;
+    case 'rest':
+      return `then rests ${e.turns} turn${e.turns === 1 ? '' : 's'}`;
+    case 'movement':
+      return e.mode;
+    default:
+      return e.kind;
+  }
+}
+
 function predict(game: GameState, o: Order): { text: string; warn: boolean } {
   const u = getUnit(game, o.unitId);
   if (!u) return { text: '', warn: false };
   const ab = ability(content, u, o.abilityId);
   const moveText = o.path.length ? 'moves' : 'holds position';
-  if (!ab || !o.targetId) return { text: o.path.length ? 'moves, then braces' : 'braces (takes less damage)', warn: false };
-  const target = getUnit(game, o.targetId);
-  if (!target) return { text: `${moveText}, ${ab.name}`, warn: true };
+  if (!ab) return { text: o.path.length ? 'moves, then braces' : 'braces (takes less damage)', warn: false };
   const planned = plannedState(game);
   const me = getUnit(planned, u.id) ?? u;
+  if (ab.target === 'hex') {
+    if (!o.targetHex) return { text: `${moveText}. ${ab.name}: tap a hex to aim it`, warn: true };
+    const d = distance(me.pos, o.targetHex);
+    if (d > ab.range) return { text: `${ab.name} at ${grid(o.targetHex)}: out of reach from there (${d} hexes, range ${ab.range})`, warn: true };
+    return { text: `${moveText}, ${ab.name} at ${grid(o.targetHex)}: ${ab.effects.map(effectWords).join('; ')}`, warn: false };
+  }
+  if (!o.targetId) return { text: `${moveText}. ${ab.name}: choose a target`, warn: true };
+  const target = getUnit(game, o.targetId);
+  if (!target) return { text: `${moveText}, ${ab.name}`, warn: true };
   const tgt = getUnit(planned, target.id) ?? target;
   const d = distance(me.pos, tgt.pos);
   if (d > ab.range) return { text: `${ab.name} on ${target.name}: out of reach from there (${d} hexes, range ${ab.range})`, warn: true };
   const parts: string[] = [];
   for (const e of ab.effects) {
     if (e.kind === 'damage') {
-      const hit = hitDamage(content, planned, me, tgt, e.amount);
+      const hit = hitDamage(content, planned, me, tgt, e.amount, e.dtype);
       parts.push(`${hit.amount} ${DAMAGE_LABEL[e.dtype]}${hit.flanked ? ', flanked' : ''}${hit.amount >= tgt.hp ? ', would fell it' : ''}`);
     } else if (e.kind === 'heal') parts.push(`heals up to ${Math.min(e.amount, tgt.maxHp - tgt.hp)}`);
-    else if (e.kind === 'shield') parts.push(`ward ${e.amount}`);
-    else if (e.kind === 'taunt') parts.push('taunts nearby enemies');
-    else parts.push(e.kind);
+    else parts.push(effectWords(e));
   }
   const who = target.id === u.id ? '' : ` on ${target.name}`;
-  return { text: `${moveText}, ${ab.name}${who}: ${parts.join('; ')} if it stays put`, warn: false };
+  const caveat = ab.target === 'enemy' ? ' if it stays put' : '';
+  return { text: `${moveText}, ${ab.name}${who}: ${parts.join('; ')}${caveat}`, warn: false };
 }
 
 function threatHexes(game: GameState, visible: Set<string>): Set<string> {
   const out = new Set<string>();
   for (const e of activeUnits(game, 'enemy')) {
-    if (!visible.has(key(e.pos))) continue;
+    if (e.decoy || !seesUnit(game, 'player', visible, e)) continue;
     const t = template(content, e);
     const range = Math.max(...t.abilities.filter((a) => a.target === 'enemy').map((a) => a.range), 1);
     const reach = reachable(game, e, moveAllowance(e, t.move));
     for (const node of reach.values()) {
+      if (!node.land) continue;
       for (const k of Object.keys(game.map.terrain)) {
         if (distance(node.hex, fromKey(k)) <= range) out.add(k);
       }
@@ -322,8 +360,20 @@ function tapHex(k: string): void {
   const h = fromKey(k);
   const vis = visibleHexes(game, 'player', (u) => template(content, u).vision);
   const occupant = unitAt(game, h);
-  const u = occupant && (occupant.side === 'player' || vis.has(k)) ? occupant : undefined;
+  const u = occupant && seesUnit(game, 'player', vis, occupant) ? occupant : undefined;
   const sel = app.selectedId ? getUnit(game, app.selectedId) : undefined;
+
+  // Aiming a hex ability: the next tap picks the hex.
+  if (sel && app.aiming) {
+    const aimed = ability(content, sel, currentAbility(sel));
+    app.aiming = false;
+    if (aimed?.target === 'hex' && terrainAt(game, h)) {
+      pushHistory();
+      const o = app.orders.get(sel.id) ?? { unitId: sel.id, path: [] };
+      app.orders.set(sel.id, { unitId: sel.id, path: o.path, abilityId: aimed.id, targetHex: h });
+      return;
+    }
+  }
 
   if (!sel) {
     if (u?.side === 'player') app.selectedId = u.id;
@@ -352,7 +402,7 @@ function tapHex(k: string): void {
   }
   if (u && u.side === 'enemy') {
     app.inspectId = u.id;
-    const attack = ab?.target === 'enemy' ? ab : template(content, sel).abilities.find((a) => a.target === 'enemy' && (sel.cooldowns[a.id] ?? 0) === 0);
+    const attack = ab?.target === 'enemy' ? ab : abilitiesOf(content, sel).find((a) => a.target === 'enemy' && (sel.cooldowns[a.id] ?? 0) === 0 && chargesLeft(sel, a) > 0);
     if (attack && (sel.cooldowns[attack.id] ?? 0) === 0) {
       pushHistory();
       app.abilityChoice.set(sel.id, attack.id);
@@ -361,7 +411,7 @@ function tapHex(k: string): void {
     return;
   }
   const reach = reachable(game, sel, moveAllowance(sel, template(content, sel).move));
-  if (reach.has(k)) {
+  if (reach.get(k)?.land) {
     pushHistory();
     app.orders.set(sel.id, { ...order, path: pathTo(reach, h) });
     return;
@@ -396,16 +446,27 @@ function handleAction(action: string, data: DOMStringMap): void {
       const sel = app.selectedId && app.game ? getUnit(app.game, app.selectedId) : undefined;
       if (!sel || !data.id) break;
       const ab = ability(content, sel, data.id);
-      if (!ab || (sel.cooldowns[ab.id] ?? 0) > 0) break;
+      if (!ab || (sel.cooldowns[ab.id] ?? 0) > 0 || chargesLeft(sel, ab) <= 0) break;
       app.abilityChoice.set(sel.id, ab.id);
       const order = app.orders.get(sel.id) ?? { unitId: sel.id, path: [] };
       pushHistory();
-      if (ab.target === 'self') app.orders.set(sel.id, { ...order, abilityId: ab.id, targetId: sel.id });
+      app.aiming = ab.target === 'hex';
+      if (ab.target === 'self') app.orders.set(sel.id, { unitId: sel.id, path: order.path, abilityId: ab.id, targetId: sel.id });
+      else if (ab.target === 'hex' || ab.target === 'fallen-ally') app.orders.set(sel.id, { unitId: sel.id, path: order.path, abilityId: ab.id });
       else {
         const t = order.targetId && app.game ? getUnit(app.game, order.targetId) : undefined;
         const fits = t && ((ab.target === 'enemy' && t.side !== sel.side) || (ab.target === 'ally' && t.side === sel.side));
         app.orders.set(sel.id, fits ? { ...order, abilityId: ab.id } : { unitId: sel.id, path: order.path });
       }
+      break;
+    }
+    case 'target-fallen': {
+      const sel = app.selectedId && app.game ? getUnit(app.game, app.selectedId) : undefined;
+      const ab = sel ? ability(content, sel, currentAbility(sel)) : undefined;
+      if (!sel || !ab || !data.id) break;
+      pushHistory();
+      const order = app.orders.get(sel.id) ?? { unitId: sel.id, path: [] };
+      app.orders.set(sel.id, { unitId: sel.id, path: order.path, abilityId: ab.id, targetId: data.id });
       break;
     }
     case 'hold':
@@ -602,18 +663,31 @@ function viewUnitCard(game: GameState, u: Unit): string {
     <div class="hpbar ${isMine ? '' : 'enemy'}"><span style="width:${Math.round((100 * u.hp) / u.maxHp)}%"></span></div>
     ${statuses.length ? `<div class="tags">${statuses.map((s) => `<span class="tag">${esc(s.kind)}${s.amount ? ` ${s.amount}` : ''} · ${s.turns} turn${s.turns === 1 ? '' : 's'}</span>`).join('')}</div>` : ''}
     <div class="abilities">
-      ${t.abilities
+      ${(u.decoy ? [] : abilitiesOf(content, u))
         .map((a) => {
           const cd = u.cooldowns[a.id] ?? 0;
-          const label = `${a.name}${a.cooldown ? ` (cooldown ${a.cooldown})` : ''}`;
+          const left = chargesLeft(u, a);
+          const spent = left <= 0;
+          const label = `${a.name}${a.cooldown ? ` (cooldown ${a.cooldown})` : ''}${a.charges !== undefined ? ` (${Math.max(0, left)} use${left === 1 ? '' : 's'} left)` : ''}${a.id.startsWith('item:') ? ' (item)' : ''}`;
+          const reach = a.target === 'self' ? '' : ` Range ${a.range}.`;
           return isMine
-            ? `<button class="small ability" data-action="select-ability" data-id="${esc(a.id)}" aria-pressed="${chosen === a.id}" ${cd ? 'disabled' : ''} title="${esc(a.desc)}"><span>${esc(label)}<br><span class="muted" style="font-size:15px">${esc(a.desc)} Range ${a.range}.</span></span><span class="cd">${cd ? `ready in ${cd}` : 'ready'}</span></button>`
-            : `<div class="tag" style="border-radius:8px">${esc(label)}: ${esc(a.desc)} Range ${a.range}.${cd ? ` Ready in ${cd}.` : ''}</div>`;
+            ? `<button class="small ability" data-action="select-ability" data-id="${esc(a.id)}" aria-pressed="${chosen === a.id}" ${cd || spent ? 'disabled' : ''}><span>${esc(label)}<br><span class="muted" style="font-size:15px">${esc(a.desc)}${reach}</span></span><span class="cd">${spent ? 'spent' : cd ? `ready in ${cd}` : 'ready'}</span></button>`
+            : `<div class="tag" style="border-radius:8px">${esc(label)}: ${esc(a.desc)}${reach}${cd ? ` Ready in ${cd}.` : ''}</div>`;
         })
         .join('')}
     </div>
+    ${isMine && app.aiming && app.selectedId === u.id ? `<p class="pred" role="status">Tap a hex on the map to aim.</p>` : ''}
+    ${isMine ? fallenPicker(game, u) : ''}
     ${isMine ? `<div class="row" style="margin-top:8px"><button class="small" data-action="hold">Hold and brace</button><button class="small" data-action="next-unit">Next unit</button><button class="small ghost" data-action="deselect">Close</button></div>` : ''}
   </div>`;
+}
+
+function fallenPicker(game: GameState, u: Unit): string {
+  const ab = ability(content, u, currentAbility(u));
+  if (ab?.target !== 'fallen-ally') return '';
+  const fallen = game.units.filter((x) => x.side === 'player' && x.state === 'fallen' && !x.summonerId);
+  if (!fallen.length) return `<p class="muted">No fallen ally to raise.</p>`;
+  return `<div class="row">${fallen.map((f) => `<button class="small" data-action="target-fallen" data-id="${esc(f.id)}">Raise ${esc(f.name)}</button>`).join('')}</div>`;
 }
 
 function viewBattle(): string {
@@ -625,12 +699,14 @@ function viewBattle(): string {
   let reach: Set<string> | undefined;
   let targets: Set<string> | undefined;
   if (sel && isActive(sel)) {
-    reach = new Set([...reachable(game, sel, moveAllowance(sel, template(content, sel).move)).keys()].filter((k) => k !== key(sel.pos)));
+    reach = new Set(
+      [...reachable(game, sel, moveAllowance(sel, template(content, sel).move)).entries()].filter(([k, node]) => node.land && k !== key(sel.pos)).map(([k]) => k),
+    );
     const ab = ability(content, sel, currentAbility(sel));
     const end = plannedEnd(sel);
     targets = new Set(
       activeUnits(game)
-        .filter((x) => (ab?.target === 'ally' ? x.side === 'player' : ab?.target === 'enemy' ? x.side === 'enemy' && visible.has(key(x.pos)) : false))
+        .filter((x) => (ab?.target === 'ally' ? x.side === 'player' : ab?.target === 'enemy' ? x.side === 'enemy' && seesUnit(game, 'player', visible, x) : false))
         .filter((x) => ab && distance(end, x.pos) <= ab.range)
         .map((x) => x.id),
     );

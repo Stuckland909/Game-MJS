@@ -52,23 +52,54 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
   rock: { cost: 99, passable: false, defence: 0, conceals: false },
 };
 
-/** The single set of effects every ability is built from. Grows with the build queue. */
+export type WardSubstance = 'stone' | 'tide' | 'radiant' | 'gale';
+
+/** How each ward substance fares against each damage type. Others are neutral. */
+export const WARD_TABLE: Record<WardSubstance, { strong: DamageType[]; weak: DamageType[] }> = {
+  stone: { strong: ['physical', 'wind'], weak: ['frost'] },
+  tide: { strong: ['fire', 'earth'], weak: ['wind'] },
+  radiant: { strong: ['shadow', 'arcane'], weak: ['physical'] },
+  gale: { strong: ['frost', 'holy'], weak: ['fire'] },
+};
+
+/** The single set of effects every ability is built from. Defined once, here. */
 export type Effect =
   | { kind: 'damage'; amount: number; dtype: DamageType }
   | { kind: 'heal'; amount: number }
   | { kind: 'dot'; amount: number; turns: number; dtype: DamageType }
   | { kind: 'shield'; amount: number; turns: number }
+  | { kind: 'ward'; substance: WardSubstance; amount: number; turns: number }
+  | { kind: 'dr'; percent: number; turns: number }
+  | { kind: 'convert'; turns: number; over: number }
   | { kind: 'stun'; turns: number }
+  | { kind: 'silence'; turns: number }
   | { kind: 'root'; turns: number }
   | { kind: 'slow'; turns: number }
   | { kind: 'haste'; turns: number }
   | { kind: 'taunt'; turns: number }
   | { kind: 'cleanse'; amount: number }
-  | { kind: 'knockback'; hexes: number };
+  | { kind: 'dispel'; amount: number }
+  | { kind: 'knockback'; hexes: number }
+  | { kind: 'swap' }
+  | { kind: 'stealth'; turns: number }
+  | { kind: 'summon'; templateId: string; turns: number }
+  | { kind: 'minion'; templateId: string }
+  | { kind: 'decoy'; turns: number }
+  | { kind: 'transform'; templateId: string; turns: number }
+  | { kind: 'resurrect'; fraction: number; hpCostFraction: number }
+  | { kind: 'terrain'; terrain: Terrain; turns: number }
+  | { kind: 'portal'; turns: number }
+  | { kind: 'conjure'; itemId: string; count: number }
+  | { kind: 'rewind' }
+  | { kind: 'movement'; mode: 'blink' | 'charge' | 'glide'; turns: number }
+  | { kind: 'rest'; turns: number }
+  | { kind: 'morale'; amount: number }
+  | { kind: 'recoil'; fraction: number }
+  | { kind: 'drain'; fraction: number };
 
 export type EffectKind = Effect['kind'];
 
-export type TargetKind = 'enemy' | 'ally' | 'self';
+export type TargetKind = 'enemy' | 'ally' | 'self' | 'hex' | 'fallen-ally';
 
 export interface AbilityDef {
   id: string;
@@ -78,6 +109,12 @@ export interface AbilityDef {
   range: number;
   cooldown: number;
   effects: Effect[];
+  /** Radius around the target that the effects also reach. */
+  area?: number;
+  /** Spells are blocked by silence. Weapon strikes are not. */
+  spell?: boolean;
+  /** Uses per battle. Absent means unlimited. */
+  charges?: number;
 }
 
 export interface UnitTemplate {
@@ -92,9 +129,30 @@ export interface UnitTemplate {
   defence: number;
   vision: number;
   abilities: AbilityDef[];
+  /** Damage multiplier by type: below 1 resists, above 1 is a weakness. */
+  resist?: Partial<Record<DamageType, number>>;
+  /** A permanent companion unit fielded at the start of battle. */
+  minion?: string;
+  /** Named passive rules handled by the engine, such as 'stealth-on-hold'. */
+  passives?: string[];
 }
 
-export type StatusKind = 'dot' | 'shield' | 'stun' | 'root' | 'slow' | 'haste' | 'taunt' | 'braced';
+export type StatusKind =
+  | 'dot'
+  | 'shield'
+  | 'ward'
+  | 'dr'
+  | 'convert'
+  | 'stun'
+  | 'silence'
+  | 'root'
+  | 'slow'
+  | 'haste'
+  | 'taunt'
+  | 'stealth'
+  | 'glide'
+  | 'transform'
+  | 'braced';
 
 export interface Status {
   kind: StatusKind;
@@ -102,6 +160,9 @@ export interface Status {
   amount?: number;
   dtype?: DamageType;
   sourceId?: string;
+  substance?: WardSubstance;
+  /** For convert: damage stored so far. For transform: the template to return to. */
+  note?: string;
 }
 
 export interface Unit {
@@ -118,6 +179,16 @@ export interface Unit {
   cooldowns: Record<string, number>;
   threat: number;
   state: 'active' | 'fallen' | 'surrendered';
+  /** Set on summons, minions and decoys. They vanish when their summoner falls. */
+  summonerId?: string;
+  /** Turns left before a summon or decoy vanishes. Absent means permanent. */
+  expires?: number;
+  decoy?: boolean;
+  items?: string[];
+  /** Uses spent of abilities that have charges. */
+  spent?: Record<string, number>;
+  /** Max HP lost for the rest of the battle (Necromancer's sacrifice). */
+  hpSacrificed?: number;
 }
 
 export interface Order {
@@ -126,6 +197,7 @@ export interface Order {
   path: Hex[];
   abilityId?: string;
   targetId?: string;
+  targetHex?: Hex;
 }
 
 export interface SupplySource {
@@ -166,6 +238,11 @@ export interface GameState {
   /** Sealed order sets, one entry per resolved turn, for replay and scoring. */
   log: { player: Order[]; enemy: Order[] }[];
   stats: BattleStats;
+  portals: { a: Hex; b: Hex; side: Side; turns: number }[];
+  terrainChanges: { hex: Hex; original: Terrain; turns: number }[];
+  /** Hex keys the player's party has stood on, for portals. */
+  visited: string[];
+  nextId: number;
 }
 
 export interface BattleStats {
@@ -207,4 +284,37 @@ export type GameEvent =
   | { t: 'morale'; unitId: string; morale: number }
   | { t: 'surrender'; unitId: string }
   | { t: 'capture'; supplyId: string; side: Side }
+  | { t: 'fx'; fx: FxCode; unitId: string; targetId?: string; hex?: Hex; n?: number; name?: string }
   | { t: 'outcome'; outcome: 'victory' | 'defeat'; reason: string };
+
+/** Codes for the less common effect events. The report turns each into a sentence. */
+export type FxCode =
+  | 'silenced'
+  | 'hidden'
+  | 'no-charges'
+  | 'summon'
+  | 'vanish'
+  | 'decoy'
+  | 'transform'
+  | 'revert'
+  | 'resurrect'
+  | 'dispel'
+  | 'terrain'
+  | 'terrain-revert'
+  | 'portal-open'
+  | 'portal'
+  | 'conjure'
+  | 'rewind'
+  | 'swap'
+  | 'blink'
+  | 'charge'
+  | 'rest'
+  | 'convert'
+  | 'ward'
+  | 'ward-break'
+  | 'stealth'
+  | 'revealed'
+  | 'morale'
+  | 'recoil'
+  | 'drain'
+  | 'fizzle';

@@ -121,6 +121,11 @@ export function reportLines(content: Content, before: GameState, after: GameStat
       case 'capture':
         lines.push(`<span class="good">The ${esc(e.supplyId.replace(/-/g, ' '))} changes hands. It now supplies ${e.side === 'player' ? 'your side' : 'the enemy'}.</span>`);
         break;
+      case 'fx': {
+        const line = fxLine(e, N, n);
+        if (line) lines.push(line);
+        break;
+      }
       case 'outcome':
         lines.push(`<strong>${e.outcome === 'victory' ? 'VICTORY.' : 'DEFEAT.'}</strong>`);
         break;
@@ -128,6 +133,75 @@ export function reportLines(content: Content, before: GameState, after: GameStat
   }
   if (hidden > 0) lines.push(`Scouts report ${hidden === 1 ? 'movement' : `${hidden} movements`} in the fog.`);
   return lines;
+}
+
+type FxEvent = Extract<GameEvent, { t: 'fx' }>;
+
+function fxLine(e: FxEvent, N: (id: string) => string, n: (id: string) => string): string {
+  const who = e.unitId ? N(e.unitId) : '';
+  const tgt = e.targetId ? n(e.targetId) : '';
+  const at = e.hex ? grid(e.hex) : '';
+  const name = esc(e.name ?? '');
+  switch (e.fx) {
+    case 'silenced':
+      return `${who} is silenced and cannot cast ${name}.`;
+    case 'hidden':
+      return `${who} cannot find ${tgt}, who is hidden. The order fails.`;
+    case 'no-charges':
+      return `${who} has no uses of ${name} left.`;
+    case 'summon':
+      return `<span class="good">${who} summons a ${name} at ${at}.</span>`;
+    case 'vanish':
+      return `${who} vanishes.`;
+    case 'decoy':
+      return `${who} leaves a decoy at ${at}.`;
+    case 'transform':
+      return `${who} changes shape and becomes a ${name}.`;
+    case 'revert':
+      return `${who} returns to their own shape.`;
+    case 'resurrect':
+      return `<span class="good">${who} raises ${tgt} with ${e.n ?? 0} HP.</span>`;
+    case 'dispel':
+      return `${who} strips ${e.n ?? 0} enchantment${e.n === 1 ? '' : 's'} from ${tgt}.`;
+    case 'terrain':
+      return `${who} reshapes the ground at ${at} into ${name}.`;
+    case 'terrain-revert':
+      return `The ground at ${at} settles back.`;
+    case 'portal-open':
+      return `<span class="good">${who} opens a portal to ${at}.</span>`;
+    case 'portal':
+      return `${who} steps through the portal to ${at}.`;
+    case 'conjure':
+      return `${who} conjures ${name} for ${tgt}.`;
+    case 'rewind':
+      return `<span class="good">${who} turns back time for ${tgt}.</span>`;
+    case 'swap':
+      return `${who} swaps places with ${tgt}.`;
+    case 'blink':
+      return `${who} blinks to ${at}.`;
+    case 'charge':
+      return `${who} charges ${tgt} and arrives at ${at}.`;
+    case 'rest':
+      return `${who} must rest for ${e.n ?? 1} turn${e.n === 1 ? '' : 's'}.`;
+    case 'convert':
+      return `${who} turns ${e.n ?? 0} damage into a slow burn.`;
+    case 'ward':
+      return `${who} is wrapped in a ${name} ward (${e.n ?? 0}).`;
+    case 'ward-break':
+      return `The ward on ${e.unitId ? n(e.unitId) : 'the unit'} breaks.`;
+    case 'stealth':
+      return `${who} slips out of sight.`;
+    case 'revealed':
+      return `${who} is revealed.`;
+    case 'morale':
+      return `${who} is shaken: morale ${e.n ?? 0} of 10.`;
+    case 'recoil':
+      return `${who} takes ${e.n ?? 0} damage from the backlash.`;
+    case 'drain':
+      return `${who} drains ${e.n ?? 0} HP.`;
+    case 'fizzle':
+      return `${who} finds no room for the spell. It fizzles.`;
+  }
 }
 
 function cap(s: string): string {

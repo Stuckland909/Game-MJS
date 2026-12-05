@@ -41,3 +41,18 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Each new battle draws a fresh seed. The seed and the sealed order log are saved, so the battle rebuilds exactly.
 - Opening the site with `?e2e` exposes a test hook that tells the Playwright test which taps a bot would make. Without it nothing is exposed.
 - The repository is public on GitHub. The brief asks for a private repository. Matt to decide.
+
+## Effect engine (queue item 2)
+- Effects beyond the brief's list, added because designs need them: `rest` (the caster skips its next turn), `morale` (Shrieker), `recoil` (Necromancer's backlash), `drain` (Leech), `silence`, `dr` (damage reduction) and `convert` (damage conversion) as separate kinds.
+- Ward substances follow the brief's table. Strong: the ward blunts 90% of the hit at half wear. Weak: it soaks one for one at double wear and loses a further half of the hit, so it breaks fast. Other types: one for one.
+- Damage conversion stores each hit as a DOT spread over the stated turns. DOT ticks pass through wards, shields and damage reduction, and are not converted again.
+- Stealth: an enemy can target a stealthed unit only from an adjacent hex. Attacking reveals it. Stealthed enemies are hidden from the player's map unless one of the party is adjacent.
+- Summons, minions and decoys vanish when their summoner falls or surrenders. They have no morale, never surrender and do not count as losses.
+- A decoy copies its maker's look and name, has 1 HP and cannot use abilities. The computer opponent treats it as real.
+- Transform keeps the same share of HP in the new form and reverts when its turns run out.
+- Resurrect costs the caster the stated share of current HP, and lowers its maximum HP by the same amount for the rest of the battle.
+- Portal: links the caster's hex to a hex the party has visited. A friendly unit that ends its move on either end comes out at the other if it is free.
+- Rewind restores position and HP from the start of the turn and can bring back a unit that fell during the turn.
+- Glide: each hex costs 1, zones of control are ignored, and water may be crossed but not stopped on.
+- Abilities may carry an `area` radius, a `spell` flag (silence blocks spells) and `charges` (uses per battle).
+- Rules data version is now 2. Saves from version 1 are ignored.

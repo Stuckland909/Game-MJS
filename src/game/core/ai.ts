@@ -1,13 +1,14 @@
-import { activeUnits, hasStatus, inSupply, moveAllowance, other, pathTo, reachable, terrainAt } from './board';
-import { ability as findAbility, hitDamage, template, type Content } from './game';
-import { distance, key, type Hex } from './hex';
+import { activeUnits, hasStatus, inSupply, moveAllowance, other, pathTo, passable, reachable, terrainAt, unitAt } from './board';
+import { abilitiesOf, canTarget, chargesLeft, hitDamage, template, type Content } from './game';
+import { distance, key, neighbours, type Hex } from './hex';
 import { hashSeed, Rng } from './rng';
-import { TERRAIN, type AbilityDef, type Difficulty, type GameState, type Order, type Side, type Unit } from './types';
+import { TERRAIN, type AbilityDef, type Difficulty, type Effect, type GameState, type Order, type Side, type Unit } from './types';
 
 interface Plan {
   dest: Hex;
   abilityId?: string;
   targetId?: string;
+  targetHex?: Hex;
   score: number;
 }
 
@@ -30,61 +31,121 @@ function bestDamage(content: Content, u: Unit): { amount: number; range: number 
 function danger(content: Content, state: GameState, side: Side, h: Hex): number {
   let total = 0;
   for (const o of activeUnits(state, other(side))) {
+    if (o.decoy) continue;
     const { amount, range } = bestDamage(content, o);
     if (distance(o.pos, h) <= template(content, o).move + range) total += amount;
   }
   return total;
 }
 
-function abilityValue(content: Content, state: GameState, u: Unit, from: Hex, ab: AbilityDef, target: Unit, difficulty: Difficulty, focus: Map<string, number>): number {
-  let v = 0;
+/** What the planner believes a unit's HP to be. A decoy looks like the real thing. */
+function apparentHp(content: Content, u: Unit): number {
+  return u.decoy ? template(content, u).maxHp : u.hp;
+}
+
+function effectValue(content: Content, state: GameState, u: Unit, from: Hex, e: Effect, target: Unit | undefined, difficulty: Difficulty, focus: Map<string, number>): number {
   const ghost: Unit = { ...u, pos: from };
-  for (const e of ab.effects) {
-    switch (e.kind) {
-      case 'damage': {
-        const dmg = hitDamage(content, state, ghost, target, e.amount).amount;
-        const already = focus.get(target.id) ?? 0;
-        v += Math.min(dmg, Math.max(0, target.hp - already));
-        if (difficulty !== 'easy' && dmg + already >= target.hp) v += 25 + (target.isHero ? 25 : 0);
-        if (difficulty === 'hard' && already > 0) v += 6;
-        break;
-      }
-      case 'dot':
-        v += e.amount * e.turns * 0.8;
-        break;
-      case 'heal': {
-        const missing = target.maxHp - target.hp;
-        v += missing < 4 ? -5 : Math.min(e.amount, missing) * 1.2;
-        break;
-      }
-      case 'shield':
-        v += danger(content, state, u.side, target.pos) > 0 ? e.amount * 0.8 : 1;
-        break;
-      case 'stun':
-        v += hasStatus(target, 'stun') ? 0 : 14 * e.turns;
-        break;
-      case 'root':
-      case 'slow':
-        v += 6 * e.turns;
-        break;
-      case 'haste':
-        v += 4;
-        break;
-      case 'taunt': {
-        const near = activeUnits(state, other(u.side)).filter((x) => distance(x.pos, from) <= 3).length;
-        v += near * 9 - 4;
-        break;
-      }
-      case 'cleanse':
-        v += target.statuses.some((s) => s.kind === 'dot') ? 10 : -3;
-        break;
-      case 'knockback':
-        v += 4;
-        break;
+  const foes = activeUnits(state, other(u.side));
+  switch (e.kind) {
+    case 'damage': {
+      if (!target) return 0;
+      const dmg = hitDamage(content, state, ghost, target, e.amount, e.dtype).amount;
+      const already = focus.get(target.id) ?? 0;
+      const hp = apparentHp(content, target);
+      let v = Math.min(dmg, Math.max(0, hp - already));
+      if (difficulty !== 'easy' && dmg + already >= hp) v += 25 + (target.isHero ? 25 : 0);
+      if (difficulty === 'hard' && already > 0) v += 6;
+      return v;
     }
+    case 'dot':
+      return target ? e.amount * e.turns * 0.8 : 0;
+    case 'heal': {
+      if (!target) return 0;
+      const missing = target.maxHp - target.hp;
+      return missing < 4 ? -5 : Math.min(e.amount, missing) * 1.2;
+    }
+    case 'shield':
+    case 'ward':
+      return target && danger(content, state, u.side, target.pos) > 0 && !target.statuses.some((s) => s.kind === e.kind) ? e.amount * 0.8 : -2;
+    case 'dr':
+      return target && danger(content, state, u.side, target.pos) > 0 && !hasStatus(target, 'dr') ? e.percent * 0.25 : -2;
+    case 'convert':
+      return target && danger(content, state, u.side, target.pos) > 20 && !hasStatus(target, 'convert') ? 14 : -2;
+    case 'stun':
+      return target && !hasStatus(target, 'stun') ? 14 * e.turns : 0;
+    case 'silence':
+      return target && !hasStatus(target, 'silence') && template(content, target).abilities.some((a) => a.spell) ? 12 * e.turns : 0;
+    case 'root':
+    case 'slow':
+      return target && !hasStatus(target, e.kind) ? 6 * e.turns : 0;
+    case 'haste':
+      return target && !hasStatus(target, 'haste') ? 5 : -2;
+    case 'taunt': {
+      const near = foes.filter((x) => distance(x.pos, from) <= 3).length;
+      return near * 9 - 4;
+    }
+    case 'cleanse':
+      return target?.statuses.some((s) => s.kind === 'dot') ? 10 : -3;
+    case 'dispel':
+      return target?.statuses.some((s) => ['shield', 'ward', 'dr', 'haste', 'stealth'].includes(s.kind)) ? 12 : -3;
+    case 'knockback':
+      return 4;
+    case 'swap':
+      return target && target.hp < target.maxHp * 0.5 && danger(content, state, u.side, target.pos) > danger(content, state, u.side, from) ? 14 : -4;
+    case 'stealth':
+      return target && !hasStatus(target, 'stealth') ? 6 : -2;
+    case 'summon':
+    case 'minion':
+      return 16;
+    case 'decoy':
+      return 10;
+    case 'transform':
+      return hasStatus(u, 'transform') ? -20 : 12;
+    case 'resurrect':
+      return 40;
+    case 'terrain':
+      return 3;
+    case 'portal':
+      return -5;
+    case 'conjure':
+      return (target?.items?.length ?? 0) < 2 ? 6 : -4;
+    case 'rewind': {
+      if (!target) return 0;
+      return target.state === 'fallen' ? 45 : -10;
+    }
+    case 'movement':
+      return e.mode === 'glide' ? (hasStatus(u, 'glide') ? -3 : 3) : 2;
+    case 'rest':
+      return -8;
+    case 'morale':
+      return target && !target.isHero ? e.amount * 2 : 0;
+    case 'recoil':
+      return -3;
+    case 'drain':
+      return u.hp < u.maxHp ? 4 : 0;
+  }
+}
+
+function abilityValue(content: Content, state: GameState, u: Unit, from: Hex, ab: AbilityDef, target: Unit | undefined, centre: Hex, difficulty: Difficulty, focus: Map<string, number>): number {
+  let v = 0;
+  const area = ab.area ?? 0;
+  for (const e of ab.effects) {
+    if (area > 0 && target) {
+      const harmful = ['damage', 'dot', 'stun', 'silence', 'root', 'slow', 'morale', 'dispel'].includes(e.kind);
+      const helpful = ['heal', 'shield', 'ward', 'dr', 'haste', 'cleanse'].includes(e.kind);
+      if (harmful || helpful) {
+        for (const x of activeUnits(state, harmful ? other(u.side) : u.side)) {
+          if (distance(x.pos, centre) <= area) v += effectValue(content, state, u, from, e, x, difficulty, focus);
+        }
+        continue;
+      }
+    }
+    v += effectValue(content, state, u, from, e, target, difficulty, focus);
   }
   // Translation rule: enemies favour the unit holding the most threat within reach.
-  if (ab.target === 'enemy' && difficulty !== 'easy') v += target.threat * 0.15;
+  if (ab.target === 'enemy' && target && difficulty !== 'easy') v += target.threat * 0.15;
+  if (ab.charges !== undefined) v -= 6;
+  if (ab.id.startsWith('item:')) v -= 3;
   return v;
 }
 
@@ -96,14 +157,18 @@ export function planOrders(content: Content, state: GameState, side: Side, diffi
   const orders: Order[] = [];
   const mine = activeUnits(state, side).sort((a, b) => template(content, b).initiative - template(content, a).initiative || a.id.localeCompare(b.id));
   const foes = activeUnits(state, other(side));
+  const fallenAllies = state.units.filter((x) => x.side === side && x.state === 'fallen' && !x.summonerId);
   const goals = state.supply.filter((s) => s.capturable && s.owner !== side);
 
   for (const u of mine) {
     const t = template(content, u);
     const reach = reachable(state, u, moveAllowance(u, t.move));
     const caution = CAUTION[difficulty] * (u.hp < u.maxHp * 0.4 || t.role !== 'tank' ? 1.5 : 0.6);
+    const abilities = u.decoy ? [] : abilitiesOf(content, u).filter((ab) => (u.cooldowns[ab.id] ?? 0) === 0 && chargesLeft(u, ab) > 0 && !(ab.spell && hasStatus(u, 'silence')));
+    const { range } = bestDamage(content, u);
     let best: Plan = { dest: u.pos, score: -Infinity };
     for (const node of reach.values()) {
+      if (!node.land) continue;
       const h = node.hex;
       const hk = key(h);
       if (claimed.has(hk)) continue;
@@ -111,35 +176,56 @@ export function planOrders(content: Content, state: GameState, side: Side, diffi
       const terr = terrainAt(state, h);
       if (terr) base += TERRAIN[terr].defence * 20;
       const nearest = foes.reduce((m, f) => Math.min(m, distance(f.pos, h)), 99);
-      const { range } = bestDamage(content, u);
       base -= Math.abs(nearest - Math.max(1, range)) * 4;
-      for (const g of goals) base += distance(g.pos, h) === 0 ? 60 : -distance(g.pos, h) * 1.5;
-      if (!inSupply({ ...state, units: state.units.map((x) => (x.id === u.id ? { ...x, pos: h } : x)) }, { ...u, pos: h })) base -= 8;
+      for (const g of goals) base += distance(g.pos, h) === 0 && !u.decoy ? 60 : -distance(g.pos, h) * 1.5;
+      if (!u.summonerId && !inSupply({ ...state, units: state.units.map((x) => (x.id === u.id ? { ...x, pos: h } : x)) }, { ...u, pos: h })) base -= 8;
       base += rng.next() * NOISE[difficulty];
 
       const options: Plan[] = [{ dest: h, score: base }];
-      for (const ab of t.abilities) {
-        if ((u.cooldowns[ab.id] ?? 0) > 0) continue;
-        const targets = ab.target === 'self' ? [u] : ab.target === 'ally' ? activeUnits(state, side) : foes;
-        for (const target of targets) {
+      const ghost: Unit = { ...u, pos: h };
+      for (const ab of abilities) {
+        if (ab.target === 'hex') {
+          // Hex abilities: try the free hexes beside this spot and beside the nearest foe.
+          const spots = neighbours(h).filter((x) => passable(state, x) && !unitAt(state, x) && !claimed.has(key(x)) && distance(h, x) <= ab.range);
+          const spot = spots.sort((a, b) => foes.reduce((m, f) => Math.min(m, distance(f.pos, a)), 99) - foes.reduce((m, f) => Math.min(m, distance(f.pos, b)), 99))[0];
+          if (!spot) continue;
+          if (ab.effects.some((e) => e.kind === 'portal' || (e.kind === 'movement' && e.mode === 'blink') || e.kind === 'terrain')) continue;
+          const v = abilityValue(content, state, u, h, ab, undefined, spot, difficulty, focus);
+          options.push({ dest: h, abilityId: ab.id, targetHex: spot, score: base + v });
+          continue;
+        }
+        const pool =
+          ab.target === 'self'
+            ? [u]
+            : ab.target === 'fallen-ally'
+              ? fallenAllies
+              : ab.target === 'ally'
+                ? [...activeUnits(state, side), ...(ab.effects.some((e) => e.kind === 'rewind') ? fallenAllies : [])]
+                : foes;
+        for (const target of pool) {
           const tpos = target.id === u.id ? h : target.pos;
           if (distance(h, tpos) > ab.range) continue;
-          const v = abilityValue(content, state, u, h, ab, target, difficulty, focus);
+          if (ab.target === 'enemy' && !canTarget(ghost, target)) continue;
+          const v = abilityValue(content, state, u, h, ab, target, tpos, difficulty, focus);
           options.push({ dest: h, abilityId: ab.id, targetId: target.id, score: base + v });
         }
       }
       for (const p of options) if (p.score > best.score) best = p;
     }
-    if (difficulty === 'easy' && rng.next() < 0.15) best = { ...best, abilityId: undefined, targetId: undefined };
+    if (difficulty === 'easy' && rng.next() < 0.15) best = { dest: best.dest, score: best.score };
     claimed.add(key(best.dest));
     const order: Order = { unitId: u.id, path: pathTo(reach, best.dest) };
     if (best.abilityId) {
       order.abilityId = best.abilityId;
-      order.targetId = best.targetId;
-      const ab = findAbility(content, u, best.abilityId);
+      if (best.targetId) order.targetId = best.targetId;
+      if (best.targetHex) {
+        order.targetHex = best.targetHex;
+        claimed.add(key(best.targetHex));
+      }
+      const ab = abilities.find((a) => a.id === best.abilityId);
       const target = foes.find((f) => f.id === best.targetId);
       if (ab && target) {
-        const dmg = ab.effects.reduce((s, e) => s + (e.kind === 'damage' ? hitDamage(content, state, { ...u, pos: best.dest }, target, e.amount).amount : 0), 0);
+        const dmg = ab.effects.reduce((s, e) => s + (e.kind === 'damage' ? hitDamage(content, state, { ...u, pos: best.dest }, target, e.amount, e.dtype).amount : 0), 0);
         focus.set(target.id, (focus.get(target.id) ?? 0) + dmg);
       }
     }

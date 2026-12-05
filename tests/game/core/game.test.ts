@@ -41,8 +41,8 @@ describe('order resolution', () => {
 
   it('resolves two units racing for the same hex: the faster one takes it, the slower stops short', () => {
     const s = createGame(mission, content, 'easy', 7);
-    const archer = s.units.find((u) => u.templateId === 'archer')!;
-    const guard = s.units.find((u) => u.templateId === 'guard')!;
+    const archer = s.units.find((u) => u.templateId === 'ethan')!;
+    const guard = s.units.find((u) => u.templateId === 'justine')!;
     archer.pos = { q: 1, r: 5 };
     guard.pos = { q: 3, r: 5 };
     const target = { q: 2, r: 5 };
@@ -74,7 +74,7 @@ describe('order resolution', () => {
     expect(r.events.some((e) => e.t === 'ability' && e.unitId === hero.id)).toBe(true);
     const s2 = createGame(mission, content, 'easy', 3);
     const slinger = s2.units.find((u) => u.templateId === 'slinger')!;
-    const guard = s2.units.find((u) => u.templateId === 'guard')!;
+    const guard = s2.units.find((u) => u.templateId === 'justine')!;
     guard.pos = { q: 2, r: 4 };
     slinger.pos = { q: 2, r: 3 };
     const r2 = resolveTurn(

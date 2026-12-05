@@ -1,3 +1,4 @@
+import { seesUnit } from '../core/board';
 import { template, type Content } from '../core/game';
 import { key, offsetToAxial, toPixel, type Hex } from '../core/hex';
 import type { GameState, Order, Shape, Terrain, Unit } from '../core/types';
@@ -90,7 +91,8 @@ function unitSvg(content: Content, u: Unit, x: number, y: number, view: BoardVie
     .map((s, i) => `<circle cx="${x - 14 + i * 7}" cy="${y - 18}" r="3" fill="${s.kind === 'dot' ? '#e07a3a' : s.kind === 'shield' ? '#5fd4c4' : '#d4a84b'}"/>`)
     .join('');
   const label = `${u.side === 'enemy' ? 'Enemy ' : ''}${u.name}, ${u.hp} of ${u.maxHp} HP, ${grid(u.pos)}`;
-  return `<g class="unit" data-unit="${esc(u.id)}" ${ghost ? 'opacity="0.45" pointer-events="none"' : ''} role="img" aria-label="${esc(label)}">
+  const dim = !ghost && (u.statuses.some((s) => s.kind === 'stealth') || (u.decoy && isPlayer));
+  return `<g class="unit" data-unit="${esc(u.id)}" ${ghost ? 'opacity="0.45" pointer-events="none"' : dim ? 'style="opacity:0.6"' : ''} role="img" aria-label="${esc(label)}">
     ${selected ? `<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="#5fd4c4" stroke-width="3"/>` : ''}
     ${u.isHero ? `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#d4a84b" stroke-width="2"/>` : ''}
     <g fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}>${shapePath(t.shape, x, y, r)}</g>
@@ -144,6 +146,13 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
     labels.push(`<text x="${p.x - HEX_SIZE - 4}" y="${p.y + 4}" text-anchor="end" font-size="11" fill="#a9bccb" font-family="Courier New, monospace" pointer-events="none">${r + 1}</text>`);
   }
 
+  for (const portal of state.portals) {
+    for (const end of [portal.a, portal.b]) {
+      const { x, y } = toPixel(end, HEX_SIZE);
+      marks.push(`<g pointer-events="none"><ellipse cx="${x}" cy="${y}" rx="15" ry="19" fill="none" stroke="#b58cff" stroke-width="3"/><ellipse cx="${x}" cy="${y}" rx="8" ry="12" fill="rgba(181,140,255,0.25)"/></g>`);
+    }
+  }
+
   const orderMarks: string[] = [];
   for (const o of view.orders.values()) {
     const u = state.units.find((x) => x.id === o.unitId);
@@ -157,6 +166,11 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
         orderMarks.push(unitSvg(content, { ...u, pos: end }, p.x, p.y, view, true));
       }
     }
+    if (o.targetHex) {
+      const from = pts2[pts2.length - 1];
+      const to = toPixel(o.targetHex, HEX_SIZE);
+      if (from) orderMarks.push(`<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="#d4a84b" stroke-width="2.5" stroke-dasharray="2 4" pointer-events="none"/><circle cx="${to.x}" cy="${to.y}" r="9" fill="none" stroke="#d4a84b" stroke-width="3" pointer-events="none"/>`);
+    }
     if (o.targetId && o.targetId !== u.id) {
       const target = state.units.find((x) => x.id === o.targetId);
       const from = pts2[pts2.length - 1];
@@ -169,7 +183,7 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
   }
 
   const units = state.units
-    .filter((u) => u.state === 'active' && (u.side === 'player' || view.visible.has(key(u.pos))))
+    .filter((u) => u.state === 'active' && seesUnit(state, 'player', view.visible, u))
     .map((u) => {
       const { x, y } = toPixel(u.pos, HEX_SIZE);
       const ring = view.targets?.has(u.id) ? `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="${u.side === 'enemy' ? '#ff7a6b' : '#5fd4c4'}" stroke-width="3" stroke-dasharray="5 3" pointer-events="none"/>` : '';

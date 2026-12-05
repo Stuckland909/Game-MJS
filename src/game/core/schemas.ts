@@ -2,28 +2,55 @@ import { z } from 'zod';
 
 const damageType = z.enum(['physical', 'fire', 'frost', 'wind', 'earth', 'shadow', 'holy', 'arcane']);
 
+const pos = z.number().int().positive();
+const terrainType = z.enum(['plain', 'forest', 'hill', 'brush', 'water', 'rock']);
+
 export const effectSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('damage'), amount: z.number().int().positive(), dtype: damageType }),
-  z.object({ kind: z.literal('heal'), amount: z.number().int().positive() }),
-  z.object({ kind: z.literal('dot'), amount: z.number().int().positive(), turns: z.number().int().positive(), dtype: damageType }),
-  z.object({ kind: z.literal('shield'), amount: z.number().int().positive(), turns: z.number().int().positive() }),
-  z.object({ kind: z.literal('stun'), turns: z.number().int().positive() }),
-  z.object({ kind: z.literal('root'), turns: z.number().int().positive() }),
-  z.object({ kind: z.literal('slow'), turns: z.number().int().positive() }),
-  z.object({ kind: z.literal('haste'), turns: z.number().int().positive() }),
-  z.object({ kind: z.literal('taunt'), turns: z.number().int().positive() }),
-  z.object({ kind: z.literal('cleanse'), amount: z.number().int().positive() }),
-  z.object({ kind: z.literal('knockback'), hexes: z.number().int().positive() }),
+  z.object({ kind: z.literal('damage'), amount: pos, dtype: damageType }),
+  z.object({ kind: z.literal('heal'), amount: pos }),
+  z.object({ kind: z.literal('dot'), amount: pos, turns: pos, dtype: damageType }),
+  z.object({ kind: z.literal('shield'), amount: pos, turns: pos }),
+  z.object({ kind: z.literal('ward'), substance: z.enum(['stone', 'tide', 'radiant', 'gale']), amount: pos, turns: pos }),
+  z.object({ kind: z.literal('dr'), percent: z.number().int().min(1).max(90), turns: pos }),
+  z.object({ kind: z.literal('convert'), turns: pos, over: pos }),
+  z.object({ kind: z.literal('stun'), turns: pos }),
+  z.object({ kind: z.literal('silence'), turns: pos }),
+  z.object({ kind: z.literal('root'), turns: pos }),
+  z.object({ kind: z.literal('slow'), turns: pos }),
+  z.object({ kind: z.literal('haste'), turns: pos }),
+  z.object({ kind: z.literal('taunt'), turns: pos }),
+  z.object({ kind: z.literal('cleanse'), amount: pos }),
+  z.object({ kind: z.literal('dispel'), amount: pos }),
+  z.object({ kind: z.literal('knockback'), hexes: pos }),
+  z.object({ kind: z.literal('swap') }),
+  z.object({ kind: z.literal('stealth'), turns: pos }),
+  z.object({ kind: z.literal('summon'), templateId: z.string().min(1), turns: z.number().int().min(0) }),
+  z.object({ kind: z.literal('minion'), templateId: z.string().min(1) }),
+  z.object({ kind: z.literal('decoy'), turns: pos }),
+  z.object({ kind: z.literal('transform'), templateId: z.string(), turns: pos }),
+  z.object({ kind: z.literal('resurrect'), fraction: z.number().min(0.05).max(1), hpCostFraction: z.number().min(0).max(0.9) }),
+  z.object({ kind: z.literal('terrain'), terrain: terrainType, turns: pos }),
+  z.object({ kind: z.literal('portal'), turns: pos }),
+  z.object({ kind: z.literal('conjure'), itemId: z.string().min(1), count: pos }),
+  z.object({ kind: z.literal('rewind') }),
+  z.object({ kind: z.literal('movement'), mode: z.enum(['blink', 'charge', 'glide']), turns: z.number().int().min(0) }),
+  z.object({ kind: z.literal('rest'), turns: pos }),
+  z.object({ kind: z.literal('morale'), amount: pos }),
+  z.object({ kind: z.literal('recoil'), fraction: z.number().min(0.05).max(1) }),
+  z.object({ kind: z.literal('drain'), fraction: z.number().min(0.05).max(1) }),
 ]);
 
 export const abilitySchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   desc: z.string(),
-  target: z.enum(['enemy', 'ally', 'self']),
+  target: z.enum(['enemy', 'ally', 'self', 'hex', 'fallen-ally']),
   range: z.number().int().min(0).max(8),
   cooldown: z.number().int().min(0),
   effects: z.array(effectSchema).min(1),
+  area: z.number().int().min(1).max(3).optional(),
+  spell: z.boolean().optional(),
+  charges: z.number().int().positive().optional(),
 });
 
 export const unitTemplateSchema = z.object({
@@ -37,10 +64,14 @@ export const unitTemplateSchema = z.object({
   initiative: z.number().int(),
   defence: z.number().min(0).max(0.6),
   vision: z.number().int().min(1).max(6),
-  abilities: z.array(abilitySchema).min(1),
+  abilities: z.array(abilitySchema),
+  resist: z.partialRecord(damageType, z.number().min(0).max(3)).optional(),
+  minion: z.string().optional(),
+  passives: z.array(z.string()).optional(),
 });
 
 export const unitTemplatesSchema = z.array(unitTemplateSchema);
+export const itemsSchema = z.record(z.string(), abilitySchema);
 
 const at = z.tuple([z.number().int().min(0), z.number().int().min(0)]);
 
@@ -81,8 +112,9 @@ export type MissionData = z.infer<typeof missionSchema>;
 export const orderSchema = z.object({
   unitId: z.string().max(40),
   path: z.array(z.object({ q: z.number().int(), r: z.number().int() })).max(12),
-  abilityId: z.string().max(40).optional(),
+  abilityId: z.string().max(60).optional(),
   targetId: z.string().max(40).optional(),
+  targetHex: z.object({ q: z.number().int(), r: z.number().int() }).optional(),
 });
 
 export const battleSaveSchema = z.object({
