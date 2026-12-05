@@ -73,3 +73,5 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Save code: the slot as JSON, compressed with lz-string, with the prefix `MG1.`. Import checks length, schema and the game rules, so a code cannot carry an illegal character.
 - Balance: mission 1 pivots on the hero. A hero who acts before the brigands wins far more often. The bot targets are measured with the Quick start hero. Rules version 3 sets enemy HP to 144% on normal and 155% on hard.
 - The banner colour fills every unit in the party and the crest sits on a small plate at the top right of each one.
+- Kenny: a companion Matt asked for on 5 December 2026, "fun and loveable, but the lights are on and nobody is home". He takes the healer's place in the mission 1 party with the stock Medic's numbers, so the balance holds. His abilities are renamed to fit him. His title "Heart of Gold" and his passive "Blissfully Unaware" (never loses morale, never surrenders) are my choices. Matt has not said whether Kenny is a real person, so the game gives him no backstory.
+

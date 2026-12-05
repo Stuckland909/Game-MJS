@@ -175,12 +175,21 @@ He is a triangle-shaped unit with 26 HP, a move of 3, initiative 7, 10% defence 
 
 His abilities are those of the stock Archer, with the heavy shot renamed. His long vision suits a detective and a wargamer who reads the whole board.
 
-### The Medic
-**In the game now.** The fourth member of the mission 1 party is an unnamed healer. The unit is called "Medic" with the title "Field Medic". It is a circle-shaped unit with 26 HP, initiative 5 and 5% defence. It carries:
+### Kenny, "Heart of Gold"
+**In the game now.** Kenny is the fourth member of the mission 1 party and the party's healer. Matt describes him as fun and loveable, with the lights on and nobody home. He is not a thinker. Matt calls him a crucial character.
 
-- "Mend": heal an ally for 11. Range 2.
-- "Ward": shield an ally from 10 damage for 2 turns. Range 2. Cooldown of 3 turns.
-- "Staff Strike": a blessed knock with the staff. 4 holy damage at range 1.
+Kenny looks after people in the only ways he knows. He has 26 HP, initiative 5 and 5% defence. He carries:
+
+- "Share a Sandwich": "Kenny hands over half his lunch." Heals an ally for 11. Range 2.
+- "Big Hug": "A hug that lasts a little too long." Shields an ally from 10 damage for 2 turns. Range 2. Cooldown of 3 turns.
+- "Wild Swing": "He means well." 4 physical damage at range 1.
+
+His trait is "Blissfully Unaware". He never loses morale and never surrenders, because he has not noticed the danger. When an enemy tries to frighten him, the turn report reads: "Kenny has not noticed that anything is wrong. Morale holds."
+
+How Kenny met the others, and what he is to each of them, is open for the author.
+
+### The Medic
+**In the game now.** A stock healer named "Medic", title "Field Medic", exists in the data. Kenny is built on it. It carries "Mend", "Ward" and "Staff Strike". It is not in the mission 1 party.
 
 ### Other stock units
 **In the game now.** Two stock units exist in the data without being in the mission 1 party. The "Guard", title "Shieldbearer", is the tank template on which Justine is built. The "Archer" is the ranged template on which Ethan is built. The Guard has 44 HP, 30% defence and the same Strike and Challenge abilities as Justine. The Archer has 26 HP and the same Shot and Aimed Shot as Ethan.
@@ -313,7 +322,7 @@ The three specialisations are shown in the game as not yet available:
 The brief names three roles for a sound party: tank, healer and damage.
 
 - The tank draws threat with taunts and absorbs blows. Bones, Groundbreaker, the Tank and the Defender all serve this.
-- The healer keeps the tank alive. The Angelic Priest heals most. The Medic in the first mission is a simple version. The Defender's swap exists to pull an ally out of danger so that healers stay effective. Bones needs a healer to survive its own defensive window.
+- The healer keeps the tank alive. The Angelic Priest heals most. Kenny in the first mission is a simple version. The Defender's swap exists to pull an ally out of danger so that healers stay effective. Bones needs a healer to survive its own defensive window.
 - Damage dealers kill. Burst classes (Marksman, Desolation, Unholy) end fights fast and die fast. Pressure classes (Hexer, Malice) wear targets down.
 - Cleanse removes part of the damage over time from the user or allies. Healers and some tanks hold it. Every cleanse has a cooldown.
 - Crowd control classes (Controller, Groundbreaker, Spellbreaker) stop what the enemy plans. A faster stun cancels a slower spell.
@@ -391,7 +400,7 @@ The campaign has seven missions first. Each maps to one chapter of the Lionel Gi
 - **Briefing:** "A band of raiders has camped above the Greywater ford and is taxing every barge that passes." / "Your party is small but well led. Drive them off, and learn how orders work in this war of ours."
 - **Place names:** the Greywater ford, the raiders' camp to the north, and the party's own supply point, called "home".
 - **The ground:** a small field of open ground, forest, hills, brush, impassable rock and a stretch of water to the east where the ford runs.
-- **Your party:** the Wizard (Mark), Justine, Ethan and the Medic.
+- **Your party:** the Wizard (Mark), Justine, Ethan and Kenny.
 - **The raiders:** two Brigands, two Slingers (one only on normal and hard difficulty) and the Raider Captain.
 - **Supply:** the party's home supply point, which cannot be taken. The raider camp, a supply point the party can capture.
 - **Turn limit:** 16 turns.
@@ -508,7 +517,7 @@ A decoy copies its maker's look and name, has 1 HP and cannot use abilities. The
 - What is the "war nobody remembers" for which the Forgeborn were built, and who built them?
 - Where do the Starborn come from, and what is the void?
 - What are the Human, Elf and Dwarf homelands?
-- Who is the Medic?
+- Where does Kenny come from, and how did he join the party?
 - Who are the other roster companions, one per finished class?
 - What do Olophant, Momma Bear, Draco and Basilisk look like?
 - What do the nine classes call their orders, schools or guilds?

@@ -409,5 +409,66 @@
         ]
       }
     ]
+  },
+  {
+    "id": "kenny",
+    "name": "Kenny",
+    "title": "Heart of Gold",
+    "role": "healer",
+    "shape": "circle",
+    "maxHp": 26,
+    "move": 3,
+    "initiative": 5,
+    "defence": 0.05,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "mend",
+        "name": "Share a Sandwich",
+        "desc": "Kenny hands over half his lunch.",
+        "target": "ally",
+        "range": 2,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "id": "ward",
+        "name": "Big Hug",
+        "desc": "A hug that lasts a little too long.",
+        "target": "ally",
+        "range": 2,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "shield",
+            "amount": 10,
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "staff-strike",
+        "name": "Wild Swing",
+        "desc": "He means well.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "physical"
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "unaware"
+    ]
   }
 ]

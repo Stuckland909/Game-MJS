@@ -335,7 +335,7 @@ function fall(ctx: Ctx, u: Unit, byId?: string): void {
     else ctx.state.stats.enemyFallen++;
     for (const ally of activeUnits(ctx.state, u.side)) {
       // Resolve halves morale loss, so a single point rounds down to nothing.
-      if (distance(ally.pos, u.pos) <= 2 && !hasPassive(ctx.content, ally, 'resolve')) ally.morale = Math.max(0, ally.morale - 1);
+      if (distance(ally.pos, u.pos) <= 2 && !hasPassive(ctx.content, ally, 'resolve') && !hasPassive(ctx.content, ally, 'unaware')) ally.morale = Math.max(0, ally.morale - 1);
     }
   }
   for (const s of ctx.state.units) {
@@ -657,6 +657,10 @@ function applyEffect(ctx: Ctx, caster: Unit, target: Unit | undefined, hex: Hex,
       fx(ctx, 'rest', caster.id, { n: effect.turns });
       return;
     case 'morale':
+      if (live && hasPassive(content, live, 'unaware')) {
+        fx(ctx, 'unfazed', live.id);
+        return;
+      }
       if (live && !live.isHero) {
         const loss = hasPassive(content, live, 'resolve') ? Math.ceil(effect.amount / 2) : effect.amount;
         live.morale = Math.max(0, live.morale - loss);
@@ -869,7 +873,8 @@ function endOfTurn(ctx: Ctx, orders: Map<string, Order>): void {
     if (u.summonerId) continue;
     const supplied = inSupply(state, u);
     const ringed = surrounded(state, u);
-    const loss = hasPassive(content, u, 'resolve') ? 1 : 2;
+    // Blissfully unaware: the unit never notices that things are going badly.
+    const loss = hasPassive(content, u, 'unaware') ? 0 : hasPassive(content, u, 'resolve') ? 1 : 2;
     if (!supplied) {
       u.morale -= loss;
       ctx.events.push({ t: 'supply', unitId: u.id, inSupply: false });

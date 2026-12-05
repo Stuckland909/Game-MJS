@@ -291,3 +291,4 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 @media (max-width: 560px) {
   .steps { display: none; }
 }
+.passive { margin: 6px 0 0; color: var(--muted); }

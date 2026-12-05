@@ -346,4 +346,13 @@ describe('effect engine', () => {
     expect(u(turn(plain.content, plain.state, order).state, 'e0').morale).toBe(10 - 4 + 1);
     expect(u(turn(firm.content, firm.state, order).state, 'e0').morale).toBe(10 - 2 + 1);
   });
+
+  it('unaware: the unit ignores every loss of morale', () => {
+    const scare = ab([{ kind: 'morale', amount: 6 }], { id: 'scare' });
+    const t = setup([scare]);
+    t.content.templates['foe']!.passives = ['unaware'];
+    const r = turn(t.content, t.state, [{ unitId: 'p0', path: [], abilityId: 'scare', targetId: 'e0' }]);
+    expect(u(r.state, 'e0').morale).toBe(10);
+    expect(has(r.events, 'unfazed')).toBe(true);
+  });
 });

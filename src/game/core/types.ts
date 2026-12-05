@@ -320,4 +320,5 @@ export type FxCode =
   | 'fizzle'
   | 'dogged'
   | 'unmoved'
-  | 'void-touched';
+  | 'void-touched'
+  | 'unfazed';

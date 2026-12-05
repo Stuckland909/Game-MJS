@@ -99,7 +99,7 @@ function unitSvg(content: Content, u: Unit, x: number, y: number, view: BoardVie
     ${selected ? `<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="#5fd4c4" stroke-width="3"/>` : ''}
     ${u.isHero ? `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#d4a84b" stroke-width="2"/>` : ''}
     <g fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}>${shapePath(t.shape, x, y, r)}</g>
-    <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${isPlayer ? '#0d1b2a' : '#fff'}" font-family="system-ui" pointer-events="none">${esc(t.role === 'healer' && !u.isHero ? '+' : u.name.charAt(0))}</text>
+    <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${isPlayer ? '#0d1b2a' : '#fff'}" font-family="system-ui" pointer-events="none">${esc(t.id === 'medic' ? '+' : u.name.charAt(0))}</text>
     ${ghost ? '' : `<rect x="${x - 14}" y="${y + 15}" width="28" height="4" fill="#1a1a1a"/><rect x="${x - 14}" y="${y + 15}" width="${(28 * hpFrac).toFixed(1)}" height="4" fill="${isPlayer ? '#5fd4c4' : '#ff7a6b'}"/>`}
     ${ghost ? '' : status}
     ${!ghost && isPlayer && view.crest ? `<rect x="${x + 8}" y="${y - 23}" width="13" height="13" rx="2" fill="#0d1b2a" stroke="${view.banner}" stroke-width="1" pointer-events="none"/>${crestGlyph(view.crest, x + 9.5, y - 21.5, 10, view.banner)}` : ''}

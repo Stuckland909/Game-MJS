@@ -15,7 +15,7 @@ import { renderBoard } from './board';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
 import { badge } from './crest';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
-import { DAMAGE_LABEL, esc, fill, grid, reportLines } from './text';
+import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
 
 type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter';
 
@@ -1024,6 +1024,7 @@ function viewUnitCard(game: GameState, u: Unit): string {
     <div class="stats">${esc(t.title)} · ${esc(t.role)} · HP ${u.hp}/${u.maxHp} · move ${t.move} · initiative ${t.initiative} · armour ${Math.round(t.defence * 100)}% · morale ${u.morale}/10</div>
     <div class="hpbar ${isMine ? '' : 'enemy'}"><span style="width:${Math.round((100 * u.hp) / u.maxHp)}%"></span></div>
     ${statuses.length ? `<div class="tags">${statuses.map((s) => `<span class="tag">${esc(s.kind)}${s.amount ? ` ${s.amount}` : ''} · ${s.turns} turn${s.turns === 1 ? '' : 's'}</span>`).join('')}</div>` : ''}
+    ${(t.passives ?? []).map((id) => PASSIVE_TEXT[id]).filter((x) => !!x).map((x) => `<p class="passive"><strong>${esc(x.name)}.</strong> ${esc(x.text)}</p>`).join('')}
     <div class="abilities">
       ${(u.decoy ? [] : abilitiesOf(content, u))
         .map((a) => {

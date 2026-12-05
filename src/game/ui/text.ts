@@ -201,6 +201,8 @@ function fxLine(e: FxEvent, N: (id: string) => string, n: (id: string) => string
       return `${who} drains ${e.n ?? 0} HP.`;
     case 'fizzle':
       return `${who} finds no room for the spell. It fizzles.`;
+    case 'unfazed':
+      return `${who} has not noticed that anything is wrong. Morale holds.`;
     case 'dogged':
       return `<span class="good">${who} refuses to fall and stands on 1 HP.</span>`;
     case 'unmoved':
@@ -213,3 +215,15 @@ function fxLine(e: FxEvent, N: (id: string) => string, n: (id: string) => string
 function cap(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+/** What each passive does, in a line the unit card shows. */
+export const PASSIVE_TEXT: Record<string, { name: string; text: string }> = {
+  resolve: { name: 'Resolve', text: 'Morale loss is halved.' },
+  stoneblood: { name: 'Stoneblood', text: 'Cannot be knocked back.' },
+  'void-touched': { name: 'Void-touched', text: 'The first spell of the battle carries no cooldown.' },
+  regen: { name: 'Self-repair', text: 'Regains 2 HP at the end of each turn.' },
+  dogged: { name: 'Unshakeable Doggedness', text: 'Once per battle, a blow that would fell the unit leaves it on 1 HP.' },
+  'stout-brace': { name: 'Stubborn', text: 'Bracing blocks 30% in place of 20%.' },
+  'stealth-on-hold': { name: 'Scout', text: 'Holding position for a turn grants stealth.' },
+  unaware: { name: 'Blissfully Unaware', text: 'Never loses morale and never surrenders. He has not noticed the danger.' },
+};
