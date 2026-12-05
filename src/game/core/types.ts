@@ -217,7 +217,7 @@ export interface MapState {
 export interface Objective {
   id: string;
   text: string;
-  kind: 'rout' | 'capture' | 'no-losses' | 'turn-limit' | 'hero-survives';
+  kind: 'rout' | 'capture' | 'no-losses' | 'turn-limit' | 'hero-survives' | 'hold' | 'hold-out' | 'spare';
   value?: number;
   target?: string;
   optional: boolean;
@@ -238,6 +238,8 @@ export interface GameState {
   /** Sealed order sets, one entry per resolved turn, for replay and scoring. */
   log: { player: Order[]; enemy: Order[] }[];
   stats: BattleStats;
+  /** Turn ends in a row that the player has owned each supply point, for hold objectives. */
+  holds: Record<string, number>;
   portals: { a: Hex; b: Hex; side: Side; turns: number }[];
   terrainChanges: { hex: Hex; original: Terrain; turns: number }[];
   /** Hex keys the player's party has stood on, for portals. */
@@ -256,6 +258,11 @@ export interface BattleStats {
   /** Enemy attacks that struck empty ground or a hidden target. */
   enemyAttacksWasted: number;
   enemyAttacksLanded: number;
+  /** Player attacks that landed on a target another player unit had already hit that turn. */
+  focusedAttacks: number;
+  /** Turns spent by player units, and how many of those ended on ground that protects. */
+  unitTurns: number;
+  coverTurns: number;
 }
 
 export type GameEvent =

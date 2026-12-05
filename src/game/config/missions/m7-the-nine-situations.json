@@ -1,0 +1,192 @@
+{
+  "id": "m7-the-nine-situations",
+  "order": 7,
+  "level": 19,
+  "chapter": "XI",
+  "chapterTitle": "The Nine Situations",
+  "title": "Desperate Ground",
+  "place": "Greywater Mouth",
+  "mapAt": [
+    16,
+    46
+  ],
+  "honour": "the Undaunted",
+  "principle": "On ground with no way out, fight at once and with everything. An army with nowhere to run does not break.",
+  "quoteId": "the-nine-situations",
+  "briefing": [
+    "The ledger named every garrison the Company has left, {name}, and all of them have come for you. They have pinned you against the river where the Greywater meets the sea.",
+    "There is no road behind you and no help coming. Everything I have taught you is needed here, all of it at once."
+  ],
+  "maxTurns": 18,
+  "map": [
+    "...f...",
+    ".h...h.",
+    "..b.b..",
+    ".......",
+    ".f.h.f.",
+    ".......",
+    "..b.b..",
+    ".......",
+    "~~~.~~~"
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        5
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        2,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        4,
+        7
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "warlord",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        4,
+        2
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        1,
+        3
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        5,
+        3
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        4,
+        1
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        3,
+        1
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        0,
+        4
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "company-train",
+      "side": "enemy",
+      "at": [
+        0,
+        0
+      ],
+      "capturable": true
+    }
+  ],
+  "objectives": [
+    {
+      "id": "rout",
+      "text": "Defeat or force the surrender of the whole host.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    },
+    {
+      "id": "swift",
+      "text": "Win within 14 turns.",
+      "kind": "turn-limit",
+      "optional": true,
+      "value": 14
+    }
+  ],
+  "art": "mastery",
+  "tutorial": {
+    "1": [
+      "You are outnumbered, and the river is at your back. Plan each turn, strike together, and lose no one you can save.",
+      "Their baggage train is the flag in the far corner. An army that loses its supper loses its nerve."
+    ]
+  },
+  "debrief": {
+    "win": "The Ashen Company is finished, on the same water where you first met its hirelings. You began at this river as a pupil.",
+    "loss": "The river has you tonight. Strike together, hold your ground, and cut them from their train."
+  },
+  "enemyHp": {
+    "normal": 0.43,
+    "hard": 0.37
+  }
+}

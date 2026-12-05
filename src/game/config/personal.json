@@ -29,12 +29,12 @@
   ],
   "companions": [
     {
-      "name": "Justine",
+      "name": "Jus",
       "trait": "Mumma Bear",
       "about": "Will do anything to support and defend her family. Spots the detail everyone else misses and never forgets a thing."
     },
     {
-      "name": "Ethan",
+      "name": "Ety",
       "trait": "Tabletop General",
       "about": "A detective and a ranked tabletop wargamer. Once a 'Gunna', now a man who follows through."
     },
@@ -42,6 +42,16 @@
       "name": "Kenny",
       "trait": "Heart of Gold",
       "about": "Fun and loveable. The lights are on and nobody is home."
+    },
+    {
+      "name": "Becks",
+      "trait": "Shieldmaiden",
+      "about": "A shieldmaiden and a badass. Matt's partner."
+    },
+    {
+      "name": "Izzee",
+      "trait": "Dwarf Healer",
+      "about": "A dwarf and a healer. Ety's partner."
     }
   ]
 }

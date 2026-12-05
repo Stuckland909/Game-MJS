@@ -1,6 +1,7 @@
 {
   "_note": "Every Sun Tzu quote lives here and only here. Each must appear word for word in docs/sources/art-of-war-giles-1910-pg17405.txt. A test checks this. Delete an entry to remove a quote. The game reads well without them.",
-  "source": "Sun Tzu, The Art of War, translated by Lionel Giles (1910)",
+  "_source": "Kept for the record and never shown: Sun Tzu, The Art of War, translated by Lionel Giles (1910).",
+  "source": "Sun Tzu",
   "quotes": {
     "laying-plans": { "chapter": "I", "verse": 26, "text": "The general who loses a battle makes but few calculations beforehand." },
     "attack-by-stratagem": { "chapter": "III", "verse": 2, "text": "supreme excellence consists in breaking the enemy’s resistance without fighting." },

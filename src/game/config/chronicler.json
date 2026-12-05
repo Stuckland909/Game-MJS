@@ -118,13 +118,19 @@
  },
  "companions": {
   "justine": [
-   "Justine has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her."
+   "Jus has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her."
   ],
   "ethan": [
-   "Ethan has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does."
+   "Ety has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does."
   ],
   "kenny": [
    "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt."
+  ],
+  "becks": [
+   "Becks carries a shield and has never once hidden behind it. Point Becks at the thickest part of their line and stand well clear."
+  ],
+  "izzee": [
+   "Where Ety goes, Izzee goes, {name}. A dwarf healer does not let a partner march alone."
   ],
   "maren": [
    "Maren says rain by evening. She is seldom wrong, and never quiet about it."

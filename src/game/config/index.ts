@@ -13,6 +13,12 @@ import racesRaw from './races.json';
 import traitsRaw from './traits.json';
 import unitsRaw from './units.json';
 import m1 from './missions/m1-laying-plans.json';
+import m2 from './missions/m2-attack-by-stratagem.json';
+import m3 from './missions/m3-weak-points-and-strong.json';
+import m4 from './missions/m4-manoeuvring.json';
+import m5 from './missions/m5-terrain.json';
+import m6 from './missions/m6-the-use-of-spies.json';
+import m7 from './missions/m7-the-nine-situations.json';
 import tutorialRaw from './missions/tutorial.json';
 
 const templates = unitTemplatesSchema.parse(unitsRaw);
@@ -32,7 +38,7 @@ export const gameData: GameData = {
   gear: gearSchema.parse(gearRaw),
 };
 
-export const missions: MissionData[] = [m1].map((m) => missionSchema.parse(m)).sort((a, b) => a.order - b.order);
+export const missions: MissionData[] = [m1, m2, m3, m4, m5, m6, m7].map((m) => missionSchema.parse(m)).sort((a, b) => a.order - b.order);
 
 /** The Chronicler's lines, checked on load. */
 export const chronicler: ChroniclerLines = chroniclerSchema.parse(chroniclerRaw);

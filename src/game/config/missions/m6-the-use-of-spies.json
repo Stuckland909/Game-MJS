@@ -1,0 +1,190 @@
+{
+  "id": "m6-the-use-of-spies",
+  "order": 6,
+  "level": 16,
+  "chapter": "XIII",
+  "chapterTitle": "The Use of Spies",
+  "title": "The Whispering Court",
+  "place": "The Whispering Court",
+  "mapAt": [
+    36,
+    22
+  ],
+  "honour": "the Spymaster",
+  "principle": "Knowing the enemy's next move is worth more than a hundred soldiers. Pay for knowledge and spend it well.",
+  "quoteId": "the-use-of-spies",
+  "briefing": [
+    "The Company's warlord meets his paymaster tonight in the ruined court at Whisper Fen, {name}. Three of the servants there answer to me.",
+    "Each of them can read you one enemy order before you seal your own. Three whispers for the whole battle, so spend them when it matters."
+  ],
+  "maxTurns": 16,
+  "spyTokens": 3,
+  "map": [
+    "..#.#..",
+    ".f...f.",
+    ".#.b.#.",
+    "...h...",
+    "b.#.#.b",
+    "...f...",
+    ".b...b.",
+    ".......",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        7
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        4,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        3,
+        8
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "warlord",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        4,
+        1
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        0,
+        1
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        6,
+        1
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        3,
+        1
+      ],
+      "name": "Paymaster"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        3,
+        2
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        0,
+        3
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "court",
+      "side": "enemy",
+      "at": [
+        1,
+        0
+      ],
+      "capturable": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "rout",
+      "text": "Defeat or force the surrender of everyone in the court.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    },
+    {
+      "id": "swift",
+      "text": "Win within 12 turns.",
+      "kind": "turn-limit",
+      "optional": true,
+      "value": 12
+    }
+  ],
+  "art": "intelligence",
+  "tutorial": {
+    "1": [
+      "You have three spy tokens. Press Read an enemy order, then tap an enemy you can see, and I will tell you what it means to do this turn.",
+      "The order you read is the order it will follow. Step out of its way, or be waiting where it is going."
+    ],
+    "4": [
+      "This mission rates you on blows that land and on enemy blows that do not. A spy helps with both."
+    ]
+  },
+  "debrief": {
+    "win": "The court is quiet and the paymaster's ledger is in my hands. They never understood how you kept being elsewhere.",
+    "loss": "The court still belongs to the Company. Spend a whisper on whoever worries you most, before you seal."
+  },
+  "enemyHp": {
+    "normal": 0.56,
+    "hard": 0.56
+  }
+}

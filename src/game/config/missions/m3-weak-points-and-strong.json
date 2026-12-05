@@ -1,0 +1,188 @@
+{
+  "id": "m3-weak-points-and-strong",
+  "order": 3,
+  "level": 7,
+  "chapter": "VI",
+  "chapterTitle": "Weak Points and Strong",
+  "title": "The Long Hedge",
+  "place": "The Long Hedge",
+  "mapAt": [
+    64,
+    70
+  ],
+  "honour": "the Keen-Eyed",
+  "principle": "Find where the enemy is thin and bring everything you have to that one place.",
+  "quoteId": "weak-points-and-strong",
+  "briefing": [
+    "The Company has drawn a line along the Long Hedge and dared you to walk into it, {name}.",
+    "A line is never the same strength from end to end. Scout it, find the thin end, and hit that end with all four of you at once."
+  ],
+  "maxTurns": 16,
+  "map": [
+    "...f...",
+    ".f...h.",
+    "bbb.bbb",
+    ".......",
+    "..h....",
+    ".f...f.",
+    "...b...",
+    ".......",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        7
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        4,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        3,
+        8
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "shieldman",
+      "at": [
+        0,
+        2
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        1,
+        2
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "templateId": "slinger",
+      "at": [
+        5,
+        2
+      ]
+    },
+    {
+      "templateId": "slinger",
+      "at": [
+        6,
+        2
+      ]
+    },
+    {
+      "templateId": "raider-captain",
+      "at": [
+        4,
+        1
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        2,
+        2
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        2,
+        1
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "hedge-camp",
+      "side": "enemy",
+      "at": [
+        3,
+        0
+      ],
+      "capturable": true
+    }
+  ],
+  "objectives": [
+    {
+      "id": "rout",
+      "text": "Defeat or force the surrender of the whole line.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    },
+    {
+      "id": "swift",
+      "text": "Win within 11 turns.",
+      "kind": "turn-limit",
+      "optional": true,
+      "value": 11
+    }
+  ],
+  "art": "focus",
+  "tutorial": {
+    "1": [
+      "The hedge hides whoever stands in it until you are close. Send one unit forward to look before you commit the rest.",
+      "This mission rates you on concentration: two or more of your units striking the same enemy in the same turn."
+    ],
+    "4": [
+      "Their camp sits behind the line. Stand on it and the whole line goes hungry."
+    ]
+  },
+  "debrief": {
+    "win": "You found the thin end and folded the line from it. The strong end never got to be strong.",
+    "loss": "You met them where they were ready. Look longer before you choose your ground."
+  },
+  "enemyHp": {
+    "normal": 0.56,
+    "hard": 0.56
+  }
+}

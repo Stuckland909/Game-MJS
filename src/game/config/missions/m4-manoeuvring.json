@@ -1,0 +1,192 @@
+{
+  "id": "m4-manoeuvring",
+  "order": 4,
+  "level": 10,
+  "chapter": "VII",
+  "chapterTitle": "Manoeuvring",
+  "title": "Signal Hill",
+  "place": "Signal Hill",
+  "mapAt": [
+    82,
+    52
+  ],
+  "honour": "the Swift",
+  "principle": "Reach the ground that matters first, and hide your true road until you are on it.",
+  "quoteId": "manoeuvring",
+  "briefing": [
+    "Whoever stands on Signal Hill sees the whole valley, {name}. The Company's outriders know it as well as you do, and they ride faster.",
+    "Take the hill and keep one of yours on it for three turns. A feint that sends their blades at empty ground is worth a second army."
+  ],
+  "maxTurns": 15,
+  "map": [
+    "...f...",
+    ".b...b.",
+    "..f.f..",
+    "~.....~",
+    "~..h..~",
+    "~.....~",
+    "..f.f..",
+    ".b...b.",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        7
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        4,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        3,
+        8
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "outrider",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        4,
+        1
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        3,
+        1
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        2,
+        0
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        4,
+        0
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        3,
+        0
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        1,
+        1
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "company-camp",
+      "side": "enemy",
+      "at": [
+        3,
+        0
+      ],
+      "capturable": false
+    },
+    {
+      "id": "signal-hill",
+      "side": "enemy",
+      "at": [
+        3,
+        4
+      ],
+      "capturable": true
+    }
+  ],
+  "objectives": [
+    {
+      "id": "hold",
+      "text": "Take Signal Hill and hold it for 3 turns.",
+      "kind": "hold",
+      "optional": false,
+      "target": "signal-hill",
+      "value": 3
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    },
+    {
+      "id": "swift",
+      "text": "Win within 10 turns.",
+      "kind": "turn-limit",
+      "optional": true,
+      "value": 10
+    }
+  ],
+  "art": "tempo",
+  "tutorial": {
+    "1": [
+      "Signal Hill is the flag in the middle of the map. A unit that ends a turn on it takes it, and it stays yours while that unit stands there.",
+      "Their outriders will reach it first. You will have to move them off it, then stand on it yourself for three turns."
+    ],
+    "3": [
+      "This mission rates you on speed and on feints. Every enemy blow that lands on empty ground counts in your favour."
+    ]
+  },
+  "debrief": {
+    "win": "The hill is yours and the valley lies open below it. They were fast. You were first where it counted.",
+    "loss": "The Company holds the hill and sees everything you do. Move sooner, and show them a road you do not mean to take."
+  },
+  "enemyHp": {
+    "normal": 0.9,
+    "hard": 0.63
+  }
+}

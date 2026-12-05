@@ -164,5 +164,15 @@
   "debrief": {
     "win": "The ford is open again. You planned, then you fought. Keep that order.",
     "loss": "The raiders hold the ford tonight. Study the ground and try again."
+  },
+  "place": "Greywater Ford",
+  "mapAt": [
+    22,
+    76
+  ],
+  "keepParty": true,
+  "enemyHp": {
+    "normal": 1.03,
+    "hard": 1.02
   }
 }

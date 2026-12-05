@@ -29,6 +29,12 @@ export function objectiveMet(state: GameState, id: string): boolean {
       return state.turn - 1 <= (o.value ?? state.maxTurns);
     case 'hero-survives':
       return state.units.some((u) => u.isHero && u.state === 'active');
+    case 'hold':
+      return !!o.target && (state.holds[o.target] ?? 0) >= (o.value ?? 1);
+    case 'hold-out':
+      return state.outcome === 'victory';
+    case 'spare':
+      return state.outcome === 'victory' && state.stats.enemyFallen <= (o.value ?? 0);
   }
 }
 
@@ -61,6 +67,36 @@ export function scoreBattle(mission: MissionData, state: GameState, simulated = 
     case 'capture':
       artRatio = state.supply.some((s) => s.capturable && s.owner === 'player') ? care : 0;
       break;
+    case 'bloodless':
+      // Attack by Stratagem: fewer dead on both sides.
+      artRatio = 0.5 * care + 0.5 * (enemies ? 1 - state.stats.enemyFallen / enemies : 1);
+      break;
+    case 'focus':
+      // Weak Points and Strong: blows that land where another has already landed.
+      artRatio = state.stats.attacksLanded ? Math.min(1, (state.stats.focusedAttacks / state.stats.attacksLanded) * 2) : 0;
+      break;
+    case 'tempo':
+      // Manoeuvring: speed, and enemy blows drawn onto empty ground.
+      artRatio = 0.6 * Math.min(1, speed * 1.4) + 0.4 * Math.min(1, state.stats.enemyAttacksWasted / 3);
+      break;
+    case 'ground':
+      // Terrain: time spent on ground that protects, and the party kept whole.
+      artRatio = 0.6 * (state.stats.unitTurns ? Math.min(1, (state.stats.coverTurns / state.stats.unitTurns) * 2) : 0) + 0.4 * care;
+      break;
+    case 'intelligence': {
+      // The Use of Spies: your blows land, theirs do not.
+      const ordered = state.stats.attacksOrdered;
+      artRatio = 0.5 * (ordered ? state.stats.attacksLanded / ordered : 0) + 0.5 * Math.min(1, state.stats.enemyAttacksWasted / 4);
+      break;
+    }
+    case 'mastery': {
+      // The Nine Situations: every earlier lesson at once.
+      const ordered = state.stats.attacksOrdered;
+      const planning = ordered ? state.stats.attacksLanded / ordered : 0;
+      const focus = state.stats.attacksLanded ? Math.min(1, (state.stats.focusedAttacks / state.stats.attacksLanded) * 2) : 0;
+      artRatio = (planning + focus + care) / 3;
+      break;
+    }
   }
   const art = won ? Math.round(300 * Math.min(1, artRatio)) : 0;
   const base = outcome + economy + art;

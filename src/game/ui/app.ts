@@ -1,13 +1,13 @@
 import { planOrders } from '../core/ai';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { buildBattle, classOf, defaultParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { buildBattle, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, replay, resolveTurn, RULES_VERSION, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, type Profile, type XpAward } from '../core/save';
 import type { BattleSave, MissionData } from '../core/schemas';
 import { MAX_SCORES, parseScores } from '../core/hall';
-import { scoreBattle, type ScoreBreakdown } from '../core/score';
+import { objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
 import { STYLE_NAMES, styleOf } from '../core/style';
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
 import personal from '../config/personal.json';
@@ -16,11 +16,12 @@ import { chronicler, content as baseContent, gameData, getMission, missions, ros
 import { renderBoard } from './board';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
 import { badge } from './crest';
+import { viewCampaign } from './campaign';
 import { viewHall } from './hall';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
 
-type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter' | 'hall';
+type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter' | 'hall' | 'campaign';
 
 interface Settings {
   reducedMotion: boolean;
@@ -68,6 +69,9 @@ interface App {
   /** Unannounced Chronicler moments used so far this battle. Two at most. */
   asides: string[];
   hallFilter: string;
+  /** Spy tokens spent this battle, and whether the next tap on an enemy spends one. */
+  spies: { turn: number; unitId: string }[];
+  spying: boolean;
 }
 
 /** Content for the battle in hand: ready-made units plus the hero built from the active sheet. */
@@ -149,6 +153,8 @@ const app: App = {
   practice: false,
   asides: [],
   hallFilter: 'all',
+  spies: [],
+  spying: false,
   settings: { reducedMotion: false, sound: false, showThreat: true, hints: true, ...load<Partial<Settings>>(STORE.settings, {}) },
 };
 
@@ -205,6 +211,7 @@ function saveBattle(): void {
     log: app.game.log,
     pending: [...app.orders.values()],
     party: app.party,
+    ...(app.spies.length ? { spies: app.spies } : {}),
   };
   writeProfile(slots().active, { ...profile, battle: save, updated: Date.now() });
 }
@@ -250,6 +257,8 @@ function resumeBattle(): void {
   app.party = [...party];
   app.practice = false;
   app.asides = [];
+  app.spies = (save.spies ?? []).slice(0, mission.spyTokens ?? 0);
+  app.spying = false;
   app.difficulty = save.difficulty;
   app.orders = new Map((save.pending ?? []).map((o) => [o.unitId, o]));
   app.history = [];
@@ -264,7 +273,7 @@ function startMission(id: string, difficulty: Difficulty): void {
   if (!profile) return;
   const mission = getMission(id);
   app.practice = false;
-  app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => roster.some((c) => c.templateId === t)) ? [...profile.party] : defaultParty(mission);
+  app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => roster.some((c) => c.templateId === t)) ? [...profile.party] : suggestedParty(baseContent, gameData, mission, profile.sheet);
   app.mission = mission;
   app.difficulty = difficulty;
   buildGame(profile.sheet, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1);
@@ -276,7 +285,7 @@ function startMission(id: string, difficulty: Difficulty): void {
 function buildGame(sheet: Sheet, seed: number): void {
   const mission = app.mission;
   if (!mission) return;
-  const party = validParty(baseContent, mission, app.party) ? app.party : defaultParty(mission);
+  const party = validParty(baseContent, mission, app.party) ? app.party : suggestedParty(baseContent, gameData, mission, sheet);
   const built = buildBattle(baseContent, gameData, mission, sheet, party);
   content = built.content;
   app.opts = built.opts;
@@ -297,6 +306,8 @@ function startTutorial(): void {
 function resetBattleView(): void {
   app.partyOpen = false;
   app.asides = [];
+  app.spies = [];
+  app.spying = false;
   app.orders = new Map();
   app.history = [];
   app.abilityChoice = new Map();
@@ -381,6 +392,7 @@ function seal(): void {
   app.history = [];
   app.selectedId = undefined;
   app.inspectId = undefined;
+  app.spying = false;
   if (result.state.outcome === 'ongoing') saveBattle();
   else if (app.mission && !app.practice) {
     app.score = scoreBattle(app.mission, result.state);
@@ -538,6 +550,67 @@ function threatHexes(game: GameState, visible: Set<string>): Set<string> {
   return out;
 }
 
+/* ---------- spies and objectives ---------- */
+
+function spiesLeft(): number {
+  return Math.max(0, (app.mission?.spyTokens ?? 0) - app.spies.length);
+}
+
+/**
+ * What a spy reports about one enemy this turn. The enemy plans from the field alone and never
+ * from the player's orders, so its order can be worked out before the player seals.
+ */
+function spyReport(game: GameState, unitId: string): string {
+  const u = getUnit(game, unitId);
+  if (!u || !isActive(u)) return '';
+  const order = planOrders(content, game, 'enemy', game.difficulty).find((o) => o.unitId === unitId);
+  const end = order?.path[order.path.length - 1];
+  const ab = order?.abilityId ? ability(content, u, order.abilityId) : undefined;
+  const target = order?.targetId ? getUnit(game, order.targetId) : undefined;
+  const parts: string[] = [];
+  if (end) parts.push(`moves to ${grid(end)}`);
+  if (ab) parts.push(`uses ${ab.name}${target && target.id !== u.id ? ` on ${target.name}` : order?.targetHex ? ` at ${grid(order.targetHex)}` : ''}`);
+  return `${u.name} ${parts.length ? parts.join(' and ') : 'holds its ground and braces'}.`;
+}
+
+/** Where each of the dispatch's orders stands right now. */
+function objectiveProgress(game: GameState, o: GameState['objectives'][number]): string {
+  switch (o.kind) {
+    case 'rout':
+      return `${activeUnits(game, 'enemy').filter((u) => !u.decoy && !u.summonerId).length} of the enemy still stand, by last report`;
+    case 'capture': {
+      const s = game.supply.find((x) => x.id === o.target);
+      return s ? `the flag at ${grid(s.pos)}` : '';
+    }
+    case 'hold': {
+      const s = game.supply.find((x) => x.id === o.target);
+      return `held ${Math.min(o.value ?? 1, game.holds[o.target ?? ''] ?? 0)} of ${o.value ?? 1} turns${s ? `, the flag at ${grid(s.pos)}` : ''}`;
+    }
+    case 'hold-out':
+      return `turn ${Math.min(game.turn, o.value ?? game.maxTurns)} of ${o.value ?? game.maxTurns}`;
+    case 'turn-limit':
+      return `turn ${game.turn} of ${o.value ?? game.maxTurns}`;
+    case 'no-losses':
+      return game.stats.playerLosses ? `${game.stats.playerLosses} lost` : 'nobody lost so far';
+    case 'spare':
+      return `${game.stats.enemyFallen} killed so far`;
+    case 'hero-survives':
+      return '';
+  }
+}
+
+function viewObjectives(game: GameState): string {
+  const failed = (o: GameState['objectives'][number]): boolean =>
+    (o.kind === 'no-losses' && game.stats.playerLosses > 0) || (o.kind === 'spare' && game.stats.enemyFallen > (o.value ?? 0)) || (o.kind === 'turn-limit' && game.turn > (o.value ?? game.maxTurns));
+  return `<div class="panel"><h3>Orders from the dispatch</h3><ul class="objective-list">${game.objectives
+    .map((o) => {
+      const progress = objectiveProgress(game, o);
+      const done = (o.kind === 'hold' || o.kind === 'capture') && objectiveMet(game, o.id);
+      return `<li class="${done ? 'done' : failed(o) ? 'muted' : ''}">${esc(o.text)}${o.optional ? ' <em>(optional)</em>' : ''}${failed(o) ? ' <em>Missed.</em>' : progress ? `<br><span class="muted">${esc(progress[0]?.toUpperCase() + progress.slice(1))}.</span>` : ''}</li>`;
+    })
+    .join('')}</ul></div>`;
+}
+
 /* ---------- input ---------- */
 
 function onClick(ev: Event): void {
@@ -570,6 +643,17 @@ function tapHex(k: string): void {
   const occupant = unitAt(game, h);
   const u = occupant && seesUnit(game, 'player', vis, occupant) ? occupant : undefined;
   const sel = app.selectedId ? getUnit(game, app.selectedId) : undefined;
+
+  // Spending a spy token: the next tap on a visible enemy reads its order for this turn.
+  if (app.spying) {
+    app.spying = false;
+    if (u && u.side === 'enemy' && spiesLeft() > 0 && !app.spies.some((x) => x.turn === game.turn && x.unitId === u.id)) {
+      app.spies.push({ turn: game.turn, unitId: u.id });
+      app.inspectId = u.id;
+      saveBattle();
+    }
+    return;
+  }
 
   // Aiming a hex ability: the next tap picks the hex.
   if (sel && app.aiming) {
@@ -649,7 +733,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     case 'mission': {
       const m = missions.find((x) => x.id === data.id);
-      if (m && activeProfile() && missionOpen(activeProfile(), m)) startMission(m.id, app.difficulty);
+      if (m && activeProfile() && !loadBattle() && missionOpen(activeProfile(), m)) startMission(m.id, app.difficulty);
       break;
     }
     case 'slots':
@@ -777,6 +861,12 @@ function handleAction(action: string, data: DOMStringMap): void {
     }
     case 'tutorial':
       startTutorial();
+      break;
+    case 'campaign':
+      app.screen = 'campaign';
+      break;
+    case 'spy-arm':
+      if (app.game && spiesLeft() > 0) app.spying = !app.spying;
       break;
     case 'hall':
       app.screen = 'hall';
@@ -955,6 +1045,9 @@ function render(): void {
     case 'hall':
       html = viewHall(parseScores(load<unknown>(STORE.scores, [])), app.hallFilter, RULES_VERSION);
       break;
+    case 'campaign':
+      html = viewCampaign(activeProfile(), (m) => missionOpen(activeProfile(), m), !!loadBattle());
+      break;
   }
   root.innerHTML = html;
 }
@@ -1001,15 +1094,11 @@ function viewTitle(): string {
   }
   const save = loadBattle();
   const pending = save ? [] : pendingTalents(gameData, p.sheet);
-  const nextId = missions.find((m) => !p.wins[m.id])?.id;
-  const missionButtons = missions
-    .map((m) => {
-      const won = p.wins[m.id];
-      const open = missionOpen(p, m);
-      const primary = !save && !pending.length && !needsSpec(gameData, p.sheet) && m.id === nextId;
-      return `<button class="${primary ? 'primary' : ''}" data-action="mission" data-id="${esc(m.id)}" ${open ? '' : 'disabled'}>${won ? 'Fight again' : 'Begin'}: ${esc(m.title)}${won ? ` <span class="pill">best ${won.best}</span>` : ''}</button>`;
-    })
-    .join('');
+  const next = missions.find((m) => !p.wins[m.id]);
+  const busy = !!save || pending.length > 0 || needsSpec(gameData, p.sheet);
+  const missionButtons = `${
+    next ? `<button class="${busy ? '' : 'primary'}" data-action="mission" data-id="${esc(next.id)}" ${save ? 'disabled' : ''}>Mission ${next.order}: ${esc(next.title)}</button>` : ''
+  }<button class="${!next && !busy ? 'primary' : ''}" data-action="campaign">Campaign map${next ? '' : ': all seven won'}</button>`;
   return `<section class="screen title-screen">${head}
     <p class="commander-line"><strong>${esc(styled(p))}</strong><br>${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}</p>
     <div class="stack">
@@ -1266,7 +1355,7 @@ function viewUnitCard(game: GameState, u: Unit): string {
           const label = `${a.name}${a.charges !== undefined ? ` (${Math.max(0, left)} use${left === 1 ? '' : 's'} left)` : ''}${a.id.startsWith('item:') ? ' (item)' : ''}`;
           const reach = ` ${abilityLine(a)}`;
           return isMine
-            ? `<button class="small ability" data-action="select-ability" data-id="${esc(a.id)}" aria-pressed="${chosen === a.id}" ${cd || spent ? 'disabled' : ''}><span>${esc(label)}<br><span class="muted" style="font-size:15px">${esc(a.desc)}${reach}</span></span><span class="cd">${spent ? 'spent' : cd ? `ready in ${cd}` : 'ready'}</span></button>`
+            ? `<button class="small ability" data-action="select-ability" data-id="${esc(a.id)}" aria-pressed="${chosen === a.id}" ${cd || spent ? 'disabled' : ''}><span>${esc(label)}<br><span class="muted">${esc(a.desc)}${reach}</span></span><span class="cd">${spent ? 'spent' : cd ? `ready in ${cd}` : 'ready'}</span></button>`
             : `<div class="tag" style="border-radius:8px">${esc(label)}: ${esc(a.desc)}${reach}${cd ? ` Ready in ${cd}.` : ''}</div>`;
         })
         .join('')}
@@ -1354,13 +1443,34 @@ function viewBattle(): string {
           <h3>Orders for turn ${game.turn}</h3>
           <ul class="orders-list">${ordersList}</ul>
           <div class="row"><button class="small" data-action="undo" ${app.history.length ? '' : 'disabled'}>Undo</button></div>
+          ${viewSpies(game)}
           <button class="primary seal" data-action="seal">Seal orders</button>
-          <p class="muted" style="font-size:16px;margin-bottom:0">Predictions assume the target stays put. The enemy seals its orders at the same moment.</p>
+          <p class="muted" style="margin-bottom:0">Predictions assume the target stays put. The enemy seals its orders at the same moment.</p>
         </div>
+        ${viewObjectives(game)}
       </div>
     </div>
     ${report}
   </section>`;
+}
+
+/** Spy tokens: the control to spend one, and what the spies have reported this turn. */
+function viewSpies(game: GameState): string {
+  const total = app.mission?.spyTokens ?? 0;
+  if (!total) return '';
+  const left = spiesLeft();
+  const reports = app.spies
+    .filter((x) => x.turn === game.turn)
+    .map((x) => spyReport(game, x.unitId))
+    .filter(Boolean)
+    .map((r) => `<p class="spy-line"><strong>A whisper from the court:</strong> ${esc(r)}</p>`)
+    .join('');
+  return `<div style="margin:10px 0">
+    <p style="margin:0 0 6px"><strong>Spies:</strong> ${left} of ${total} tokens left.</p>
+    ${reports}
+    ${app.spying ? `<p class="pred" role="status">Tap an enemy you can see. Its order for this turn will be read.</p>` : ''}
+    <button class="small" data-action="spy-arm" aria-pressed="${app.spying}" ${left ? '' : 'disabled'}>Read an enemy order</button>
+  </div>`;
 }
 
 function viewReport(game: GameState, r: Report): string {

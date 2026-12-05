@@ -38,7 +38,7 @@ The Chronicler's line on this, shown at the start of a mission, is: "Your orders
 **Planned in the design brief.** Mission briefings arrive as dispatches, each with an envelope and a postmark. The Chronicler writes every briefing and every turn report. The turn report opens with a line such as "Both seals broken. Here is what the field saw." The motif is the field post, the army mail, the written account of a battle read the morning after.
 
 ### Sun Tzu as the spine of the campaign
-**In the game now, in part.** The campaign is organised around The Art of War in the Lionel Giles 1910 translation. Each mission maps to one chapter. Each mission teaches and rewards one principle. Each shows the principle in plain modern English, the chapter number and title, and one short attributed line from the translation. After the mission, a debrief rates how well the player applied that principle. Each mission also awards a title that joins the hero's name, such as "the Prepared".
+**In the game now, in part.** The campaign is organised around The Art of War in the Lionel Giles 1910 translation. No screen in the game names the book. Quotes are signed "Sun Tzu" with chapter and verse, at Matt's request of 5 December 2026. Each mission maps to one chapter. Each mission teaches and rewards one principle. Each shows the principle in plain modern English, the chapter number and title, and one short attributed line from the translation. After the mission, a debrief rates how well the player applied that principle. Each mission also awards a title that joins the hero's name, such as "the Prepared".
 
 The campaign is a course of study in generalship. Winning without fighting is the highest result. Deception, patience, supply and ground matter more than numbers. A Chronicler who "quotes Sun Tzu sparingly" voices this.
 
@@ -154,8 +154,8 @@ In the world these read as the habits of a commander. He is stubborn past the po
 
 ## 5. The companions and the roster
 
-### Justine, "Mumma Bear"
-**In the game now.** Justine is a tank. Her title is "Mumma Bear", which is also her trait. The file says she "will do anything to support and defend her family. Spots the detail everyone else misses and never forgets a thing."
+### Jus, "Mumma Bear"
+**In the game now.** Jus is a tank. Her title is "Mumma Bear", which is also her trait. The file says she "will do anything to support and defend her family. Spots the detail everyone else misses and never forgets a thing."
 
 She is a square-shaped unit with 44 HP, a move of 3, initiative 3, 30% defence and vision of 4 hexes. Her abilities:
 
@@ -165,8 +165,8 @@ She is a square-shaped unit with 44 HP, a move of 3, initiative 3, 30% defence a
 
 Her kit says she draws enemies to herself, then covers a friend with her own protection. She sees a little further than the stock shield-bearer, which fits the file's note that she spots detail.
 
-### Ethan, "Tabletop General"
-**In the game now.** Ethan is a ranged damage dealer. His title is "Tabletop General", which is also his trait. The file says he is "A detective and a ranked tabletop wargamer. Once a 'Gunna', now a man who follows through."
+### Ety, "Tabletop General"
+**In the game now.** Ety is a ranged damage dealer. His title is "Tabletop General", which is also his trait. The file says he is "A detective and a ranked tabletop wargamer. Once a 'Gunna', now a man who follows through."
 
 He is a triangle-shaped unit with 26 HP, a move of 3, initiative 7, 10% defence and vision of 5 hexes, the widest in the party. His abilities:
 
@@ -188,11 +188,29 @@ His trait is "Blissfully Unaware". He never loses morale and never surrenders, b
 
 How Kenny met the others, and what he is to each of them, is open for the author.
 
+### Becks, "Shieldmaiden"
+**In the game now.** Matt added Becks on 5 December 2026. Becks is a shieldmaiden who fights as a berserker, and is Matt's partner. The game says: "A shieldmaiden and a badass. Matt's partner." Becks is a melee damage dealer with 36 HP, initiative 6 and 15% defence from the shield. Becks carries:
+
+- "Axe Blow": "A hard cut from behind the shield." 10 physical damage at range 1.
+- "Shield Charge": runs at an enemy up to 3 hexes away and strikes shield-first on arrival. 8 physical damage. Cooldown of 3 turns.
+- "Battle Fury": 14 physical damage at range 1. Becks takes a quarter of the damage dealt. Cooldown of 2 turns.
+
+The Chronicler says: "Becks carries a shield and has never once hidden behind it. Point Becks at the thickest part of their line and stand well clear." Becks's history and people are open for the author.
+
+### Izzee, "Dwarf Healer"
+**In the game now.** Matt added Izzee on 5 December 2026. Izzee is a dwarf, a healer, and Ety's partner. The game says: "A dwarf and a healer. Ety's partner." Izzee has 32 HP, initiative 4 and 15% defence, which makes a sturdier healer than Kenny. As a dwarf, Izzee cannot be knocked back. Izzee carries:
+
+- "Field Dressing": "Clean cloth, steady hands and no fuss." Heals an ally for 10. Range 2.
+- "Stone Ward": dwarf craft shields an ally from 12 damage for 2 turns. Range 2. Cooldown of 3 turns.
+- "Hammer Tap": "A short swing from a short reach." 6 physical damage at range 1.
+
+The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a partner march alone." Izzee's history is open for the author.
+
 ### The Medic
 **In the game now.** A stock healer named "Medic", title "Field Medic", exists in the data. Kenny is built on it. It carries "Mend", "Ward" and "Staff Strike". It is not in the mission 1 party.
 
 ### Other stock units
-**In the game now.** Two stock units exist in the data without being in the mission 1 party. The "Guard", title "Shieldbearer", is the tank template on which Justine is built. The "Archer" is the ranged template on which Ethan is built. The Guard has 44 HP, 30% defence and the same Strike and Challenge abilities as Justine. The Archer has 26 HP and the same Shot and Aimed Shot as Ethan.
+**In the game now.** Two stock units exist in the data without being in the mission 1 party. The "Guard", title "Shieldbearer", is the tank template on which Jus is built. The "Archer" is the ranged template on which Ety is built. The Guard has 44 HP, 30% defence and the same Strike and Challenge abilities as Jus. The Archer has 26 HP and the same Shot and Aimed Shot as Ety.
 
 ### The party and the roster
 **Planned in the design brief.** The party is the hero plus three companions, chosen before each mission from a roster. The roster holds one ready-made companion per finished class, each with a fixed specialisation. Companions level with the hero. The player commands every unit. No computer bots control allies. A sound party covers three roles: tank, healer and damage. The pre-mission screen warns when a role is missing and still lets the player go ahead. Companions take a first name and one trait. Where none is given, the brief asks for original characters.
@@ -204,10 +222,10 @@ How Kenny met the others, and what he is to each of them, is open for the author
 **In the game now. An original character, not one of Matt's family.** A Priest of the Crusader order and a second tank. The game says: "A road-chaplain who has kept every promise he ever made, including the foolish ones." He carries **Righteous Blow**, **Holy Strike**, **Oath of the Shield** (he swears to stand in the way, and nearby enemies must attack him) and **Lay on Hands**, which heals only himself. The Chronicler says of him: "Osric swore to see you through this. I have known him to keep worse promises."
 
 ### The roster and the party
-**In the game now.** The roster holds five companions: Justine, Ethan, Kenny, Maren and Osric. Before each mission the player picks three. The game warns when the party lacks a tank, a healer or damage, and lets the player march anyway.
+**In the game now.** The roster holds seven companions: Jus, Ety, Kenny, Becks, Izzee, Maren and Osric. Before each mission the player picks three. A Warrior or Priest hero is offered Jus, Ety and Maren from mission 2, because those heroes need a second damage dealer more than a healer. The Wizard is offered Jus, Ety and Kenny. The game warns when the party lacks a tank, a healer or damage, and lets the player march anyway.
 
 ### What the Chronicler says of the family companions
-**In the game now.** Of Justine: "Justine has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her." Of Ethan: "Ethan has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does." Of Kenny: "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt." 
+**In the game now.** Of Jus: "Jus has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her." Of Ety: "Ety has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does." Of Kenny: "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt." 
 
 ## 6. The five peoples
 
@@ -394,7 +412,17 @@ Every attack carries one: physical, fire, water and frost, wind, earth, shadow, 
 - **Slinger.** A ranged skirmisher. Triangle-shaped. 18 HP, no defence, initiative 6, vision of 4. "Sling": a stone at range, 7 physical damage at range 3.
 - **Raider Captain**, title "Captain". Hexagon-shaped. 32 HP, 20% defence, initiative 5. "Cleave": a heavy axe blow, 10 physical damage. "War Shout": taunt nearby foes for a turn, cooldown of 4. The tank of the raider band.
 
-All three belong to the band of raiders who tax barges. No named villain exists.
+All three belong to the band of raiders who tax barges. Mission 2 reveals that the Ashen Company paid them.
+
+### The Ashen Company
+**In the game now.** A hired host that fights for coin. It holds the beacon at Saltmarsh, the Long Hedge, Signal Hill and the road through the Narrows. Its Warlord answers to a paymaster, who is never seen and never named. The paymaster's ledger is taken in mission 6. Nobody in the Company has a personal name.
+
+- **Shieldman.** The Company's line holder. 30% defence, initiative 3. "Shield Bash" and "Hold Fast".
+- **Marauder.** A two-handed fighter. 10% defence, initiative 5. "Hew".
+- **Crossbowman.** Ranged. No defence, initiative 4. "Bolt".
+- **Outrider.** A mounted lancer who moves four hexes. Initiative 7. "Lance".
+- **War Shaman.** The Company's healer. "Hex Bolt" and "Blood Mend".
+- **Warlord**, title "Captain of the Ashen Company". 25% defence, initiative 5. "Great Cleave" and "War Shout". He leads the host in missions 5, 6 and 7.
 
 ### Planned
 **Planned in the design brief.** Enemy forces use the same effects and statuses as the player, with simpler kits. The brief gives no enemy factions, bosses or monsters by name. Wild beasts on maps, up to a dragon, are mentioned as tameable.
@@ -414,7 +442,7 @@ The campaign has seven missions first. Each maps to one chapter of the Lionel Gi
 - **Briefing:** "A band of raiders has camped above the Greywater ford and is taxing every barge that passes." / "Your party is small but well led. Drive them off, and learn how orders work in this war of ours."
 - **Place names:** the Greywater ford, the raiders' camp to the north, and the party's own supply point, called "home".
 - **The ground:** a small field of open ground, forest, hills, brush, impassable rock and a stretch of water to the east where the ford runs.
-- **Your party:** the Wizard (Mark), Justine, Ethan and Kenny.
+- **Your party:** the Wizard (Mark), Jus, Ety and Kenny.
 - **The raiders:** two Brigands, two Slingers (one only on normal and hard difficulty) and the Raider Captain.
 - **Supply:** the party's home supply point, which cannot be taken. The raider camp, a supply point the party can capture.
 - **Turn limit:** 16 turns.
@@ -433,18 +461,30 @@ The campaign has seven missions first. Each maps to one chapter of the Lionel Gi
 - **Debrief, loss:** "The raiders hold the ford tonight. Study the ground and try again."
 
 ### Missions 2 to 7
-**Planned in the design brief.** Only the chapter, honour, principle summary and a quote exist for these. They have no briefing, place names or enemy lists yet.
+**In the game now.** The six missions follow one thread. The raiders at the Greywater ford were hired. The coin came from the Ashen Company, a mercenary host. Each mission takes the party one step deeper into the Company's holdings and ends where the campaign began, on the Greywater.
 
-| No. | Chapter | Title of mission (design brief) | Honour | What the brief says | Quotation on file |
-|---|---|---|---|---|---|
-| 2 | III, Attack by Stratagem | not yet named | the Bloodless | Win by capturing the supply beacon. Fewer losses on both sides earn a higher rating. | "supreme excellence consists in breaking the enemy's resistance without fighting." (III, verse 2) |
-| 3 | VI, Weak Points and Strong | not yet named | the Keen-Eyed | Scout the line, find the gap, concentrate force. | "So in war, the way is to avoid what is strong and to strike at what is weak." (VI, verse 30) |
-| 4 | VII, Manoeuvring | not yet named | the Swift | Race for key ground. Feints pay. | "Let your plans be dark and impenetrable as night, and when you move, fall like a thunderbolt." (VII, verse 19) |
-| 5 | X, Terrain | not yet named | the Immovable | Hold a pass against a larger force. | "The natural formation of the country is the soldier's best ally" (X, verse 21) |
-| 6 | XIII, The Use of Spies | not yet named | the Spymaster | Spend spy tokens to read one enemy order before sealing. | "Spies are a most important element in war, because on them depends an army's ability to move." (XIII, verse 27) |
-| 7 | XI, The Nine Situations | not yet named | the Undaunted | Outnumbered on desperate ground. Every earlier lesson matters. | "Soldiers when in desperate straits lose the sense of fear." (XI, verse 24) |
+| No. | Chapter | Mission | Place | Level | Honour | Quotation |
+|---|---|---|---|---|---|---|
+| 2 | III, Attack by Stratagem | The Beacon at Saltmarsh | Saltmarsh | 4 | the Bloodless | "supreme excellence consists in breaking the enemy's resistance without fighting." (III, verse 2) |
+| 3 | VI, Weak Points and Strong | The Long Hedge | The Long Hedge | 7 | the Keen-Eyed | "So in war, the way is to avoid what is strong and to strike at what is weak." (VI, verse 30) |
+| 4 | VII, Manoeuvring | Signal Hill | Signal Hill | 10 | the Swift | "Let your plans be dark and impenetrable as night, and when you move, fall like a thunderbolt." (VII, verse 19) |
+| 5 | X, Terrain | The Narrows | The Narrows | 13 | the Immovable | "The natural formation of the country is the soldier's best ally" (X, verse 21) |
+| 6 | XIII, The Use of Spies | The Whispering Court | Whisper Fen | 16 | the Spymaster | "Spies are a most important element in war, because on them depends an army's ability to move." (XIII, verse 27) |
+| 7 | XI, The Nine Situations | Desperate Ground | Greywater Mouth | 19 | the Undaunted | "Soldiers when in desperate straits lose the sense of fear." (XI, verse 24) |
 
-The brief pairs mission titles to the honours by order in a single list, so the mapping above follows that order. The brief does not state it directly.
+**Mission 2, The Beacon at Saltmarsh.** The Company holds an old supply beacon that feeds its garrison. The party wins by ending a turn with one unit on the beacon. The garrison then lays down its arms. Optional: lose no one, and kill no more than two of the garrison. Principle: "The best victory breaks the enemy's will without a battle. Take what feeds them and the fighting ends itself." The garrison: a Shieldman, Brigands, Slingers, a Crossbowman and a Raider Captain. Win line: "The beacon is yours and the garrison has stacked its arms. Nobody will sing about this battle, which is the point."
+
+**Mission 3, The Long Hedge.** The Company has drawn a line along a hedge. One end is thin. The party scouts, finds it and strikes there together. Principle: "Find where the enemy is thin and bring everything you have to that one place." The art rating counts attacks that strike a target another ally struck in the same turn. The line: a Shieldman, Marauders, a Crossbowman, two Slingers and a Raider Captain, with a War Shaman on hard.
+
+**Mission 4, Signal Hill.** A race for a hill that sees the whole valley. The party must take the hill and keep a unit on it for three turns in a row. The Company's Outriders move four hexes a turn. Principle: "Reach the ground that matters first, and hide your true road until you are on it." Win line: "The hill is yours and the valley lies open below it. They were fast. You were first where it counted."
+
+**Mission 5, The Narrows.** From Signal Hill the party sees the Company's main host on the march. It must pass the Narrows. The party holds the pass until the end of turn 8, when the river levies arrive behind the host. A rout also wins. Principle: "Let the ground do the fighting. A narrow pass makes a large army small." The host is the largest force in the campaign, eight to twelve strong, led by the Warlord. The art rating counts turns spent on hills, in forest or in brush.
+
+**Mission 6, The Whispering Court.** The Warlord meets his paymaster in a ruined court at Whisper Fen. Three of the servants there answer to the Chronicler. The player holds three spy tokens. Each one reads a single visible enemy's order for the turn before the player seals. The report is always true. The win puts the paymaster's ledger in the Chronicler's hands. Principle: "Knowing the enemy's next move is worth more than a hundred soldiers. Pay for knowledge and spend it well."
+
+**Mission 7, Desperate Ground.** The ledger named every garrison the Company had left, and all of them come. The party is pinned against the river where the Greywater meets the sea. No road leads back. The Company's baggage train can be captured to cut the host from supply. Principle: "On ground with no way out, fight at once and with everything. An army with nowhere to run does not break." The art rating averages the ratings of the six earlier lessons. Win line: "The Ashen Company is finished, on the same water where you first met its hirelings. You began at this river as a pupil." The Chronicler's finale and the letter follow.
+
+**The campaign map.** A screen shows the seven places along the Greywater and its valley, joined by a dotted road. A mission opens when the one before it is won. Finished missions show a tick and the best score.
 
 Six more chapters follow later: Waging War (II), Tactical Dispositions (IV), Energy (V), Variation in Tactics (VIII), The Army on the March (IX) and The Attack by Fire (XII).
 
@@ -507,11 +547,11 @@ A decoy copies its maker's look and name, has 1 HP and cannot use abilities. The
 - **Gambit.** An optional wager offered before a battle.
 - **Giles.** Lionel Giles, whose 1910 translation supplies every quotation.
 - **Honour.** A title earned in a mission, such as "the Prepared".
-- **Mumma Bear.** Justine's title and trait.
+- **Mumma Bear.** Jus's title and trait.
 - **Sealed orders.** Orders written in secret and resolved together.
 - **Starborn.** A star-faring race.
 - **Supply source.** A friendly or enemy base that feeds units.
-- **Tabletop General.** Ethan's title and trait.
+- **Tabletop General.** Ety's title and trait.
 - **Threat.** The measure that decides whom an enemy attacks.
 - **Turn report.** The printed-style account of what happened in a turn.
 - **Twist.** An event that affects both sides in a battle.

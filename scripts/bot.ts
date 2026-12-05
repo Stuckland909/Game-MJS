@@ -6,7 +6,7 @@
 import { planOrders } from '../src/game/core/ai';
 import { createGame, resolveTurn } from '../src/game/core/game';
 import type { Difficulty } from '../src/game/core/types';
-import { buildBattle, fitGear, quickStartSheet, type Sheet } from '../src/game/core/character';
+import { buildBattle, classOf, fitGear, suggestedParty, openOptions, quickStartSheet, talentTiers, validateSheet, type Sheet } from '../src/game/core/character';
 import { content as baseContent, gameData, missions } from '../src/game/config';
 
 const runs = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a)) ?? 200);
@@ -33,12 +33,32 @@ const heroes: [string, Sheet, string[] | undefined][] = [
     : []),
 ];
 
-for (const mission of missions) {
+/** The hero as a player would arrive at this mission: its level, the first specialisation and the first talent of each tier. */
+function heroAt(base: Sheet, level: number): Sheet {
+  const s: Sheet = { ...base, xp: (level - 1) * 100, talents: {} };
+  if (level >= 10) {
+    const spec = classOf(gameData, s).specs?.find((x) => x.available);
+    if (spec) s.specId = spec.id;
+  }
+  fitGear(gameData, s);
+  for (const tier of talentTiers(gameData, s)) {
+    if (tier.level > level) continue;
+    const pickOne = openOptions(gameData, s, tier)[0];
+    if (pickOne) s.talents[String(tier.level)] = pickOne.id;
+  }
+  const problems = validateSheet(gameData, s);
+  if (problems.length) throw new Error(`Bot hero breaks the rules: ${problems.join(' ')}`);
+  return s;
+}
+
+const only = process.argv.slice(2).find((a) => a.startsWith('m'));
+for (const mission of missions.filter((m) => !only || m.id.startsWith(only))) {
   for (const [heroName, sheet, party] of heroes) {
     for (const diff of ['easy', 'normal', 'hard'] as Difficulty[]) {
       let wins = 0;
       let turns = 0;
-      const { content, opts } = buildBattle(baseContent, gameData, mission, sheet, party);
+      const hero = heroAt(sheet, mission.level);
+      const { content, opts } = buildBattle(baseContent, gameData, mission, hero, party ?? suggestedParty(baseContent, gameData, mission, hero));
       for (let seed = 1; seed <= runs; seed++) {
         let s = createGame(mission, content, diff, seed * 7919, opts);
         while (s.outcome === 'ongoing') {
@@ -51,7 +71,7 @@ for (const mission of missions) {
       const [lo, hi] = TARGET[diff];
       const ok = rate >= lo && rate <= hi;
       if (!ok) failed = true;
-      console.log(`${mission.id.padEnd(18)} ${heroName.padEnd(10)} ${diff.padEnd(6)} win ${rate.toFixed(1).padStart(5)}%  avg turns ${(turns / runs).toFixed(1)}  target ${lo}-${hi}%  ${ok ? 'OK' : 'OUTSIDE'}`);
+      console.log(`${mission.id.padEnd(26)} ${heroName.padEnd(10)} ${diff.padEnd(6)} win ${rate.toFixed(1).padStart(5)}%  avg turns ${(turns / runs).toFixed(1)}  target ${lo}-${hi}%  ${ok ? 'OK' : 'OUTSIDE'}`);
     }
   }
 }

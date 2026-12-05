@@ -153,7 +153,8 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     objectives: mission.objectives.map((o) => ({ ...o })),
     outcome: 'ongoing',
     log: [],
-    stats: { attacksOrdered: 0, attacksLanded: 0, attacksWasted: 0, playerLosses: 0, enemyFallen: 0, enemySurrendered: 0, damageTaken: 0, enemyAttacksWasted: 0, enemyAttacksLanded: 0 },
+    stats: { attacksOrdered: 0, attacksLanded: 0, attacksWasted: 0, playerLosses: 0, enemyFallen: 0, enemySurrendered: 0, damageTaken: 0, enemyAttacksWasted: 0, enemyAttacksLanded: 0, focusedAttacks: 0, unitTurns: 0, coverTurns: 0 },
+    holds: {},
     portals: [],
     terrainChanges: [],
     visited: [],
@@ -181,7 +182,7 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
   mission.enemies
     .filter((e) => DIFF_RANK[e.minDifficulty ?? 'easy'] <= DIFF_RANK[difficulty])
     .forEach((e) => {
-      const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty], e.name);
+      const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty] * (mission.enemyHp?.[difficulty] ?? 1), e.name);
       unit.morale = Math.max(3, Math.min(MAX_MORALE, MAX_MORALE + (opts.enemyMorale ?? 0)));
       state.units.push(unit);
     });
@@ -294,6 +295,8 @@ interface Ctx {
   turnStart: Map<string, { pos: Hex; hp: number; state: Unit['state'] }>;
   /** Damage dealt by the ability now resolving, for recoil and drain. */
   abilityDamage: number;
+  /** Which player units have struck each enemy this turn, to count concentrated attacks. */
+  struck: Map<string, Set<string>>;
 }
 
 const LINGERING: Status['kind'][] = ['stun', 'silence', 'root', 'slow', 'haste', 'taunt'];
@@ -806,7 +809,15 @@ function resolveAbility(ctx: Ctx, u: Unit, order: Order): void {
   }
 
   ctx.events.push({ t: 'ability', unitId: u.id, abilityId: ab.id, targetId: target?.id ?? u.id });
-  if (u.side === 'player' && ab.target === 'enemy') state.stats.attacksLanded++;
+  if (u.side === 'player' && ab.target === 'enemy') {
+    state.stats.attacksLanded++;
+    if (target) {
+      const by = ctx.struck.get(target.id) ?? new Set<string>();
+      if (by.size > 0 && !by.has(u.id)) state.stats.focusedAttacks++;
+      by.add(u.id);
+      ctx.struck.set(target.id, by);
+    }
+  }
   if (u.side === 'enemy' && ab.target === 'enemy' && !u.summonerId) state.stats.enemyAttacksLanded++;
   ctx.abilityDamage = 0;
 
@@ -876,6 +887,14 @@ function endOfTurn(ctx: Ctx, orders: Map<string, Order>): void {
       ctx.events.push({ t: 'capture', supplyId: s.id, side: occ.side });
     }
   }
+  // Hold objectives count turn ends in a row with the point in the player's hands.
+  for (const s of state.supply) if (s.capturable) state.holds[s.id] = s.owner === 'player' ? (state.holds[s.id] ?? 0) + 1 : 0;
+  for (const u of activeUnits(state, 'player')) {
+    if (u.summonerId || u.decoy) continue;
+    state.stats.unitTurns++;
+    const ground = terrainAt(state, u.pos);
+    if (ground && TERRAIN[ground].defence > 0) state.stats.coverTurns++;
+  }
   applyPassives(ctx, orders);
   for (const u of activeUnits(state)) {
     if (u.summonerId) continue;
@@ -944,6 +963,8 @@ export function checkOutcome(state: GameState): { outcome: GameState['outcome'];
     if (o.optional) continue;
     if (o.kind === 'rout' && real('enemy').length === 0) return { outcome: 'victory', reason: 'rout' };
     if (o.kind === 'capture' && state.supply.some((s) => s.id === o.target && s.owner === 'player')) return { outcome: 'victory', reason: 'capture' };
+    if (o.kind === 'hold' && o.target && (state.holds[o.target] ?? 0) >= (o.value ?? 1)) return { outcome: 'victory', reason: 'hold' };
+    if (o.kind === 'hold-out' && state.turn > (o.value ?? state.maxTurns)) return { outcome: 'victory', reason: 'hold-out' };
   }
   if (state.turn > state.maxTurns) return { outcome: 'defeat', reason: 'time' };
   return { outcome: 'ongoing', reason: '' };
@@ -966,6 +987,7 @@ export function resolveTurn(content: Content, prev: GameState, playerOrders: Ord
     acted: new Set(),
     turnStart: new Map(state.units.map((u) => [u.id, { pos: u.pos, hp: u.hp, state: u.state }])),
     abilityDamage: 0,
+    struck: new Map(),
   };
   const orders = new Map<string, Order>();
   for (const o of [...player, ...enemy]) orders.set(o.unitId, o);

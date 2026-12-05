@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chronicler, content, gameData, missions, roster, tutorialMission } from '../../../src/game/config';
 import { planOrders } from '../../../src/game/core/ai';
-import { allowedGear, buildBattle, defaultParty, derive, fitGear, quickStartSheet, validParty, validateSheet, type Sheet } from '../../../src/game/core/character';
+import { allowedGear, buildBattle, defaultParty, derive, fitGear, quickStartSheet, suggestedParty, validParty, validateSheet, type Sheet } from '../../../src/game/core/character';
 import { beatLine, sentenceCount, variants } from '../../../src/game/core/chronicler';
 import { createGame, resolveTurn } from '../../../src/game/core/game';
 import { campaignBoard, classesOnBoard, missionBoard, parseScores, type ScoreEntry } from '../../../src/game/core/hall';
@@ -60,8 +60,12 @@ describe('Priest', () => {
 });
 
 describe('party of four', () => {
-  it('offers a roster with one companion for each finished class and the three Matt named', () => {
-    expect(roster.map((c) => c.id)).toEqual(['justine', 'ethan', 'kenny', 'maren', 'osric']);
+  it('offers a roster with one companion for each finished class and the five Matt named', () => {
+    expect(roster.map((c) => c.id)).toEqual(['justine', 'ethan', 'kenny', 'becks', 'izzee', 'maren', 'osric']);
+    // Becks fights up close, Izzee heals and, as a dwarf, cannot be knocked back.
+    expect(content.templates['becks']!.role).toBe('damage');
+    expect(content.templates['izzee']!.role).toBe('healer');
+    expect(content.templates['izzee']!.passives).toContain('stoneblood');
     for (const c of roster) expect(content.templates[c.templateId]).toBeDefined();
     const roles = new Set(roster.map((c) => content.templates[c.templateId]!.role));
     expect([...roles].sort()).toEqual(['damage', 'healer', 'tank']);
@@ -73,11 +77,32 @@ describe('party of four', () => {
       const b = buildBattle(content, gameData, mission, sheet, party);
       return createGame(mission, b.content, 'easy', 1, b.opts).units.filter((u) => u.side === 'player').map((u) => u.name);
     };
-    expect(names()).toEqual(['Mark', 'Justine', 'Ethan', 'Kenny']);
+    expect(names()).toEqual(['Mark', 'Jus', 'Ety', 'Kenny']);
     expect(names(['osric', 'maren', 'kenny'])).toEqual(['Mark', 'Osric', 'Maren', 'Kenny']);
     // A bad choice falls back to the mission's own party.
-    expect(names(['osric', 'osric', 'kenny'])).toEqual(['Mark', 'Justine', 'Ethan', 'Kenny']);
-    expect(names(['hero', 'maren', 'kenny'])).toEqual(['Mark', 'Justine', 'Ethan', 'Kenny']);
+    expect(names(['osric', 'osric', 'kenny'])).toEqual(['Mark', 'Jus', 'Ety', 'Kenny']);
+    expect(names(['hero', 'maren', 'kenny'])).toEqual(['Mark', 'Jus', 'Ety', 'Kenny']);
+  });
+
+  it('suggests a party that fits the hero, except where a mission keeps its own', () => {
+    const warrior: Sheet = { ...quickStartSheet('Mark'), classId: 'warrior', stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, freeLean: ['str', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'soldier' };
+    const m2 = missions[1]!;
+    // Mission 1 keeps Jus, Ety and Kenny for every class.
+    expect(suggestedParty(content, gameData, mission, warrior)).toEqual(['justine', 'ethan', 'kenny']);
+    // Later a Warrior holds the line alone and brings a second spellcaster. The Wizard keeps the healer.
+    expect(suggestedParty(content, gameData, m2, warrior)).toEqual(['justine', 'ethan', 'maren']);
+    expect(suggestedParty(content, gameData, m2, quickStartSheet('Mark'))).toEqual(['justine', 'ethan', 'kenny']);
+    expect(validParty(content, m2, suggestedParty(content, gameData, m2, warrior))).toBe(true);
+  });
+
+  it('grows each class on its own curve from level 2, and leaves level 1 alone', () => {
+    const warrior: Sheet = { ...quickStartSheet('Mark'), classId: 'warrior', stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, freeLean: ['str', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'soldier' };
+    fitGear(gameData, warrior);
+    const cls = gameData.classes.find((c) => c.id === 'warrior')!;
+    const plain = { ...gameData, classes: gameData.classes.map((c) => (c.id === 'warrior' ? { ...c, growth: undefined } : c)) };
+    expect(derive(gameData, warrior).maxHp).toBe(derive(plain, warrior).maxHp);
+    const veteran = { ...warrior, xp: 900 };
+    if ((cls.growth?.hpPct ?? 0) > 0) expect(derive(gameData, veteran).maxHp).toBeGreaterThan(derive(plain, veteran).maxHp);
   });
 
   it('checks a party for size, repeats and unknown units', () => {

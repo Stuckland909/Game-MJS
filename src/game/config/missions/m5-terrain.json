@@ -1,0 +1,219 @@
+{
+  "id": "m5-terrain",
+  "order": 5,
+  "level": 13,
+  "chapter": "X",
+  "chapterTitle": "Terrain",
+  "title": "The Narrows",
+  "place": "The Narrows",
+  "mapAt": [
+    60,
+    34
+  ],
+  "honour": "the Immovable",
+  "principle": "Let the ground do the fighting. A narrow pass makes a large army small.",
+  "quoteId": "terrain",
+  "briefing": [
+    "From Signal Hill you saw the Company's main host on the march, {name}. It must come through the Narrows, and so must you, to stop it.",
+    "You cannot beat that many in the open. Hold the pass for eight turns and the river levies will be at their backs."
+  ],
+  "maxTurns": 9,
+  "map": [
+    ".......",
+    "..f.f..",
+    ".b...b.",
+    "##..###",
+    "#h..h##",
+    "..f....",
+    ".h...h.",
+    ".......",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        2,
+        4
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        4,
+        6
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        3,
+        7
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "shieldman",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        3,
+        2
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        4,
+        1
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        5,
+        0
+      ]
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        3,
+        1
+      ]
+    },
+    {
+      "templateId": "warlord",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        4,
+        0
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        0,
+        1
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        6,
+        1
+      ],
+      "minDifficulty": "hard"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        6,
+        0
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "host-camp",
+      "side": "enemy",
+      "at": [
+        0,
+        0
+      ],
+      "capturable": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "hold-out",
+      "text": "Hold the Narrows until the end of turn 8.",
+      "kind": "hold-out",
+      "optional": false,
+      "value": 8
+    },
+    {
+      "id": "rout",
+      "text": "Or rout the host outright.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    }
+  ],
+  "art": "ground",
+  "tutorial": {
+    "1": [
+      "The pass is two hexes wide, with rock on both sides. Only two of them can reach you at a time if you stand in the right place.",
+      "Hills and forest protect whoever stands on them. This mission rates you on how much of the fight you spend on such ground."
+    ],
+    "5": [
+      "Three more turns. A unit that braces takes less damage, and there is no shame in bracing."
+    ]
+  },
+  "debrief": {
+    "win": "The levies have arrived and the host is caught in its own pass. You never moved, and that was the whole plan.",
+    "loss": "The host is through the Narrows. Stand where only two can reach you, and let the hills take the blows."
+  },
+  "enemyHp": {
+    "normal": 0.63,
+    "hard": 2.14
+  },
+  "keepParty": true
+}

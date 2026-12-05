@@ -32,7 +32,7 @@ test('the party is chosen before a mission, with a warning when a role is missin
   await page.getByRole('button', { name: /Quick start/ }).click();
   // The opening beat greets a new commander once.
   await expect(page.getByText(/Sit down, Mark/)).toBeVisible();
-  await expect(page.getByText('Mark (damage), Justine, Ethan, Kenny.')).toBeVisible();
+  await expect(page.getByText('Mark (damage), Jus, Ety, Kenny.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Change party' }).click();
   await page.locator('button[data-action="party-toggle"][data-id="kenny"]').click();

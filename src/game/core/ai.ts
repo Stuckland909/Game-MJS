@@ -62,7 +62,7 @@ function effectValue(content: Content, state: GameState, u: Unit, from: Hex, e: 
     case 'heal': {
       if (!target) return 0;
       const missing = target.maxHp - target.hp;
-      return missing < 4 ? -5 : Math.min(e.amount, missing) * 1.2;
+      return missing < 4 ? -5 : Math.min(e.amount, missing) * (target.isHero && target.hp < target.maxHp * 0.6 ? 2 : 1.2);
     }
     case 'shield':
     case 'ward':
@@ -159,11 +159,16 @@ export function planOrders(content: Content, state: GameState, side: Side, diffi
   const foes = activeUnits(state, other(side));
   const fallenAllies = state.units.filter((x) => x.side === side && x.state === 'fallen' && !x.summonerId);
   const goals = state.supply.filter((s) => s.capturable && s.owner !== side);
+  const keeps = state.supply.filter((s) => s.capturable && s.owner === side && state.objectives.some((o) => o.kind === 'hold' && o.target === s.id));
 
   for (const u of mine) {
     const t = template(content, u);
     const reach = reachable(state, u, moveAllowance(u, t.move));
-    const caution = CAUTION[difficulty] * (u.hp < u.maxHp * 0.4 || t.role !== 'tank' ? 1.5 : 0.6);
+    // A hero's fall ends the battle, so a hurt hero steps out of reach as a person would play it.
+    const guard = u.isHero ? (u.hp < u.maxHp * 0.5 ? 2.4 : 1.2) : 1;
+    // An enemy that must break a line before the clock runs out cannot afford to hang back.
+    const press = side === 'enemy' && state.objectives.some((o) => o.kind === 'hold-out') ? 0.35 : 1;
+    const caution = CAUTION[difficulty] * (u.hp < u.maxHp * 0.4 || t.role !== 'tank' ? 1.5 : 0.6) * guard * press;
     const abilities = u.decoy ? [] : abilitiesOf(content, u).filter((ab) => (u.cooldowns[ab.id] ?? 0) === 0 && chargesLeft(u, ab) > 0 && !(ab.spell && hasStatus(u, 'silence')));
     const { range } = bestDamage(content, u);
     let best: Plan = { dest: u.pos, score: -Infinity };
@@ -178,6 +183,8 @@ export function planOrders(content: Content, state: GameState, side: Side, diffi
       const nearest = foes.reduce((m, f) => Math.min(m, distance(f.pos, h)), 99);
       base -= Math.abs(nearest - Math.max(1, range)) * 4;
       for (const g of goals) base += distance(g.pos, h) === 0 && !u.decoy ? 60 : -distance(g.pos, h) * 1.5;
+      // Ground that must be held: stay on it once it is ours.
+      for (const g of keeps) if (distance(g.pos, h) === 0 && !u.decoy) base += 45;
       if (!u.summonerId && !inSupply({ ...state, units: state.units.map((x) => (x.id === u.id ? { ...x, pos: h } : x)) }, { ...u, pos: h })) base -= 8;
       base += rng.next() * NOISE[difficulty];
 

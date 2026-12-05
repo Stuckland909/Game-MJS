@@ -310,7 +310,7 @@
   },
   {
     "id": "justine",
-    "name": "Justine",
+    "name": "Jus",
     "title": "Mumma Bear",
     "role": "tank",
     "shape": "square",
@@ -368,7 +368,7 @@
   },
   {
     "id": "ethan",
-    "name": "Ethan",
+    "name": "Ety",
     "title": "Tabletop General",
     "role": "damage",
     "shape": "triangle",
@@ -469,6 +469,135 @@
     ],
     "passives": [
       "unaware"
+    ]
+  },
+  {
+    "id": "becks",
+    "name": "Becks",
+    "title": "Shieldmaiden",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 36,
+    "move": 3,
+    "initiative": 6,
+    "defence": 0.15,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "axe-blow",
+        "name": "Axe Blow",
+        "desc": "A hard cut from behind the shield.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 10,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "shield-charge",
+        "name": "Shield Charge",
+        "desc": "Run at an enemy up to 3 hexes away and strike shield-first on arrival.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "movement",
+            "mode": "charge",
+            "turns": 0
+          },
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "battle-fury",
+        "name": "Battle Fury",
+        "desc": "A huge blow that costs Becks a quarter of the damage it deals.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 14,
+            "dtype": "physical"
+          },
+          {
+            "kind": "recoil",
+            "fraction": 0.25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "izzee",
+    "name": "Izzee",
+    "title": "Dwarf Healer",
+    "role": "healer",
+    "shape": "hexagon",
+    "maxHp": 32,
+    "move": 3,
+    "initiative": 4,
+    "defence": 0.15,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "field-dressing",
+        "name": "Field Dressing",
+        "desc": "Clean cloth, steady hands and no fuss.",
+        "target": "ally",
+        "range": 2,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "id": "stone-ward",
+        "name": "Stone Ward",
+        "desc": "Dwarf craft shields an ally from 12 damage for 2 turns.",
+        "target": "ally",
+        "range": 2,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "shield",
+            "amount": 12,
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "hammer-tap",
+        "name": "Hammer Tap",
+        "desc": "A short swing from a short reach.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "physical"
+          }
+        ]
+      }
+    ],
+    "passives": [
+      "stoneblood"
     ]
   },
   {
@@ -1020,6 +1149,224 @@
             "kind": "damage",
             "amount": 3,
             "dtype": "physical"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shieldman",
+    "name": "Shieldman",
+    "title": "Ashen Company",
+    "role": "tank",
+    "shape": "square",
+    "maxHp": 36,
+    "move": 3,
+    "initiative": 3,
+    "defence": 0.3,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "shield-bash",
+        "name": "Shield Bash",
+        "desc": "The rim of a shield.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "hold-fast",
+        "name": "Hold Fast",
+        "desc": "Taunt nearby foes for a turn.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "taunt",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "marauder",
+    "name": "Marauder",
+    "title": "Ashen Company",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 28,
+    "move": 3,
+    "initiative": 5,
+    "defence": 0.1,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "hew",
+        "name": "Hew",
+        "desc": "A two-handed blow.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 11,
+            "dtype": "physical"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crossbowman",
+    "name": "Crossbowman",
+    "title": "Ashen Company",
+    "role": "damage",
+    "shape": "triangle",
+    "maxHp": 20,
+    "move": 3,
+    "initiative": 4,
+    "defence": 0,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "bolt",
+        "name": "Bolt",
+        "desc": "A heavy bolt at long range. Slow to reload.",
+        "target": "enemy",
+        "range": 4,
+        "cooldown": 1,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 10,
+            "dtype": "physical"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "outrider",
+    "name": "Outrider",
+    "title": "Ashen Company",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 22,
+    "move": 4,
+    "initiative": 7,
+    "defence": 0.05,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "lance",
+        "name": "Lance",
+        "desc": "A fast thrust from a fast rider.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "physical"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "war-shaman",
+    "name": "War Shaman",
+    "title": "Ashen Company",
+    "role": "healer",
+    "shape": "circle",
+    "maxHp": 22,
+    "move": 3,
+    "initiative": 5,
+    "defence": 0,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "hex-bolt",
+        "name": "Hex Bolt",
+        "desc": "A dart of shadow.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "shadow"
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "blood-mend",
+        "name": "Blood Mend",
+        "desc": "Knit an ally's wounds.",
+        "target": "ally",
+        "range": 3,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": 9
+          }
+        ],
+        "spell": true
+      }
+    ]
+  },
+  {
+    "id": "warlord",
+    "name": "Warlord",
+    "title": "Captain of the Ashen Company",
+    "role": "tank",
+    "shape": "hexagon",
+    "maxHp": 48,
+    "move": 3,
+    "initiative": 5,
+    "defence": 0.25,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "great-cleave",
+        "name": "Great Cleave",
+        "desc": "A blow meant to end the argument.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 13,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "war-shout",
+        "name": "War Shout",
+        "desc": "Taunt nearby foes for a turn.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "taunt",
+            "turns": 1
           }
         ]
       }

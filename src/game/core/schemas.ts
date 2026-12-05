@@ -98,16 +98,25 @@ export const missionSchema = z.object({
     z.object({
       id: z.string(),
       text: z.string(),
-      kind: z.enum(['rout', 'capture', 'no-losses', 'turn-limit', 'hero-survives']),
+      kind: z.enum(['rout', 'capture', 'no-losses', 'turn-limit', 'hero-survives', 'hold', 'hold-out', 'spare']),
       value: z.number().int().optional(),
       target: z.string().optional(),
       optional: z.boolean(),
     }),
   ).min(1),
-  art: z.enum(['planning', 'economy', 'capture']),
+  art: z.enum(['planning', 'economy', 'capture', 'bloodless', 'focus', 'tempo', 'ground', 'intelligence', 'mastery']),
+  /** Extra enemy HP multiplier per difficulty, for balance. */
+  enemyHp: z.object({ easy: z.number().min(0.3).max(3), normal: z.number().min(0.3).max(3), hard: z.number().min(0.3).max(3) }).partial().optional(),
+  /** Spy tokens: each reads one enemy order before sealing. */
+  spyTokens: z.number().int().min(0).max(9).optional(),
+  /** Where the mission sits on the campaign map, and what the place is called. */
+  place: z.string().optional(),
+  mapAt: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]).optional(),
   tutorial: z.record(z.string(), z.array(z.string())).optional(),
   /** A practice battle: no experience, no score, nothing saved. */
   practice: z.boolean().optional(),
+  /** Offer this mission's own party to every class, in place of the class's suggestion. */
+  keepParty: z.boolean().optional(),
   debrief: z.object({ win: z.string(), loss: z.string() }),
 });
 
@@ -131,6 +140,8 @@ export const battleSaveSchema = z.object({
   pending: z.array(orderSchema).max(16).optional(),
   /** The companions chosen for this battle. A replay needs the same ones. */
   party: z.array(z.string().max(40)).max(6).optional(),
+  /** Spy tokens spent: the turn and the enemy unit whose order was read. */
+  spies: z.array(z.object({ turn: z.number().int().min(1).max(60), unitId: z.string().max(40) })).max(9).optional(),
 });
 
 export type BattleSave = z.infer<typeof battleSaveSchema>;

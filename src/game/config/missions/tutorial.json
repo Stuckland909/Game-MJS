@@ -116,11 +116,11 @@
   ],
   "3": [
    "Lesson three: threat. An enemy strikes whoever holds the most threat within its reach. Left alone, that is often your frailest unit.",
-   "Tap Justine and choose Challenge. Every volunteer within 3 hexes must now come for her, and she is built to take it."
+   "Tap Jus and choose Challenge. Every volunteer within 3 hexes must now come for her, and she is built to take it."
   ],
   "4": [
    "Lesson four: the three roles. The tank holds the line. The healer keeps the tank standing. The damage dealers end the fight.",
-   "Tap Kenny, choose Share a Sandwich, and tap whoever is hurt. Then let {name} and Ethan finish the work."
+   "Tap Kenny, choose Share a Sandwich, and tap whoever is hurt. Then let {name} and Ety finish the work."
   ],
   "5": [
    "A last word on reading the field. Red-shaded hexes show where the enemy could strike next turn.",
@@ -129,6 +129,6 @@
  },
  "debrief": {
   "win": "The volunteers have gone to find the cook. You know sealed orders, abilities, cooldowns, threat and the three roles.",
-  "loss": "The volunteers won, and they will not let you forget it. Run the drill again and keep Justine in front."
+  "loss": "The volunteers won, and they will not let you forget it. Run the drill again and keep Jus in front."
  }
 }

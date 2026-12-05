@@ -140,6 +140,10 @@ export const classSchema = z.object({
   move: z.number().int().optional(),
   initiative: z.number().int().optional(),
   vision: z.number().int().optional(),
+  /** Extra percent per level above the first, on top of the shared level curve. Keeps the classes level with each other late in the campaign. */
+  growth: z.object({ hpPct: z.number().min(-5).max(10), damagePct: z.number().min(-5).max(10), healPct: z.number().min(-5).max(10) }).partial().optional(),
+  /** Companions this class marches with when the player has not chosen. A class that holds the line or heals brings more damage. */
+  party: z.array(z.string()).optional(),
   armour: limits.armour.optional(),
   weapons: limits.weapons.optional(),
   offhands: limits.offhands.optional(),
@@ -450,6 +454,10 @@ export function derive(data: GameData, sheet: Sheet): Derived {
     });
   }
 
+  const grown = level - 1;
+  total.hpPct += (cls.growth?.hpPct ?? 0) * grown;
+  total.damagePct += (cls.growth?.damagePct ?? 0) * grown;
+  total.healPct += (cls.growth?.healPct ?? 0) * grown;
   const per = (k: StatKey): number => 1 + 0.06 * (stats[k] - STAT_BASE);
   const physMult = per('str') * (1 + (total.damagePct + total.physPct) / 100);
   const spellMult = per('int') * (1 + (total.damagePct + total.spellPct) / 100);
@@ -546,6 +554,13 @@ export function buildBattle(base: Content, data: GameData, mission: MissionData,
 /** The companion templates a mission fields when the player makes no choice. */
 export function defaultParty(mission: MissionData): string[] {
   return mission.party.filter((s) => !s.hero).map((s) => s.templateId);
+}
+
+/** The party offered to a hero before the player chooses: the class's own suggestion when it fits the mission, else the mission's. */
+export function suggestedParty(base: Content, data: GameData, mission: MissionData, sheet: Sheet): string[] {
+  // Some missions keep their own party, where a healer is worth more than a second spellcaster.
+  const want = mission.practice || mission.keepParty ? undefined : classOf(data, sheet).party;
+  return want && validParty(base, mission, want) ? [...want] : defaultParty(mission);
 }
 
 /** A chosen party must fill every companion slot with different, known units. */
