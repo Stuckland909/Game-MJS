@@ -1526,8 +1526,866 @@
  {
   "id": "spellcaster",
   "name": "Spellcaster",
-  "available": false,
-  "blurb": "Illusion, counter-magic and time itself. Wins by denying the enemy its plan."
+  "available": true,
+  "role": "damage",
+  "shape": "star",
+  "blurb": "Illusion, counter-magic and time itself. Wins by denying the enemy its plan.",
+  "hpTier": "low",
+  "move": 3,
+  "initiative": 4,
+  "vision": 3,
+  "armour": [
+   "none",
+   "cloth"
+  ],
+  "weapons": [
+   "dagger",
+   "staff",
+   "wand"
+  ],
+  "offhands": [
+   "none",
+   "tome"
+  ],
+  "abilities": [
+   {
+    "level": 1,
+    "ability": {
+     "id": "gale-lash",
+     "name": "Gale Lash",
+     "desc": "A whip of cutting wind. 10 wind damage.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 0,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10,
+       "dtype": "wind"
+      }
+     ],
+     "spell": true
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "stone-ward",
+     "name": "Stone Ward",
+     "desc": "Wrap an ally in a ward of stone. It soaks 7 damage and lasts 2 turns.",
+     "target": "ally",
+     "range": 3,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "ward",
+       "substance": "stone",
+       "amount": 7,
+       "turns": 2
+      }
+     ],
+     "spell": true
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "binding-word",
+     "name": "Binding Word",
+     "desc": "3 earth damage. The target is slowed for 1 turn.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 3,
+       "dtype": "earth"
+      },
+      {
+       "kind": "slow",
+       "turns": 1
+      }
+     ],
+     "spell": true
+    }
+   }
+  ],
+  "talents": [
+   {
+    "level": 3,
+    "options": [
+     {
+      "id": "long-reach",
+      "name": "Long Reach",
+      "desc": "Gale Lash reaches one hex further.",
+      "replaces": [
+       {
+        "id": "gale-lash",
+        "name": "Gale Lash",
+        "desc": "A whip of cutting wind. 10 wind damage at long reach.",
+        "target": "enemy",
+        "range": 4,
+        "cooldown": 0,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 10,
+          "dtype": "wind"
+         }
+        ],
+        "spell": true
+       }
+      ]
+     },
+     {
+      "id": "quick-wits",
+      "name": "Quick Wits",
+      "desc": "Initiative +1. You act before most foes.",
+      "mods": {
+       "initiative": 1
+      }
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "options": [
+     {
+      "id": "thick-ward",
+      "name": "Thick Ward",
+      "desc": "Stone Ward soaks 10 damage and lasts 3 turns.",
+      "replaces": [
+       {
+        "id": "stone-ward",
+        "name": "Stone Ward",
+        "desc": "Wrap an ally in a ward of stone. It soaks 10 damage and lasts 3 turns.",
+        "target": "ally",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+         {
+          "kind": "ward",
+          "substance": "stone",
+          "amount": 10,
+          "turns": 3
+         }
+        ],
+        "spell": true
+       }
+      ]
+     },
+     {
+      "id": "lasting-bind",
+      "name": "Lasting Bind",
+      "desc": "Binding Word slows for 2 turns.",
+      "replaces": [
+       {
+        "id": "binding-word",
+        "name": "Binding Word",
+        "desc": "3 earth damage. The target is slowed for 2 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 3,
+          "dtype": "earth"
+         },
+         {
+          "kind": "slow",
+          "turns": 2
+         }
+        ],
+        "spell": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "options": [
+     {
+      "id": "hardy",
+      "name": "Hardy",
+      "desc": "HP +10%.",
+      "mods": {
+       "hpPct": 10
+      }
+     },
+     {
+      "id": "slip-step",
+      "name": "Slip Step",
+      "desc": "Gain a spell that blinks you to a free hex within 3.",
+      "grants": [
+       {
+        "id": "slip-step",
+        "name": "Slip Step",
+        "desc": "Step aside through a fold in the air to a free hex within 3. Ignores everything in between.",
+        "target": "hex",
+        "range": 3,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "movement",
+          "mode": "blink",
+          "turns": 0
+         }
+        ],
+        "spell": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "specs": [
+   {
+    "id": "illusionist",
+    "name": "Illusionist",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "Decoys, hidden allies and false signals. Wins by making the enemy aim at the wrong thing.",
+    "mods": {
+     "damagePct": -5
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "mirror-image",
+       "name": "Mirror Image",
+       "desc": "Conjure a false copy of yourself on a hex within 2. It has 1 HP and fades after 3 turns. Enemies waste orders on it.",
+       "target": "hex",
+       "range": 2,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "decoy",
+         "turns": 3
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "veil",
+       "name": "Veil",
+       "desc": "Bend the light around an ally. Enemies cannot see them for 2 turns.",
+       "target": "ally",
+       "range": 3,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "stealth",
+         "turns": 2
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "befuddle",
+       "name": "Befuddle",
+       "desc": "Fill an enemy's head with false signals. Arcane damage, a stun for 1 turn, and its nerve suffers.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 7,
+         "dtype": "arcane"
+        },
+        {
+         "kind": "stun",
+         "turns": 1
+        },
+        {
+         "kind": "morale",
+         "amount": 2
+        }
+       ],
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "twin-image",
+        "name": "Twin Image",
+        "desc": "Mirror Image lasts 5 turns.",
+        "replaces": [
+         {
+          "id": "mirror-image",
+          "name": "Mirror Image",
+          "desc": "Conjure a false copy of yourself on a hex within 2. It has 1 HP and fades after 5 turns. Enemies waste orders on it.",
+          "target": "hex",
+          "range": 2,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "decoy",
+            "turns": 5
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "sleight",
+        "name": "Sleight",
+        "desc": "Spell damage +8%.",
+        "mods": {
+         "spellPct": 8
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "deep-veil",
+        "name": "Deep Veil",
+        "desc": "Veil lasts 3 turns.",
+        "replaces": [
+         {
+          "id": "veil",
+          "name": "Veil",
+          "desc": "Bend the light around an ally. Enemies cannot see them for 3 turns.",
+          "target": "ally",
+          "range": 3,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "stealth",
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "shroud",
+        "name": "Shroud",
+        "desc": "Gain a spell that hides you for 2 turns.",
+        "grants": [
+         {
+          "id": "shroud",
+          "name": "Shroud",
+          "desc": "Fade from sight. Enemies cannot see you for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "stealth",
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "false-alarm",
+        "name": "False Alarm",
+        "desc": "Gain a spell that rattles an enemy's nerve.",
+        "grants": [
+         {
+          "id": "false-alarm",
+          "name": "False Alarm",
+          "desc": "Show one enemy a threat that is not there. Its morale drops by 4.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "morale",
+            "amount": 4
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "quick-hands",
+        "name": "Quick Hands",
+        "desc": "Initiative +2.",
+        "mods": {
+         "initiative": 2
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "spellbreaker",
+    "name": "Spellbreaker",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "Counterspell, silence and the stripping of wards. Strongest against other casters.",
+    "mods": {
+     "spellPct": 8
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "null-bolt",
+       "name": "Null Bolt",
+       "desc": "A bolt of dead arcane force. Arcane damage, and the target casts no spells for 1 turn.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 9,
+         "dtype": "arcane"
+        },
+        {
+         "kind": "silence",
+         "turns": 1
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "unravel",
+       "name": "Unravel",
+       "desc": "Tear 1 ward or enchantment off an enemy and hurt it for 6 arcane damage.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 6,
+         "dtype": "arcane"
+        },
+        {
+         "kind": "dispel",
+         "amount": 1
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "anathema",
+       "name": "Anathema",
+       "desc": "A field of dead magic. Arcane damage to every enemy within 1 hex. Each loses one ward or enchantment and casts no spells for 1 turn.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 10,
+         "dtype": "arcane"
+        },
+        {
+         "kind": "dispel",
+         "amount": 1
+        },
+        {
+         "kind": "silence",
+         "turns": 1
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "long-hush",
+        "name": "Long Hush",
+        "desc": "Null Bolt silences for 2 turns.",
+        "replaces": [
+         {
+          "id": "null-bolt",
+          "name": "Null Bolt",
+          "desc": "A bolt of dead arcane force. Arcane damage, and the target casts no spells for 2 turns.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 9,
+            "dtype": "arcane"
+           },
+           {
+            "kind": "silence",
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "spell-study",
+        "name": "Spell Study",
+        "desc": "Spell damage +8%.",
+        "mods": {
+         "spellPct": 8
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "deep-unravel",
+        "name": "Deep Unravel",
+        "desc": "Unravel strips 3 wards or enchantments.",
+        "replaces": [
+         {
+          "id": "unravel",
+          "name": "Unravel",
+          "desc": "Tear 3 wards or enchantments off an enemy and hurt it for 6 arcane damage.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "arcane"
+           },
+           {
+            "kind": "dispel",
+            "amount": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "break-rhythm",
+        "name": "Break Rhythm",
+        "desc": "Gain a spell that interrupts a slower spell.",
+        "grants": [
+         {
+          "id": "break-rhythm",
+          "name": "Break Rhythm",
+          "desc": "A sharp rap of force. Light arcane damage and a stun for 1 turn. It breaks any slower spell the target was casting.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "arcane"
+           },
+           {
+            "kind": "stun",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "first-strike",
+        "name": "First Strike",
+        "desc": "Initiative +2. You act before the casters.",
+        "mods": {
+         "initiative": 2
+        }
+       },
+       {
+        "id": "hollow-ground",
+        "name": "Hollow Ground",
+        "desc": "Gain a spell that silences every enemy near a target.",
+        "grants": [
+         {
+          "id": "hollow-ground",
+          "name": "Hollow Ground",
+          "desc": "Deaden the air around a target. Every enemy within 1 hex casts no spells for 1 turn.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "silence",
+            "turns": 1
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "chronomancer",
+    "name": "Chronomancer",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "Time magic. Hastens allies, delays enemies and, once a battle, turns back the clock.",
+    "mods": {
+     "damagePct": -10
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "quicken",
+       "name": "Quicken",
+       "desc": "Speed an ally up. They act much earlier for 2 turns.",
+       "target": "ally",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "haste",
+         "turns": 2
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "slow-time",
+       "name": "Slow Time",
+       "desc": "3 arcane damage. The target is slowed for 2 turns.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 3,
+         "dtype": "arcane"
+        },
+        {
+         "kind": "slow",
+         "turns": 2
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "rewind",
+       "name": "Rewind",
+       "desc": "Once per battle, send one friendly unit back to its position and HP at the start of the turn. It can even lift an ally who fell this turn.",
+       "target": "ally",
+       "range": 4,
+       "cooldown": 0,
+       "effects": [
+        {
+         "kind": "rewind"
+        }
+       ],
+       "spell": true,
+       "charges": 1
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "long-hours",
+        "name": "Long Hours",
+        "desc": "Quicken lasts 3 turns.",
+        "replaces": [
+         {
+          "id": "quicken",
+          "name": "Quicken",
+          "desc": "Speed an ally up. They act much earlier for 3 turns.",
+          "target": "ally",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "haste",
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "hourglass",
+        "name": "Hourglass",
+        "desc": "Initiative +1.",
+        "mods": {
+         "initiative": 1
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "heavy-minutes",
+        "name": "Heavy Minutes",
+        "desc": "Slow Time slows for 3 turns.",
+        "replaces": [
+         {
+          "id": "slow-time",
+          "name": "Slow Time",
+          "desc": "3 arcane damage. The target is slowed for 3 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 3,
+            "dtype": "arcane"
+           },
+           {
+            "kind": "slow",
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "stasis",
+        "name": "Stasis",
+        "desc": "Gain a spell that freezes one enemy in time.",
+        "grants": [
+         {
+          "id": "stasis",
+          "name": "Stasis",
+          "desc": "Freeze an enemy in a held moment. It is stunned for 1 turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "stun",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "borrowed-time",
+        "name": "Borrowed Time",
+        "desc": "Gain a spell that hastens you and every ally within 1 hex.",
+        "grants": [
+         {
+          "id": "borrowed-time",
+          "name": "Borrowed Time",
+          "desc": "Pull a few moments forward. You and every ally within 1 hex are hasted for 1 turn.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "haste",
+            "turns": 1
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "time-guard",
+        "name": "Time Guard",
+        "desc": "Gain a spell that makes one ally take 30% less damage for 2 turns.",
+        "grants": [
+         {
+          "id": "time-guard",
+          "name": "Time Guard",
+          "desc": "Smear an ally across a few moments. They take 30% less damage for 2 turns.",
+          "target": "ally",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "dr",
+            "percent": 30,
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "growth": {
+   "damagePct": -1
+  },
+  "party": [
+   "justine",
+   "ethan",
+   "maren"
+  ]
  },
  {
   "id": "warrior",
@@ -3249,31 +4107,4170 @@
  {
   "id": "witch-doctor",
   "name": "Witch Doctor",
-  "available": false,
-  "blurb": "Curses, bound demons and bargains with the dead."
+  "available": true,
+  "blurb": "Curses, bound demons and bargains with the dead.",
+  "role": "damage",
+  "shape": "diamond",
+  "hpTier": "low",
+  "move": 3,
+  "initiative": 3,
+  "vision": 3,
+  "armour": [
+   "none",
+   "cloth",
+   "leather"
+  ],
+  "weapons": [
+   "staff",
+   "dagger",
+   "mace",
+   "club"
+  ],
+  "offhands": [
+   "none",
+   "tome"
+  ],
+  "abilities": [
+   {
+    "level": 1,
+    "ability": {
+     "id": "grave-bolt",
+     "name": "Grave Bolt",
+     "desc": "A bolt of grave-cold shadow.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 0,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 9,
+       "dtype": "shadow"
+      }
+     ],
+     "spell": true
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "rot-mark",
+     "name": "Rot Mark",
+     "desc": "Mark a target with rot. It takes 2 shadow damage each turn for 3 turns.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 2,
+     "effects": [
+      {
+       "kind": "dot",
+       "amount": 2,
+       "turns": 3,
+       "dtype": "shadow"
+      }
+     ],
+     "spell": true
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "bone-charm",
+     "name": "Bone Charm",
+     "desc": "A charm of knotted bone on an ally. It absorbs 5 damage for 2 turns.",
+     "target": "ally",
+     "range": 3,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "shield",
+       "amount": 5,
+       "turns": 2
+      }
+     ],
+     "spell": true
+    }
+   }
+  ],
+  "talents": [
+   {
+    "level": 3,
+    "options": [
+     {
+      "id": "long-sight",
+      "name": "Long Sight",
+      "desc": "Grave Bolt reaches one hex further.",
+      "replaces": [
+       {
+        "id": "grave-bolt",
+        "name": "Grave Bolt",
+        "desc": "A bolt of grave-cold shadow.",
+        "target": "enemy",
+        "range": 4,
+        "cooldown": 0,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 9,
+          "dtype": "shadow"
+         }
+        ],
+        "spell": true
+       }
+      ]
+     },
+     {
+      "id": "tough-hide",
+      "name": "Tough Hide",
+      "desc": "HP +8%.",
+      "mods": {
+       "hpPct": 8
+      }
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "options": [
+     {
+      "id": "deep-rot-mark",
+      "name": "Deep Rot Mark",
+      "desc": "Rot Mark lasts 4 turns.",
+      "replaces": [
+       {
+        "id": "rot-mark",
+        "name": "Rot Mark",
+        "desc": "Mark a target with rot. It takes 2 shadow damage each turn for 4 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 2,
+        "effects": [
+         {
+          "kind": "dot",
+          "amount": 2,
+          "turns": 4,
+          "dtype": "shadow"
+         }
+        ],
+        "spell": true
+       }
+      ]
+     },
+     {
+      "id": "stronger-charm",
+      "name": "Stronger Charm",
+      "desc": "Bone Charm absorbs 8 damage.",
+      "replaces": [
+       {
+        "id": "bone-charm",
+        "name": "Bone Charm",
+        "desc": "A charm of knotted bone on an ally. It absorbs 8 damage for 2 turns.",
+        "target": "ally",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+         {
+          "kind": "shield",
+          "amount": 8,
+          "turns": 2
+         }
+        ],
+        "spell": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "options": [
+     {
+      "id": "quick-hands",
+      "name": "Quick Hands",
+      "desc": "Initiative +2.",
+      "mods": {
+       "initiative": 2
+      }
+     },
+     {
+      "id": "cleansing-smoke",
+      "name": "Cleansing Smoke",
+      "desc": "Gain a smoke that lifts one poison, burn or curse from an ally.",
+      "grants": [
+       {
+        "id": "cleansing-smoke",
+        "name": "Cleansing Smoke",
+        "desc": "Herb smoke lifts one poison, burn or curse from an ally.",
+        "target": "ally",
+        "range": 3,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "cleanse",
+          "amount": 1
+         }
+        ],
+        "spell": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "specs": [
+   {
+    "id": "necromancer",
+    "name": "Necromancer",
+    "available": true,
+    "role": "damage",
+    "hpTier": "medium",
+    "blurb": "Sells part of their own life to call back the fallen. Heavy shadow blows that cost the caster a little blood.",
+    "armour": [
+     "cloth",
+     "leather"
+    ],
+    "weapons": [
+     "staff",
+     "dagger",
+     "mace",
+     "club"
+    ],
+    "offhands": [
+     "none",
+     "tome"
+    ],
+    "mods": {
+     "spellPct": 6
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "raise-fallen",
+       "name": "Raise Fallen",
+       "desc": "Pay half your current HP for the rest of the battle. A fallen ally rises with one third of their maximum HP.",
+       "target": "fallen-ally",
+       "range": 2,
+       "cooldown": 8,
+       "effects": [
+        {
+         "kind": "resurrect",
+         "fraction": 0.33,
+         "hpCostFraction": 0.5
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "soul-lash",
+       "name": "Soul Lash",
+       "desc": "Rip at a target's life. 14 shadow damage. You take back one fifth of the damage dealt.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 14,
+         "dtype": "shadow"
+        },
+        {
+         "kind": "recoil",
+         "fraction": 0.2
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "grave-rend",
+       "name": "Grave Rend",
+       "desc": "The strongest blow in the craft. 22 shadow damage. You take back one fifth of the damage dealt.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 22,
+         "dtype": "shadow"
+        },
+        {
+         "kind": "recoil",
+         "fraction": 0.2
+        }
+       ],
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "deep-reserves",
+        "name": "Deep Reserves",
+        "desc": "HP +10%.",
+        "mods": {
+         "hpPct": 10
+        }
+       },
+       {
+        "id": "fell-study",
+        "name": "Fell Study",
+        "desc": "Spell damage +8%.",
+        "mods": {
+         "spellPct": 8
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "quick-grave",
+        "name": "Quick Grave",
+        "desc": "Raise Fallen returns after 6 turns instead of 8.",
+        "replaces": [
+         {
+          "id": "raise-fallen",
+          "name": "Raise Fallen",
+          "desc": "Pay half your current HP for the rest of the battle. A fallen ally rises with one third of their maximum HP. Returns after 6 turns.",
+          "target": "fallen-ally",
+          "range": 2,
+          "cooldown": 6,
+          "effects": [
+           {
+            "kind": "resurrect",
+            "fraction": 0.33,
+            "hpCostFraction": 0.5
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "lingering-lash",
+        "name": "Lingering Lash",
+        "desc": "Soul Lash also rots its target for 2 shadow damage a turn for 3 turns.",
+        "replaces": [
+         {
+          "id": "soul-lash",
+          "name": "Soul Lash",
+          "desc": "Rip at a target's life. 14 shadow damage and 2 more each turn for 3 turns. You take back one fifth of the direct damage.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 14,
+            "dtype": "shadow"
+           },
+           {
+            "kind": "dot",
+            "amount": 2,
+            "turns": 3,
+            "dtype": "shadow"
+           },
+           {
+            "kind": "recoil",
+            "fraction": 0.2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "grave-ward",
+        "name": "Grave Ward",
+        "desc": "Gain a ward that takes 25% off all damage you take for 2 turns.",
+        "grants": [
+         {
+          "id": "grave-ward",
+          "name": "Grave Ward",
+          "desc": "Cold earth covers you. You take 25% less damage for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "dr",
+            "percent": 25,
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "bone-reach",
+        "name": "Bone Reach",
+        "desc": "Grave Rend reaches one hex further.",
+        "replaces": [
+         {
+          "id": "grave-rend",
+          "name": "Grave Rend",
+          "desc": "The strongest blow in the craft. 22 shadow damage. You take back one fifth of the damage dealt.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 22,
+            "dtype": "shadow"
+           },
+           {
+            "kind": "recoil",
+            "fraction": 0.2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "demonbinder",
+    "name": "Demonbinder",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "Binds demons to fight at their side. Weak in their own hand, strong in the company they keep.",
+    "armour": [
+     "cloth",
+     "leather"
+    ],
+    "weapons": [
+     "staff",
+     "dagger",
+     "club"
+    ],
+    "offhands": [
+     "none",
+     "tome"
+    ],
+    "mods": {
+     "damagePct": -15,
+     "spellPct": 6
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "call-cinder-imp",
+       "name": "Call Cinder Imp",
+       "desc": "Bind a Cinder Imp to your side for 5 turns. It spits coals at range.",
+       "target": "hex",
+       "range": 2,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "summon",
+         "templateId": "cinder-imp",
+         "turns": 5
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "call-gloom-hound",
+       "name": "Call Gloom Hound",
+       "desc": "Bind a Gloom Hound to your side for 5 turns. It bites and slows.",
+       "target": "hex",
+       "range": 2,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "summon",
+         "templateId": "gloom-hound",
+         "turns": 5
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "call-hollow-warden",
+       "name": "Call Hollow Warden",
+       "desc": "Bind a Hollow Warden to your side for 6 turns. It holds the line and draws blows.",
+       "target": "hex",
+       "range": 2,
+       "cooldown": 6,
+       "effects": [
+        {
+         "kind": "summon",
+         "templateId": "hollow-warden",
+         "turns": 6
+        }
+       ],
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "firm-bonds",
+        "name": "Firm Bonds",
+        "desc": "HP +8%.",
+        "mods": {
+         "hpPct": 8
+        }
+       },
+       {
+        "id": "loud-oaths",
+        "name": "Loud Oaths",
+        "desc": "Summons grow stronger. Spell damage +10%.",
+        "mods": {
+         "spellPct": 10
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "long-leash",
+        "name": "Long Leash",
+        "desc": "Cinder Imp stays for 7 turns.",
+        "replaces": [
+         {
+          "id": "call-cinder-imp",
+          "name": "Call Cinder Imp",
+          "desc": "Bind a Cinder Imp to your side for 7 turns. It spits coals at range.",
+          "target": "hex",
+          "range": 2,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "summon",
+            "templateId": "cinder-imp",
+            "turns": 7
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "hounds-pack",
+        "name": "Hunter's Pack",
+        "desc": "Gloom Hound stays for 7 turns.",
+        "replaces": [
+         {
+          "id": "call-gloom-hound",
+          "name": "Call Gloom Hound",
+          "desc": "Bind a Gloom Hound to your side for 7 turns. It bites and slows.",
+          "target": "hex",
+          "range": 2,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "summon",
+            "templateId": "gloom-hound",
+            "turns": 7
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "shared-pain",
+        "name": "Shared Pain",
+        "desc": "Gain a spell that takes 25% off all damage you take for 2 turns.",
+        "grants": [
+         {
+          "id": "blood-pact",
+          "name": "Blood Pact",
+          "desc": "Your demons take the edge off every blow. You take 25% less damage for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "dr",
+            "percent": 25,
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "swift-binder",
+        "name": "Swift Binder",
+        "desc": "Initiative +2 and move +1.",
+        "mods": {
+         "initiative": 2,
+         "move": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "hexer",
+    "name": "Hexer",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "Curses and dark magic. Lays rot on many foes at once and lets it stack. Never a burst, always a pressure.",
+    "armour": [
+     "cloth",
+     "leather"
+    ],
+    "weapons": [
+     "staff",
+     "dagger"
+    ],
+    "offhands": [
+     "none",
+     "tome"
+    ],
+    "mods": {
+     "spellPct": 12,
+     "hpPct": -8,
+     "damagePct": -8
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "creeping-blight",
+       "name": "Creeping Blight",
+       "desc": "A rot that spreads. Every enemy within 1 hex of the target takes 3 shadow damage each turn for 4 turns.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "dot",
+         "amount": 3,
+         "turns": 4,
+         "dtype": "shadow"
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "choking-cloud",
+       "name": "Choking Cloud",
+       "desc": "A grey cloud. Every enemy within 2 hexes of the target takes 2 shadow damage each turn for 4 turns.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "dot",
+         "amount": 2,
+         "turns": 4,
+         "dtype": "shadow"
+        }
+       ],
+       "area": 2,
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "wide-curse",
+       "name": "Wide Curse",
+       "desc": "A curse on a whole crowd. Every enemy within 2 hexes of the target takes 4 shadow damage each turn for 4 turns, and is slowed for 1 turn.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 6,
+       "effects": [
+        {
+         "kind": "dot",
+         "amount": 4,
+         "turns": 4,
+         "dtype": "shadow"
+        },
+        {
+         "kind": "slow",
+         "turns": 1
+        }
+       ],
+       "area": 2,
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "black-study",
+        "name": "Black Study",
+        "desc": "Spell damage +8%.",
+        "mods": {
+         "spellPct": 8
+        }
+       },
+       {
+        "id": "steady-curse",
+        "name": "Steady Curse",
+        "desc": "Rot Mark lasts 5 turns.",
+        "replaces": [
+         {
+          "id": "rot-mark",
+          "name": "Rot Mark",
+          "desc": "Mark a target with rot. It takes 2 shadow damage each turn for 5 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "dot",
+            "amount": 2,
+            "turns": 5,
+            "dtype": "shadow"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "wider-blight",
+        "name": "Wider Blight",
+        "desc": "Creeping Blight reaches 2 hexes around its target.",
+        "replaces": [
+         {
+          "id": "creeping-blight",
+          "name": "Creeping Blight",
+          "desc": "A rot that spreads. Every enemy within 2 hexes of the target takes 3 shadow damage each turn for 4 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "dot",
+            "amount": 3,
+            "turns": 4,
+            "dtype": "shadow"
+           }
+          ],
+          "area": 2,
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "evil-eye",
+        "name": "Evil Eye",
+        "desc": "Gain a spell that silences a target for 1 turn.",
+        "grants": [
+         {
+          "id": "evil-eye",
+          "name": "Evil Eye",
+          "desc": "A look that dries the mouth. 4 shadow damage, and the target casts no spells for 1 turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "shadow"
+           },
+           {
+            "kind": "silence",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "deep-rot",
+        "name": "Deep Rot",
+        "desc": "Choking Cloud does 3 damage a turn.",
+        "replaces": [
+         {
+          "id": "choking-cloud",
+          "name": "Choking Cloud",
+          "desc": "A grey cloud. Every enemy within 2 hexes of the target takes 3 shadow damage each turn for 4 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "dot",
+            "amount": 3,
+            "turns": 4,
+            "dtype": "shadow"
+           }
+          ],
+          "area": 2,
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "dread-mark",
+        "name": "Dread Mark",
+        "desc": "Gain a spell that breaks an enemy's nerve.",
+        "grants": [
+         {
+          "id": "dread-mark",
+          "name": "Dread Mark",
+          "desc": "Show one enemy its end. Its morale drops by 4.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "morale",
+            "amount": 4
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "growth": {
+   "damagePct": -1.5
+  },
+  "party": [
+   "justine",
+   "ethan",
+   "maren"
+  ]
  },
  {
   "id": "warlock",
   "name": "Warlock",
-  "available": false,
-  "blurb": "Fights beside one bound minion and brings ruin in person."
+  "available": true,
+  "role": "damage",
+  "shape": "star",
+  "blurb": "Bargains with dark powers. Fights beside a bound minion from level 10.",
+  "hpTier": "low",
+  "move": 3,
+  "initiative": 4,
+  "vision": 3,
+  "armour": [
+   "none",
+   "cloth"
+  ],
+  "weapons": [
+   "staff",
+   "wand",
+   "dagger"
+  ],
+  "offhands": [
+   "none",
+   "tome"
+  ],
+  "abilities": [
+   {
+    "level": 1,
+    "ability": {
+     "id": "wither-bolt",
+     "name": "Wither Bolt",
+     "desc": "A bolt of rot from the hand. Shadow damage.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 0,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10,
+       "dtype": "shadow"
+      }
+     ],
+     "spell": true
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "ember-curse",
+     "name": "Ember Curse",
+     "desc": "A slow curse that burns. 3 fire damage a turn for 3 turns.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 2,
+     "effects": [
+      {
+       "kind": "dot",
+       "amount": 3,
+       "turns": 3,
+       "dtype": "fire"
+      }
+     ],
+     "spell": true
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "bone-ward",
+     "name": "Bone Ward",
+     "desc": "Bones rise around you. A shield of 6 for 2 turns.",
+     "target": "self",
+     "range": 0,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "shield",
+       "amount": 6,
+       "turns": 2
+      }
+     ],
+     "spell": true
+    }
+   }
+  ],
+  "talents": [
+   {
+    "level": 3,
+    "options": [
+     {
+      "id": "dark-bargain",
+      "name": "Dark Bargain",
+      "desc": "Spell damage +6%.",
+      "mods": {
+       "spellPct": 6
+      }
+     },
+     {
+      "id": "long-reach",
+      "name": "Long Reach",
+      "desc": "Wither Bolt reaches one hex further.",
+      "replaces": [
+       {
+        "id": "wither-bolt",
+        "name": "Wither Bolt",
+        "desc": "A bolt of rot from the hand. Shadow damage at long reach.",
+        "target": "enemy",
+        "range": 4,
+        "cooldown": 0,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 10,
+          "dtype": "shadow"
+         }
+        ],
+        "spell": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "options": [
+     {
+      "id": "hot-curse",
+      "name": "Hot Curse",
+      "desc": "Ember Curse deals 4 a turn.",
+      "replaces": [
+       {
+        "id": "ember-curse",
+        "name": "Ember Curse",
+        "desc": "A slow curse that burns. 4 fire damage a turn for 3 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 2,
+        "effects": [
+         {
+          "kind": "dot",
+          "amount": 4,
+          "turns": 3,
+          "dtype": "fire"
+         }
+        ],
+        "spell": true
+       }
+      ]
+     },
+     {
+      "id": "thick-bones",
+      "name": "Thick Bones",
+      "desc": "Bone Ward shields for 9.",
+      "replaces": [
+       {
+        "id": "bone-ward",
+        "name": "Bone Ward",
+        "desc": "Bones rise around you. A shield of 9 for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 3,
+        "effects": [
+         {
+          "kind": "shield",
+          "amount": 9,
+          "turns": 2
+         }
+        ],
+        "spell": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "options": [
+     {
+      "id": "soul-pact",
+      "name": "Soul Pact",
+      "desc": "HP +10%.",
+      "mods": {
+       "hpPct": 10
+      }
+     },
+     {
+      "id": "hex-of-weakness",
+      "name": "Hex of Weakness",
+      "desc": "Gain a curse that slows.",
+      "grants": [
+       {
+        "id": "hex-of-weakness",
+        "name": "Hex of Weakness",
+        "desc": "A curse on the legs. 4 shadow damage, and the target slows for a turn.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 4,
+          "dtype": "shadow"
+         },
+         {
+          "kind": "slow",
+          "turns": 1
+         }
+        ],
+        "spell": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "specs": [
+   {
+    "id": "desolation",
+    "name": "Desolation",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "Burst damage. Big spells, long waits and an ember imp at your side.",
+    "mods": {
+     "spellPct": 10,
+     "damagePct": -12
+    },
+    "minion": "ember-imp",
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "ruin",
+       "name": "Ruin",
+       "desc": "A crushing blast of shadow. Heavy damage.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 2,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 15,
+         "dtype": "shadow"
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "rain-of-cinders",
+       "name": "Rain of Cinders",
+       "desc": "Burning ash falls on a target. 10 fire damage to every enemy within 1 hex.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 10,
+         "dtype": "fire"
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "oblivion",
+       "name": "Oblivion",
+       "desc": "The target is unmade. 24 arcane damage.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 24,
+         "dtype": "arcane"
+        }
+       ],
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "black-fire",
+        "name": "Black Fire",
+        "desc": "Spell damage +8%.",
+        "mods": {
+         "spellPct": 8
+        }
+       },
+       {
+        "id": "deeper-ruin",
+        "name": "Deeper Ruin",
+        "desc": "Ruin deals 18 damage.",
+        "replaces": [
+         {
+          "id": "ruin",
+          "name": "Ruin",
+          "desc": "A crushing blast of shadow. 18 damage.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 18,
+            "dtype": "shadow"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "wide-ash",
+        "name": "Wide Ash",
+        "desc": "Rain of Cinders reaches 2 hexes.",
+        "replaces": [
+         {
+          "id": "rain-of-cinders",
+          "name": "Rain of Cinders",
+          "desc": "Burning ash falls on a target. 10 fire damage to every enemy within 2 hexes.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 10,
+            "dtype": "fire"
+           }
+          ],
+          "area": 2,
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "fel-spark",
+        "name": "Fel Spark",
+        "desc": "Gain a quick fire spell.",
+        "grants": [
+         {
+          "id": "fel-spark",
+          "name": "Fel Spark",
+          "desc": "A spark of hellfire. 8 fire damage.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 1,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "fire"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "imp-fury",
+        "name": "Imp Fury",
+        "desc": "Minion HP +20%.",
+        "mods": {
+         "companionHpPct": 20
+        }
+       },
+       {
+        "id": "final-word",
+        "name": "Final Word",
+        "desc": "Oblivion cools down a turn faster and deals 26 damage.",
+        "replaces": [
+         {
+          "id": "oblivion",
+          "name": "Oblivion",
+          "desc": "The target is unmade. 26 arcane damage.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 26,
+            "dtype": "arcane"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "suffering",
+    "name": "Suffering",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "Damage over time. Loads its curses onto one target while a leech wraith feeds on it.",
+    "mods": {
+     "spellPct": 4,
+     "hpPct": 5
+    },
+    "minion": "leech-wraith",
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "agony",
+       "name": "Agony",
+       "desc": "Load pain onto one target. 4 shadow damage a turn for 4 turns.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "dot",
+         "amount": 4,
+         "turns": 4,
+         "dtype": "shadow"
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "wasting-brand",
+       "name": "Wasting Brand",
+       "desc": "A brand that eats at the target. 3 fire damage a turn for 5 turns, and the target slows for a turn.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "dot",
+         "amount": 3,
+         "turns": 5,
+         "dtype": "fire"
+        },
+        {
+         "kind": "slow",
+         "turns": 1
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "reap-torment",
+       "name": "Reap Torment",
+       "desc": "Feed on the target's suffering. 10 shadow damage, and you heal for half of it.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 10,
+         "dtype": "shadow"
+        },
+        {
+         "kind": "drain",
+         "fraction": 0.5
+        }
+       ],
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "deep-agony",
+        "name": "Deep Agony",
+        "desc": "Agony burns for 5 turns.",
+        "replaces": [
+         {
+          "id": "agony",
+          "name": "Agony",
+          "desc": "Load pain onto one target. 4 shadow damage a turn for 5 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "dot",
+            "amount": 4,
+            "turns": 5,
+            "dtype": "shadow"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "cruel-study",
+        "name": "Cruel Study",
+        "desc": "Spell damage +8%.",
+        "mods": {
+         "spellPct": 8
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "sharper-brand",
+        "name": "Sharper Brand",
+        "desc": "Wasting Brand deals 4 a turn.",
+        "replaces": [
+         {
+          "id": "wasting-brand",
+          "name": "Wasting Brand",
+          "desc": "A brand that eats at the target. 4 fire damage a turn for 5 turns, and the target slows for a turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "dot",
+            "amount": 4,
+            "turns": 5,
+            "dtype": "fire"
+           },
+           {
+            "kind": "slow",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "silent-dread",
+        "name": "Silent Dread",
+        "desc": "Gain a spell that silences.",
+        "grants": [
+         {
+          "id": "silent-dread",
+          "name": "Silent Dread",
+          "desc": "Dread fills the target. 3 shadow damage, and it casts no spells for a turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 3,
+            "dtype": "shadow"
+           },
+           {
+            "kind": "silence",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "hardy-wraith",
+        "name": "Hardy Wraith",
+        "desc": "Minion HP +20%.",
+        "mods": {
+         "companionHpPct": 20
+        }
+       },
+       {
+        "id": "hungry-reap",
+        "name": "Hungry Reap",
+        "desc": "Reap Torment heals you for all the damage it deals.",
+        "replaces": [
+         {
+          "id": "reap-torment",
+          "name": "Reap Torment",
+          "desc": "Feed on the target's suffering. 10 shadow damage, and you heal for all of it.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 10,
+            "dtype": "shadow"
+           },
+           {
+            "kind": "drain",
+            "fraction": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "malice",
+    "name": "Malice",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "Steady damage every turn. A spite hound runs at your heel and bites whatever you curse.",
+    "mods": {
+     "spellPct": 7
+    },
+    "minion": "spite-hound",
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "spiteful-bolt",
+       "name": "Spiteful Bolt",
+       "desc": "A quick bolt of spite. 12 shadow damage.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 1,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 12,
+         "dtype": "shadow"
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "venom-lash",
+       "name": "Venom Lash",
+       "desc": "A lash of green fire. 6 fire damage, then 2 a turn for 3 turns.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 6,
+         "dtype": "fire"
+        },
+        {
+         "kind": "dot",
+         "amount": 2,
+         "turns": 3,
+         "dtype": "fire"
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "cruel-flame",
+       "name": "Cruel Flame",
+       "desc": "A ring of black flame. 12 fire damage to every enemy within 1 hex of the target.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 12,
+         "dtype": "fire"
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "quick-spite",
+        "name": "Quick Spite",
+        "desc": "Spiteful Bolt has no wait.",
+        "replaces": [
+         {
+          "id": "spiteful-bolt",
+          "name": "Spiteful Bolt",
+          "desc": "A quick bolt of spite. 12 shadow damage, ready every turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 0,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 12,
+            "dtype": "shadow"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "grim-focus",
+        "name": "Grim Focus",
+        "desc": "Spell damage +8%.",
+        "mods": {
+         "spellPct": 8
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "lasting-venom",
+        "name": "Lasting Venom",
+        "desc": "Venom Lash burns for 4 turns.",
+        "replaces": [
+         {
+          "id": "venom-lash",
+          "name": "Venom Lash",
+          "desc": "A lash of green fire. 6 fire damage, then 2 a turn for 4 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "fire"
+           },
+           {
+            "kind": "dot",
+            "amount": 2,
+            "turns": 4,
+            "dtype": "fire"
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "quick-hands",
+        "name": "Quick Hands",
+        "desc": "Initiative +1.",
+        "mods": {
+         "initiative": 1
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "hound-pack",
+        "name": "Hound Pack",
+        "desc": "Minion HP +20%.",
+        "mods": {
+         "companionHpPct": 20
+        }
+       },
+       {
+        "id": "wider-flame",
+        "name": "Wider Flame",
+        "desc": "Cruel Flame deals 14 damage.",
+        "replaces": [
+         {
+          "id": "cruel-flame",
+          "name": "Cruel Flame",
+          "desc": "A ring of black flame. 14 fire damage to every enemy within 1 hex of the target.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 14,
+            "dtype": "fire"
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "growth": {
+   "damagePct": -2
+  },
+  "party": [
+   "justine",
+   "ethan",
+   "kenny"
+  ]
  },
  {
   "id": "titan",
   "name": "Titan",
-  "available": false,
-  "blurb": "A mountain that walks. Absorbs what would fell an army."
+  "available": true,
+  "role": "tank",
+  "shape": "hexagon",
+  "blurb": "A mountain that walks. Absorbs what would fell an army.",
+  "hpTier": "high",
+  "move": 3,
+  "initiative": 3,
+  "vision": 3,
+  "armour": [
+   "leather",
+   "mail",
+   "plate"
+  ],
+  "weapons": [
+   "sword",
+   "mace",
+   "axe",
+   "hammer",
+   "club",
+   "great-mace",
+   "staff"
+  ],
+  "offhands": [
+   "none",
+   "small-shield",
+   "shield",
+   "large-shield",
+   "tome"
+  ],
+  "abilities": [
+   {
+    "level": 1,
+    "ability": {
+     "id": "slam",
+     "name": "Slam",
+     "desc": "A heavy blow with whatever is in hand.",
+     "target": "enemy",
+     "range": 1,
+     "cooldown": 0,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10,
+       "dtype": "physical"
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "shoulder-charge",
+     "name": "Shoulder Charge",
+     "desc": "Lean in and shove. The target is slowed for 2 turns.",
+     "target": "enemy",
+     "range": 1,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 5,
+       "dtype": "physical"
+      },
+      {
+       "kind": "slow",
+       "turns": 2
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "stone-skin",
+     "name": "Stone Skin",
+     "desc": "Harden your hide and take 30% less damage for 2 turns.",
+     "target": "self",
+     "range": 0,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "dr",
+       "percent": 30,
+       "turns": 2
+      }
+     ]
+    }
+   }
+  ],
+  "talents": [
+   {
+    "level": 3,
+    "options": [
+     {
+      "id": "big-bones",
+      "name": "Big Bones",
+      "desc": "HP +8%.",
+      "mods": {
+       "hpPct": 8
+      }
+     },
+     {
+      "id": "dense-hide",
+      "name": "Dense Hide",
+      "desc": "Armour +6%.",
+      "mods": {
+       "defence": 0.06
+      }
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "options": [
+     {
+      "id": "deep-roots",
+      "name": "Deep Roots",
+      "desc": "Stone Skin lasts 3 turns.",
+      "replaces": [
+       {
+        "id": "stone-skin",
+        "name": "Stone Skin",
+        "desc": "Harden your hide and take 30% less damage for 3 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 3,
+        "effects": [
+         {
+          "kind": "dr",
+          "percent": 30,
+          "turns": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "rock-catch",
+      "name": "Rock Catch",
+      "desc": "Gain a breath that heals you.",
+      "grants": [
+       {
+        "id": "rock-catch",
+        "name": "Rock Catch",
+        "desc": "Draw strength from the ground and recover 9 HP.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "heal",
+          "amount": 9
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "options": [
+     {
+      "id": "rumble",
+      "name": "Rumble",
+      "desc": "Gain a stamp that shakes the morale of every enemy within 2 hexes.",
+      "grants": [
+       {
+        "id": "rumble",
+        "name": "Rumble",
+        "desc": "Stamp hard. Every enemy within 2 hexes loses 2 morale.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "morale",
+          "amount": 2
+         }
+        ],
+        "area": 2
+       }
+      ]
+     },
+     {
+      "id": "mountain-blood",
+      "name": "Mountain Blood",
+      "desc": "HP +10%.",
+      "mods": {
+       "hpPct": 10
+      }
+     }
+    ]
+   }
+  ],
+  "specs": [
+   {
+    "id": "bones",
+    "name": "Bones",
+    "available": true,
+    "role": "tank",
+    "hpTier": "highest",
+    "blurb": "The deepest well of HP in the field and the weakest blows. Turns aside or delays the worst bursts, and needs a healer to survive the wait.",
+    "armour": [
+     "mail",
+     "plate"
+    ],
+    "weapons": [
+     "sword",
+     "mace",
+     "axe"
+    ],
+    "offhands": [
+     "small-shield",
+     "shield",
+     "large-shield"
+    ],
+    "mods": {
+     "damagePct": -25
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "bone-plate",
+       "name": "Bone Plate",
+       "desc": "Brace for the blow. You take 75% less damage for 1 turn.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "dr",
+         "percent": 75,
+         "turns": 1
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "borrowed-time",
+       "name": "Borrowed Time",
+       "desc": "For 2 turns, all damage you take is held back. It then lands as damage over time across the next 3 turns.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 6,
+       "effects": [
+        {
+         "kind": "convert",
+         "turns": 2,
+         "over": 3
+        }
+       ]
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "last-pillar",
+       "name": "Last Pillar",
+       "desc": "A shield of living stone absorbs 25 damage for 3 turns. You also take 25% less damage for 2 turns.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 6,
+       "effects": [
+        {
+         "kind": "shield",
+         "amount": 25,
+         "turns": 3
+        },
+        {
+         "kind": "dr",
+         "percent": 25,
+         "turns": 2
+        }
+       ]
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "short-wait",
+        "name": "Short Wait",
+        "desc": "Bone Plate is ready again after 3 turns.",
+        "replaces": [
+         {
+          "id": "bone-plate",
+          "name": "Bone Plate",
+          "desc": "Brace for the blow. You take 75% less damage for 1 turn.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "dr",
+            "percent": 75,
+            "turns": 1
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "thick-bones",
+        "name": "Thick Bones",
+        "desc": "HP +10%.",
+        "mods": {
+         "hpPct": 10
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "share-the-load",
+        "name": "Share the Load",
+        "desc": "Gain a guard that cuts an ally's damage taken.",
+        "grants": [
+         {
+          "id": "share-the-load",
+          "name": "Share the Load",
+          "desc": "Step in beside an ally. They take 35% less damage for 2 turns.",
+          "target": "ally",
+          "range": 1,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "dr",
+            "percent": 35,
+            "turns": 2
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "plate-skin",
+        "name": "Plate Skin",
+        "desc": "Armour +8%.",
+        "mods": {
+         "defence": 0.08
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "long-patience",
+        "name": "Long Patience",
+        "desc": "Borrowed Time holds damage for 3 turns.",
+        "replaces": [
+         {
+          "id": "borrowed-time",
+          "name": "Borrowed Time",
+          "desc": "For 3 turns, all damage you take is held back. It then lands as damage over time across the next 3 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 6,
+          "effects": [
+           {
+            "kind": "convert",
+            "turns": 3,
+            "over": 3
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "unbowed",
+        "name": "Unbowed",
+        "desc": "HP +8% and initiative +1.",
+        "mods": {
+         "hpPct": 8,
+         "initiative": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "groundbreaker",
+    "name": "Groundbreaker",
+    "available": true,
+    "role": "tank",
+    "hpTier": "high",
+    "blurb": "A giant with a great club. Draws every eye, hurls enemies back and stuns casters mid-spell. Blunt two-handed weapons only.",
+    "armour": [
+     "leather",
+     "mail"
+    ],
+    "weapons": [
+     "club",
+     "hammer",
+     "great-mace"
+    ],
+    "offhands": [
+     "none"
+    ],
+    "mods": {
+     "damagePct": -8
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "bellow",
+       "name": "Bellow",
+       "desc": "Roar at the field. Every enemy within 3 hexes is taunted for 2 turns. They must attack you if they can reach you.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "taunt",
+         "turns": 2
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "hurl-back",
+       "name": "Hurl Back",
+       "desc": "A sweep that knocks the target back 2 hexes.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 6,
+         "dtype": "physical"
+        },
+        {
+         "kind": "knockback",
+         "hexes": 2
+        }
+       ]
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "skull-cracker",
+       "name": "Skull Cracker",
+       "desc": "A crushing overhead blow. The target is stunned for 2 turns. A fast stun stops a slower spell.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 12,
+         "dtype": "physical"
+        },
+        {
+         "kind": "stun",
+         "turns": 2
+        }
+       ]
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "big-lungs",
+        "name": "Big Lungs",
+        "desc": "Bellow lasts 3 turns.",
+        "replaces": [
+         {
+          "id": "bellow",
+          "name": "Bellow",
+          "desc": "Roar at the field. Every enemy within 3 hexes is taunted for 3 turns. They must attack you if they can reach you.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "taunt",
+            "turns": 3
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "giant-frame",
+        "name": "Giant Frame",
+        "desc": "HP +10%.",
+        "mods": {
+         "hpPct": 10
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "ground-pound",
+        "name": "Ground Pound",
+        "desc": "Gain a stamp that stuns every enemy next to you.",
+        "grants": [
+         {
+          "id": "ground-pound",
+          "name": "Ground Pound",
+          "desc": "Stamp the earth. Every enemy next to you takes 5 damage and is stunned for 1 turn.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "physical"
+           },
+           {
+            "kind": "stun",
+            "turns": 1
+           }
+          ],
+          "area": 1
+         }
+        ]
+       },
+       {
+        "id": "heavy-swing",
+        "name": "Heavy Swing",
+        "desc": "Physical damage +10%.",
+        "mods": {
+         "physPct": 10
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "boulder-throw",
+        "name": "Boulder Throw",
+        "desc": "Gain a throw that hits from range and slows.",
+        "grants": [
+         {
+          "id": "boulder-throw",
+          "name": "Boulder Throw",
+          "desc": "Hurl a boulder at an enemy up to 3 hexes away. It slows them for 2 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 9,
+            "dtype": "physical"
+           },
+           {
+            "kind": "slow",
+            "turns": 2
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "living-cliff",
+        "name": "Living Cliff",
+        "desc": "HP +8% and armour +4%.",
+        "mods": {
+         "hpPct": 8,
+         "defence": 0.04
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "earthshaper",
+    "name": "Earthshaper",
+    "available": true,
+    "role": "tank",
+    "hpTier": "high",
+    "blurb": "Raises walls and high ground and reshapes the field. Sturdy, and not much of a fighter. Walls are spells and need a calm hand.",
+    "armour": [
+     "leather",
+     "mail"
+    ],
+    "weapons": [
+     "staff",
+     "mace",
+     "club"
+    ],
+    "offhands": [
+     "none",
+     "small-shield",
+     "tome"
+    ],
+    "mods": {
+     "damagePct": -15
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "raise-wall",
+       "name": "Raise Wall",
+       "desc": "Raise a wall of rock on an empty hex for 3 turns. Nothing crosses it.",
+       "target": "hex",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "terrain",
+         "terrain": "rock",
+         "turns": 3
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "high-ground",
+       "name": "High Ground",
+       "desc": "Lift a hill under the target hex for 4 turns. Whoever stands on it sees and fights better.",
+       "target": "hex",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "terrain",
+         "terrain": "hill",
+         "turns": 4
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "sink-the-field",
+       "name": "Sink the Field",
+       "desc": "Turn a hex to water for 3 turns. Enemies in it are rooted for 2 turns and take 6 damage.",
+       "target": "hex",
+       "range": 4,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "terrain",
+         "terrain": "water",
+         "turns": 3
+        },
+        {
+         "kind": "damage",
+         "amount": 6,
+         "dtype": "earth"
+        },
+        {
+         "kind": "root",
+         "turns": 2
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "lasting-stone",
+        "name": "Lasting Stone",
+        "desc": "Raise Wall lasts 5 turns.",
+        "replaces": [
+         {
+          "id": "raise-wall",
+          "name": "Raise Wall",
+          "desc": "Raise a wall of rock on an empty hex for 5 turns. Nothing crosses it.",
+          "target": "hex",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "terrain",
+            "terrain": "rock",
+            "turns": 5
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "deep-footing",
+        "name": "Deep Footing",
+        "desc": "HP +10%.",
+        "mods": {
+         "hpPct": 10
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "thicket",
+        "name": "Thicket",
+        "desc": "Gain a spell that grows brush to hide in.",
+        "grants": [
+         {
+          "id": "thicket",
+          "name": "Thicket",
+          "desc": "Grow brush on a hex for 4 turns. It hides and slows those who pass.",
+          "target": "hex",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "terrain",
+            "terrain": "brush",
+            "turns": 4
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "quarry-eye",
+        "name": "Quarry Eye",
+        "desc": "Spell damage +10%.",
+        "mods": {
+         "spellPct": 10
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "earthen-guard",
+        "name": "Earthen Guard",
+        "desc": "Gain a ward of stone for an ally.",
+        "grants": [
+         {
+          "id": "earthen-guard",
+          "name": "Earthen Guard",
+          "desc": "Wrap an ally in stone. It absorbs 14 damage for 3 turns.",
+          "target": "ally",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "ward",
+            "substance": "stone",
+            "amount": 14,
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "bedrock",
+        "name": "Bedrock",
+        "desc": "HP +8% and armour +4%.",
+        "mods": {
+         "hpPct": 8,
+         "defence": 0.04
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "growth": {
+   "hpPct": 1.5,
+   "damagePct": 3.5
+  },
+  "party": [
+   "justine",
+   "ethan",
+   "maren"
+  ]
  },
  {
   "id": "warden",
   "name": "Warden",
-  "available": false,
-  "blurb": "Controls the field, guards the weak and wards the party."
+  "available": true,
+  "role": "tank",
+  "shape": "square",
+  "blurb": "A watchful guardian who denies the enemy room to act. Stuns, slows and holds them, or stands in the way.",
+  "hpTier": "high",
+  "move": 3,
+  "initiative": 5,
+  "vision": 3,
+  "armour": [
+   "cloth",
+   "leather",
+   "mail"
+  ],
+  "weapons": [
+   "sword",
+   "mace",
+   "axe",
+   "dagger",
+   "wand",
+   "staff"
+  ],
+  "offhands": [
+   "none",
+   "small-shield",
+   "shield",
+   "tome"
+  ],
+  "abilities": [
+   {
+    "level": 1,
+    "ability": {
+     "id": "strike",
+     "name": "Strike",
+     "desc": "A steady blow with the weapon in hand.",
+     "target": "enemy",
+     "range": 1,
+     "cooldown": 0,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 9,
+       "dtype": "physical"
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "rattle",
+     "name": "Rattle",
+     "desc": "A hard knock to the head. It stuns for a turn. A fast stun stops a slower spell.",
+     "target": "enemy",
+     "range": 1,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 3,
+       "dtype": "physical"
+      },
+      {
+       "kind": "stun",
+       "turns": 1
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "hobble",
+     "name": "Hobble",
+     "desc": "A cut at the legs. The target is slowed for 2 turns.",
+     "target": "enemy",
+     "range": 2,
+     "cooldown": 2,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 3,
+       "dtype": "physical"
+      },
+      {
+       "kind": "slow",
+       "turns": 2
+      }
+     ]
+    }
+   }
+  ],
+  "talents": [
+   {
+    "level": 3,
+    "options": [
+     {
+      "id": "hard-lessons",
+      "name": "Hard Lessons",
+      "desc": "Armour +5%.",
+      "mods": {
+       "defence": 0.05
+      }
+     },
+     {
+      "id": "quick-feet",
+      "name": "Quick Feet",
+      "desc": "Initiative +1.",
+      "mods": {
+       "initiative": 1
+      }
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "options": [
+     {
+      "id": "snare",
+      "name": "Snare",
+      "desc": "Gain a snare that roots one enemy within 3 hexes for 1 turn.",
+      "grants": [
+       {
+        "id": "snare",
+        "name": "Snare",
+        "desc": "A cord across the path. The target is rooted for 1 turn.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "root",
+          "turns": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "deep-cut",
+      "name": "Deep Cut",
+      "desc": "Hobble slows its target for 3 turns.",
+      "replaces": [
+       {
+        "id": "hobble",
+        "name": "Hobble",
+        "desc": "A cut at the legs. The target is slowed for 3 turns.",
+        "target": "enemy",
+        "range": 2,
+        "cooldown": 2,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 3,
+          "dtype": "physical"
+         },
+         {
+          "kind": "slow",
+          "turns": 3
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "options": [
+     {
+      "id": "watchful",
+      "name": "Watchful",
+      "desc": "Vision +1.",
+      "mods": {
+       "vision": 1
+      }
+     },
+     {
+      "id": "sturdy",
+      "name": "Sturdy",
+      "desc": "HP +10%.",
+      "mods": {
+       "hpPct": 10
+      }
+     }
+    ]
+   }
+  ],
+  "specs": [
+   {
+    "id": "controller",
+    "name": "Controller",
+    "available": true,
+    "role": "damage",
+    "hpTier": "medium",
+    "blurb": "Stuns, silences and roots. Hits softly and never lets the enemy act as planned.",
+    "armour": [
+     "cloth",
+     "leather"
+    ],
+    "weapons": [
+     "staff",
+     "wand",
+     "dagger",
+     "sword"
+    ],
+    "offhands": [
+     "none",
+     "tome",
+     "small-shield"
+    ],
+    "mods": {
+     "damagePct": -15
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "hush",
+       "name": "Hush",
+       "desc": "Silence an enemy within 3 hexes for 2 turns. It cannot cast spells.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "silence",
+         "turns": 2
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "grasping-roots",
+       "name": "Grasping Roots",
+       "desc": "Roots bind every enemy within 1 hex of the target for 2 turns. Rooted units cannot move.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "root",
+         "turns": 2
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "lockdown",
+       "name": "Lockdown",
+       "desc": "Every enemy within 2 hexes is stunned for 1 turn and slowed for 2 turns.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 6,
+       "effects": [
+        {
+         "kind": "stun",
+         "turns": 1
+        },
+        {
+         "kind": "slow",
+         "turns": 2
+        }
+       ],
+       "area": 2,
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "long-hush",
+        "name": "Long Hush",
+        "desc": "Hush lasts 3 turns.",
+        "replaces": [
+         {
+          "id": "hush",
+          "name": "Hush",
+          "desc": "Silence an enemy within 3 hexes for 3 turns. It cannot cast spells.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "silence",
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "quick-mind",
+        "name": "Quick Mind",
+        "desc": "Initiative +2.",
+        "mods": {
+         "initiative": 2
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "blinding-dust",
+        "name": "Blinding Dust",
+        "desc": "Gain a cloud that slows and silences one enemy within 3 hexes.",
+        "grants": [
+         {
+          "id": "blinding-dust",
+          "name": "Blinding Dust",
+          "desc": "A cloud in the eyes. The target is slowed for 2 turns and silenced for 1.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "slow",
+            "turns": 2
+           },
+           {
+            "kind": "silence",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "stripped-bare",
+        "name": "Stripped Bare",
+        "desc": "Gain a spell that removes 1 beneficial effect from an enemy within 3 hexes.",
+        "grants": [
+         {
+          "id": "strip-away",
+          "name": "Strip Away",
+          "desc": "Remove 1 beneficial effect from an enemy and slow it for 1 turn.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "dispel",
+            "amount": 1
+           },
+           {
+            "kind": "slow",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "iron-grip",
+        "name": "Iron Grip",
+        "desc": "Grasping Roots hold for 3 turns.",
+        "replaces": [
+         {
+          "id": "grasping-roots",
+          "name": "Grasping Roots",
+          "desc": "Roots bind every enemy within 1 hex of the target for 3 turns. Rooted units cannot move.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "root",
+            "turns": 3
+           }
+          ],
+          "area": 1,
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "keen-will",
+        "name": "Keen Will",
+        "desc": "Spell damage +10% and HP +6%.",
+        "mods": {
+         "spellPct": 10,
+         "hpPct": 6
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "defender",
+    "name": "Defender",
+    "available": true,
+    "role": "tank",
+    "hpTier": "high",
+    "dualWield": true,
+    "blurb": "Swaps places with an ally to pull them from danger, then takes the hits. Mail, never plate. High HP, low damage.",
+    "armour": [
+     "mail"
+    ],
+    "weapons": [
+     "sword",
+     "mace",
+     "axe",
+     "dagger"
+    ],
+    "offhands": [
+     "small-shield"
+    ],
+    "mods": {
+     "damagePct": -20
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "interpose",
+       "name": "Interpose",
+       "desc": "Swap places with a friendly unit within 4 hexes. The ally leaves the threat and you take it.",
+       "target": "ally",
+       "range": 4,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "swap"
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "brace",
+       "name": "Brace",
+       "desc": "Plant your feet and take 40% less damage for 2 turns.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "dr",
+         "percent": 40,
+         "turns": 2
+        }
+       ]
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "bodyguard",
+       "name": "Bodyguard",
+       "desc": "Swap places with an ally within 4 hexes. You then take 30% less damage for 2 turns, and you taunt enemies within 2 hexes for 1 turn.",
+       "target": "ally",
+       "range": 4,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "swap"
+        },
+        {
+         "kind": "dr",
+         "percent": 30,
+         "turns": 2
+        },
+        {
+         "kind": "taunt",
+         "turns": 1
+        }
+       ]
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "quick-step",
+        "name": "Quick Step",
+        "desc": "Interpose is ready again after 2 turns.",
+        "replaces": [
+         {
+          "id": "interpose",
+          "name": "Interpose",
+          "desc": "Swap places with a friendly unit within 4 hexes. The ally leaves the threat and you take it.",
+          "target": "ally",
+          "range": 4,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "swap"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "fitted-mail",
+        "name": "Fitted Mail",
+        "desc": "Armour +6%.",
+        "mods": {
+         "defence": 0.06
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "shove",
+        "name": "Shove",
+        "desc": "Gain a shove that knocks an enemy back a hex.",
+        "grants": [
+         {
+          "id": "shove",
+          "name": "Shove",
+          "desc": "A shield shove. The target takes 4 damage and is knocked back a hex.",
+          "target": "enemy",
+          "range": 1,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "physical"
+           },
+           {
+            "kind": "knockback",
+            "hexes": 1
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "broad-back",
+        "name": "Broad Back",
+        "desc": "HP +12%.",
+        "mods": {
+         "hpPct": 12
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "cover-fire",
+        "name": "Rally Round",
+        "desc": "Gain an order that makes you and every ally within 1 hex take 25% less damage for 2 turns.",
+        "grants": [
+         {
+          "id": "rally-round",
+          "name": "Rally Round",
+          "desc": "You and every ally within 1 hex take 25% less damage for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "dr",
+            "percent": 25,
+            "turns": 2
+           }
+          ],
+          "area": 1
+         }
+        ]
+       },
+       {
+        "id": "stalwart",
+        "name": "Stalwart",
+        "desc": "HP +8% and armour +4%.",
+        "mods": {
+         "hpPct": 8,
+         "defence": 0.04
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "aegis",
+    "name": "Aegis",
+    "available": true,
+    "role": "healer",
+    "hpTier": "medium",
+    "blurb": "Casts wards of stone, tide, radiance and gale on itself and its allies. Each substance turns some blows and fails against others.",
+    "armour": [
+     "cloth",
+     "leather",
+     "mail"
+    ],
+    "weapons": [
+     "wand",
+     "staff",
+     "dagger",
+     "sword",
+     "mace"
+    ],
+    "offhands": [
+     "none",
+     "tome",
+     "small-shield",
+     "shield"
+    ],
+    "mods": {
+     "damagePct": -20
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "rampart-ward",
+       "name": "Rampart Ward",
+       "desc": "Wrap an ally within 4 hexes in stone for 3 turns. It soaks 14 damage. Stone blunts physical and wind hits. Frost wears it at double speed.",
+       "target": "ally",
+       "range": 4,
+       "cooldown": 2,
+       "effects": [
+        {
+         "kind": "ward",
+         "substance": "stone",
+         "amount": 14,
+         "turns": 3
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "tide-bulwark",
+       "name": "Tide Bulwark",
+       "desc": "Raise a wall of water around you and every ally within 1 hex for 3 turns. Each soaks 10 damage. Tide blunts fire and earth hits. Wind wears it at double speed.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "ward",
+         "substance": "tide",
+         "amount": 10,
+         "turns": 3
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "radiant-aegis",
+       "name": "Radiant Aegis",
+       "desc": "Wrap an ally within 4 hexes in light for 3 turns. It soaks 20 damage and clears 1 harmful effect. Light blunts shadow and arcane hits. Physical blows wear it at double speed.",
+       "target": "ally",
+       "range": 4,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "ward",
+         "substance": "radiant",
+         "amount": 20,
+         "turns": 3
+        },
+        {
+         "kind": "cleanse",
+         "amount": 1
+        }
+       ],
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "gale-ward",
+        "name": "Gale Ward",
+        "desc": "Gain a ward of wind for one ally.",
+        "grants": [
+         {
+          "id": "gale-ward",
+          "name": "Gale Ward",
+          "desc": "Wrap an ally within 4 hexes in a spinning gale for 3 turns. It soaks 12 damage. Gale blunts frost and holy hits. Fire wears it at double speed.",
+          "target": "ally",
+          "range": 4,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "ward",
+            "substance": "gale",
+            "amount": 12,
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "deep-stone",
+        "name": "Deep Stone",
+        "desc": "Rampart Ward soaks 20 damage.",
+        "replaces": [
+         {
+          "id": "rampart-ward",
+          "name": "Rampart Ward",
+          "desc": "Wrap an ally within 4 hexes in stone for 3 turns. It soaks 20 damage. Stone blunts physical and wind hits. Frost wears it at double speed.",
+          "target": "ally",
+          "range": 4,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "ward",
+            "substance": "stone",
+            "amount": 20,
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "plain-bubble",
+        "name": "Plain Bubble",
+        "desc": "Gain a bubble that soaks any damage equally.",
+        "grants": [
+         {
+          "id": "plain-bubble",
+          "name": "Plain Bubble",
+          "desc": "A bubble around an ally within 4 hexes. It soaks 12 damage of any kind for 3 turns.",
+          "target": "ally",
+          "range": 4,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "shield",
+            "amount": 12,
+            "turns": 3
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "warded-mind",
+        "name": "Warded Mind",
+        "desc": "Shields and wards are 10% stronger.",
+        "mods": {
+         "healPct": 10
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "gale-surge",
+        "name": "Gale Surge",
+        "desc": "Gain a gale that wards you and every ally within 2 hexes.",
+        "grants": [
+         {
+          "id": "gale-surge",
+          "name": "Gale Surge",
+          "desc": "You and every ally within 2 hexes gain a gale ward for 2 turns. Each soaks 10 damage. Gale blunts frost and holy hits. Fire wears it at double speed.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "ward",
+            "substance": "gale",
+            "amount": 10,
+            "turns": 2
+           }
+          ],
+          "area": 2,
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "tidal-heart",
+        "name": "Tidal Heart",
+        "desc": "HP +10%.",
+        "mods": {
+         "hpPct": 10
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "growth": {
+   "hpPct": 1.5,
+   "damagePct": 3.5
+  },
+  "party": [
+   "justine",
+   "ethan",
+   "maren"
+  ]
  },
  {
   "id": "ranger",
   "name": "Ranger",
-  "available": false,
-  "blurb": "Bow, stealth and beasts. Strikes from where the enemy is not looking."
+  "available": true,
+  "role": "damage",
+  "shape": "triangle",
+  "blurb": "Bow, stealth and beasts. Strikes from where the enemy is not looking.",
+  "hpTier": "low",
+  "move": 3,
+  "initiative": 5,
+  "vision": 4,
+  "armour": [
+   "none",
+   "cloth",
+   "leather"
+  ],
+  "weapons": [
+   "bow",
+   "crossbow",
+   "dagger",
+   "sword",
+   "staff"
+  ],
+  "offhands": [
+   "none"
+  ],
+  "abilities": [
+   {
+    "level": 1,
+    "ability": {
+     "id": "aimed-shot",
+     "name": "Aimed Shot",
+     "desc": "A steady shot from range 3.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 0,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 8,
+       "dtype": "physical"
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "hobbling-shot",
+     "name": "Hobbling Shot",
+     "desc": "A shot at the legs from range 3. The target is slowed for 2 turns.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 4,
+       "dtype": "physical"
+      },
+      {
+       "kind": "slow",
+       "turns": 2
+      }
+     ]
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "slip-away",
+     "name": "Slip Away",
+     "desc": "Melt into cover. You are hidden for 2 turns or until you attack.",
+     "target": "self",
+     "range": 0,
+     "cooldown": 4,
+     "effects": [
+      {
+       "kind": "stealth",
+       "turns": 2
+      }
+     ]
+    }
+   }
+  ],
+  "talents": [
+   {
+    "level": 3,
+    "options": [
+     {
+      "id": "keen-eye",
+      "name": "Keen Eye",
+      "desc": "Physical damage +8%.",
+      "mods": {
+       "physPct": 8
+      }
+     },
+     {
+      "id": "light-step",
+      "name": "Light Step",
+      "desc": "Initiative +1.",
+      "mods": {
+       "initiative": 1
+      }
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "options": [
+     {
+      "id": "pinning-shot",
+      "name": "Pinning Shot",
+      "desc": "Hobbling Shot slows its target for 3 turns.",
+      "replaces": [
+       {
+        "id": "hobbling-shot",
+        "name": "Hobbling Shot",
+        "desc": "A shot at the legs from range 3. The target is slowed for 3 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 4,
+          "dtype": "physical"
+         },
+         {
+          "kind": "slow",
+          "turns": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "long-cover",
+      "name": "Long Cover",
+      "desc": "Slip Away hides you for 3 turns.",
+      "replaces": [
+       {
+        "id": "slip-away",
+        "name": "Slip Away",
+        "desc": "Melt into cover. You are hidden for 3 turns or until you attack.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "stealth",
+          "turns": 3
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "options": [
+     {
+      "id": "volley",
+      "name": "Volley",
+      "desc": "Gain a volley that hits every enemy within 1 hex of the target.",
+      "grants": [
+       {
+        "id": "volley",
+        "name": "Volley",
+        "desc": "Loose arrows into a group. Every enemy within 1 hex of the target takes damage. Range 3.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 6,
+          "dtype": "physical"
+         }
+        ],
+        "area": 1
+       }
+      ]
+     },
+     {
+      "id": "wide-eyes",
+      "name": "Wide Eyes",
+      "desc": "Vision +1.",
+      "mods": {
+       "vision": 1
+      }
+     }
+    ]
+   }
+  ],
+  "specs": [
+   {
+    "id": "marksman",
+    "name": "Marksman",
+    "available": true,
+    "role": "damage",
+    "hpTier": "low",
+    "blurb": "Leather and a bow or crossbow. Low HP and high damage. Bursts enemies down from range, and falls fast once they reach you.",
+    "armour": [
+     "none",
+     "cloth",
+     "leather"
+    ],
+    "weapons": [
+     "bow",
+     "crossbow"
+    ],
+    "offhands": [
+     "none"
+    ],
+    "mods": {
+     "physPct": 5
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "piercing-shot",
+       "name": "Piercing Shot",
+       "desc": "A hard shot from range 4 that bites deep.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 15,
+         "dtype": "physical"
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "rapid-fire",
+       "name": "Rapid Fire",
+       "desc": "Two quick shots at one target from range 3.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 2,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 7,
+         "dtype": "physical"
+        },
+        {
+         "kind": "damage",
+         "amount": 7,
+         "dtype": "physical"
+        }
+       ]
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "killing-shot",
+       "name": "Killing Shot",
+       "desc": "Hold your breath and loose one huge shot from range 5.",
+       "target": "enemy",
+       "range": 5,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 26,
+         "dtype": "physical"
+        }
+       ]
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "long-draw",
+        "name": "Long Draw",
+        "desc": "Physical damage +8%.",
+        "mods": {
+         "physPct": 8
+        }
+       },
+       {
+        "id": "quick-nock",
+        "name": "Quick Nock",
+        "desc": "Piercing Shot is ready again after 2 turns.",
+        "replaces": [
+         {
+          "id": "piercing-shot",
+          "name": "Piercing Shot",
+          "desc": "A hard shot from range 4 that bites deep.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 15,
+            "dtype": "physical"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "poisoned-tips",
+        "name": "Poisoned Tips",
+        "desc": "Gain a shot that poisons its target for 3 turns.",
+        "grants": [
+         {
+          "id": "poisoned-shot",
+          "name": "Poisoned Shot",
+          "desc": "A shot from range 3. The target also takes 3 damage each turn for 3 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "physical"
+           },
+           {
+            "kind": "dot",
+            "amount": 3,
+            "turns": 3,
+            "dtype": "earth"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "steady-hands",
+        "name": "Steady Hands",
+        "desc": "Initiative +1.",
+        "mods": {
+         "initiative": 1
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "deadeye",
+        "name": "Deadeye",
+        "desc": "Physical damage +10%.",
+        "mods": {
+         "physPct": 10
+        }
+       },
+       {
+        "id": "arrow-storm",
+        "name": "Arrow Storm",
+        "desc": "Gain a storm of arrows that hits every enemy within 1 hex of the target.",
+        "grants": [
+         {
+          "id": "arrow-storm",
+          "name": "Arrow Storm",
+          "desc": "Arrows fall on a group. Every enemy within 1 hex of the target takes damage. Range 4.",
+          "target": "enemy",
+          "range": 4,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 10,
+            "dtype": "physical"
+           }
+          ],
+          "area": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "scout",
+    "name": "Scout",
+    "available": true,
+    "role": "damage",
+    "hpTier": "medium",
+    "blurb": "Light and quick. Moves one hex further each turn. Holding position for a turn hides you for 3 turns, or until you attack. Entering brush hides you at once.",
+    "armour": [
+     "none",
+     "cloth",
+     "leather"
+    ],
+    "weapons": [
+     "bow",
+     "crossbow",
+     "dagger",
+     "sword"
+    ],
+    "offhands": [
+     "none"
+    ],
+    "mods": {
+     "move": 1
+    },
+    "passives": [
+     "stealth-on-hold"
+    ],
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "ambush-shot",
+       "name": "Ambush Shot",
+       "desc": "A shot from range 3 that suits an unseen archer.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 14,
+         "dtype": "physical"
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "smoke-bomb",
+       "name": "Smoke Bomb",
+       "desc": "Throw a smoke pot at your feet. You are hidden for 2 turns and every enemy within 1 hex is slowed for 2 turns.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "stealth",
+         "turns": 2
+        },
+        {
+         "kind": "slow",
+         "turns": 2
+        }
+       ],
+       "area": 1
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "shadow-run",
+       "name": "Shadow Run",
+       "desc": "Dash up to 4 hexes to an enemy and strike. You are hidden for 1 turn after.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "movement",
+         "mode": "charge",
+         "turns": 0
+        },
+        {
+         "kind": "damage",
+         "amount": 16,
+         "dtype": "physical"
+        },
+        {
+         "kind": "stealth",
+         "turns": 1
+        }
+       ]
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "fleet-foot",
+        "name": "Fleet Foot",
+        "desc": "Move one hex further each turn.",
+        "mods": {
+         "move": 1
+        }
+       },
+       {
+        "id": "knife-edge",
+        "name": "Knife Edge",
+        "desc": "Physical damage +8%.",
+        "mods": {
+         "physPct": 8
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "trip-wire",
+        "name": "Trip Wire",
+        "desc": "Gain a snare that roots an enemy at range 3 for 1 turn.",
+        "grants": [
+         {
+          "id": "trip-wire",
+          "name": "Trip Wire",
+          "desc": "A snare line across the path. The target is rooted for 1 turn. Range 3.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 3,
+            "dtype": "physical"
+           },
+           {
+            "kind": "root",
+            "turns": 1
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "quick-reflexes",
+        "name": "Quick Reflexes",
+        "desc": "Initiative +2.",
+        "mods": {
+         "initiative": 2
+        }
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "sure-footed",
+        "name": "Sure Footed",
+        "desc": "Armour +6%.",
+        "mods": {
+         "defence": 0.06
+        }
+       },
+       {
+        "id": "vanish",
+        "name": "Vanish",
+        "desc": "Gain a trick that hides you for 2 turns and hastens you for 2 turns.",
+        "grants": [
+         {
+          "id": "vanish",
+          "name": "Vanish",
+          "desc": "Gone before they look. You are hidden for 2 turns and act sooner for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "stealth",
+            "turns": 2
+           },
+           {
+            "kind": "haste",
+            "turns": 2
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "naturalist",
+    "name": "Naturalist",
+    "available": true,
+    "role": "damage",
+    "hpTier": "medium",
+    "blurb": "Commands beasts that fight as separate units. Weak with the bow, but never alone. More beasts answer the call with levels.",
+    "armour": [
+     "none",
+     "cloth",
+     "leather"
+    ],
+    "weapons": [
+     "bow",
+     "staff",
+     "dagger"
+    ],
+    "offhands": [
+     "none"
+    ],
+    "mods": {
+     "damagePct": -20
+    },
+    "minion": "grey-wolf",
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "call-bear",
+       "name": "Call Bear",
+       "desc": "Call a bear to fight beside you for 4 turns. Range 2.",
+       "target": "hex",
+       "range": 2,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "summon",
+         "templateId": "forest-bear",
+         "turns": 4
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "call-hawk",
+       "name": "Call Hawk",
+       "desc": "Call a hawk to strike from the air for 4 turns. Range 2.",
+       "target": "hex",
+       "range": 2,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "summon",
+         "templateId": "sky-hawk",
+         "turns": 4
+        }
+       ]
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "call-boar",
+       "name": "Call Boar",
+       "desc": "Call a mighty boar that breaks the line for 4 turns. Range 2.",
+       "target": "hex",
+       "range": 2,
+       "cooldown": 6,
+       "effects": [
+        {
+         "kind": "summon",
+         "templateId": "tusked-boar",
+         "turns": 4
+        }
+       ]
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "thick-hides",
+        "name": "Thick Hides",
+        "desc": "Companions have 15% more HP.",
+        "mods": {
+         "companionHpPct": 15
+        }
+       },
+       {
+        "id": "pack-bond",
+        "name": "Pack Bond",
+        "desc": "HP +10%.",
+        "mods": {
+         "hpPct": 10
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "beast-lore",
+        "name": "Beast Lore",
+        "desc": "Gain a salve that heals an ally within 2 hexes, beasts too.",
+        "grants": [
+         {
+          "id": "beast-salve",
+          "name": "Beast Salve",
+          "desc": "Pack a wound with moss. Range 2.",
+          "target": "ally",
+          "range": 2,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "heal",
+            "amount": 10
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "wild-cry",
+        "name": "Wild Cry",
+        "desc": "Gain a call that hastens you and every ally within 2 hexes for 2 turns.",
+        "grants": [
+         {
+          "id": "wild-cry",
+          "name": "Wild Cry",
+          "desc": "A cry the beasts know. You and every ally within 2 hexes act sooner for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "haste",
+            "turns": 2
+           }
+          ],
+          "area": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "alpha",
+        "name": "Alpha",
+        "desc": "Companions have 20% more HP.",
+        "mods": {
+         "companionHpPct": 20
+        }
+       },
+       {
+        "id": "second-pack",
+        "name": "Second Pack",
+        "desc": "Gain a call for a second wolf for 4 turns.",
+        "grants": [
+         {
+          "id": "call-wolf",
+          "name": "Call Wolf",
+          "desc": "Call a second wolf for 4 turns. Range 2.",
+          "target": "hex",
+          "range": 2,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "summon",
+            "templateId": "grey-wolf",
+            "turns": 4
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "growth": {
+   "hpPct": 1,
+   "damagePct": 1.5
+  }
  }
 ]

@@ -24,8 +24,8 @@ test('create a commander, then move it to another device with a save code', asyn
   await next.click();
 
   // Step 3: unfinished classes are locked behind the expansion card.
-  await expect(page.locator('button[data-action="cr-class"][data-id="spellcaster"]')).toBeDisabled();
-  await expect(page.getByText('Coming in the next expansion').first()).toBeVisible();
+  await expect(page.locator('button[data-action="cr-class"]')).toHaveCount(9);
+  await expect(page.locator('button[data-action="cr-class"][data-id="spellcaster"]')).toBeEnabled();
   await next.click();
 
   // Step 4: points cannot be overspent.

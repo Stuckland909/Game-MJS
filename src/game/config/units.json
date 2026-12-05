@@ -1097,6 +1097,328 @@
     ]
   },
   {
+    "id": "brannoc",
+    "name": "Brannoc",
+    "title": "Gatekeeper",
+    "role": "tank",
+    "shape": "square",
+    "maxHp": 40,
+    "move": 3,
+    "initiative": 4,
+    "defence": 0.2,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "strike",
+        "name": "Strike",
+        "desc": "A measured blow.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 7,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "rattle",
+        "name": "Rattle",
+        "desc": "A crack on the helm that stuns for a turn.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 3,
+            "dtype": "physical"
+          },
+          {
+            "kind": "stun",
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "id": "hobble",
+        "name": "Hobble",
+        "desc": "A thrown weight that slows the target for 2 turns.",
+        "target": "enemy",
+        "range": 2,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 3,
+            "dtype": "physical"
+          },
+          {
+            "kind": "slow",
+            "turns": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sable",
+    "name": "Sable",
+    "title": "Pact-bound",
+    "role": "damage",
+    "shape": "star",
+    "maxHp": 26,
+    "move": 3,
+    "initiative": 5,
+    "defence": 0.05,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "wither-bolt",
+        "name": "Wither Bolt",
+        "desc": "A bolt of cold shadow.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 9,
+            "dtype": "shadow"
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "ember-curse",
+        "name": "Ember Curse",
+        "desc": "The target burns for 3 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "dot",
+            "amount": 3,
+            "turns": 3,
+            "dtype": "fire"
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "bone-ward",
+        "name": "Bone Ward",
+        "desc": "A shield of old bone absorbs 6 damage for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "shield",
+            "amount": 6,
+            "turns": 2
+          }
+        ],
+        "spell": true
+      }
+    ]
+  },
+  {
+    "id": "tamsin",
+    "name": "Tamsin",
+    "title": "Clock-watcher",
+    "role": "damage",
+    "shape": "star",
+    "maxHp": 26,
+    "move": 3,
+    "initiative": 6,
+    "defence": 0.05,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "gale-lash",
+        "name": "Gale Lash",
+        "desc": "A whip of hard wind.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "wind"
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "quicken",
+        "name": "Quicken",
+        "desc": "An ally acts sooner for 2 turns.",
+        "target": "ally",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "haste",
+            "turns": 2
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "slow-time",
+        "name": "Slow Time",
+        "desc": "Time drags at the target for 2 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 3,
+            "dtype": "arcane"
+          },
+          {
+            "kind": "slow",
+            "turns": 2
+          }
+        ],
+        "spell": true
+      }
+    ]
+  },
+  {
+    "id": "garrow",
+    "name": "Garrow",
+    "title": "Hill-breaker",
+    "role": "tank",
+    "shape": "hexagon",
+    "maxHp": 50,
+    "move": 3,
+    "initiative": 2,
+    "defence": 0.2,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "slam",
+        "name": "Slam",
+        "desc": "A two-handed blow with a great club.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "bellow",
+        "name": "Bellow",
+        "desc": "Taunt every enemy within 3 hexes for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "taunt",
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "hurl-back",
+        "name": "Hurl Back",
+        "desc": "A swing that throws the target back 2 hexes.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "physical"
+          },
+          {
+            "kind": "knockback",
+            "hexes": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nettle",
+    "name": "Nettle",
+    "title": "Hedge-witch",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 26,
+    "move": 3,
+    "initiative": 4,
+    "defence": 0.05,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "grave-bolt",
+        "name": "Grave Bolt",
+        "desc": "A dart of grave-cold.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "shadow"
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "rot-mark",
+        "name": "Rot Mark",
+        "desc": "A mark that rots for 3 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 1,
+        "effects": [
+          {
+            "kind": "dot",
+            "amount": 2,
+            "turns": 3,
+            "dtype": "shadow"
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "creeping-blight",
+        "name": "Creeping Blight",
+        "desc": "Blight spreads to every enemy within 1 hex of the target for 3 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "dot",
+            "amount": 2,
+            "turns": 3,
+            "dtype": "shadow"
+          }
+        ],
+        "area": 1,
+        "spell": true
+      }
+    ]
+  },
+  {
     "id": "sparring-partner",
     "name": "Sparring Partner",
     "title": "Drill sergeant's volunteer",
@@ -1367,6 +1689,469 @@
           {
             "kind": "taunt",
             "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grey-wolf",
+    "name": "Grey Wolf",
+    "title": "Hunts in packs",
+    "role": "damage",
+    "shape": "triangle",
+    "maxHp": 16,
+    "move": 4,
+    "initiative": 6,
+    "defence": 0.05,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "bite",
+        "name": "Bite",
+        "desc": "Fangs at the throat.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "howl",
+        "name": "Howl",
+        "desc": "A howl that shakes the nerve of every enemy within 2 hexes.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "morale",
+            "amount": 2
+          }
+        ],
+        "area": 2
+      }
+    ]
+  },
+  {
+    "id": "forest-bear",
+    "name": "Forest Bear",
+    "title": "Slow, huge and angry",
+    "role": "damage",
+    "shape": "square",
+    "maxHp": 30,
+    "move": 2,
+    "initiative": 3,
+    "defence": 0.1,
+    "vision": 2,
+    "abilities": [
+      {
+        "id": "maul",
+        "name": "Maul",
+        "desc": "A great paw.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 9,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "roar",
+        "name": "Roar",
+        "desc": "The enemies nearby must face the bear for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "taunt",
+            "turns": 2
+          }
+        ],
+        "area": 2
+      }
+    ]
+  },
+  {
+    "id": "sky-hawk",
+    "name": "Sky Hawk",
+    "title": "Eyes from above",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 10,
+    "move": 5,
+    "initiative": 8,
+    "defence": 0,
+    "vision": 5,
+    "abilities": [
+      {
+        "id": "talon-dive",
+        "name": "Talon Dive",
+        "desc": "A fall from the sky on one target.",
+        "target": "enemy",
+        "range": 2,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "blinding-screech",
+        "name": "Blinding Screech",
+        "desc": "A shriek in the face. The target is stunned for 1 turn.",
+        "target": "enemy",
+        "range": 2,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "stun",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tusked-boar",
+    "name": "Tusked Boar",
+    "title": "Charges anything",
+    "role": "damage",
+    "shape": "hexagon",
+    "maxHp": 24,
+    "move": 3,
+    "initiative": 4,
+    "defence": 0.1,
+    "vision": 2,
+    "abilities": [
+      {
+        "id": "gore",
+        "name": "Gore",
+        "desc": "Tusks first.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "rush",
+        "name": "Rush",
+        "desc": "Run at an enemy up to 3 hexes away and gore it on arrival.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "movement",
+            "mode": "charge",
+            "turns": 0
+          },
+          {
+            "kind": "damage",
+            "amount": 10,
+            "dtype": "physical"
+          },
+          {
+            "kind": "knockback",
+            "hexes": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ember-imp",
+    "name": "Ember Imp",
+    "title": "Bound to a flame",
+    "role": "damage",
+    "shape": "triangle",
+    "maxHp": 15,
+    "move": 3,
+    "initiative": 6,
+    "defence": 0.05,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "imp-claw",
+        "name": "Cinder Claw",
+        "desc": "A hot scratch.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "fire"
+          }
+        ]
+      },
+      {
+        "id": "imp-flare",
+        "name": "Flare",
+        "desc": "The imp spits a ball of fire. 7 fire damage.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 7,
+            "dtype": "fire"
+          }
+        ],
+        "spell": true
+      }
+    ]
+  },
+  {
+    "id": "leech-wraith",
+    "name": "Leech Wraith",
+    "title": "Hungry for pain",
+    "role": "damage",
+    "shape": "triangle",
+    "maxHp": 17,
+    "move": 3,
+    "initiative": 5,
+    "defence": 0.05,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "wraith-touch",
+        "name": "Cold Touch",
+        "desc": "A grey hand on the neck.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "shadow"
+          }
+        ]
+      },
+      {
+        "id": "wraith-feast",
+        "name": "Feast on Pain",
+        "desc": "5 shadow damage, and the wraith heals for half of it.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "shadow"
+          },
+          {
+            "kind": "drain",
+            "fraction": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spite-hound",
+    "name": "Spite Hound",
+    "title": "Bred to bite",
+    "role": "damage",
+    "shape": "triangle",
+    "maxHp": 18,
+    "move": 3,
+    "initiative": 6,
+    "defence": 0.05,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "hound-bite",
+        "name": "Rending Bite",
+        "desc": "Teeth and spite.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "hound-pounce",
+        "name": "Pounce",
+        "desc": "6 physical damage, and the target slows for a turn.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "physical"
+          },
+          {
+            "kind": "slow",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cinder-imp",
+    "name": "Cinder Imp",
+    "title": "Spark of the bound fire",
+    "role": "damage",
+    "shape": "triangle",
+    "maxHp": 16,
+    "move": 3,
+    "initiative": 6,
+    "defence": 0.0,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "cinder-spit",
+        "name": "Cinder Spit",
+        "desc": "Spits a hot coal.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "fire"
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "scorch",
+        "name": "Scorch",
+        "desc": "Sets the target smouldering. It takes 2 fire damage each turn for 3 turns.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "dot",
+            "amount": 2,
+            "turns": 3,
+            "dtype": "fire"
+          }
+        ],
+        "spell": true
+      }
+    ]
+  },
+  {
+    "id": "gloom-hound",
+    "name": "Gloom Hound",
+    "title": "Hunter of the dusk road",
+    "role": "damage",
+    "shape": "square",
+    "maxHp": 20,
+    "move": 4,
+    "initiative": 5,
+    "defence": 0.05,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "shadow-bite",
+        "name": "Shadow Bite",
+        "desc": "A bite that leaves a cold wound.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "shadow"
+          }
+        ]
+      },
+      {
+        "id": "hobbling-snap",
+        "name": "Hobbling Snap",
+        "desc": "A snap at the legs. The target is slowed for 1 turn.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 3,
+            "dtype": "physical"
+          },
+          {
+            "kind": "slow",
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hollow-warden",
+    "name": "Hollow Warden",
+    "title": "Empty armour, full of a promise",
+    "role": "tank",
+    "shape": "hexagon",
+    "maxHp": 24,
+    "move": 2,
+    "initiative": 3,
+    "defence": 0.2,
+    "vision": 2,
+    "abilities": [
+      {
+        "id": "iron-fist",
+        "name": "Iron Fist",
+        "desc": "A slow, heavy blow.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "hold-the-line",
+        "name": "Hold the Line",
+        "desc": "The Warden draws every enemy eye for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "taunt",
+            "turns": 2
           }
         ]
       }
