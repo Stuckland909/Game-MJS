@@ -110,7 +110,9 @@ export const missionSchema = z.object({
       optional: z.boolean(),
     }),
   ).min(1),
-  art: z.enum(['planning', 'economy', 'capture', 'bloodless', 'focus', 'tempo', 'ground', 'intelligence', 'mastery']),
+  art: z.enum(['planning', 'economy', 'capture', 'bloodless', 'focus', 'tempo', 'ground', 'intelligence', 'mastery', 'swift', 'unbeaten', 'energy', 'variation', 'fire']),
+  /** The book of the campaign the mission belongs to. The first book ends with the letter. The second opens after it. */
+  book: z.number().int().min(1).max(2).optional(),
   /** Extra enemy HP multiplier per difficulty, for balance. */
   enemyHp: z.object({ easy: z.number().min(0.3).max(3), normal: z.number().min(0.3).max(3), hard: z.number().min(0.3).max(3) }).partial().optional(),
   /** Enemy damage multipliers for one hero class. Used where enemy HP alone cannot set the pace, as in a hold-out. */
@@ -134,7 +136,7 @@ export const missionSchema = z.object({
   /** The battle's one event. Announced a turn ahead, and the same for both sides. */
   twist: z
     .object({
-      kind: z.enum(['storm', 'nightfall', 'reinforcements', 'wagon']),
+      kind: z.enum(['storm', 'nightfall', 'reinforcements', 'wagon', 'fire']),
       turn: z.number().int().min(3).max(30),
       turns: z.number().int().min(1).max(6).optional(),
       ally: z.string().optional(),

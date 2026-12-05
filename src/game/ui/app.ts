@@ -17,7 +17,7 @@ import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from 
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
-import { chronicler, content as baseContent, duelMission, dungeons, findMission, gameData, missions, roster, tutorialMission } from '../config';
+import { bookOne, chronicler, content as baseContent, duelMission, dungeons, findMission, gameData, missions, roster, tutorialMission } from '../config';
 import { isSkirmish, skirmishId } from '../core/skirmish';
 import { renderBoard } from './board';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
@@ -1028,7 +1028,7 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   const facts: BattleFacts = {
     missionId: mission.id,
     kind: isSkirmish(mission.id) ? 'skirmish' : missions.some((m) => m.id === mission.id) ? 'campaign' : 'other',
-    last: mission.id === missions[missions.length - 1]?.id,
+    last: mission.id === bookOne[bookOne.length - 1]?.id,
     won,
     difficulty: state.difficulty,
     lost: state.units.filter((u) => u.side === 'player' && !u.summonerId && u.state !== 'active').length,
@@ -1094,7 +1094,8 @@ function recordRoom(profile: Profile, mission: MissionData, state: GameState, sc
 
 const PARTY_OF_FOUR = 4;
 
-const campaignDone = (p: Profile | undefined): boolean => !!p && missions.every((m) => p.wins[m.id]);
+/** The first book is the campaign that ends with the letter. The second book is extra. */
+const campaignDone = (p: Profile | undefined): boolean => !!p && bookOne.every((m) => p.wins[m.id]);
 
 /* ---------- order helpers ---------- */
 
@@ -1273,6 +1274,7 @@ function viewConditions(game: GameState): string {
   const c = game.conditions;
   if (c?.vision) lines.push(`Your party sees ${hexes(c.vision)}.`);
   if (c?.ranged) lines.push(`Ranged attacks reach ${hexes(c.ranged)}.`);
+  if (game.twist?.kind === 'fire' && game.turn < game.twist.turn) lines.push(`Every wood and thicket burns at the end of turn ${game.twist.turn - 1}.`);
   const g = gambitById(app.gambit);
   if (g && app.mission) lines.push(`Wager, ${g.name}: ${fill(g.terms, { turns: String(gambitTurns(app.mission)) })}`);
   return lines.length ? `<p class="conditions">${lines.map(esc).join('<br>')}</p>` : '';
@@ -1565,7 +1567,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (!m || !validParty(baseContent, m, app.party)) break;
       if (!app.practice && m.choice && !app.choice) break;
       const p = activeProfile();
-      if (p && !app.practice) writeProfile(slots().active, { ...p, party: [...app.party], seen: [...new Set([...(p.seen ?? []), 'opening'])] });
+      if (p && !app.practice) writeProfile(slots().active, { ...p, party: [...app.party], seen: [...new Set([...(p.seen ?? []), 'opening', ...(app.mission?.book === 2 ? ['secondBook'] : [])])] });
       if (action === 'simulate') {
         simulate();
         break;
@@ -2392,7 +2394,9 @@ function viewBriefing(): string {
   const p = activeProfile();
   const plays = p ? Object.keys(p.wins).length + (p.wins[m.id] ? 1 : 0) : 0;
   // The opening beat: once per commander, before the first dispatch.
-  const opening = !app.practice && p && !seenBeat('opening') ? `<div class="chronicler beat" role="note"><div class="who">The Chronicler</div><p>${esc(say('opening'))}</p></div>` : '';
+  const second = !app.practice && p && m.book === 2 && !seenBeat('secondBook');
+  const first = !app.practice && p && !second && !seenBeat('opening');
+  const opening = first || second ? `<div class="chronicler beat" role="note"><div class="who">The Chronicler</div><p>${esc(say(first ? 'opening' : 'secondBook'))}</p></div>` : '';
   const ready = validParty(baseContent, m, app.party);
   const decided = app.practice || !m.choice || !!app.choice;
   return `<section class="screen">${opening}<div class="dispatch">
@@ -2930,13 +2934,14 @@ function viewDebrief(): string {
     ${won && !app.dispatch ? viewTamed() : ''}
     ${won && !app.dispatch ? viewDrops() : ''}
     ${won && !app.dispatch ? viewSpoils(profile) : ''}
+    ${won && !app.dispatch && m.id === missions[missions.length - 1]?.id && !isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('secondFinale'))}</p>` : ''}
     ${won && !app.dispatch && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
     <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="${isDungeon(m.id) ? 'dungeons' : 'retry'}">${isDungeon(m.id) ? 'The dungeons' : 'Fight it again'}</button>${isSkirmish(m.id) ? `<button data-action="skirmish">A new skirmish</button>` : ''}${won && app.lastScore ? `<button data-action="score-share">Share this score</button>` : ''}${app.dispatch ? `<button data-action="dispatch">The week's board</button>` : ''}<button data-action="title">Main menu</button></div>
   </div></section>`;
 }
 
 function isLastMission(m: MissionData): boolean {
-  return missions[missions.length - 1]?.id === m.id;
+  return bookOne[bookOne.length - 1]?.id === m.id;
 }
 
 function viewLetter(): string {

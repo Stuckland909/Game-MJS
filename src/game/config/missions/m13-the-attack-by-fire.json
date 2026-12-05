@@ -1,0 +1,286 @@
+{
+  "id": "m13-the-attack-by-fire",
+  "order": 13,
+  "level": 20,
+  "book": 2,
+  "chapter": "XII",
+  "chapterTitle": "The Attack by Fire",
+  "title": "Fire in the Ledgers",
+  "place": "The Counting House",
+  "mapAt": [
+    72,
+    78
+  ],
+  "honour": "the Firebrand",
+  "principle": "Fire is only an opening. Light it at the right hour, keep your own people clear of it, and attack while the enemy is still looking at the flames.",
+  "quoteId": "the-attack-by-fire",
+  "briefing": [
+    "This is the Counting House, {name}: a timber hall in a dry wood, with every debt in the valley written down inside it. The Tallymaster has camped his last host under the trees.",
+    "The wind turns toward the wood on the fourth turn, and the fire will be lit when it does. Be out of the trees by then, and be ready to follow the flames in."
+  ],
+  "maxTurns": 16,
+  "map": [
+    ".f.f.f.",
+    "ff.f.ff",
+    ".f.b.f.",
+    "..f.f..",
+    ".b...b.",
+    ".......",
+    ".h...h.",
+    ".......",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        7
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        2,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        4,
+        7
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "warlord",
+      "at": [
+        3,
+        1
+      ],
+      "name": "The Tallymaster"
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        2,
+        3
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        4,
+        3
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        1,
+        2
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        5,
+        2
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        5,
+        1
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        3,
+        0
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        3,
+        2
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        0,
+        1
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "counting-house",
+      "side": "enemy",
+      "at": [
+        6,
+        0
+      ],
+      "capturable": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "rout",
+      "text": "Defeat or force the surrender of the Tallymaster's host.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    },
+    {
+      "id": "swift",
+      "text": "Win within 12 turns.",
+      "kind": "turn-limit",
+      "optional": true,
+      "value": 12
+    }
+  ],
+  "art": "fire",
+  "tutorial": {
+    "1": [
+      "At the end of turn 3 every wood and thicket on this field burns. A unit standing in one is set alight for three turns, and the cover is gone for the rest of the battle.",
+      "This mission rates you on a quick finish once the fire is lit, and on losing no one. The hills do not burn."
+    ],
+    "3": [
+      "The fire comes at the end of this turn. Anyone of yours still in the trees or the brush should leave now."
+    ]
+  },
+  "debrief": {
+    "win": "The Counting House is ash, and every debt in the valley went up with it. They were still looking at the flames when you arrived.",
+    "loss": "The wood burned and the Tallymaster is still standing. Keep your own people out of the trees, and strike the moment the fire has done its work."
+  },
+  "enemyHp": {
+    "normal": 0.45,
+    "hard": 0.4
+  },
+  "twist": {
+    "kind": "fire",
+    "turn": 4
+  },
+  "choice": {
+    "prompt": "The wood is dry, {name}, and the wind is not yet settled.",
+    "options": [
+      {
+        "id": "wet",
+        "label": "Wet the cloaks",
+        "text": "Your party starts with 10% more HP.",
+        "effect": {
+          "partyHpPct": 10
+        }
+      },
+      {
+        "id": "tinder",
+        "label": "Lay dry tinder on the wind",
+        "text": "The fire burns hotter and closer. Enemies start with 10% less HP, and your party with 5% less.",
+        "effect": {
+          "enemyHpPct": -10,
+          "partyHpPct": -5
+        }
+      }
+    ]
+  },
+  "rewards": [
+    "cinder-seal",
+    "ash-ledger",
+    "tallymasters-quill"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 0.47,
+      "hard": 0.46
+    },
+    "spellcaster": {
+      "normal": 0.34,
+      "hard": 0.39
+    },
+    "warrior": {
+      "normal": 0.32,
+      "hard": 0.31
+    },
+    "priest": {
+      "normal": 0.37,
+      "hard": 0.42
+    },
+    "witch-doctor": {
+      "normal": 0.45,
+      "hard": 0.5
+    },
+    "warlock": {
+      "normal": 0.55,
+      "hard": 0.54
+    },
+    "titan": {
+      "normal": 0.34,
+      "hard": 0.33
+    },
+    "warden": {
+      "normal": 0.42,
+      "hard": 0.44
+    },
+    "ranger": {
+      "normal": 0.53,
+      "hard": 0.59
+    }
+  },
+  "enemyDamageByClass": {
+    "spellcaster": {
+      "normal": 1.15
+    },
+    "warrior": {
+      "hard": 1.15,
+      "normal": 1.25
+    },
+    "titan": {
+      "normal": 1.1
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "id": "m10-energy",
+  "order": 10,
+  "level": 20,
+  "book": 2,
+  "chapter": "V",
+  "chapterTitle": "Energy",
+  "title": "Water Let Go",
+  "place": "The Mill Race",
+  "mapAt": [
+    50,
+    60
+  ],
+  "honour": "the Relentless",
+  "principle": "Hold the enemy with a direct attack and beat them with an indirect one. Strike all at once, like water let go from a dam.",
+  "quoteId": "energy",
+  "briefing": [
+    "The Tallymen have dammed the mill race to starve the lower valley of water, {name}. They hold the far bank with a shield line and feel very safe behind it.",
+    "Give the line something to look at, and send your real blow across the other ford. When it lands, land everything with it."
+  ],
+  "maxTurns": 16,
+  "map": [
+    "...h...",
+    ".f...f.",
+    ".......",
+    "..b.b..",
+    "~.~~~.~",
+    ".......",
+    ".f.h.f.",
+    ".......",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        7
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        2,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        4,
+        7
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "raider-captain",
+      "at": [
+        3,
+        1
+      ],
+      "name": "Dam Warden"
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        1,
+        3
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        5,
+        3
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        3,
+        2
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        4,
+        2
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        3,
+        3
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        0,
+        2
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        6,
+        2
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "dam-camp",
+      "side": "enemy",
+      "at": [
+        6,
+        0
+      ],
+      "capturable": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "rout",
+      "text": "Defeat or force the surrender of every Tallyman at the dam.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    },
+    {
+      "id": "swift",
+      "text": "Win within 11 turns.",
+      "kind": "turn-limit",
+      "optional": true,
+      "value": 11
+    }
+  ],
+  "art": "energy",
+  "tutorial": {
+    "1": [
+      "The race can be crossed at two fords, one on each side. A shield holds each one, and it can only face one way.",
+      "This mission rates you on blows that land on a target another of yours has already hit that turn, and on a quick finish."
+    ]
+  },
+  "debrief": {
+    "win": "The dam is open and the lower valley has its water. They were watching one ford when you came through the other, and then you were everywhere at once.",
+    "loss": "The race is still dammed. Pin them at one ford, cross at the other, and make every blow land on the same target."
+  },
+  "enemyHp": {
+    "normal": 0.45,
+    "hard": 0.4
+  },
+  "twist": {
+    "kind": "storm",
+    "turn": 5,
+    "turns": 2
+  },
+  "choice": {
+    "prompt": "The miller knows the sluice better than the Tallymen do, {name}.",
+    "options": [
+      {
+        "id": "sluice",
+        "label": "Open the sluice a hand's width",
+        "text": "The far bank floods to the ankle. Enemies start with 8% less HP.",
+        "effect": {
+          "enemyHpPct": -8
+        }
+      },
+      {
+        "id": "runner",
+        "label": "Send a runner to the lower valley",
+        "text": "An Archer joins your party for this battle.",
+        "effect": {
+          "ally": "archer"
+        }
+      }
+    ]
+  },
+  "rewards": [
+    "millers-knot",
+    "sluice-spoke",
+    "torrent-stone"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 0.57,
+      "hard": 0.54
+    },
+    "spellcaster": {
+      "normal": 0.42,
+      "hard": 0.39
+    },
+    "warrior": {
+      "normal": 0.39,
+      "hard": 0.38,
+      "easy": 0.9
+    },
+    "priest": {
+      "normal": 0.45,
+      "hard": 0.49
+    },
+    "witch-doctor": {
+      "normal": 0.53,
+      "hard": 0.49
+    },
+    "warlock": {
+      "normal": 0.71,
+      "hard": 0.77
+    },
+    "titan": {
+      "normal": 0.41,
+      "hard": 0.4,
+      "easy": 0.9
+    },
+    "warden": {
+      "normal": 0.44,
+      "hard": 0.39
+    },
+    "ranger": {
+      "normal": 0.62,
+      "hard": 0.65
+    }
+  },
+  "enemyDamageByClass": {
+    "wizard": {
+      "normal": 1.36,
+      "hard": 1.6
+    },
+    "warrior": {
+      "hard": 1.3
+    }
+  }
+}

@@ -26,6 +26,12 @@ import m4 from './missions/m4-manoeuvring.json';
 import m5 from './missions/m5-terrain.json';
 import m6 from './missions/m6-the-use-of-spies.json';
 import m7 from './missions/m7-the-nine-situations.json';
+import m8 from './missions/m8-waging-war.json';
+import m9 from './missions/m9-tactical-dispositions.json';
+import m10 from './missions/m10-energy.json';
+import m11 from './missions/m11-variation-of-tactics.json';
+import m12 from './missions/m12-the-army-on-the-march.json';
+import m13 from './missions/m13-the-attack-by-fire.json';
 import duelRaw from './missions/duel.json';
 import tutorialRaw from './missions/tutorial.json';
 
@@ -49,7 +55,11 @@ export const gameData: GameData = {
 
 for (const r of gameData.loot.items) if (gameData.loot.items.filter((x) => x.id === r.id).length > 1) throw new Error(`Gear ${r.id} is listed twice`);
 
-export const missions: MissionData[] = [m1, m2, m3, m4, m5, m6, m7].map((m) => missionSchema.parse(m)).sort((a, b) => a.order - b.order);
+export const missions: MissionData[] = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13].map((m) => missionSchema.parse(m)).sort((a, b) => a.order - b.order);
+/** The first book: seven missions that end with the letter. The second book opens after it. */
+export const bookOne: MissionData[] = missions.filter((m) => (m.book ?? 1) === 1);
+export const bookTwo: MissionData[] = missions.filter((m) => m.book === 2);
+for (const m of missions) for (const w of m.wild ?? []) if (!content.templates[w.templateId]) throw new Error(`Mission ${m.id} holds an unknown wild beast: ${w.templateId}`);
 
 for (const m of missions) for (const id of m.rewards ?? []) if (!droppable(gameData).some((r) => r.id === id)) throw new Error(`Mission ${m.id} offers unknown or rare gear: ${id}`);
 

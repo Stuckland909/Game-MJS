@@ -91,6 +91,30 @@ export function scoreBattle(mission: MissionData, state: GameState, simulated = 
       artRatio = 0.5 * (ordered ? state.stats.attacksLanded / ordered : 0) + 0.5 * Math.min(1, state.stats.enemyAttacksWasted / 4);
       break;
     }
+    case 'swift':
+      // Waging War: a short campaign, fed from the enemy's own stores.
+      artRatio = 0.6 * Math.min(1, speed * 1.4) + 0.4 * (state.supply.some((x) => x.capturable && x.owner === 'player') ? 1 : 0);
+      break;
+    case 'unbeaten': {
+      // Tactical Dispositions: beyond defeat first. Nobody lost, and little blood given.
+      const full = state.units.filter((u) => u.side === 'player' && !u.summonerId).reduce((a, u) => a + u.maxHp, 0);
+      artRatio = 0.5 * care + 0.5 * (full ? Math.max(0, 1 - state.stats.damageTaken / full) : 0);
+      break;
+    }
+    case 'energy':
+      // Energy: blows that land together, and a fight that ends like a torrent.
+      artRatio = 0.6 * (state.stats.attacksLanded ? Math.min(1, (state.stats.focusedAttacks / state.stats.attacksLanded) * 2) : 0) + 0.4 * Math.min(1, speed * 1.4);
+      break;
+    case 'variation': {
+      // Variation of Tactics: orders that still fit the field, and the fight that was not needed left unfought.
+      const ordered = state.stats.attacksOrdered;
+      artRatio = 0.4 * (ordered ? state.stats.attacksLanded / ordered : 1) + 0.3 * care + 0.3 * (enemies ? 1 - state.stats.enemyFallen / enemies : 1);
+      break;
+    }
+    case 'fire':
+      // The Attack by Fire: the fire is followed up at once, and none of your own are caught in it.
+      artRatio = 0.5 * Math.min(1, speed * 1.4) + 0.5 * care;
+      break;
     case 'mastery': {
       // The Nine Situations: every earlier lesson at once.
       const ordered = state.stats.attacksOrdered;

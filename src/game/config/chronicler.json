@@ -62,6 +62,16 @@
     "Seven chapters, {name}, and you have turned each of them into ground you held. I have read every campaign and lost a few. I would have lost fewer with you at the table."
    ]
   },
+  "secondBook": {
+   "any": [
+    "I had thought we were finished, {name}. It seems a war leaves a bill, and somebody always comes to collect it. There are six lessons I never had cause to teach you, and now I have cause."
+   ]
+  },
+  "secondFinale": {
+   "any": [
+    "That was the last page I had, {name}. Thirteen chapters, and you have turned every one of them into ground you held. There is nothing left in the book that I can teach you."
+   ]
+  },
   "tutorialEnd": {
    "any": [
     "That is the whole craft in small, {name}. The rest is the same four lessons with more at stake."
@@ -210,6 +220,10 @@
   "The wager is mine this time, {name}. The field is still yours, which matters more."
  ],
  "twists": {
+  "fire": {
+   "warning": "The wind is turning toward the trees. At the end of next turn every wood and thicket on this field burns.",
+   "arrives": "The woods are alight. Every unit that stood in forest or brush is burning, and that cover is gone."
+  },
   "storm": {
    "warning": "The sky is turning. A storm breaks next turn, and no bolt or arrow will carry as far.",
    "arrives": "The storm is here. Every ranged attack reaches one hex less until it passes.",

@@ -9,6 +9,12 @@
     "manoeuvring": { "chapter": "VII", "verse": 19, "text": "Let your plans be dark and impenetrable as night, and when you move, fall like a thunderbolt." },
     "terrain": { "chapter": "X", "verse": 21, "text": "The natural formation of the country is the soldier’s best ally" },
     "the-use-of-spies": { "chapter": "XIII", "verse": 27, "text": "Spies are a most important element in war, because on them depends an army’s ability to move." },
-    "the-nine-situations": { "chapter": "XI", "verse": 24, "text": "Soldiers when in desperate straits lose the sense of fear." }
+    "the-nine-situations": { "chapter": "XI", "verse": 24, "text": "Soldiers when in desperate straits lose the sense of fear." },
+    "waging-war": { "chapter": "II", "verse": 19, "text": "In war, then, let your great object be victory, not lengthy campaigns." },
+    "tactical-dispositions": { "chapter": "IV", "verse": 1, "text": "The good fighters of old first put themselves beyond the possibility of defeat, and then waited for an opportunity of defeating the enemy." },
+    "energy": { "chapter": "V", "verse": 5, "text": "In all fighting, the direct method may be used for joining battle, but indirect methods will be needed in order to secure victory." },
+    "variation-of-tactics": { "chapter": "VIII", "verse": 11, "text": "The art of war teaches us to rely not on the likelihood of the enemy’s not coming, but on our own readiness to receive him" },
+    "the-army-on-the-march": { "chapter": "IX", "verse": 22, "text": "The rising of birds in their flight is the sign of an ambuscade." },
+    "the-attack-by-fire": { "chapter": "XII", "verse": 13, "text": "those who use fire as an aid to the attack show intelligence" }
   }
 }

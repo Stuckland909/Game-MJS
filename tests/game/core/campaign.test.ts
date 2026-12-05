@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { content, gameData, missions } from '../../../src/game/config';
+import { bookOne, bookTwo, content, gameData, missions } from '../../../src/game/config';
 import { planOrders } from '../../../src/game/core/ai';
 import { buildBattle, quickStartSheet } from '../../../src/game/core/character';
 import { checkOutcome, createGame, resolveTurn } from '../../../src/game/core/game';
@@ -15,17 +15,22 @@ const start = (id: string, difficulty: 'easy' | 'normal' | 'hard' = 'easy'): { s
 };
 
 describe('the campaign', () => {
-  it('has seven missions in order, one per chapter, each with a title, a quote and a place on the map', () => {
-    expect(missions.map((m) => m.order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(missions.map((m) => m.chapter)).toEqual(['I', 'III', 'VI', 'VII', 'X', 'XIII', 'XI']);
-    expect(missions.map((m) => m.honour)).toEqual(['the Prepared', 'the Bloodless', 'the Keen-Eyed', 'the Swift', 'the Immovable', 'the Spymaster', 'the Undaunted']);
+  it('has thirteen missions in order, one per chapter, each with a title, a quote and a place on the map', () => {
+    expect(missions.map((m) => m.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    // The first book is the seven missions that end with the letter. The second holds the six remaining chapters.
+    expect(bookOne.map((m) => m.chapter)).toEqual(['I', 'III', 'VI', 'VII', 'X', 'XIII', 'XI']);
+    expect(bookTwo.map((m) => m.chapter)).toEqual(['II', 'IV', 'V', 'VIII', 'IX', 'XII']);
+    expect(new Set(missions.map((m) => m.chapter)).size).toBe(13);
+    expect(bookOne.map((m) => m.honour)).toEqual(['the Prepared', 'the Bloodless', 'the Keen-Eyed', 'the Swift', 'the Immovable', 'the Spymaster', 'the Undaunted']);
+    expect(bookTwo.map((m) => m.honour)).toEqual(['the Decisive', 'the Unassailable', 'the Relentless', 'the Adaptable', 'the Pathfinder', 'the Firebrand']);
+    expect(new Set(missions.map((m) => m.place)).size).toBe(13);
     for (const m of missions) {
       expect(m.quoteId && (quotes.quotes as Record<string, unknown>)[m.quoteId], m.id).toBeTruthy();
       expect(m.mapAt, m.id).toBeDefined();
       expect(m.place, m.id).toBeTruthy();
       expect(m.principle.length).toBeGreaterThan(20);
     }
-    expect(missions.map((m) => m.level)).toEqual([1, 4, 7, 10, 13, 16, 19]);
+    expect(missions.map((m) => m.level)).toEqual([1, 4, 7, 10, 13, 16, 19, 20, 20, 20, 20, 20, 20]);
   });
 
   it('places every unit and supply point on open ground, on the map, with no two on one hex', () => {

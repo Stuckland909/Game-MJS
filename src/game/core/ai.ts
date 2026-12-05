@@ -190,6 +190,8 @@ export function planOrders(content: Content, state: GameState, side: Side, diffi
       let base = -danger(content, state, side, h) * caution;
       const terr = terrainAt(state, h);
       if (terr) base += TERRAIN[terr].defence * 20;
+      // The fire is the player's doing. The captains keep their people out of the trees on the turn it is lit.
+      if (side === 'player' && state.twist?.kind === 'fire' && state.turn === state.twist.turn - 1 && (terr === 'forest' || terr === 'brush')) base -= 40;
       const nearest = foes.reduce((m, f) => Math.min(m, distance(f.pos, h)), 99);
       base -= Math.abs(nearest - Math.max(1, range)) * 4;
       for (const g of goals) base += distance(g.pos, h) === 0 && !u.decoy ? 60 : -distance(g.pos, h) * 1.5;

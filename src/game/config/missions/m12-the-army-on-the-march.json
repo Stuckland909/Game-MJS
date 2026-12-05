@@ -1,0 +1,282 @@
+{
+  "id": "m12-the-army-on-the-march",
+  "order": 12,
+  "level": 20,
+  "book": 2,
+  "chapter": "IX",
+  "chapterTitle": "The Army on the March",
+  "title": "Birds Over Reedmere",
+  "place": "Reedmere",
+  "mapAt": [
+    84,
+    50
+  ],
+  "honour": "the Pathfinder",
+  "principle": "Read the ground as you march. Keep to high, dry ground, and treat every quiet thicket as an ambush.",
+  "quoteId": "the-army-on-the-march",
+  "briefing": [
+    "The Tallymaster has pulled back toward the Counting House, {name}, and the only road after him runs through the reed beds at Reedmere. I do not like how quiet they are.",
+    "Watch the birds and keep to the high ground. The thicket that looks empty is the one to worry about."
+  ],
+  "maxTurns": 16,
+  "map": [
+    "..b.b..",
+    ".b.h.b.",
+    "~..b..~",
+    ".b...f.",
+    "..h.b..",
+    ".f.b.h.",
+    ".......",
+    ".h...h.",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        7
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        2,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        4,
+        7
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "raider-captain",
+      "at": [
+        3,
+        1
+      ],
+      "name": "Reeve of the Reeds"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        1,
+        3
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        4,
+        4
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        3,
+        2
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        5,
+        1
+      ]
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        5,
+        3
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        2,
+        0
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        4,
+        0
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        1,
+        5
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "reed-camp",
+      "side": "enemy",
+      "at": [
+        6,
+        0
+      ],
+      "capturable": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "rout",
+      "text": "Defeat or force the surrender of the whole ambush.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    },
+    {
+      "id": "swift",
+      "text": "Win within 12 turns.",
+      "kind": "turn-limit",
+      "optional": true,
+      "value": 12
+    }
+  ],
+  "art": "ground",
+  "wild": [
+    {
+      "templateId": "great-elk",
+      "at": [
+        3,
+        4
+      ],
+      "level": 12
+    }
+  ],
+  "tutorial": {
+    "1": [
+      "Reeds and trees hide whoever stands in them until you are close. Hills hide nobody, and they protect whoever holds them.",
+      "An elk is grazing between the lines, and something has startled it. This mission rates you on time spent on ground that protects, and on losing no one."
+    ]
+  },
+  "debrief": {
+    "win": "The ambush is sprung and broken, and the road through Reedmere is open. You read the ground before you walked on it, which is all a march asks.",
+    "loss": "The reeds had more in them than they showed. Take the hills first, and let the hidden ones come out to you."
+  },
+  "enemyHp": {
+    "normal": 0.45,
+    "hard": 0.4
+  },
+  "choice": {
+    "prompt": "The reed-cutters know these beds, {name}, and they have no love for the Tallymen.",
+    "options": [
+      {
+        "id": "scouts",
+        "label": "Send the reed-cutters ahead",
+        "text": "Your party sees 1 hex further.",
+        "effect": {
+          "vision": 1
+        }
+      },
+      {
+        "id": "beat",
+        "label": "Have them beat the reeds",
+        "text": "The ambush knows it is found. Enemy morale starts 2 lower.",
+        "effect": {
+          "enemyMorale": -2
+        }
+      }
+    ]
+  },
+  "rewards": [
+    "reed-whistle",
+    "heron-feather",
+    "marsh-lantern"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 0.45,
+      "hard": 0.46
+    },
+    "spellcaster": {
+      "normal": 0.45,
+      "hard": 0.34
+    },
+    "warrior": {
+      "normal": 0.39,
+      "hard": 0.35
+    },
+    "priest": {
+      "normal": 0.41,
+      "hard": 0.26
+    },
+    "witch-doctor": {
+      "normal": 0.53,
+      "hard": 0.44
+    },
+    "warlock": {
+      "normal": 0.71,
+      "hard": 0.7
+    },
+    "titan": {
+      "normal": 0.41,
+      "hard": 0.33
+    },
+    "warden": {
+      "normal": 0.48,
+      "hard": 0.43
+    },
+    "ranger": {
+      "normal": 0.5,
+      "hard": 0.4
+    }
+  },
+  "enemyDamageByClass": {
+    "priest": {
+      "normal": 1.2,
+      "hard": 1.15
+    }
+  }
+}

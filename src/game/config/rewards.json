@@ -256,6 +256,178 @@
         "damagePct": 4
       }
     },
+    {
+      "id": "tithe-road-ration",
+      "name": "Tithe Road Ration Tin",
+      "kind": "charm",
+      "desc": "Taken from the Tallymen's own wagons. It tastes better for that.",
+      "mods": {
+        "startItem": "potion",
+        "hpPct": 4
+      }
+    },
+    {
+      "id": "collectors-scales",
+      "name": "Collector's Scales",
+      "kind": "relic",
+      "desc": "Brass scales that weigh a debt to the grain. They are honest, which their owner was not.",
+      "mods": {
+        "damagePct": 6
+      }
+    },
+    {
+      "id": "short-road-map",
+      "name": "Map of the Short Road",
+      "kind": "relic",
+      "desc": "The quickest way through, inked in red. Whoever drew it was in a hurry.",
+      "mods": {
+        "initiative": 1,
+        "damagePct": 3
+      }
+    },
+    {
+      "id": "stonewatch-key",
+      "name": "Key of Stonewatch",
+      "kind": "charm",
+      "desc": "It opens a gate that no longer has a wall beside it.",
+      "mods": {
+        "defence": 0.05
+      }
+    },
+    {
+      "id": "customs-seal",
+      "name": "Customs Seal",
+      "kind": "relic",
+      "desc": "The old fort's seal. It was carried by people who did not move when pushed.",
+      "mods": {
+        "hpPct": 8
+      }
+    },
+    {
+      "id": "watch-horn",
+      "name": "Watchman's Horn",
+      "kind": "charm",
+      "desc": "One long note means stand fast. Nobody at Stonewatch ever learned a second call.",
+      "mods": {
+        "companionHpPct": 8
+      }
+    },
+    {
+      "id": "millers-knot",
+      "name": "Miller's Knot",
+      "kind": "charm",
+      "desc": "A knot of sluice rope. It holds until it is pulled, and then everything goes at once.",
+      "mods": {
+        "hpPct": 5,
+        "initiative": 1
+      }
+    },
+    {
+      "id": "sluice-spoke",
+      "name": "Sluice Wheel Spoke",
+      "kind": "relic",
+      "desc": "Oak, iron-shod and heavier than it looks. It has opened one dam already.",
+      "mods": {
+        "physPct": 8
+      }
+    },
+    {
+      "id": "torrent-stone",
+      "name": "Torrent Stone",
+      "kind": "relic",
+      "desc": "Worn round by the race. Spells thrown past it arrive together.",
+      "mods": {
+        "spellPct": 8
+      }
+    },
+    {
+      "id": "five-roads-token",
+      "name": "Five Roads Toll Token",
+      "kind": "charm",
+      "desc": "Good for one crossing by any road. The bearer learns to look down all five.",
+      "mods": {
+        "vision": 1,
+        "hpPct": 4
+      }
+    },
+    {
+      "id": "couriers-satchel",
+      "name": "Courier's Satchel",
+      "kind": "charm",
+      "desc": "Light, waxed and already packed. There is a flask in the side pocket.",
+      "mods": {
+        "startItem": "potion",
+        "initiative": 1,
+        "hpPct": 3
+      }
+    },
+    {
+      "id": "unsent-ledger",
+      "name": "The Unsent Ledger",
+      "kind": "relic",
+      "desc": "The accounts that never reached the Counting House. Tallymen who see it lose heart.",
+      "mods": {
+        "enemyMorale": -2,
+        "damagePct": 3
+      }
+    },
+    {
+      "id": "reed-whistle",
+      "name": "Reed Whistle",
+      "kind": "charm",
+      "desc": "It sounds like a marsh bird to everyone except the marsh birds.",
+      "mods": {
+        "vision": 1,
+        "defence": 0.03
+      }
+    },
+    {
+      "id": "heron-feather",
+      "name": "Heron Feather",
+      "kind": "charm",
+      "desc": "A heron stands still for an hour and then is very quick. The feather remembers both.",
+      "mods": {
+        "initiative": 1,
+        "companionHpPct": 4
+      }
+    },
+    {
+      "id": "marsh-lantern",
+      "name": "Marsh Lantern",
+      "kind": "relic",
+      "desc": "A reed-cutter's lamp that burns a clean green. Wounds look better by it, and mend better.",
+      "mods": {
+        "healPct": 10
+      }
+    },
+    {
+      "id": "cinder-seal",
+      "name": "Cinder Seal",
+      "kind": "relic",
+      "desc": "The Counting House seal, half melted. It still makes an impression.",
+      "mods": {
+        "damagePct": 7
+      }
+    },
+    {
+      "id": "ash-ledger",
+      "name": "Ledger of Ash",
+      "kind": "charm",
+      "desc": "Every debt in the valley, and none of it legible. A comfort to carry.",
+      "mods": {
+        "hpPct": 10
+      }
+    },
+    {
+      "id": "tallymasters-quill",
+      "name": "Tallymaster's Quill",
+      "kind": "relic",
+      "desc": "It wrote down what everyone owed. Now it writes whatever you like.",
+      "mods": {
+        "healPct": 6,
+        "spellPct": 5
+      }
+    },
     {"id": "olophant", "name": "Olophant", "kind": "mount", "rare": true, "minLevel": 15, "desc": "A tusked war beast as tall as a gatehouse. It walks through a shield wall the way you walk through long grass.", "feat": "Win Desperate Ground, the seventh mission, on hard.", "mods": {"move": 1, "hpPct": 5, "defence": 0.02, "initiative": -1}, "carry": 3, "abilities": [{"id": "mount-trample", "name": "Trample", "desc": "The Olophant charges through. Heavy physical damage, and the target is thrown back one hex.", "target": "enemy", "range": 1, "cooldown": 3, "effects": [{"kind": "damage", "amount": 9, "dtype": "physical"}, {"kind": "knockback", "hexes": 1}]}, {"id": "mount-tusk-wall", "name": "Tusk Wall", "desc": "The Olophant stands over an ally beside you. They take 30% less damage for 2 turns.", "target": "ally", "range": 1, "cooldown": 4, "effects": [{"kind": "dr", "percent": 30, "turns": 2}]}]},
     {"id": "momma-bear", "name": "Momma Bear", "kind": "mount", "rare": true, "minLevel": 15, "desc": "She carries you because she has decided to. Everyone in the company is her cub, and she counts them after every fight.", "feat": "Win four different campaign missions on hard without losing anyone.", "mods": {"move": 1, "hpPct": 4, "healPct": 4}, "carry": 2, "abilities": [{"id": "mount-maul", "name": "Maul", "desc": "Claws and weight. Physical damage, and the wound bleeds for 2 turns.", "target": "enemy", "range": 1, "cooldown": 2, "effects": [{"kind": "damage", "amount": 7, "dtype": "physical"}, {"kind": "dot", "amount": 2, "turns": 2, "dtype": "physical"}]}, {"id": "mount-stand-over", "name": "Stand Over", "desc": "She puts herself between an ally and the enemy. A shield of 9 for 2 turns, and one poison, burn or curse is lifted.", "target": "ally", "range": 2, "cooldown": 4, "effects": [{"kind": "shield", "amount": 9, "turns": 2}, {"kind": "cleanse", "amount": 1}]}]},
     {"id": "draco", "name": "Draco", "kind": "mount", "rare": true, "minLevel": 15, "desc": "A young fire drake, saddle-broken in name only. Fast in the air, thin in the hide, and proud of both.", "feat": "Finish the campaign. Then, at level 18 or above, win a hard skirmish without losing anyone.", "mods": {"move": 2, "damagePct": 4, "defence": -0.03}, "carry": 1, "abilities": [{"id": "mount-fire-breath", "name": "Fire Breath", "desc": "A gout of flame from the saddle. Fire damage, and the target burns for 2 turns.", "target": "enemy", "range": 3, "cooldown": 3, "effects": [{"kind": "damage", "amount": 8, "dtype": "fire"}, {"kind": "dot", "amount": 2, "turns": 2, "dtype": "fire"}]}, {"id": "mount-wing-cover", "name": "Wing Cover", "desc": "Draco sweeps low over an ally. They are hasted for 2 turns behind a shield of 5.", "target": "ally", "range": 2, "cooldown": 4, "effects": [{"kind": "haste", "turns": 2}, {"kind": "shield", "amount": 5, "turns": 2}]}]},

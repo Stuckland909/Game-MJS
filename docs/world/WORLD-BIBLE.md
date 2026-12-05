@@ -42,7 +42,7 @@ The Chronicler's line on this, shown at the start of a mission, is: "Your orders
 
 The campaign is a course of study in generalship. Winning without fighting is the highest result. Deception, patience, supply and ground matter more than numbers. A Chronicler who "quotes Sun Tzu sparingly" voices this.
 
-The Sun Tzu text is the only real-world text in this universe. All seven quotes are listed in section 10.
+The Sun Tzu text is the only real-world text in this universe. All thirteen quotes are listed in section 10.
 
 ## 3. The Chronicler
 
@@ -604,9 +604,36 @@ The campaign has seven missions first. Each maps to one chapter of the Lionel Gi
 
 **Mission 7, Desperate Ground.** The ledger named every garrison the Company had left, and all of them come. The party is pinned against the river where the Greywater meets the sea. No road leads back. The Company's baggage train can be captured to cut the host from supply. Principle: "On ground with no way out, fight at once and with everything. An army with nowhere to run does not break." The art rating averages the ratings of the six earlier lessons. Question: dig in overnight (party HP +10%) or send word upriver (an Archer joins the party). Twist: reinforcements reach both camps on turn 6, a Shieldbearer for the party and a Marauder for the Company. Win line: "The Ashen Company is finished, on the same water where you first met its hirelings. You began at this river as a pupil." The Chronicler's finale and the letter follow.
 
-**The campaign map.** A screen shows the seven places along the Greywater and its valley, joined by a dotted road. A mission opens when the one before it is won. Finished missions show a tick and the best score.
+**The campaign map.** A screen shows the seven places along the Greywater and its valley, joined by a dotted road. A mission opens when the one before it is won. Finished missions show a tick and the best score. Once the seven are won, a second sheet of the map appears below the first. It shows the upper valley and the six places of Book Two.
 
-Six more chapters follow later: Waging War (II), Tactical Dispositions (IV), Energy (V), Variation in Tactics (VIII), The Army on the March (IX) and The Attack by Fire (XII).
+### Book Two: The Reckoning
+
+**In the game now.** Six more missions hold the six remaining chapters. They open after mission 7 and the letter, and they are fought at level 20. The letter stays at the end of the first book. The campaign screen lists the second book under its own heading. Its six places lie in the upper valley, on a map sheet of their own that appears once the first book is won.
+
+**The thread.** The Ashen Company is gone and its debts are not. The **Counting House**, which paid the Company's wages, sends collectors called **Tallymen** up the valley to take what it is owed from every village the party freed. The Tallymen hire the same kinds of soldier the Company did. Their leader is the **Tallymaster**. The Counting House itself is a timber hall in a dry wood, with every debt in the valley written down inside it. The Counting House, the Tallymen and the Tallymaster are original to this game.
+
+| No. | Chapter | Mission title | Place | Title earned | Quote shown |
+| --- | --- | --- | --- | --- | --- |
+| 8 | II, Waging War | The Long Bill | Tithe Road | the Decisive | "In war, then, let your great object be victory, not lengthy campaigns." (II, verse 19) |
+| 9 | IV, Tactical Dispositions | The Wall That Waits | Stonewatch | the Unassailable | "The good fighters of old first put themselves beyond the possibility of defeat, and then waited for an opportunity of defeating the enemy." (IV, verse 1) |
+| 10 | V, Energy | Water Let Go | The Mill Race | the Relentless | "In all fighting, the direct method may be used for joining battle, but indirect methods will be needed in order to secure victory." (V, verse 5) |
+| 11 | VIII, Variation of Tactics | The Fort That Need Not Fall | Five Roads | the Adaptable | "The art of war teaches us to rely not on the likelihood of the enemy's not coming, but on our own readiness to receive him" (VIII, verse 11) |
+| 12 | IX, The Army on the March | Birds Over Reedmere | Reedmere | the Pathfinder | "The rising of birds in their flight is the sign of an ambuscade." (IX, verse 22) |
+| 13 | XII, The Attack by Fire | Fire in the Ledgers | The Counting House | the Firebrand | "those who use fire as an aid to the attack show intelligence" (XII, verse 13) |
+
+**Mission 8, The Long Bill.** Tallymen camp on the Tithe Road to eat the valley bare. Their leader is the Collector. Rout them. Optional: take their pay-wagons, and win within 9 turns. Supply wagons reach both sides on turn 7, so a slow fight gets harder. Principle: "A long war ruins whoever pays for it. Win quickly, and feed your army from the enemy's stores." The art rating rewards speed and the captured wagons. Question: take the village carts (party HP +8%) or travel light (the party sees 1 hex further).
+
+**Mission 9, The Wall That Waits.** Stonewatch is an old customs fort with one good wall and a gate three hexes wide. Hold it until the end of turn 8, or rout the Tallymen. Principle: "First make sure you cannot be beaten. Then wait for the enemy to hand you the victory." The art rating rewards losing no one and taking little damage. Question: shore up the wall (party HP +10%) or post a lookout (the party sees 1 hex further).
+
+**Mission 10, Water Let Go.** The Tallymen have dammed the mill race. A shield line under the Dam Warden holds the far bank, and the race can be crossed at two fords. Principle: "Hold the enemy with a direct attack and beat them with an indirect one. Strike all at once, like water let go from a dam." The art rating rewards blows that land together and a quick finish. Twist: a storm on turn 5. Question: open the sluice (enemy HP -8%) or send a runner to the lower valley (an Archer joins).
+
+**Mission 11, The Fort That Need Not Fall.** Five roads meet below a toll fort held by the Toll Captain. The ledgers leave by a courier post on the far side. The mission is won by ending a turn on the courier post, and the fort need not fall. Optional: kill no more than three of the garrison. Twist: reinforcements reach both sides on turn 5, an Archer for the party and an Outrider at the fort. Principle: "No plan suits every field. Leave the fort that need not fall, and change your road when the ground changes." Question: march by night (the party sees 1 hex less, enemy morale -2) or wait for the levy scouts (the party sees 1 hex further).
+
+**Mission 12, Birds Over Reedmere.** The road after the Tallymaster runs through reed beds, and an ambush under the Reeve of the Reeds waits in them. A wild Great Elk grazes between the lines, and a Naturalist of level 12 may tame it. Principle: "Read the ground as you march. Keep to high, dry ground, and treat every quiet thicket as an ambush." The art rating rewards time spent on ground that protects. Question: send the reed-cutters ahead (the party sees 1 hex further) or have them beat the reeds (enemy morale -2).
+
+**Mission 13, Fire in the Ledgers.** The Tallymaster's last host camps under the trees around the Counting House. At the end of turn 3 every forest and brush hex on the field burns. A unit standing in one burns for 3 turns and loses 8% of its full HP each turn. The cover is gone for the rest of the battle, and hills do not burn. Principle: "Fire is only an opening. Light it at the right hour, keep your own people clear of it, and attack while the enemy is still looking at the flames." Question: wet the cloaks (party HP +10%) or lay dry tinder (enemy HP -10%, party HP -5%). Win line: "The Counting House is ash, and every debt in the valley went up with it. They were still looking at the flames when you arrived." The Chronicler closes the second book with one line.
+
+**Gear of the second book.** Eighteen pieces, three to a field, all charms and relics. Tithe Road: Tithe Road Ration Tin, Collector's Scales, Map of the Short Road. Stonewatch: Key of Stonewatch, Customs Seal, Watchman's Horn. The Mill Race: Miller's Knot, Sluice Wheel Spoke, Torrent Stone. Five Roads: Five Roads Toll Token, Courier's Satchel, The Unsent Ledger. Reedmere: Reed Whistle, Heron Feather, Marsh Lantern. The Counting House: Cinder Seal, Ledger of Ash, Tallymaster's Quill.
 
 ### Beyond the main campaign
 **Planned in the design brief.** The level 10 specialisation choice arrives during mission 3 or 4. The campaign closes with a finale and a private letter from Matt. Other modes include skirmish battles on generated maps, a weekly seeded battle called the Weekly Dispatch, a duel and co-op play by post, and dungeons.

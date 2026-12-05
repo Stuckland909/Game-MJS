@@ -1,0 +1,289 @@
+{
+  "id": "m9-tactical-dispositions",
+  "order": 9,
+  "level": 20,
+  "book": 2,
+  "chapter": "IV",
+  "chapterTitle": "Tactical Dispositions",
+  "title": "The Wall That Waits",
+  "place": "Stonewatch",
+  "mapAt": [
+    30,
+    34
+  ],
+  "honour": "the Unassailable",
+  "principle": "First make sure you cannot be beaten. Then wait for the enemy to hand you the victory.",
+  "quoteId": "tactical-dispositions",
+  "briefing": [
+    "Stonewatch is an old customs fort with one good wall left, {name}. The Tallymen are coming up the hill in numbers I do not like.",
+    "Do not go down to meet them. Stand where they cannot beat you and let them spend themselves on the stone."
+  ],
+  "maxTurns": 9,
+  "map": [
+    ".......",
+    ".b...b.",
+    ".......",
+    "..f.f..",
+    ".......",
+    "##.h.##",
+    ".h...h.",
+    ".......",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        5
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        1,
+        6
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        4,
+        7
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "warlord",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        4,
+        2
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        1,
+        3
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        5,
+        3
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        4,
+        1
+      ]
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        0,
+        2
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        3,
+        1
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        6,
+        2
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        6,
+        4
+      ],
+      "minDifficulty": "hard"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        0,
+        4
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "tally-camp",
+      "side": "enemy",
+      "at": [
+        0,
+        0
+      ],
+      "capturable": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "hold-out",
+      "text": "Hold Stonewatch until the end of turn 8.",
+      "kind": "hold-out",
+      "optional": false,
+      "value": 8
+    },
+    {
+      "id": "rout",
+      "text": "Or rout the Tallymen outright.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    }
+  ],
+  "art": "unbeaten",
+  "tutorial": {
+    "1": [
+      "The wall is rock on both sides of a gate three hexes wide. Hold the gate and only a few of them can reach you at once.",
+      "This mission rates you on losing no one and on how little damage your party takes. A unit with no orders braces and takes less."
+    ],
+    "5": [
+      "Three more turns. If one of them steps too far through the gate, that is the opening you were waiting for."
+    ]
+  },
+  "debrief": {
+    "win": "They broke on the wall and went back down the hill with less than they brought. You did not win this battle so much as decline to lose it, and that was enough.",
+    "loss": "Stonewatch has fallen. Stand in the gate, brace when you are pressed, and let them come to you."
+  },
+  "enemyHp": {
+    "normal": 0.8,
+    "hard": 0.85
+  },
+  "choice": {
+    "prompt": "There is an afternoon left before they reach the hill, {name}.",
+    "options": [
+      {
+        "id": "shore",
+        "label": "Shore up the wall",
+        "text": "Your party starts with 10% more HP.",
+        "effect": {
+          "partyHpPct": 10
+        }
+      },
+      {
+        "id": "lookout",
+        "label": "Post a lookout on the tower",
+        "text": "Your party sees 1 hex further.",
+        "effect": {
+          "vision": 1
+        }
+      }
+    ]
+  },
+  "rewards": [
+    "stonewatch-key",
+    "customs-seal",
+    "watch-horn"
+  ],
+  "keepParty": true,
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 0.48,
+      "hard": 0.53
+    },
+    "spellcaster": {
+      "normal": 0.39,
+      "hard": 0.37
+    },
+    "warrior": {
+      "normal": 0.42,
+      "hard": 0.3
+    },
+    "priest": {
+      "normal": 0.4,
+      "hard": 0.33
+    },
+    "witch-doctor": {
+      "normal": 0.42,
+      "hard": 0.38
+    },
+    "warlock": {
+      "normal": 0.77,
+      "hard": 0.77
+    },
+    "titan": {
+      "normal": 0.88,
+      "hard": 1.18
+    },
+    "warden": {
+      "normal": 0.62,
+      "hard": 0.85
+    },
+    "ranger": {
+      "normal": 0.54,
+      "hard": 0.41
+    }
+  },
+  "enemyDamageByClass": {
+    "wizard": {
+      "hard": 1.15
+    }
+  }
+}

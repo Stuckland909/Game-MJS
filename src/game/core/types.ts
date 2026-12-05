@@ -372,7 +372,7 @@ export interface Conditions {
   ranged: number;
 }
 
-export type TwistKind = 'storm' | 'nightfall' | 'reinforcements' | 'wagon';
+export type TwistKind = 'storm' | 'nightfall' | 'reinforcements' | 'wagon' | 'fire';
 
 export interface Twist {
   kind: TwistKind;

@@ -318,3 +318,37 @@ Whole delves fought by the bot at each dungeon's entry level, on seeds the tunin
 - Balance: the bot fights with the first specialisation of each class and the first companion, so the tuned win rates did not move. Stronger companions sit outside the targets in the same way as gear. The drake has about twice the HP and damage of the Grey Wolf.
 - `tame` is a new effect. No older battle uses it, so the rules version stays at 3.
 - No new Chronicler lines in this item.
+
+## Item 19: the six remaining missions
+
+- The six missions form a second book, "Book Two: The Reckoning". It opens after mission 7. The letter stays at the end of mission 7, because the gift should not sit behind six more battles. The first book is still "the campaign" for the letter, the Olophant and Draco.
+- All six are fought at level 20. A commander ends mission 7 at or near the level cap, so the second book has no levels left to give. It gives gear, titles and scores.
+- The story is mine: the Counting House that paid the Ashen Company sends Tallymen to collect its debts from the valley. The enemy uses the Company's unit types under new names. Matt should read the briefings and debriefs in the six mission files.
+- Chapter VIII is "Variation of Tactics" in the source file kept in the repository. The brief calls it "Variation in Tactics". The game shows the source's title.
+- The six quotes are in `quotes.json` and are checked word for word against the source file by the existing test.
+- Titles are mine: the Decisive, the Unassailable, the Relentless, the Adaptable, the Pathfinder, the Firebrand.
+- Five new art ratings, each from numbers the battle already counts:
+  - Waging War: speed, and whether the enemy's wagons were taken.
+  - Tactical Dispositions: no losses, and damage taken as a share of the party's full HP.
+  - Energy: blows that land on a target another unit already hit that turn, and speed.
+  - Variation of Tactics: attacks that found their mark, no losses, and enemies left alive.
+  - The Attack by Fire: speed and no losses.
+  - The Army on the March uses the Terrain rating: time on ground that protects.
+- One new twist, `fire`, for mission 13. At the end of turn 3 every forest and brush hex becomes open ground for the rest of the battle. A unit standing in one burns for 3 turns at 8% of its full HP a turn. The warning comes a turn ahead like every twist, and the mission's first tip says it from turn 1.
+- The fire is the player's plan in the story, so the captains in a simulated battle step out of the trees on the turn it is lit. The enemy does not. This is the one place where the two sides do not treat a twist alike.
+- Mission 12 holds a wild Great Elk. A Naturalist of level 12 or more can tame it and keep it after a win.
+- Eighteen new pieces of gear, all charms and relics. The brief asks for three common mounts and there are three already.
+- The second book has its own sheet of the campaign map, the upper valley. Thirteen places on one sheet did not fit a phone. The sheet appears after the first book is won. Before that, the list names the second book and says when it opens. A march between the sheets is drawn coming in from the edge.
+- The Weekly Dispatch now draws from thirteen missions. The week's mission is still the same for everyone on the same build.
+- Two new Chronicler lines: one before mission 8 and one after mission 13. Two more for the fire twist. Matt should read them in `chronicler.json` under `beats.secondBook`, `beats.secondFinale` and `twists.fire`.
+
+
+### Item 19 balance check
+
+- Each of the six missions carries its own enemy HP for each of the nine classes on each difficulty, found by the bot. Thirteen class and difficulty pairs also carry an enemy damage figure, because HP alone could not place them.
+- The closing check ran 100 battles for each of the 162 class and difficulty pairs on seeds the tuning never saw. Easy: all 54 pairs are at 80% or more. Normal and hard: 82 of 108 pairs are inside their bands. Of the 26 outside, 19 miss by 5 points or fewer, which is inside the noise of 100 battles.
+- The seven that missed by more on that run: mission 8 warrior hard 22%, mission 9 wizard normal 46% and hard 57%, mission 10 witch-doctor hard 58%, mission 11 warden hard 24%, mission 12 warrior hard 58%, mission 13 ranger normal 82%. A second run on other seeds put a different set outside, so these are not settled either way.
+- The cause is a cliff. At level 20 a 2% change in enemy HP can decide whether a foe falls one turn sooner, and the win rate jumps by 40 points across that line. Mission 8 warrior hard won 53% at 0.41 and 10% at 0.42. The pairs on a cliff sit on its easier side with more enemy damage to bring them back.
+- Mission 10 wizard on hard has the largest damage figure, 1.6. Its HP cliff runs from 92% to 32%.
+- After the closing check I removed the damage figure for mission 8 warrior hard. That pair was not checked again.
+- The bot takes the first specialisation, the first companion and the suggested party. Other specialisations, tamed beasts and gear sit outside these numbers, as in the first book.

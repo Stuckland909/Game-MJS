@@ -1,0 +1,287 @@
+{
+  "id": "m11-variation-of-tactics",
+  "order": 11,
+  "level": 20,
+  "book": 2,
+  "chapter": "VIII",
+  "chapterTitle": "Variation of Tactics",
+  "title": "The Fort That Need Not Fall",
+  "place": "Five Roads",
+  "mapAt": [
+    68,
+    24
+  ],
+  "honour": "the Adaptable",
+  "principle": "No plan suits every field. Leave the fort that need not fall, and change your road when the ground changes.",
+  "quoteId": "variation-of-tactics",
+  "briefing": [
+    "Five roads meet below the Tallymen's toll fort, {name}, and their ledgers leave by a courier post on the far side of it. The fort is strong and would like you to attack it.",
+    "Do not oblige. Take the courier post and the fort is a pile of stone with nobody to report to."
+  ],
+  "maxTurns": 14,
+  "map": [
+    "...f...",
+    ".h...b.",
+    "..#.#..",
+    ".b.h.f.",
+    "..#.#..",
+    ".f...b.",
+    ".......",
+    ".h...h.",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        7
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        2,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        4,
+        7
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "warlord",
+      "at": [
+        3,
+        3
+      ],
+      "name": "Toll Captain"
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        2,
+        3
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        4,
+        3
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        3,
+        2
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        3,
+        4
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        5,
+        2
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        5,
+        0
+      ]
+    },
+    {
+      "templateId": "slinger",
+      "at": [
+        6,
+        1
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        3,
+        1
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        0,
+        2
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "toll-fort",
+      "side": "enemy",
+      "at": [
+        3,
+        3
+      ],
+      "capturable": false
+    },
+    {
+      "id": "courier-post",
+      "side": "enemy",
+      "at": [
+        6,
+        0
+      ],
+      "capturable": true
+    }
+  ],
+  "objectives": [
+    {
+      "id": "post",
+      "text": "End a turn with one of your units on the courier post.",
+      "kind": "capture",
+      "optional": false,
+      "target": "courier-post"
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "no-losses",
+      "text": "Lose no one.",
+      "kind": "no-losses",
+      "optional": true
+    },
+    {
+      "id": "spare",
+      "text": "Kill no more than three of the garrison.",
+      "kind": "spare",
+      "optional": true,
+      "value": 3
+    }
+  ],
+  "art": "variation",
+  "tutorial": {
+    "1": [
+      "The courier post is the flag in the far corner. The fort in the middle does not have to fall for you to win.",
+      "Reinforcements reach both sides on turn 5, and theirs arrive at the fort. This mission rates you on orders that still find their mark, on losing no one and on the fights you chose not to have."
+    ]
+  },
+  "debrief": {
+    "win": "The courier post is yours and the fort is still standing, with nothing to guard and nobody to tell. The plan you marched in with is not the plan that won, and I count that in your favour.",
+    "loss": "The ledgers went out by courier tonight. Go around the fort, and be ready to change your road when their help arrives."
+  },
+  "enemyHp": {
+    "normal": 0.7,
+    "hard": 0.6
+  },
+  "twist": {
+    "kind": "reinforcements",
+    "turn": 5,
+    "ally": "archer",
+    "foe": "outrider"
+  },
+  "choice": {
+    "prompt": "There are two ways to come at Five Roads, {name}.",
+    "options": [
+      {
+        "id": "night",
+        "label": "March by night",
+        "text": "Your party sees 1 hex less. The garrison is caught half asleep and starts with 2 less morale.",
+        "effect": {
+          "vision": -1,
+          "enemyMorale": -2
+        }
+      },
+      {
+        "id": "scouts",
+        "label": "Wait for the levy scouts",
+        "text": "Your party sees 1 hex further.",
+        "effect": {
+          "vision": 1
+        }
+      }
+    ]
+  },
+  "rewards": [
+    "five-roads-token",
+    "couriers-satchel",
+    "unsent-ledger"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 0.41,
+      "hard": 0.34
+    },
+    "spellcaster": {
+      "normal": 0.34,
+      "hard": 0.3
+    },
+    "warrior": {
+      "normal": 0.38,
+      "hard": 0.4
+    },
+    "priest": {
+      "normal": 0.39,
+      "hard": 0.38
+    },
+    "witch-doctor": {
+      "normal": 0.5,
+      "hard": 0.6
+    },
+    "warlock": {
+      "normal": 0.47,
+      "hard": 0.47
+    },
+    "titan": {
+      "normal": 0.47,
+      "hard": 0.38
+    },
+    "warden": {
+      "normal": 0.54,
+      "hard": 0.51
+    },
+    "ranger": {
+      "normal": 0.54,
+      "hard": 0.46
+    }
+  },
+  "enemyDamageByClass": {
+    "ranger": {
+      "normal": 1.05
+    }
+  }
+}

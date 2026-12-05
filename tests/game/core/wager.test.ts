@@ -135,7 +135,7 @@ describe('gambits', () => {
 describe('twists', () => {
   it('each has a warning the turn before and words the Chronicler can say', () => {
     const kinds = missions.filter((m) => m.twist).map((m) => m.twist!.kind);
-    expect(new Set(kinds)).toEqual(new Set(['storm', 'nightfall', 'wagon', 'reinforcements']));
+    expect(new Set(kinds)).toEqual(new Set(['storm', 'nightfall', 'wagon', 'reinforcements', 'fire']));
     for (const kind of kinds) {
       const words = chronicler.twists[kind]!;
       for (const line of [words.warning, words.arrives, ...(words.ends ? [words.ends] : [])]) expect(sentences(line), line).toBeLessThanOrEqual(3);

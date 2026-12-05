@@ -99,6 +99,9 @@ function hasPassive(content: Content, u: Unit, id: string): boolean {
 
 const DIFF_RANK: Record<Difficulty, number> = { easy: 0, normal: 1, hard: 2 };
 const ENEMY_HP: Record<Difficulty, number> = { easy: 0.8, normal: 1.44, hard: 1.55 };
+/** The fire twist: a unit caught in a burning wood loses this share of its full HP each turn, for this many turns. */
+export const FIRE_SHARE = 0.08;
+export const FIRE_TURNS = 3;
 
 export function template(content: Content, u: Unit): UnitTemplate {
   const t = content.templates[u.templateId];
@@ -1055,6 +1058,20 @@ function applyTwist(ctx: Ctx): void {
         if (amount <= 0) continue;
         u.hp += amount;
         ctx.events.push({ t: 'heal', sourceId: u.id, targetId: u.id, amount });
+      }
+    }
+    if (tw.kind === 'fire') {
+      // Every wood and thicket burns. Whoever stands in one is set alight, and the cover is gone for good.
+      const burning = new Set<string>();
+      for (const [k, terrain] of Object.entries(state.map.terrain)) {
+        if (terrain !== 'forest' && terrain !== 'brush') continue;
+        burning.add(k);
+        state.map.terrain[k] = 'plain';
+      }
+      state.terrainChanges = state.terrainChanges.filter((c) => c.original !== 'forest' && c.original !== 'brush');
+      for (const u of activeUnits(state)) {
+        if (!burning.has(key(u.pos))) continue;
+        addStatus(ctx, u, { kind: 'dot', turns: FIRE_TURNS, amount: Math.max(2, Math.round(u.maxHp * FIRE_SHARE)), dtype: 'fire', sourceId: u.id });
       }
     }
     if (tw.kind === 'reinforcements') {

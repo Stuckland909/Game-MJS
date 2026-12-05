@@ -1,0 +1,268 @@
+{
+  "id": "m8-waging-war",
+  "order": 8,
+  "level": 20,
+  "book": 2,
+  "chapter": "II",
+  "chapterTitle": "Waging War",
+  "title": "The Long Bill",
+  "place": "Tithe Road",
+  "mapAt": [
+    14,
+    70
+  ],
+  "honour": "the Decisive",
+  "principle": "A long war ruins whoever pays for it. Win quickly, and feed your army from the enemy's stores.",
+  "quoteId": "waging-war",
+  "briefing": [
+    "The Company is gone, {name}, and its debts are not. The Counting House that paid its wages has sent Tallymen up the Tithe Road to collect from every village you freed.",
+    "They mean to sit here all season and eat the valley bare. Break them quickly, and take their pay-wagons while you are about it."
+  ],
+  "maxTurns": 14,
+  "map": [
+    "...h...",
+    ".f...b.",
+    ".......",
+    "..b.f..",
+    ".h...h.",
+    ".......",
+    "..f.b..",
+    ".......",
+    "......."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        7
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        3,
+        6
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        2,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        4,
+        7
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "raider-captain",
+      "at": [
+        3,
+        1
+      ],
+      "name": "Collector"
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "templateId": "shieldman",
+      "at": [
+        4,
+        2
+      ]
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        1,
+        2
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        5,
+        1
+      ]
+    },
+    {
+      "templateId": "crossbowman",
+      "at": [
+        1,
+        0
+      ]
+    },
+    {
+      "templateId": "outrider",
+      "at": [
+        5,
+        3
+      ]
+    },
+    {
+      "templateId": "war-shaman",
+      "at": [
+        3,
+        0
+      ],
+      "minDifficulty": "normal"
+    },
+    {
+      "templateId": "marauder",
+      "at": [
+        6,
+        2
+      ],
+      "minDifficulty": "hard"
+    }
+  ],
+  "supply": [
+    {
+      "id": "home",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "pay-wagons",
+      "side": "enemy",
+      "at": [
+        6,
+        0
+      ],
+      "capturable": true
+    }
+  ],
+  "objectives": [
+    {
+      "id": "rout",
+      "text": "Defeat or force the surrender of every Tallyman.",
+      "kind": "rout",
+      "optional": false
+    },
+    {
+      "id": "hero",
+      "text": "Keep your hero standing.",
+      "kind": "hero-survives",
+      "optional": false
+    },
+    {
+      "id": "wagons",
+      "text": "End a turn with one of your units on their pay-wagons.",
+      "kind": "capture",
+      "optional": true,
+      "target": "pay-wagons"
+    },
+    {
+      "id": "swift",
+      "text": "Win within 9 turns.",
+      "kind": "turn-limit",
+      "optional": true,
+      "value": 9
+    }
+  ],
+  "art": "swift",
+  "tutorial": {
+    "1": [
+      "Their pay-wagons are the flag in the far corner. A unit of yours that ends a turn there takes them, and the Tallymen go hungry.",
+      "This mission rates you on how quickly you win and on whether you took the wagons. Supply wagons reach both sides on turn 7, so a slow fight gets harder."
+    ]
+  },
+  "debrief": {
+    "win": "The Tallymen are scattered and their wagons are feeding the village they came to strip. A short war is the only kind anyone can afford.",
+    "loss": "They are still on the Tithe Road tonight, and every day they stay costs the valley more. Strike sooner, and go for the wagons."
+  },
+  "enemyHp": {
+    "normal": 0.45,
+    "hard": 0.4
+  },
+  "twist": {
+    "kind": "wagon",
+    "turn": 7
+  },
+  "choice": {
+    "prompt": "The villages on the Tithe Road have offered what little they have, {name}.",
+    "options": [
+      {
+        "id": "carts",
+        "label": "Take the village carts",
+        "text": "Your party starts with 8% more HP.",
+        "effect": {
+          "partyHpPct": 8
+        }
+      },
+      {
+        "id": "light",
+        "label": "Leave them and travel light",
+        "text": "Your party sees 1 hex further.",
+        "effect": {
+          "vision": 1
+        }
+      }
+    ]
+  },
+  "rewards": [
+    "tithe-road-ration",
+    "collectors-scales",
+    "short-road-map"
+  ],
+  "enemyHpByClass": {
+    "wizard": {
+      "normal": 0.53,
+      "hard": 0.54
+    },
+    "spellcaster": {
+      "normal": 0.49,
+      "hard": 0.39
+    },
+    "warrior": {
+      "normal": 0.46,
+      "hard": 0.41
+    },
+    "priest": {
+      "normal": 0.45,
+      "hard": 0.4
+    },
+    "witch-doctor": {
+      "normal": 0.59,
+      "hard": 0.43
+    },
+    "warlock": {
+      "normal": 0.81,
+      "hard": 0.63
+    },
+    "titan": {
+      "normal": 0.45,
+      "hard": 0.4
+    },
+    "warden": {
+      "normal": 0.6,
+      "hard": 0.52
+    },
+    "ranger": {
+      "normal": 0.76,
+      "hard": 0.72
+    }
+  },
+  "enemyDamageByClass": {
+    "priest": {
+      "hard": 1.23
+    }
+  }
+}
