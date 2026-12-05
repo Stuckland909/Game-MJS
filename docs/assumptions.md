@@ -165,3 +165,16 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - A simulated battle scores half, as the brief asks. It still gives experience, gear and the mission's title on a win, and the Hall of Commanders stores the score with a mark that it was simulated.
 - The Chronicler's question and the wager apply to a simulated battle as they do to a fought one. Spy tokens go unused.
 - The tutorial cannot be simulated.
+
+## Pass and play (queue item 12)
+
+- The title screen has a button, "Pass and play: two commanders, one device". It opens a setup screen for two players.
+- Each player picks a commander and three companions. A commander is a saved profile on this device or a ready commander of any class at level 1, 10 or 20. Both players may pick the same companion.
+- Companions on both sides fight at the higher of the two commander levels, so neither party is short.
+- The duel uses its own field, the Duelling Green, a mirrored 7 by 9 map. It has a limit of 20 turns.
+- A hand-over screen hides the field between players. Player one seals orders, hands over, and player two seals. Both sets resolve together. Each player then reads the turn report from their own side.
+- Player two plans on a mirrored copy of the battle, so their party shows as "your units" and the screen works the same for both.
+- A commander who falls loses the duel. A routed party loses. Both falling in one turn, or the turn limit, is a draw.
+- A duel gives no experience, score, gear or title, and saves nothing. Closing the page ends it.
+- Fog of war applies to each player in turn, the same as in a mission.
+- The Chronicler's question, wagers, twists and spy tokens do not appear in a duel.

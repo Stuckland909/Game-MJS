@@ -244,6 +244,8 @@ export interface GameState {
   holds: Record<string, number>;
   /** Battle-wide conditions. Sight and the reach of ranged abilities change with weather and the hour. */
   conditions?: Conditions;
+  /** True when a second player commands the enemy side. */
+  duel?: boolean;
   /** Multiplier on damage dealt by the enemy side, set for the mission and the hero's class. */
   enemyDamage?: number;
   /** At most one event per battle. It is announced one turn ahead and treats both sides alike. */

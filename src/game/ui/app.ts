@@ -9,12 +9,13 @@ import type { BattleSave, MissionData } from '../core/schemas';
 import { MAX_SCORES, parseScores } from '../core/hall';
 import { objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
 import { STYLE_NAMES, styleOf } from '../core/style';
+import { buildDuel, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
 import { compare, gearOf, rollDrops, rollSpoils, takeGear, wear, type Drop } from '../core/loot';
 import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
-import { chronicler, content as baseContent, gameData, getMission, missions, roster, tutorialMission } from '../config';
+import { chronicler, content as baseContent, duelMission, gameData, getMission, missions, roster, tutorialMission } from '../config';
 import { renderBoard } from './board';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
 import { badge } from './crest';
@@ -23,7 +24,7 @@ import { viewHall } from './hall';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
 
-type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'settings' | 'letter' | 'hall' | 'campaign';
+type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'settings' | 'letter' | 'hall' | 'campaign';
 
 interface Settings {
   reducedMotion: boolean;
@@ -73,6 +74,19 @@ interface App {
   hallFilter: string;
   /** Spy tokens spent this battle, and whether the next tap on an enemy spends one. */
   spies: { turn: number; unitId: string }[];
+  /** Pass and play: the commanders chosen, and the duel in hand. */
+  duelSetup?: { level: number; heroes: [string, string]; parties: [string[], string[]] };
+  duel?: {
+    players: [Duellist, Duellist];
+    /** The real field. The second player sees a mirrored copy of it. */
+    state: GameState;
+    /** Who holds the device: 0 or 1. */
+    turn: 0 | 1;
+    /** The first player's sealed orders, waiting for the second. */
+    sealed?: Order[];
+    /** The last turn's report for each player, until read. */
+    reports: [Report | undefined, Report | undefined];
+  };
   /** True when the bot commanded this battle. The turn reports are kept to be read afterwards. */
   simulated?: boolean;
   simReports?: Report[];
@@ -88,8 +102,9 @@ interface App {
 let content: Content = baseContent;
 
 const DEFAULT_NAME = typeof personal.playerName === 'string' && personal.playerName ? personal.playerName : 'Mark';
-const heroName = (): string => activeProfile()?.sheet.name ?? DEFAULT_NAME;
+const heroName = (): string => (app.duel ? app.duel.players[app.duel.turn].name : (activeProfile()?.sheet.name ?? DEFAULT_NAME));
 const banner = (): { colour: string; crest: string } => {
+  if (app.duel) return bannerOf(app.duel.players[app.duel.turn].sheet);
   const p = activeProfile();
   return p ? bannerOf(p.sheet) : { colour: '#d4a84b', crest: 'star' };
 };
@@ -116,6 +131,7 @@ function shownTitle(p: Profile): string | undefined {
 
 /** The sheet the Chronicler is speaking to: the active commander, or the ready Wizard in the tutorial. */
 function listenerSheet(): Sheet {
+  if (app.duel) return app.duel.players[app.duel.turn].sheet;
   return app.practice || !activeProfile() ? quickStartSheet(heroName()) : activeProfile()!.sheet;
 }
 
@@ -288,6 +304,7 @@ function startMission(id: string, difficulty: Difficulty): void {
   if (!profile) return;
   const mission = getMission(id);
   app.practice = false;
+  app.duel = undefined;
   app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => roster.some((c) => c.templateId === t)) ? [...profile.party] : suggestedParty(baseContent, gameData, mission, profile.sheet);
   app.mission = mission;
   app.difficulty = difficulty;
@@ -324,6 +341,7 @@ function buildGame(sheet: Sheet, seed: number): void {
 /** The tutorial: a practice battle with the ready Wizard. It runs with or without a commander. */
 function startTutorial(): void {
   app.practice = true;
+  app.duel = undefined;
   app.mission = tutorialMission;
   app.difficulty = 'easy';
   app.party = defaultParty(tutorialMission);
@@ -397,32 +415,114 @@ function pushHistory(): void {
   if (app.history.length > 50) app.history.shift();
 }
 
-/** Resolve one turn with the given orders for the player's side and write its report. */
-function resolveWith(playerOrders: Order[]): Report | undefined {
-  const game = app.game;
-  if (!game || game.outcome !== 'ongoing') return undefined;
-  const enemyOrders = planOrders(content, game, 'enemy', game.difficulty);
-  const before = game;
-  const result = resolveTurn(content, before, playerOrders, enemyOrders);
-  app.game = result.state;
-  const vis = visibleHexes(result.state, 'player', sight(result.state));
+/** Write the report of one resolved turn, as seen from the player's seat of the states given. */
+function makeReport(before: GameState, after: GameState, events: Parameters<typeof reportLines>[3]): Report {
+  const vis = visibleHexes(after, 'player', sight(after));
   const visBefore = visibleHexes(before, 'player', sight(before));
   const seen = (id: string): boolean => {
-    const u = getUnit(result.state, id) ?? getUnit(before, id);
+    const u = getUnit(after, id) ?? getUnit(before, id);
     if (!u) return false;
     if (u.side === 'player') return true;
     const b = getUnit(before, id);
     return vis.has(key(u.pos)) || (b ? visBefore.has(key(b.pos)) : false);
   };
   const openers = chronicler.reportOpen;
-  const report: Report = {
-    turn: before.turn,
-    lines: reportLines(content, before, result.state, result.events, seen, chronicler.twists),
-    opener: openers[before.turn % openers.length] ?? '',
-  };
+  return { turn: before.turn, lines: reportLines(content, before, after, events, seen, chronicler.twists), opener: openers[before.turn % openers.length] ?? '' };
+}
+
+/** Resolve one turn with the given orders for the player's side and write its report. */
+function resolveWith(playerOrders: Order[]): Report | undefined {
+  const game = app.game;
+  if (!game || game.outcome !== 'ongoing') return undefined;
+  const before = game;
+  const result = resolveTurn(content, before, playerOrders, planOrders(content, game, 'enemy', game.difficulty));
+  app.game = result.state;
+  const report = makeReport(before, result.state, result.events);
   const aside = asideFor(before, result.state);
   if (aside) report.aside = aside;
   return report;
+}
+
+/* ---------- pass and play ---------- */
+
+const READY = 'ready:';
+const SLOT = 'slot:';
+
+function openDuelSetup(): void {
+  const active = activeProfile() ? `${SLOT}${slots().active}` : `${READY}wizard`;
+  app.duelSetup ??= { level: 10, heroes: [active, `${READY}warrior`], parties: [['justine', 'ethan', 'kenny'], ['becks', 'izzee', 'maren']] };
+  app.duel = undefined;
+  app.screen = 'duel-setup';
+}
+
+/** The commander a setup choice names: a saved one, or a ready one of a class at the chosen level. */
+function duellist(i: 0 | 1): Duellist | undefined {
+  const setup = app.duelSetup;
+  if (!setup) return undefined;
+  const id = setup.heroes[i];
+  const party = setup.parties[i].filter((t) => roster.some((c) => c.templateId === t));
+  if (id.startsWith(SLOT)) {
+    const p = slots().slots[Number(id.slice(SLOT.length))];
+    return p ? { name: p.sheet.name, sheet: p.sheet, party } : undefined;
+  }
+  const cls = gameData.classes.find((c) => c.available && c.id === id.slice(READY.length));
+  const name = i === 0 ? 'Player One' : 'Player Two';
+  return cls ? { name, sheet: readyHero(gameData, cls.id, setup.level, name), party } : undefined;
+}
+
+function startDuel(): void {
+  const one = duellist(0);
+  const two = duellist(1);
+  if (!one || !two || one.party.length !== DUEL_PARTY_SIZE || two.party.length !== DUEL_PARTY_SIZE) return;
+  const built = buildDuel(baseContent, gameData, duelMission, one, two);
+  content = built.content;
+  app.opts = built.opts;
+  app.mission = duelMission;
+  app.practice = true;
+  app.difficulty = 'easy';
+  app.choice = undefined;
+  app.gambit = undefined;
+  resetBattleView();
+  const state = createGame(duelMission, content, 'easy', (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1, built.opts);
+  app.duel = { players: [one, two], state, turn: 0, reports: [undefined, undefined] };
+  app.game = state;
+  app.screen = 'handover';
+}
+
+/** The duel's own last line, in place of victory or defeat, which would be true for one reader only. */
+function duelReport(before: GameState, after: GameState, events: Parameters<typeof reportLines>[3]): Report {
+  const report = makeReport(before, after, events);
+  const d = app.duel;
+  const result = duelResult(d?.state ?? after);
+  report.lines = report.lines.filter((l) => !/^<strong>(VICTORY|DEFEAT)\.<\/strong>$/.test(l));
+  if (d && result) report.lines.push(`<strong>${result === 'draw' ? 'The duel is drawn.' : `${esc(d.players[result === 'first' ? 0 : 1].name)} holds the green.`}</strong>`);
+  return report;
+}
+
+/** One player seals. The first hands the device over. The second's seal resolves the turn for both. */
+function duelSeal(): void {
+  const d = app.duel;
+  if (!d || d.state.outcome !== 'ongoing') return;
+  const orders = [...app.orders.values()];
+  app.orders = new Map();
+  app.history = [];
+  app.selectedId = undefined;
+  app.inspectId = undefined;
+  if (d.turn === 0) {
+    d.sealed = orders;
+    d.turn = 1;
+    app.screen = 'handover';
+    return;
+  }
+  const before = d.state;
+  const result = resolveTurn(content, before, d.sealed ?? [], orders);
+  d.state = result.state;
+  delete d.sealed;
+  d.reports = [duelReport(before, result.state, result.events), duelReport(flipState(before), flipState(result.state), result.events)];
+  // The second player holds the device, so they read their report now.
+  app.game = flipState(result.state);
+  app.report = d.reports[1];
+  d.reports[1] = undefined;
 }
 
 function seal(): void {
@@ -1075,12 +1175,52 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     }
     case 'seal':
-      seal();
+      if (app.duel) duelSeal();
+      else seal();
       break;
-    case 'close-report':
+    case 'close-report': {
       app.report = undefined;
+      const d = app.duel;
+      if (d) {
+        // The second player has read the turn. The device goes back to the first, or the duel is over.
+        if (d.state.outcome !== 'ongoing') app.screen = 'duel-end';
+        else if (d.turn === 1 && !d.sealed) {
+          d.turn = 0;
+          app.screen = 'handover';
+        }
+        break;
+      }
       if (app.game && app.game.outcome !== 'ongoing') app.screen = 'debrief';
       break;
+    }
+    case 'duel-setup':
+      openDuelSetup();
+      break;
+    case 'duel-level':
+      if (app.duelSetup && ['1', '10', '20'].includes(data.value ?? '')) app.duelSetup.level = Number(data.value);
+      break;
+    case 'duel-hero':
+    case 'duel-mate': {
+      const setup = app.duelSetup;
+      const i = data.p === '1' ? 1 : 0;
+      if (!setup || !data.id) break;
+      if (action === 'duel-hero') setup.heroes[i] = data.id;
+      else if (setup.parties[i].includes(data.id)) setup.parties[i] = setup.parties[i].filter((t) => t !== data.id);
+      else if (setup.parties[i].length < DUEL_PARTY_SIZE && roster.some((c) => c.templateId === data.id)) setup.parties[i] = [...setup.parties[i], data.id];
+      break;
+    }
+    case 'duel-start':
+      startDuel();
+      break;
+    case 'duel-ready': {
+      const d = app.duel;
+      if (!d) break;
+      app.game = d.turn === 0 ? d.state : flipState(d.state);
+      app.report = d.reports[d.turn];
+      d.reports[d.turn] = undefined;
+      app.screen = 'battle';
+      break;
+    }
     case 'dismiss-hint':
       app.hintTurnDismissed = app.game?.turn ?? 0;
       break;
@@ -1090,6 +1230,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     case 'menu':
       saveBattle();
+      app.duel = undefined;
       app.practice = false;
       app.screen = 'title';
       break;
@@ -1167,6 +1308,15 @@ function render(): void {
     case 'simulated':
       html = viewSimulated();
       break;
+    case 'duel-setup':
+      html = viewDuelSetup();
+      break;
+    case 'handover':
+      html = viewHandover();
+      break;
+    case 'duel-end':
+      html = viewDuelEnd();
+      break;
     case 'debrief':
       html = viewDebrief();
       break;
@@ -1211,8 +1361,8 @@ function difficultyRow(): string {
 function viewTitle(): string {
   const p = activeProfile();
   const head = `${crest()}<h1>Mark's Gambit</h1><p class="muted">Seal your orders. Read the report. Outthink the field.</p>`;
-  const foot = `<button data-action="tutorial">Tutorial: the drill yard</button><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
-  const soon = `<p class="muted" style="margin-top:28px">More missions and classes are coming in the next expansion.</p>`;
+  const foot = `<button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="tutorial">Tutorial: the drill yard</button><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
+  const soon = `<p class="muted" style="margin-top:28px">More missions and modes are coming in the next expansion.</p>`;
   if (!p) {
     return `<section class="screen title-screen">${head}
       <div class="stack">
@@ -1664,7 +1814,7 @@ function viewBattle(): string {
   const report = app.report ? viewReport(game, app.report) : '';
   return `<section class="screen">
     <div class="battle-head">
-      <div><h2 style="margin:0">${esc(m.title)}</h2><div class="turn">Turn ${game.turn} of ${game.maxTurns} · ${app.practice ? 'tutorial' : esc(game.difficulty)}</div></div>
+      <div><h2 style="margin:0">${esc(m.title)}</h2><div class="turn">Turn ${game.turn} of ${game.maxTurns} · ${app.duel ? `${esc(heroName())}'s orders` : app.practice ? 'tutorial' : esc(game.difficulty)}</div></div>
       <div class="row"><button class="small" data-action="toggle-threat" aria-pressed="${app.settings.showThreat}">Enemy reach</button><button class="small ghost" data-action="menu">Menu</button></div>
     </div>
     <div class="battle" style="margin-top:8px">
@@ -1722,6 +1872,76 @@ function viewReport(game: GameState, r: Report): string {
     <p>Signed, the Chronicler.</p>
     <button class="primary" data-action="close-report">${done ? 'Read the debrief' : `Orders for turn ${game.turn}`}</button>
   </div></div>`;
+}
+
+/** Pass and play setup: each player picks a commander and three companions. */
+function viewDuelSetup(): string {
+  const setup = app.duelSetup;
+  if (!setup) return viewTitle();
+  const saved = slots().slots.map((p, i) => (p ? { id: `${SLOT}${i}`, label: `${p.sheet.name}, ${calling(p.sheet)}, level ${levelOf(p.sheet)}` } : undefined)).filter((x) => !!x);
+  const ready = gameData.classes.filter((c) => c.available).map((c) => ({ id: `${READY}${c.id}`, label: `Ready ${c.name}` }));
+  const panel = (i: 0 | 1): string => {
+    const full = setup.parties[i].length >= DUEL_PARTY_SIZE;
+    return `<div class="panel"><h3>${i === 0 ? 'Player one' : 'Player two'}</h3>
+      <p><strong>Commander.</strong></p>
+      <div class="row wrap" role="group" aria-label="Commander for player ${i + 1}">${[...saved, ...ready]
+        .map((h) => `<button class="small" data-action="duel-hero" data-p="${i}" data-id="${esc(h.id)}" aria-pressed="${setup.heroes[i] === h.id}">${esc(h.label)}</button>`)
+        .join('')}</div>
+      <p><strong>Companions.</strong> Pick three. ${setup.parties[i].length} of ${DUEL_PARTY_SIZE} chosen.</p>
+      <div class="row wrap" role="group" aria-label="Companions for player ${i + 1}">${roster
+        .map((c) => {
+          const on = setup.parties[i].includes(c.templateId);
+          const t = baseContent.templates[c.templateId];
+          return `<button class="small" data-action="duel-mate" data-p="${i}" data-id="${esc(c.templateId)}" aria-pressed="${on}" ${!on && full ? 'disabled' : ''}>${esc(t?.name ?? c.templateId)} <span class="muted">(${esc(t?.role ?? '')})</span></button>`;
+        })
+        .join('')}</div></div>`;
+  };
+  const ok = !!duellist(0) && !!duellist(1) && setup.parties.every((p) => p.length === DUEL_PARTY_SIZE);
+  return `<section class="screen narrow"><h2>Pass and play</h2>
+    <p>Two commanders share this device. Each seals orders in turn, out of the other's sight. Then both sets of orders meet on the field.</p>
+    <div class="panel"><h3>Ready commanders fight at level</h3><div class="row" role="group" aria-label="Level for ready commanders">${[1, 10, 20]
+      .map((l) => `<button class="small" data-action="duel-level" data-value="${l}" aria-pressed="${setup.level === l}">Level ${l}</button>`)
+      .join('')}</div><p class="muted">A saved commander fights at its own level. Companions on both sides fight at the higher of the two.</p></div>
+    ${panel(0)}${panel(1)}
+    <p class="muted">A duel gives no experience, no score and no gear.</p>
+    <div class="row" style="margin-top:14px"><button class="primary" data-action="duel-start" ${ok ? '' : 'disabled'}>Begin the duel</button><button data-action="title">Back</button></div>
+  </section>`;
+}
+
+/** The screen between two players. It shows nothing of the field. */
+function viewHandover(): string {
+  const d = app.duel;
+  if (!d) return viewTitle();
+  const name = d.players[d.turn].name;
+  const other = d.players[d.turn === 0 ? 1 : 0].name;
+  const waiting = d.reports[d.turn] ? 'A turn report is waiting for you.' : d.state.turn === 1 && !d.sealed ? 'The duel begins with your orders.' : `${other} has sealed orders. Now seal yours.`;
+  return `<section class="screen title-screen">${crest()}
+    <h1>Pass the device to ${esc(name)}</h1>
+    <p>${esc(other)}, look away now.</p>
+    <p class="muted">Turn ${d.state.turn} of ${d.state.maxTurns}. ${esc(waiting)}</p>
+    <div class="stack"><button class="primary" data-action="duel-ready">I am ${esc(name)}. Show me the field</button><button class="ghost" data-action="menu">Leave the duel</button></div>
+  </section>`;
+}
+
+function viewDuelEnd(): string {
+  const d = app.duel;
+  if (!d) return viewTitle();
+  const result = duelResult(d.state);
+  const standing = (side: 'player' | 'enemy'): number => d.state.units.filter((u) => u.side === side && u.state === 'active' && !u.decoy).length;
+  const headline = result === 'draw' || !result ? 'The duel is drawn' : `${d.players[result === 'first' ? 0 : 1].name} holds the green`;
+  return `<section class="screen"><div class="dispatch">
+    ${postmark()}
+    <p class="chapter">Pass and play. ${esc(duelMission.title)}</p>
+    <h1>${esc(headline)}</h1>
+    <p class="speaker">The Chronicler:</p>
+    <p>${esc(result === 'draw' || !result ? 'Neither of you will hear the end of this, and neither of you has won it.' : 'One of you planned better and one of you will say the dice were unkind. There were no dice.')}</p>
+    <table class="score-table">
+      <tr><td>Turns fought</td><td>${d.state.turn - 1}</td></tr>
+      <tr><td>${esc(d.players[0].name)}: still standing</td><td>${standing('player')}</td></tr>
+      <tr><td>${esc(d.players[1].name)}: still standing</td><td>${standing('enemy')}</td></tr>
+    </table>
+    <div class="row" style="margin-top:10px"><button class="primary" data-action="duel-start">Fight again</button><button data-action="duel-setup">Change commanders</button><button data-action="menu">Main menu</button></div>
+  </div></section>`;
 }
 
 /** The turn reports of a battle the bot fought for the commander, one fold per turn. */

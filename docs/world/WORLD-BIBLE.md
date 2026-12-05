@@ -614,6 +614,9 @@ Six more chapters follow later: Waging War (II), Tactical Dispositions (IV), Ene
 ### Command or simulate
 **In the game now.** Before each battle the commander chooses to take command in person or to have the battle simulated. In a simulated battle the party's captains fight it. The Chronicler prints every turn report, one after another, and the commander reads how it went. A simulated battle scores half. It still earns experience, gear and the mission's title on a win.
 
+### Pass and play
+**In the game now.** Two commanders share one device and meet on the Duelling Green. Each brings a commander and three companions. Each seals orders in turn behind a hand-over screen, and both sets of orders meet on the field at once. The commander who falls loses. A duel is for honour only: it gives no experience, score or gear.
+
 ## 11. How things interact
 
 These are the rules of the world, told as world logic.

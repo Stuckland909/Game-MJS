@@ -1,0 +1,120 @@
+{
+  "id": "duel",
+  "order": 98,
+  "level": 1,
+  "practice": true,
+  "chapter": "0",
+  "chapterTitle": "The Duelling Green",
+  "title": "The Duelling Green",
+  "honour": "",
+  "principle": "Two commanders, one field, and no one to blame but the other.",
+  "briefing": [
+    "Two commanders and one green, {name}. Each of you seals orders unseen, then both sets meet."
+  ],
+  "maxTurns": 20,
+  "map": [
+    "..f.h..",
+    ".......",
+    "b..f..b",
+    "..h....",
+    "...b...",
+    "....h..",
+    "b..f..b",
+    ".......",
+    "..h.f.."
+  ],
+  "party": [
+    {
+      "templateId": "wizard-apprentice",
+      "hero": true,
+      "at": [
+        3,
+        8
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        2,
+        7
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        4,
+        7
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        3,
+        7
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "templateId": "wizard-apprentice",
+      "at": [
+        3,
+        0
+      ]
+    },
+    {
+      "templateId": "justine",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "templateId": "ethan",
+      "at": [
+        4,
+        1
+      ]
+    },
+    {
+      "templateId": "kenny",
+      "at": [
+        3,
+        1
+      ]
+    }
+  ],
+  "supply": [
+    {
+      "id": "south-camp",
+      "side": "player",
+      "at": [
+        3,
+        8
+      ],
+      "capturable": false
+    },
+    {
+      "id": "north-camp",
+      "side": "enemy",
+      "at": [
+        3,
+        0
+      ],
+      "capturable": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "rout",
+      "text": "Bring down the other commander, or the whole of the other party.",
+      "kind": "rout",
+      "optional": false
+    }
+  ],
+  "art": "planning",
+  "debrief": {
+    "win": "The green is yours.",
+    "loss": "The green is theirs."
+  }
+}

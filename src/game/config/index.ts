@@ -20,6 +20,7 @@ import m4 from './missions/m4-manoeuvring.json';
 import m5 from './missions/m5-terrain.json';
 import m6 from './missions/m6-the-use-of-spies.json';
 import m7 from './missions/m7-the-nine-situations.json';
+import duelRaw from './missions/duel.json';
 import tutorialRaw from './missions/tutorial.json';
 
 const templates = unitTemplatesSchema.parse(unitsRaw);
@@ -51,6 +52,9 @@ export const chronicler: ChroniclerLines = chroniclerSchema.parse(chroniclerRaw)
 
 /** The practice battle behind the Tutorial button. It sits outside the campaign. */
 export const tutorialMission: MissionData = missionSchema.parse(tutorialRaw);
+
+/** The field for pass and play: two parties, one green. It sits outside the campaign. */
+export const duelMission: MissionData = missionSchema.parse(duelRaw);
 
 /** Companions the player may take into battle. Every entry must point at a real unit. */
 export const roster: Companion[] = z.array(companionSchema).parse(companionsRaw.roster).filter((c) => !!content.templates[c.templateId]);

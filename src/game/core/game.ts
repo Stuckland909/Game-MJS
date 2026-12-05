@@ -70,6 +70,8 @@ export interface GameOptions {
   enemyHpPct?: number;
   /** Enemy HP multipliers by difficulty that replace the mission's own, set for the hero's class. */
   enemyHp?: Partial<Record<Difficulty, number>>;
+  /** A second player's party in the enemy seat, for a duel. It replaces the mission's enemies and fights at full strength. */
+  rival?: PartyMember[];
   /** Enemy damage multipliers by difficulty, set for the hero's class. */
   enemyDamage?: Partial<Record<Difficulty, number>>;
   /** Extra units that join the party at the start, placed beside its supply point. */
@@ -182,6 +184,7 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     holds: {},
     conditions: { vision: opts.conditions?.vision ?? 0, ranged: opts.conditions?.ranged ?? 0 },
     ...(opts.twist ? { twist: { ...opts.twist } } : {}),
+    ...(opts.rival ? { duel: true } : {}),
     ...(opts.enemyDamage?.[difficulty] !== undefined ? { enemyDamage: opts.enemyDamage[difficulty] } : {}),
     portals: [],
     terrainChanges: [],
@@ -214,7 +217,16 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
   }
   const partySize = state.units.length;
   state.nextId = 0;
-  mission.enemies
+  // A duel: the second player's party stands where the mission's enemies would.
+  (opts.rival ?? []).forEach((member, i) => {
+    const at = mission.enemies[i]?.at;
+    if (!at) return;
+    const unit = newUnit(state, need(member.templateId), 'enemy', offsetToAxial(at[0], at[1]), 1, member.name, member.hero ?? false);
+    if (member.items?.length) unit.items = [...member.items];
+    if (member.morale) unit.morale = Math.max(4, MAX_MORALE + member.morale);
+    state.units.push(unit);
+  });
+  (opts.rival ? [] : mission.enemies)
     .filter((e) => DIFF_RANK[e.minDifficulty ?? 'easy'] <= DIFF_RANK[difficulty])
     .forEach((e) => {
       const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty] * (opts.enemyHp?.[difficulty] ?? mission.enemyHp?.[difficulty] ?? 1) * (1 + (opts.enemyHpPct ?? 0) / 100), e.name);
@@ -252,7 +264,7 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     if (!minionId) continue;
     const spot = freeHexNear(state, master.pos);
     if (!spot) continue;
-    const m = newUnit(state, need(minionId), master.side, spot, master.side === 'enemy' ? ENEMY_HP[difficulty] : 1);
+    const m = newUnit(state, need(minionId), master.side, spot, master.side === 'enemy' && !opts.rival ? ENEMY_HP[difficulty] : 1);
     m.summonerId = master.id;
     state.units.push(m);
   }
@@ -1016,7 +1028,7 @@ function applyTwist(ctx: Ctx): void {
         const base = state.supply.find((x) => x.owner === side && !x.capturable) ?? state.supply.find((x) => x.owner === side);
         const spot = base ? (unitAt(state, base.pos) ? freeHexNear(state, base.pos) : base.pos) : undefined;
         if (!t || !spot) continue;
-        const u = newUnit(state, t, side, spot, side === 'enemy' ? ENEMY_HP[state.difficulty] : 1);
+        const u = newUnit(state, t, side, spot, side === 'enemy' && !state.duel ? ENEMY_HP[state.difficulty] : 1);
         state.units.push(u);
         fx(ctx, 'summon', u.id, { targetId: u.id, hex: spot, name: t.name });
       }
@@ -1029,8 +1041,11 @@ function applyTwist(ctx: Ctx): void {
 }
 
 export function checkOutcome(state: GameState): { outcome: GameState['outcome']; reason: string } {
-  const hero = state.units.find((u) => u.isHero);
+  const hero = state.units.find((u) => u.isHero && u.side === 'player');
+  const rival = state.units.find((u) => u.isHero && u.side === 'enemy');
   if (hero && !isActive(hero)) return { outcome: 'defeat', reason: 'hero' };
+  // In a duel the other commander's fall ends the battle too.
+  if (rival && !isActive(rival)) return { outcome: 'victory', reason: 'rival' };
   const real = (side: Side): Unit[] => activeUnits(state, side).filter((u) => !u.decoy);
   if (real('player').length === 0) return { outcome: 'defeat', reason: 'party' };
   for (const o of state.objectives) {
