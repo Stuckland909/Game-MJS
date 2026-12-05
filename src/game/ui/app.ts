@@ -1,23 +1,26 @@
 import { planOrders } from '../core/ai';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
-import { buildBattle, classOf, derive, fitGear, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { beatLine, pick } from '../core/chronicler';
+import { buildBattle, classOf, defaultParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, replay, resolveTurn, RULES_VERSION, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, type Profile, type XpAward } from '../core/save';
 import type { BattleSave, MissionData } from '../core/schemas';
+import { MAX_SCORES, parseScores } from '../core/hall';
 import { scoreBattle, type ScoreBreakdown } from '../core/score';
+import { STYLE_NAMES, styleOf } from '../core/style';
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
-import chronicler from '../config/chronicler.json';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
-import { content as baseContent, gameData, getMission, missions } from '../config';
+import { chronicler, content as baseContent, gameData, getMission, missions, roster, tutorialMission } from '../config';
 import { renderBoard } from './board';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
 import { badge } from './crest';
+import { viewHall } from './hall';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
 
-type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter';
+type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'settings' | 'letter' | 'hall';
 
 interface Settings {
   reducedMotion: boolean;
@@ -30,6 +33,8 @@ interface Report {
   turn: number;
   lines: string[];
   opener: string;
+  /** An unannounced word from the Chronicler, written in the margin. */
+  aside?: string;
 }
 
 interface App {
@@ -55,6 +60,14 @@ interface App {
   code?: { slot: number; mode: 'export' | 'import'; msg?: string; ok?: boolean };
   confirmDelete?: number;
   notice?: string;
+  /** Companions chosen for the battle in hand. */
+  party: string[];
+  partyOpen: boolean;
+  /** True for the tutorial: no experience, no score, nothing saved. */
+  practice: boolean;
+  /** Unannounced Chronicler moments used so far this battle. Two at most. */
+  asides: string[];
+  hallFilter: string;
 }
 
 /** Content for the battle in hand: ready-made units plus the hero built from the active sheet. */
@@ -78,13 +91,48 @@ function calling(sheet: Sheet): string {
 /** The hero's name with the latest earned title, as it appears on every turn report. */
 function styled(p: Profile | undefined): string {
   if (!p) return DEFAULT_NAME;
-  const title = p.titles[p.titles.length - 1];
+  const title = shownTitle(p);
   return title ? `${p.sheet.name} ${title}` : p.sheet.name;
 }
 
-function chroniclerVars(): { name: string; title: string } {
+/** The title the player chose to show, or the latest one earned. */
+function shownTitle(p: Profile): string | undefined {
+  return p.title && p.titles.includes(p.title) ? p.title : p.titles[p.titles.length - 1];
+}
+
+/** The sheet the Chronicler is speaking to: the active commander, or the ready Wizard in the tutorial. */
+function listenerSheet(): Sheet {
+  return app.practice || !activeProfile() ? quickStartSheet(heroName()) : activeProfile()!.sheet;
+}
+
+/** Words the Chronicler may drop into a line: name, race, class and title. */
+function chroniclerVars(): Record<string, string> {
   const p = activeProfile();
-  return { name: heroName(), title: p ? classOf(gameData, p.sheet).name : 'Commander' };
+  const sheet = listenerSheet();
+  return {
+    name: heroName(),
+    race: gameData.races.find((r) => r.id === sheet.raceId)?.name ?? '',
+    class: classOf(gameData, sheet).name,
+    title: (p && !app.practice ? shownTitle(p) : undefined) ?? 'Commander',
+    from: personal.from,
+  };
+}
+
+/** A line for a story beat, in the variant that fits this commander. */
+function say(beat: string, n = 0): string {
+  const sheet = listenerSheet();
+  const styles = activeProfile()?.styles ?? {};
+  const top = Object.entries(styles).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0]?.[0];
+  return fill(beatLine(chronicler, beat, { classId: sheet.classId, raceId: sheet.raceId, ...(top ? { style: top } : {}) }, n), chroniclerVars());
+}
+
+function seenBeat(id: string): boolean {
+  return !!activeProfile()?.seen?.includes(id);
+}
+
+function markSeen(id: string): void {
+  const p = activeProfile();
+  if (p && !p.seen?.includes(id)) writeProfile(slots().active, { ...p, seen: [...(p.seen ?? []), id] });
 }
 
 const app: App = {
@@ -96,6 +144,11 @@ const app: App = {
   aiming: false,
   hintTurnDismissed: 0,
   opts: {},
+  party: [],
+  partyOpen: false,
+  practice: false,
+  asides: [],
+  hallFilter: 'all',
   settings: { reducedMotion: false, sound: false, showThreat: true, hints: true, ...load<Partial<Settings>>(STORE.settings, {}) },
 };
 
@@ -142,7 +195,7 @@ export function startApp(el: HTMLElement): void {
 
 function saveBattle(): void {
   const profile = activeProfile();
-  if (!app.game || !app.mission || !profile) return;
+  if (!app.game || !app.mission || !profile || app.practice) return;
   const save: BattleSave = {
     v: 1,
     missionId: app.mission.id,
@@ -151,6 +204,7 @@ function saveBattle(): void {
     rulesVersion: RULES_VERSION,
     log: app.game.log,
     pending: [...app.orders.values()],
+    party: app.party,
   };
   writeProfile(slots().active, { ...profile, battle: save, updated: Date.now() });
 }
@@ -176,7 +230,8 @@ function resumeBattle(): void {
   const profile = activeProfile();
   if (!save || !profile) return;
   const mission = getMission(save.missionId);
-  const built = buildBattle(baseContent, gameData, mission, profile.sheet);
+  const party = save.party && validParty(baseContent, mission, save.party) ? save.party : defaultParty(mission);
+  const built = buildBattle(baseContent, gameData, mission, profile.sheet, party);
   let game: GameState;
   try {
     game = replay(mission, built.content, save.difficulty, save.seed, save.log, built.opts);
@@ -192,6 +247,9 @@ function resumeBattle(): void {
   app.opts = built.opts;
   app.mission = mission;
   app.game = game;
+  app.party = [...party];
+  app.practice = false;
+  app.asides = [];
   app.difficulty = save.difficulty;
   app.orders = new Map((save.pending ?? []).map((o) => [o.unitId, o]));
   app.history = [];
@@ -205,13 +263,40 @@ function startMission(id: string, difficulty: Difficulty): void {
   const profile = activeProfile();
   if (!profile) return;
   const mission = getMission(id);
-  const built = buildBattle(baseContent, gameData, mission, profile.sheet);
-  content = built.content;
-  app.opts = built.opts;
+  app.practice = false;
+  app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => roster.some((c) => c.templateId === t)) ? [...profile.party] : defaultParty(mission);
   app.mission = mission;
   app.difficulty = difficulty;
-  const seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1;
-  app.game = createGame(mission, content, difficulty, seed, built.opts);
+  buildGame(profile.sheet, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1);
+  resetBattleView();
+  app.screen = 'briefing';
+}
+
+/** Build the battle in hand from the mission, the sheet and the chosen party. */
+function buildGame(sheet: Sheet, seed: number): void {
+  const mission = app.mission;
+  if (!mission) return;
+  const party = validParty(baseContent, mission, app.party) ? app.party : defaultParty(mission);
+  const built = buildBattle(baseContent, gameData, mission, sheet, party);
+  content = built.content;
+  app.opts = built.opts;
+  app.game = createGame(mission, content, app.difficulty, seed, built.opts);
+}
+
+/** The tutorial: a practice battle with the ready Wizard. It runs with or without a commander. */
+function startTutorial(): void {
+  app.practice = true;
+  app.mission = tutorialMission;
+  app.difficulty = 'easy';
+  app.party = defaultParty(tutorialMission);
+  buildGame(quickStartSheet(heroName()), 20261210);
+  resetBattleView();
+  app.screen = 'briefing';
+}
+
+function resetBattleView(): void {
+  app.partyOpen = false;
+  app.asides = [];
   app.orders = new Map();
   app.history = [];
   app.abilityChoice = new Map();
@@ -221,7 +306,6 @@ function startMission(id: string, difficulty: Difficulty): void {
   app.score = undefined;
   app.xp = undefined;
   app.hintTurnDismissed = 0;
-  app.screen = 'briefing';
 }
 
 /** Build the ready Wizard in the first free slot and go straight to the first briefing. */
@@ -291,15 +375,36 @@ function seal(): void {
     lines: reportLines(content, before, result.state, result.events, seen),
     opener: openers[before.turn % openers.length] ?? '',
   };
+  const aside = asideFor(before, result.state);
+  if (aside) app.report.aside = aside;
   app.orders = new Map();
   app.history = [];
   app.selectedId = undefined;
   app.inspectId = undefined;
   if (result.state.outcome === 'ongoing') saveBattle();
-  else if (app.mission) {
+  else if (app.mission && !app.practice) {
     app.score = scoreBattle(app.mission, result.state);
     recordScore(app.mission, result.state, app.score);
   }
+}
+
+/**
+ * The Chronicler's unannounced moments: a word in the margin of the turn report when something
+ * notable happens for the first time. Two at most in a battle.
+ */
+function asideFor(before: GameState, after: GameState): string | undefined {
+  if (app.practice || after.outcome !== 'ongoing' || app.asides.length >= 2) return undefined;
+  const hero = after.units.find((u) => u.isHero);
+  const events: [string, boolean][] = [
+    ['allyFell', after.stats.playerLosses > before.stats.playerLosses],
+    ['enemySurrendered', after.stats.enemySurrendered > before.stats.enemySurrendered],
+    ['heroHurt', !!hero && hero.state === 'active' && hero.hp * 5 < hero.maxHp * 2],
+    ['enemyFooled', after.stats.enemyAttacksWasted - before.stats.enemyAttacksWasted >= 2],
+  ];
+  const hit = events.find(([id, on]) => on && !app.asides.includes(id));
+  if (!hit) return undefined;
+  app.asides.push(hit[0]);
+  return fill(pick(chronicler.asides[hit[0]], after.seed + after.turn), chroniclerVars());
 }
 
 function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdown): void {
@@ -308,7 +413,7 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   const won = state.outcome === 'victory';
   if (won) {
     // Each score carries what a replay needs to confirm it: seed, rules version, order log and the sheet.
-    const scores = load<unknown[]>(STORE.scores, []);
+    const scores: unknown[] = parseScores(load<unknown>(STORE.scores, []));
     scores.push({
       missionId: mission.id,
       difficulty: state.difficulty,
@@ -322,11 +427,13 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
       specialisation: profile.sheet.specId ?? null,
       level: levelOf(profile.sheet),
       sheet: profile.sheet,
+      party: app.party,
       date: new Date().toISOString(),
     });
-    store(STORE.scores, Array.isArray(scores) ? scores.slice(-100) : []);
+    store(STORE.scores, scores.slice(-MAX_SCORES));
   }
-  const result = recordResult(profile, { missionId: mission.id, honour: mission.honour, won, total: score.total, difficulty: state.difficulty, turns: state.turn - 1 }, Date.now());
+  const style = styleOf(state);
+  const result = recordResult(profile, { missionId: mission.id, honour: mission.honour, won, total: score.total, difficulty: state.difficulty, turns: state.turn - 1, ...(style ? { style } : {}) }, Date.now());
   app.xp = result.xp;
   writeProfile(slots().active, result.profile);
 }
@@ -659,10 +766,44 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'difficulty':
       if (data.value === 'easy' || data.value === 'normal' || data.value === 'hard') app.difficulty = data.value;
       break;
-    case 'begin':
+    case 'begin': {
+      const m = app.mission;
+      if (!m || !validParty(baseContent, m, app.party)) break;
+      const p = activeProfile();
+      if (p && !app.practice) writeProfile(slots().active, { ...p, party: [...app.party], seen: [...new Set([...(p.seen ?? []), 'opening'])] });
       app.screen = 'battle';
       saveBattle();
       break;
+    }
+    case 'tutorial':
+      startTutorial();
+      break;
+    case 'hall':
+      app.screen = 'hall';
+      break;
+    case 'hall-filter':
+      if (data.id) app.hallFilter = data.id;
+      break;
+    case 'party-open':
+      app.partyOpen = !app.partyOpen;
+      break;
+    case 'party-toggle': {
+      const m = app.mission;
+      const p = activeProfile();
+      const c = roster.find((x) => x.id === data.id);
+      if (!m || !p || !c || app.practice || app.screen !== 'briefing' || !app.game) break;
+      const size = defaultParty(m).length;
+      if (app.party.includes(c.templateId)) app.party = app.party.filter((t) => t !== c.templateId);
+      else if (app.party.length < size) app.party = [...app.party, c.templateId];
+      else break;
+      if (app.party.length === size) buildGame(p.sheet, app.game.seed);
+      break;
+    }
+    case 'title-pick': {
+      const p = activeProfile();
+      if (p && data.id && p.titles.includes(data.id)) writeProfile(slots().active, { ...p, title: data.id });
+      break;
+    }
     case 'select-ability': {
       const sel = app.selectedId && app.game ? getUnit(app.game, app.selectedId) : undefined;
       if (!sel || !data.id) break;
@@ -731,10 +872,12 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     case 'menu':
       saveBattle();
+      app.practice = false;
       app.screen = 'title';
       break;
     case 'retry':
-      if (app.mission) startMission(app.mission.id, app.difficulty);
+      if (app.practice) startTutorial();
+      else if (app.mission) startMission(app.mission.id, app.difficulty);
       break;
     case 'settings':
       app.screen = 'settings';
@@ -749,6 +892,7 @@ function handleAction(action: string, data: DOMStringMap): void {
     }
     case 'title':
       app.notice = undefined;
+      app.practice = false;
       app.screen = 'title';
       break;
     case 'letter': {
@@ -808,6 +952,9 @@ function render(): void {
     case 'letter':
       html = viewLetter();
       break;
+    case 'hall':
+      html = viewHall(parseScores(load<unknown>(STORE.scores, [])), app.hallFilter, RULES_VERSION);
+      break;
   }
   root.innerHTML = html;
 }
@@ -840,7 +987,7 @@ function difficultyRow(): string {
 function viewTitle(): string {
   const p = activeProfile();
   const head = `${crest()}<h1>Mark's Gambit</h1><p class="muted">Seal your orders. Read the report. Outthink the field.</p>`;
-  const foot = `<button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
+  const foot = `<button data-action="tutorial">Tutorial: the drill yard</button><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
   const soon = `<p class="muted" style="margin-top:28px">More missions and classes are coming in the next expansion.</p>`;
   if (!p) {
     return `<section class="screen title-screen">${head}
@@ -984,6 +1131,7 @@ function viewSheet(): string {
     ${locked ? `<p class="notice" role="status">A battle is in progress. Finish it before changing talents or gear.</p>` : ''}
     <div class="panel"><h3>Stats</h3><div class="stat-grid">${stats}</div></div>
     ${sheetSummary(sheet)}
+    ${choosing ? `<div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(say('specChoice'))}</p></div>` : ''}
     <div class="panel"><h3>Specialisation${spec ? '' : ' at level 10'}</h3><ul class="plain">${specs}</ul>
       ${spec ? `<div class="row"><button class="small" data-action="reset-talents" ${locked ? 'disabled' : ''}>Change specialisation (free)</button></div>` : ''}</div>
     <div class="panel"><h3>Talents</h3><ul class="plain">${tiers}</ul>
@@ -993,8 +1141,14 @@ function viewSheet(): string {
       ${traits}
       <li><strong>Background: ${esc(bg?.name ?? '')}.</strong> ${esc(bg?.perk ?? '')}</li>
       <li><strong>Gear.</strong> ${esc(gearName(sheet.armour))}, ${esc(gearName(sheet.weapon).toLowerCase())}${sheet.offhand === 'none' ? '' : `, ${esc(gearName(sheet.offhand).toLowerCase())}`}.</li>
-      ${p.titles.length ? `<li><strong>Titles.</strong> ${esc(p.titles.join(', '))}.</li>` : ''}
     </ul>
+      ${
+        p.titles.length
+          ? `<p><strong>Titles.</strong> The one you choose joins your name on every turn report.</p><div class="row" role="group" aria-label="Title to show">${p.titles
+              .map((t) => `<button class="small" data-action="title-pick" data-id="${esc(t)}" aria-pressed="${shownTitle(p) === t}">${esc(t)}</button>`)
+              .join('')}</div>`
+          : ''
+      }
       <div class="row"><button class="small" data-action="refit" ${locked ? 'disabled' : ''}>Change gear and banner</button><button class="small" data-action="slot-code" data-slot="${slots().active}">Save code</button></div></div>
     <div class="row" style="margin-top:14px"><button class="primary" data-action="title">Back</button></div>
   </section>`;
@@ -1029,20 +1183,67 @@ function viewBriefing(): string {
   const m = app.mission;
   if (!m) return viewTitle();
   const vars = chroniclerVars();
-  return `<section class="screen"><div class="dispatch">
+  const p = activeProfile();
+  const plays = p ? Object.keys(p.wins).length + (p.wins[m.id] ? 1 : 0) : 0;
+  // The opening beat: once per commander, before the first dispatch.
+  const opening = !app.practice && p && !seenBeat('opening') ? `<div class="chronicler beat" role="note"><div class="who">The Chronicler</div><p>${esc(say('opening'))}</p></div>` : '';
+  const ready = validParty(baseContent, m, app.party);
+  return `<section class="screen">${opening}<div class="dispatch">
     ${postmark()}${envelope()}
-    <p class="chapter">Dispatch. Chapter ${esc(m.chapter)}: ${esc(m.chapterTitle)}</p>
+    <p class="chapter">${app.practice ? 'Tutorial' : `Dispatch. Chapter ${esc(m.chapter)}: ${esc(m.chapterTitle)}`}</p>
     <h1>${esc(m.title)}</h1>
     <p class="principle">${esc(m.principle)}</p>
     ${quoteFor(m)}
     <p class="speaker">The Chronicler writes:</p>
     ${m.briefing.map((l) => `<p>${esc(fill(l, vars))}</p>`).join('')}
-    <p>${esc(fill(chronicler.missionStart[0] ?? '', vars))}</p>
+    ${app.practice ? '' : `<p>${esc(say('missionStart', plays))}</p>`}
     <h3>Orders</h3>
     <ul>${m.objectives.map((o) => `<li>${esc(o.text)}${o.optional ? ' <em>(optional)</em>' : ''}</li>`).join('')}</ul>
-    <p class="muted" style="color:#6b5330">Difficulty: ${esc(app.difficulty)}.</p>
-    <div class="row"><button class="primary" data-action="begin">Take command</button><button data-action="title">Back</button></div>
+    ${viewParty(m)}
+    ${app.practice ? '' : `<p class="muted" style="color:#6b5330">Difficulty: ${esc(app.difficulty)}.</p>`}
+    <div class="row"><button class="primary" data-action="begin" ${ready ? '' : 'disabled'}>Take command</button><button data-action="title">Back</button></div>
   </div></section>`;
+}
+
+/** Trait and words for a companion: Matt's own for the people he named, written ones for the rest. */
+function companionWords(c: { templateId: string; trait?: string | undefined; about?: string | undefined }): { name: string; trait: string; about: string } {
+  const name = baseContent.templates[c.templateId]?.name ?? c.templateId;
+  const mine = (personal.companions as { name: string; trait?: string | null; about?: string | null }[]).find((x) => x.name === name);
+  return { name, trait: mine?.trait ?? c.trait ?? '', about: mine?.about ?? c.about ?? '' };
+}
+
+/** The pre-mission party panel: three companions from the roster, with a warning when a role is missing. */
+function viewParty(m: MissionData): string {
+  const size = defaultParty(m).length;
+  const chosen = app.party.map((t) => roster.find((c) => c.templateId === t)).filter((c) => !!c);
+  const names = app.party.map((t) => baseContent.templates[t]?.name ?? t);
+  const heroRole = heroTemplate(gameData, listenerSheet()).role;
+  const roles = new Set<string>([heroRole, ...app.party.map((t) => baseContent.templates[t]?.role ?? '')]);
+  const missing = ['tank', 'healer', 'damage'].filter((r) => !roles.has(r));
+  const warn =
+    app.party.length < size
+      ? `<p class="party-warn" role="status">Choose ${size - app.party.length} more to march.</p>`
+      : missing.length
+        ? `<p class="party-warn" role="status">Warning: this party has no ${esc(missing.join(' and no '))}. You may still march.</p>`
+        : '';
+  const voice = chosen[m.order % Math.max(1, chosen.length)];
+  const word = voice && !app.practice ? `<p><em>${esc(fill(pick(chronicler.companions[voice.id], m.order), chroniclerVars()))}</em></p>` : '';
+  const head = `<h3>Your party</h3><p>${esc(heroName())} (${esc(heroRole)})${names.length ? `, ${esc(names.join(', '))}` : ''}.</p>`;
+  if (app.practice) return head;
+  if (!app.partyOpen) return `${head}${word}${warn}<div class="row"><button class="small" data-action="party-open">Change party</button></div>`;
+  const cards = roster
+    .map((c) => {
+      const t = baseContent.templates[c.templateId];
+      const w = companionWords(c);
+      const on = app.party.includes(c.templateId);
+      const full = !on && app.party.length >= size;
+      return `<button class="card party-card" data-action="party-toggle" data-id="${esc(c.id)}" aria-pressed="${on}" ${full ? 'disabled' : ''}>
+        <span class="card-title">${esc(w.name)}${w.trait ? `, ${esc(w.trait)}` : ''}</span>
+        <span class="card-body">${esc(c.calling)}. Role: ${esc(t?.role ?? '')}.${w.about ? ` ${esc(w.about)}` : ''}<br><span class="muted">${esc((t?.abilities ?? []).map((a) => a.name).join(', '))}</span></span>
+      </button>`;
+    })
+    .join('');
+  return `${head}<p>Choose ${size} companions. A sound party has a tank, a healer and damage.</p><div class="cards">${cards}</div>${warn}<div class="row"><button class="small" data-action="party-open">Done</button></div>`;
 }
 
 function viewUnitCard(game: GameState, u: Unit): string {
@@ -1117,7 +1318,7 @@ function viewBattle(): string {
     showThreat: app.settings.showThreat,
   });
 
-  const hintLines = app.settings.hints && m.tutorial ? m.tutorial[String(game.turn)] : undefined;
+  const hintLines = (app.settings.hints || app.practice) && m.tutorial ? m.tutorial[String(game.turn)] : undefined;
   const hint =
     hintLines && app.hintTurnDismissed !== game.turn
       ? `<div class="chronicler" role="note"><div class="who">The Chronicler</div>${hintLines.map((l) => `<p>${esc(fill(l, { name: heroName() }))}</p>`).join('')}<button class="small" data-action="dismiss-hint">Understood</button></div>`
@@ -1138,7 +1339,7 @@ function viewBattle(): string {
   const report = app.report ? viewReport(game, app.report) : '';
   return `<section class="screen">
     <div class="battle-head">
-      <div><h2 style="margin:0">${esc(m.title)}</h2><div class="turn">Turn ${game.turn} of ${game.maxTurns} · ${esc(game.difficulty)}</div></div>
+      <div><h2 style="margin:0">${esc(m.title)}</h2><div class="turn">Turn ${game.turn} of ${game.maxTurns} · ${app.practice ? 'tutorial' : esc(game.difficulty)}</div></div>
       <div class="row"><button class="small" data-action="toggle-threat" aria-pressed="${app.settings.showThreat}">Enemy reach</button><button class="small ghost" data-action="menu">Menu</button></div>
     </div>
     <div class="battle" style="margin-top:8px">
@@ -1166,10 +1367,11 @@ function viewReport(game: GameState, r: Report): string {
   const done = game.outcome !== 'ongoing';
   return `<div class="overlay" role="dialog" aria-modal="true" aria-label="Turn report"><div class="dispatch report">
     <div class="head"><span>TURN REPORT No. ${r.turn}</span><span>${esc(app.mission?.title ?? '')}</span></div>
-    <div>Commander: ${esc(styled(activeProfile()))}, ${esc(activeProfile() ? calling(activeProfile()!.sheet) : '')}</div>
+    <div>Commander: ${esc(app.practice ? heroName() : styled(activeProfile()))}, ${esc(calling(listenerSheet()))}</div>
     <div class="rule"></div>
     <p><em>${esc(r.opener)}</em></p>
     <ol>${r.lines.map((l) => `<li>${l}</li>`).join('')}</ol>
+    ${r.aside ? `<p class="aside"><strong>In the margin, in the Chronicler's hand:</strong> ${esc(r.aside)}</p>` : ''}
     <div class="rule"></div>
     <p>Signed, the Chronicler.</p>
     <button class="primary" data-action="close-report">${done ? 'Read the debrief' : `Orders for turn ${game.turn}`}</button>
@@ -1188,6 +1390,18 @@ function viewDebrief(): string {
   const m = app.mission;
   if (!game || !m) return viewTitle();
   const won = game.outcome === 'victory';
+  if (app.practice) {
+    return `<section class="screen"><div class="dispatch">
+      ${postmark()}
+      <p class="chapter">Tutorial</p>
+      <h1>${won ? 'Lesson complete' : 'Run it again'}</h1>
+      <p>${esc(won ? m.debrief.win : m.debrief.loss)}</p>
+      <p class="speaker">The Chronicler:</p>
+      <p>${esc(won ? say('tutorialEnd') : fill(pick(chronicler.loss), chroniclerVars()))}</p>
+      <p class="muted" style="color:#6b5330">Practice battles give no experience and no score.</p>
+      <div class="row"><button class="${won ? '' : 'primary'}" data-action="retry">Run the drill again</button><button class="${won ? 'primary' : ''}" data-action="title">Main menu</button></div>
+    </div></section>`;
+  }
   const s = app.score ?? scoreBattle(m, game);
   const vars = chroniclerVars();
   const xp = app.xp;
@@ -1196,13 +1410,16 @@ function viewDebrief(): string {
   const xpLine = xp
     ? `<p><strong>Experience:</strong> +${xp.gained}.${xp.after > xp.before ? ` ${esc(heroName())} rises from level ${xp.before} to level ${xp.after}.` : ` Level ${xp.after}.`}${profile && needsSpec(gameData, profile.sheet) ? ` ${esc(heroName())} has reached level 10. It is time to choose a specialisation.` : pending.length ? ' A new talent is ready to choose.' : ''}</p>`
     : '';
-  const line = !won
-    ? chronicler.loss
-    : game.stats.playerLosses > 0
-      ? chronicler.winCostly
-      : game.stats.enemySurrendered > 0
-        ? chronicler.winMerciful
-        : chronicler.winClean;
+  // The Chronicler's memory: the line follows how the battle was won.
+  const turn = game.seed + game.turn;
+  const line = !won ? pick(chronicler.loss, turn) : pick(chronicler.wins[xp?.style ?? (game.stats.playerLosses > 0 ? 'costly' : 'clean')], turn);
+  const count = xp?.style ? (profile?.styles?.[xp.style] ?? 0) : 0;
+  const memory =
+    won && xp?.style
+      ? `<p><strong>How you won:</strong> by ${esc(STYLE_NAMES[xp.style])}.${count >= 2 ? ` ${esc(fill(chronicler.pattern[xp.style] ?? '', { ...vars, count: String(count) }))}` : ''}</p>${
+          xp.styleTitle ? `<p><strong>New title:</strong> ${esc(fill(chronicler.styleTitle, { ...vars, title: xp.styleTitle }))}</p>` : ''
+        }`
+      : '';
   return `<section class="screen"><div class="dispatch">
     ${postmark()}
     <p class="chapter">Debrief. Chapter ${esc(m.chapter)}: ${esc(m.chapterTitle)}</p>
@@ -1211,6 +1428,7 @@ function viewDebrief(): string {
     <p class="speaker">The Chronicler:</p>
     <p>${esc(fill(line, vars))}</p>
     ${won ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
+    ${memory}
     ${xpLine}
     <table class="score-table">
       <tr><td>Outcome</td><td>${s.outcome} / 400</td></tr>
@@ -1220,7 +1438,7 @@ function viewDebrief(): string {
       <tr><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
     </table>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
-    ${won && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
+    ${won && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
     <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button><button data-action="title">Main menu</button></div>
   </div></section>`;
 }

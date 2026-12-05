@@ -795,5 +795,234 @@
     "passives": [
       "regen"
     ]
+  },
+  {
+    "id": "risen-soldier",
+    "name": "Risen Soldier",
+    "title": "Raised from the field",
+    "role": "damage",
+    "shape": "triangle",
+    "maxHp": 14,
+    "move": 3,
+    "initiative": 4,
+    "defence": 0.05,
+    "vision": 2,
+    "abilities": [
+      {
+        "id": "rusty-blade",
+        "name": "Rusty Blade",
+        "desc": "An old blade in a hand that no longer tires.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 5,
+            "dtype": "physical"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "maren",
+    "name": "Maren",
+    "title": "Storm-reader",
+    "role": "damage",
+    "shape": "star",
+    "maxHp": 26,
+    "move": 3,
+    "initiative": 7,
+    "defence": 0.05,
+    "vision": 4,
+    "abilities": [
+      {
+        "id": "spark",
+        "name": "Spark",
+        "desc": "A crack of lightning from a clear sky.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "wind"
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "gale",
+        "name": "Gale",
+        "desc": "A wall of wind that throws its target back a hex.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 2,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 7,
+            "dtype": "wind"
+          },
+          {
+            "kind": "knockback",
+            "hexes": 1
+          }
+        ],
+        "spell": true
+      },
+      {
+        "id": "mire",
+        "name": "Mire",
+        "desc": "The ground grips the target's boots for a turn.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 3,
+            "dtype": "earth"
+          },
+          {
+            "kind": "root",
+            "turns": 1
+          }
+        ],
+        "spell": true
+      }
+    ]
+  },
+  {
+    "id": "osric",
+    "name": "Osric",
+    "title": "Oathkeeper",
+    "role": "tank",
+    "shape": "hexagon",
+    "maxHp": 38,
+    "move": 3,
+    "initiative": 4,
+    "defence": 0.25,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "righteous-blow",
+        "name": "Righteous Blow",
+        "desc": "A steady blow with the mace.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 7,
+            "dtype": "physical"
+          }
+        ]
+      },
+      {
+        "id": "holy-strike",
+        "name": "Holy Strike",
+        "desc": "The mace blazes. A heavy holy blow, slow to return.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 3,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 12,
+            "dtype": "holy"
+          }
+        ]
+      },
+      {
+        "id": "oath-of-the-shield",
+        "name": "Oath of the Shield",
+        "desc": "Osric swears to stand in the way. Every enemy within 3 hexes must attack him for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "taunt",
+            "turns": 2
+          }
+        ]
+      },
+      {
+        "id": "lay-on-hands",
+        "name": "Lay on Hands",
+        "desc": "Heal yourself a little. It works on no one else.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 4,
+        "effects": [
+          {
+            "kind": "heal",
+            "amount": 8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sparring-partner",
+    "name": "Sparring Partner",
+    "title": "Drill sergeant's volunteer",
+    "role": "damage",
+    "shape": "diamond",
+    "maxHp": 16,
+    "move": 2,
+    "initiative": 3,
+    "defence": 0,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "practice-blade",
+        "name": "Practice Blade",
+        "desc": "A blunted blade. It still stings.",
+        "target": "enemy",
+        "range": 1,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 4,
+            "dtype": "physical"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sparring-slinger",
+    "name": "Sparring Slinger",
+    "title": "Drill sergeant's volunteer",
+    "role": "damage",
+    "shape": "triangle",
+    "maxHp": 12,
+    "move": 2,
+    "initiative": 4,
+    "defence": 0,
+    "vision": 3,
+    "abilities": [
+      {
+        "id": "practice-sling",
+        "name": "Practice Sling",
+        "desc": "A clay ball at range.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 0,
+        "effects": [
+          {
+            "kind": "damage",
+            "amount": 3,
+            "dtype": "physical"
+          }
+        ]
+      }
+    ]
   }
 ]

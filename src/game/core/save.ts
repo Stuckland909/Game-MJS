@@ -2,6 +2,7 @@ import LZString from 'lz-string';
 import { z } from 'zod';
 import { LEVEL_CAP, XP_PER_LEVEL, levelOf, sheetSchema, validateSheet, type GameData, type Sheet } from './character';
 import { battleSaveSchema } from './schemas';
+import { STYLES, STYLE_TITLES, STYLE_TITLE_AT, type Style } from './style';
 import type { Difficulty } from './types';
 
 export const SAVE_VERSION = 1;
@@ -22,6 +23,14 @@ export const profileSchema = z.object({
   wins: z.record(z.string().max(40), z.object({ best: z.number().int().min(0).max(4000), difficulty, turns: z.number().int().min(0).max(60) })),
   titles: z.array(z.string().max(40)).max(60),
   letterSeen: z.boolean(),
+  /** The title shown beside the name. Without one, the latest earned title shows. */
+  title: z.string().max(40).optional(),
+  /** How many wins each play style has earned, for the Chronicler's memory. */
+  styles: z.partialRecord(z.enum(STYLES), z.number().int().min(0).max(9999)).optional(),
+  /** Companions chosen for the last battle. */
+  party: z.array(z.string().max(40)).max(6).optional(),
+  /** Story beats already shown. */
+  seen: z.array(z.string().max(40)).max(60).optional(),
   battle: battleSaveSchema.optional(),
   updated: z.number().int().nonnegative(),
 });
@@ -62,12 +71,16 @@ export interface XpAward {
   before: number;
   after: number;
   firstWin: boolean;
+  /** How the battle was won, if a style stood out. */
+  style?: Style;
+  /** A style title earned by this very battle. */
+  styleTitle?: string;
 }
 
 /** Record a finished battle on a profile: experience, best score and the title earned. Returns a new profile. */
 export function recordResult(
   profile: Profile,
-  result: { missionId: string; honour: string; won: boolean; total: number; difficulty: Difficulty; turns: number },
+  result: { missionId: string; honour: string; won: boolean; total: number; difficulty: Difficulty; turns: number; style?: Style },
   now: number,
 ): { profile: Profile; xp: XpAward } {
   const prior = profile.wins[result.missionId];
@@ -78,10 +91,25 @@ export function recordResult(
   const sheet: Sheet = { ...profile.sheet, xp };
   const wins = { ...profile.wins };
   if (result.won && (!prior || result.total > prior.best)) wins[result.missionId] = { best: result.total, difficulty: result.difficulty, turns: result.turns };
-  const titles = result.won && !profile.titles.includes(result.honour) ? [...profile.titles, result.honour] : profile.titles;
-  const next: Profile = { ...profile, sheet, wins, titles, updated: Math.floor(now) };
+  let titles = result.won && !profile.titles.includes(result.honour) ? [...profile.titles, result.honour] : profile.titles;
+  // The Chronicler's memory: a style that keeps winning earns its own title.
+  const styles = { ...(profile.styles ?? {}) };
+  let styleTitle: string | undefined;
+  if (result.won && result.style) {
+    const count = (styles[result.style] ?? 0) + 1;
+    styles[result.style] = count;
+    const title = STYLE_TITLES[result.style];
+    if (count >= STYLE_TITLE_AT && !titles.includes(title)) {
+      titles = [...titles, title];
+      styleTitle = title;
+    }
+  }
+  const next: Profile = { ...profile, sheet, wins, titles, styles, updated: Math.floor(now) };
   delete next.battle;
-  return { profile: next, xp: { gained: xp - profile.sheet.xp, before, after: levelOf(sheet), firstWin } };
+  const award: XpAward = { gained: xp - profile.sheet.xp, before, after: levelOf(sheet), firstWin };
+  if (result.won && result.style) award.style = result.style;
+  if (styleTitle) award.styleTitle = styleTitle;
+  return { profile: next, xp: award };
 }
 
 /** Pack a profile into a text code for moving between devices. */
@@ -110,5 +138,6 @@ export function decodeProfile(data: GameData, missionIds: string[], code: string
   const problems = validateSheet(data, profile.sheet);
   if (problems.length) return { ok: false, error: `The character in that code breaks the rules: ${problems[0]}` };
   if (profile.battle && !missionIds.includes(profile.battle.missionId)) delete profile.battle;
+  if (profile.title && !profile.titles.includes(profile.title)) delete profile.title;
   return { ok: true, profile };
 }

@@ -106,6 +106,8 @@ export const missionSchema = z.object({
   ).min(1),
   art: z.enum(['planning', 'economy', 'capture']),
   tutorial: z.record(z.string(), z.array(z.string())).optional(),
+  /** A practice battle: no experience, no score, nothing saved. */
+  practice: z.boolean().optional(),
   debrief: z.object({ win: z.string(), loss: z.string() }),
 });
 
@@ -127,6 +129,8 @@ export const battleSaveSchema = z.object({
   rulesVersion: z.number().int(),
   log: z.array(z.object({ player: z.array(orderSchema).max(16), enemy: z.array(orderSchema).max(16) })).max(60),
   pending: z.array(orderSchema).max(16).optional(),
+  /** The companions chosen for this battle. A replay needs the same ones. */
+  party: z.array(z.string().max(40)).max(6).optional(),
 });
 
 export type BattleSave = z.infer<typeof battleSaveSchema>;

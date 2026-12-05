@@ -153,7 +153,7 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     objectives: mission.objectives.map((o) => ({ ...o })),
     outcome: 'ongoing',
     log: [],
-    stats: { attacksOrdered: 0, attacksLanded: 0, attacksWasted: 0, playerLosses: 0, enemyFallen: 0, enemySurrendered: 0, damageTaken: 0 },
+    stats: { attacksOrdered: 0, attacksLanded: 0, attacksWasted: 0, playerLosses: 0, enemyFallen: 0, enemySurrendered: 0, damageTaken: 0, enemyAttacksWasted: 0, enemyAttacksLanded: 0 },
     portals: [],
     terrainChanges: [],
     visited: [],
@@ -736,7 +736,14 @@ function resolveMove(ctx: Ctx, u: Unit, path: Hex[]): void {
 
 function fail(ctx: Ctx, u: Unit, ab: AbilityDef, event: GameEvent): void {
   ctx.events.push(event);
-  if (u.side === 'player' && ab.target === 'enemy') ctx.state.stats.attacksWasted++;
+  wasted(ctx.state, u, ab);
+}
+
+/** Count an attack that found nothing, for the score and for the Chronicler's memory. */
+function wasted(state: GameState, u: Unit, ab: AbilityDef): void {
+  if (ab.target !== 'enemy') return;
+  if (u.side === 'player') state.stats.attacksWasted++;
+  else if (!u.summonerId) state.stats.enemyAttacksWasted++;
 }
 
 function resolveAbility(ctx: Ctx, u: Unit, order: Order): void {
@@ -751,7 +758,7 @@ function resolveAbility(ctx: Ctx, u: Unit, order: Order): void {
   if (u.side === 'player' && ab.target === 'enemy') state.stats.attacksOrdered++;
   if (ab.spell && hasStatus(u, 'silence')) {
     fx(ctx, 'silenced', u.id, { name: ab.name });
-    if (u.side === 'player' && ab.target === 'enemy') state.stats.attacksWasted++;
+    wasted(state, u, ab);
     return;
   }
 
@@ -792,7 +799,7 @@ function resolveAbility(ctx: Ctx, u: Unit, order: Order): void {
     }
     if (!canTarget(u, target)) {
       fx(ctx, 'hidden', u.id, { targetId: target.id });
-      if (u.side === 'player' && ab.target === 'enemy') state.stats.attacksWasted++;
+      wasted(state, u, ab);
       return;
     }
     centre = target.pos;
@@ -800,6 +807,7 @@ function resolveAbility(ctx: Ctx, u: Unit, order: Order): void {
 
   ctx.events.push({ t: 'ability', unitId: u.id, abilityId: ab.id, targetId: target?.id ?? u.id });
   if (u.side === 'player' && ab.target === 'enemy') state.stats.attacksLanded++;
+  if (u.side === 'enemy' && ab.target === 'enemy' && !u.summonerId) state.stats.enemyAttacksLanded++;
   ctx.abilityDamage = 0;
 
   const area = ab.area ?? 0;

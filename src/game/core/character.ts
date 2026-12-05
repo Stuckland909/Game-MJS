@@ -116,6 +116,10 @@ export const specSchema = z.object({
   minion: z.string().optional(),
   passives: z.array(z.string()).optional(),
   mods: modsSchema.optional(),
+  /** Extra mods that apply only while no armour is worn. */
+  noArmourMods: modsSchema.optional(),
+  /** Class abilities this specialisation gives up. */
+  removes: z.array(z.string()).optional(),
   abilities: z.array(levelledAbility).optional(),
   talents: z.array(talentTierSchema).optional(),
   /** Most branches the talents may span, for branching trees. */
@@ -406,6 +410,7 @@ export function derive(data: GameData, sheet: Sheet): Derived {
   }
   addMods(total, data.backgrounds.find((b) => b.id === sheet.backgroundId)?.mods);
   addMods(total, spec?.mods);
+  if (sheet.armour === 'none') addMods(total, spec?.noArmourMods);
   const armour = data.gear.armour.find((a) => a.id === sheet.armour);
   total.defence += armour?.defence ?? 0;
   total.initiative += armour?.initiative ?? 0;
@@ -413,7 +418,8 @@ export function derive(data: GameData, sheet: Sheet): Derived {
   addMods(total, (data.gear.offhands.find((o) => o.id === sheet.offhand) ?? data.gear.weapons.find((w) => w.id === sheet.offhand))?.mods);
 
   // Abilities: class and specialisation abilities unlocked by level, then talents patch or add.
-  let abilities: AbilityDef[] = [...(cls.abilities ?? []), ...(spec?.abilities ?? [])].filter((a) => a.level <= level).map((a) => a.ability);
+  const dropped = new Set(spec?.removes ?? []);
+  let abilities: AbilityDef[] = [...(cls.abilities ?? []).filter((a) => !dropped.has(a.ability.id)), ...(spec?.abilities ?? [])].filter((a) => a.level <= level).map((a) => a.ability);
   const tiers = [...(cls.talents ?? []), ...(spec?.talents ?? [])];
   for (const tier of tiers) {
     const choice = tier.options.find((o) => o.id === sheet.talents[String(tier.level)]);
@@ -515,7 +521,7 @@ export function heroTemplate(data: GameData, sheet: Sheet): UnitTemplate {
  * Build the content and options for one battle: enemies scaled to the mission's level,
  * companions scaled to the hero's, and the hero built from the sheet.
  */
-export function buildBattle(base: Content, data: GameData, mission: MissionData, sheet: Sheet): { content: Content; opts: GameOptions } {
+export function buildBattle(base: Content, data: GameData, mission: MissionData, sheet: Sheet, companions?: readonly string[]): { content: Content; opts: GameOptions } {
   const d = derive(data, sheet);
   const enemyIds = new Set(mission.enemies.map((e) => e.templateId));
   const templates: Record<string, UnitTemplate> = {};
@@ -525,13 +531,38 @@ export function buildBattle(base: Content, data: GameData, mission: MissionData,
     else templates[id] = scaleTemplate(t, d.level, d.companionHpMult);
   }
   templates[HERO_TEMPLATE_ID] = heroTemplate(data, sheet);
+  // The chosen companions fill the mission's companion slots in order. Without a valid choice the mission's own party stands.
+  const picked = companions && validParty(base, mission, companions) ? [...companions] : undefined;
+  let next = 0;
   const party: PartyMember[] = mission.party.map((slot) => {
     if (slot.hero) return { templateId: HERO_TEMPLATE_ID, name: sheet.name, hero: true, items: d.startItems };
-    const t = base.templates[slot.templateId];
-    return { templateId: slot.templateId, name: slot.name ?? t?.name ?? slot.templateId, morale: d.companionMorale };
+    const templateId = picked ? (picked[next++] ?? slot.templateId) : slot.templateId;
+    const t = base.templates[templateId];
+    return { templateId, name: (picked ? undefined : slot.name) ?? t?.name ?? templateId, morale: d.companionMorale };
   });
   return { content: { ...base, templates }, opts: { party, enemyMorale: d.enemyMorale } };
 }
+
+/** The companion templates a mission fields when the player makes no choice. */
+export function defaultParty(mission: MissionData): string[] {
+  return mission.party.filter((s) => !s.hero).map((s) => s.templateId);
+}
+
+/** A chosen party must fill every companion slot with different, known units. */
+export function validParty(base: Content, mission: MissionData, companions: readonly string[]): boolean {
+  const slots = mission.party.filter((s) => !s.hero).length;
+  return companions.length === slots && new Set(companions).size === slots && companions.every((id) => !!base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
+}
+
+export const companionSchema = z.object({
+  id: z.string(),
+  templateId: z.string(),
+  calling: z.string(),
+  personal: z.boolean().optional(),
+  trait: z.string().optional(),
+  about: z.string().optional(),
+});
+export type Companion = z.infer<typeof companionSchema>;
 
 /** A ready Wizard named for the player, for the Quick start button. */
 export function quickStartSheet(name: string): Sheet {

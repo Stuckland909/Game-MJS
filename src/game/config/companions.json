@@ -1,0 +1,37 @@
+{
+ "_note": "The companion roster. One ready-made companion per finished class, plus the companions Matt named. Traits and words for Justine, Ethan and Kenny come from personal.json by name.",
+ "roster": [
+  {
+   "id": "justine",
+   "templateId": "justine",
+   "calling": "Warrior, Tank",
+   "personal": true
+  },
+  {
+   "id": "ethan",
+   "templateId": "ethan",
+   "calling": "Archer",
+   "personal": true
+  },
+  {
+   "id": "kenny",
+   "templateId": "kenny",
+   "calling": "Healer",
+   "personal": true
+  },
+  {
+   "id": "maren",
+   "templateId": "maren",
+   "calling": "Wizard, Elemental",
+   "trait": "Storm-reader",
+   "about": "A weather-witch from the salt marshes. Counts the seconds between flash and thunder out of habit."
+  },
+  {
+   "id": "osric",
+   "templateId": "osric",
+   "calling": "Priest, Crusader",
+   "trait": "Oathkeeper",
+   "about": "A road-chaplain who has kept every promise he ever made, including the foolish ones."
+  }
+ ]
+}

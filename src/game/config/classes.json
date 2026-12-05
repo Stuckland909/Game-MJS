@@ -2338,8 +2338,891 @@
  {
   "id": "priest",
   "name": "Priest",
-  "available": false,
-  "blurb": "Shadow or light. Ends lives or saves them."
+  "available": true,
+  "role": "healer",
+  "shape": "diamond",
+  "blurb": "Shadow or light. Ends lives or saves them.",
+  "hpTier": "low",
+  "move": 3,
+  "initiative": 3,
+  "vision": 3,
+  "armour": [
+   "none",
+   "cloth"
+  ],
+  "weapons": [
+   "staff",
+   "wand",
+   "mace"
+  ],
+  "offhands": [
+   "none",
+   "tome"
+  ],
+  "abilities": [
+   {
+    "level": 1,
+    "ability": {
+     "id": "smite",
+     "name": "Smite",
+     "desc": "A lance of holy light.",
+     "target": "enemy",
+     "range": 3,
+     "cooldown": 0,
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10,
+       "dtype": "holy"
+      }
+     ],
+     "spell": true
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "mend",
+     "name": "Mend",
+     "desc": "Close an ally's wounds.",
+     "target": "ally",
+     "range": 3,
+     "cooldown": 1,
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 6
+      }
+     ],
+     "spell": true
+    }
+   },
+   {
+    "level": 1,
+    "ability": {
+     "id": "purify",
+     "name": "Purify",
+     "desc": "Lift one poison, burn or curse from an ally and steady them.",
+     "target": "ally",
+     "range": 3,
+     "cooldown": 3,
+     "effects": [
+      {
+       "kind": "cleanse",
+       "amount": 1
+      },
+      {
+       "kind": "shield",
+       "amount": 4,
+       "turns": 2
+      }
+     ],
+     "spell": true
+    }
+   }
+  ],
+  "talents": [
+   {
+    "level": 3,
+    "options": [
+     {
+      "id": "long-light",
+      "name": "Long Light",
+      "desc": "Smite reaches one hex further.",
+      "replaces": [
+       {
+        "id": "smite",
+        "name": "Smite",
+        "desc": "A lance of holy light.",
+        "target": "enemy",
+        "range": 4,
+        "cooldown": 0,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 10,
+          "dtype": "holy"
+         }
+        ],
+        "spell": true
+       }
+      ]
+     },
+     {
+      "id": "gentle-hands",
+      "name": "Gentle Hands",
+      "desc": "Healing and shields +8%.",
+      "mods": {
+       "healPct": 8
+      }
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "options": [
+     {
+      "id": "lingering-light",
+      "name": "Lingering Light",
+      "desc": "Mend also shields its target for 2 turns.",
+      "replaces": [
+       {
+        "id": "mend",
+        "name": "Mend",
+        "desc": "Close an ally's wounds and leave a thin shield behind.",
+        "target": "ally",
+        "range": 3,
+        "cooldown": 1,
+        "effects": [
+         {
+          "kind": "heal",
+          "amount": 6
+         },
+         {
+          "kind": "shield",
+          "amount": 4,
+          "turns": 2
+         }
+        ],
+        "spell": true
+       }
+      ]
+     },
+     {
+      "id": "stern-word",
+      "name": "Stern Word",
+      "desc": "Gain a rebuke that silences an enemy caster for a turn.",
+      "grants": [
+       {
+        "id": "rebuke",
+        "name": "Rebuke",
+        "desc": "A word of command. Light holy damage, and the target casts no spells for a turn.",
+        "target": "enemy",
+        "range": 3,
+        "cooldown": 4,
+        "effects": [
+         {
+          "kind": "damage",
+          "amount": 4,
+          "dtype": "holy"
+         },
+         {
+          "kind": "silence",
+          "turns": 1
+         }
+        ],
+        "spell": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "options": [
+     {
+      "id": "sanctuary",
+      "name": "Sanctuary",
+      "desc": "Gain a prayer that protects you and every ally within 1 hex.",
+      "grants": [
+       {
+        "id": "sanctuary",
+        "name": "Sanctuary",
+        "desc": "You and every ally within 1 hex take 20% less damage for 2 turns.",
+        "target": "self",
+        "range": 0,
+        "cooldown": 5,
+        "effects": [
+         {
+          "kind": "dr",
+          "percent": 20,
+          "turns": 2
+         }
+        ],
+        "area": 1,
+        "spell": true
+       }
+      ]
+     },
+     {
+      "id": "devout",
+      "name": "Devout",
+      "desc": "HP +10%.",
+      "mods": {
+       "hpPct": 10
+      }
+     }
+    ]
+   }
+  ],
+  "specs": [
+   {
+    "id": "unholy",
+    "name": "Unholy",
+    "available": true,
+    "role": "damage",
+    "hpTier": "lowest",
+    "blurb": "Shadow magic. Calls on the undead and the shadow world. The frailest body and the hardest single blows.",
+    "armour": [
+     "cloth"
+    ],
+    "weapons": [
+     "staff",
+     "wand"
+    ],
+    "offhands": [
+     "none",
+     "tome"
+    ],
+    "mods": {
+     "spellPct": 12
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "shadow-bolt",
+       "name": "Shadow Bolt",
+       "desc": "A bolt from the shadow world. Heavy damage.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 2,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 13,
+         "dtype": "shadow"
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "raise-the-dead",
+       "name": "Raise the Dead",
+       "desc": "Call a fallen soldier out of the ground to fight for 4 turns.",
+       "target": "hex",
+       "range": 2,
+       "cooldown": 6,
+       "effects": [
+        {
+         "kind": "summon",
+         "templateId": "risen-soldier",
+         "turns": 4
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "night-falls",
+       "name": "Night Falls",
+       "desc": "Darkness drops on a target. Shadow damage to every enemy within 1 hex, and their nerve suffers.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 11,
+         "dtype": "shadow"
+        },
+        {
+         "kind": "morale",
+         "amount": 2
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "grave-chill",
+        "name": "Grave Chill",
+        "desc": "Shadow Bolt also slows its target for a turn.",
+        "replaces": [
+         {
+          "id": "shadow-bolt",
+          "name": "Shadow Bolt",
+          "desc": "A bolt from the shadow world. Heavy damage, and a chill that slows.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 13,
+            "dtype": "shadow"
+           },
+           {
+            "kind": "slow",
+            "turns": 1
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "dark-study",
+        "name": "Dark Study",
+        "desc": "Spell damage +8%.",
+        "mods": {
+         "spellPct": 8
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "restless-dead",
+        "name": "Restless Dead",
+        "desc": "The risen soldier fights for 6 turns.",
+        "replaces": [
+         {
+          "id": "raise-the-dead",
+          "name": "Raise the Dead",
+          "desc": "Call a fallen soldier out of the ground to fight for 6 turns.",
+          "target": "hex",
+          "range": 2,
+          "cooldown": 6,
+          "effects": [
+           {
+            "kind": "summon",
+            "templateId": "risen-soldier",
+            "turns": 6
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "siphon",
+        "name": "Siphon",
+        "desc": "Gain a spell that heals you for half the damage it deals.",
+        "grants": [
+         {
+          "id": "siphon",
+          "name": "Siphon",
+          "desc": "Draw the life out of a target. You heal for half the damage dealt.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 8,
+            "dtype": "shadow"
+           },
+           {
+            "kind": "drain",
+            "fraction": 0.5
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "dread",
+        "name": "Dread",
+        "desc": "Gain a spell that breaks an enemy's nerve.",
+        "grants": [
+         {
+          "id": "dread",
+          "name": "Dread",
+          "desc": "Show one enemy what waits for it. Its morale drops by 4.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "morale",
+            "amount": 4
+           }
+          ],
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "shade-walk",
+        "name": "Shade Walk",
+        "desc": "Gain a spell that hides you for 2 turns.",
+        "grants": [
+         {
+          "id": "shade-walk",
+          "name": "Shade Walk",
+          "desc": "Step half into the shadow world. Enemies cannot see you for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "stealth",
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "angelic",
+    "name": "Angelic",
+    "available": true,
+    "role": "healer",
+    "hpTier": "lowest",
+    "blurb": "Heals self and allies through holy power. Staff only. Heals a little more with no armour at all.",
+    "armour": [
+     "none",
+     "cloth"
+    ],
+    "weapons": [
+     "staff"
+    ],
+    "offhands": [
+     "none"
+    ],
+    "mods": {
+     "healPct": 15,
+     "damagePct": -10
+    },
+    "noArmourMods": {
+     "healPct": 6
+    },
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "radiant-mend",
+       "name": "Radiant Mend",
+       "desc": "A strong healing light at long reach.",
+       "target": "ally",
+       "range": 4,
+       "cooldown": 2,
+       "effects": [
+        {
+         "kind": "heal",
+         "amount": 14
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "circle-of-light",
+       "name": "Circle of Light",
+       "desc": "Heal yourself and every ally within 2 hexes.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "heal",
+         "amount": 8
+        }
+       ],
+       "area": 2,
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "benediction",
+       "name": "Benediction",
+       "desc": "A blessing on you and every ally within 2 hexes: a radiant ward for 3 turns and a little healing.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 6,
+       "effects": [
+        {
+         "kind": "ward",
+         "substance": "radiant",
+         "amount": 12,
+         "turns": 3
+        },
+        {
+         "kind": "heal",
+         "amount": 6
+        }
+       ],
+       "area": 2,
+       "spell": true
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "clear-sight",
+        "name": "Clear Sight",
+        "desc": "Sight +1 and initiative +1.",
+        "mods": {
+         "vision": 1,
+         "initiative": 1
+        }
+       },
+       {
+        "id": "overflow",
+        "name": "Overflow",
+        "desc": "Radiant Mend also lifts two poisons, burns or curses.",
+        "replaces": [
+         {
+          "id": "radiant-mend",
+          "name": "Radiant Mend",
+          "desc": "A strong healing light at long reach. It also lifts two poisons, burns or curses.",
+          "target": "ally",
+          "range": 4,
+          "cooldown": 2,
+          "effects": [
+           {
+            "kind": "heal",
+            "amount": 14
+           },
+           {
+            "kind": "cleanse",
+            "amount": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "wide-circle",
+        "name": "Wide Circle",
+        "desc": "Circle of Light reaches 3 hexes.",
+        "replaces": [
+         {
+          "id": "circle-of-light",
+          "name": "Circle of Light",
+          "desc": "Heal yourself and every ally within 3 hexes.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "heal",
+            "amount": 8
+           }
+          ],
+          "area": 3,
+          "spell": true
+         }
+        ]
+       },
+       {
+        "id": "guardian-light",
+        "name": "Guardian Light",
+        "desc": "Gain a strong shield to place on an ally.",
+        "grants": [
+         {
+          "id": "guardian-light",
+          "name": "Guardian Light",
+          "desc": "A shield of light on one ally for 2 turns.",
+          "target": "ally",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "shield",
+            "amount": 12,
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "serenity",
+        "name": "Serenity",
+        "desc": "Healing and shields +10%.",
+        "mods": {
+         "healPct": 10
+        }
+       },
+       {
+        "id": "halo",
+        "name": "Halo",
+        "desc": "Gain a halo that makes one ally take 30% less damage for 2 turns.",
+        "grants": [
+         {
+          "id": "halo",
+          "name": "Halo",
+          "desc": "One ally takes 30% less damage for 2 turns.",
+          "target": "ally",
+          "range": 3,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "dr",
+            "percent": 30,
+            "turns": 2
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "crusader",
+    "name": "Crusader",
+    "available": true,
+    "role": "tank",
+    "hpTier": "medium",
+    "blurb": "Mail, a large shield and a holy blow held in reserve. Plate from level 15. Heals only itself, and only a little.",
+    "armour": [
+     "mail",
+     "plate"
+    ],
+    "armourFromLevel": {
+     "plate": 15
+    },
+    "weapons": [
+     "sword",
+     "mace"
+    ],
+    "offhands": [
+     "large-shield"
+    ],
+    "removes": [
+     "mend",
+     "purify"
+    ],
+    "abilities": [
+     {
+      "level": 10,
+      "ability": {
+       "id": "righteous-blow",
+       "name": "Righteous Blow",
+       "desc": "A steady blow with sword or mace.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 0,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 8,
+         "dtype": "physical"
+        }
+       ]
+      }
+     },
+     {
+      "level": 10,
+      "ability": {
+       "id": "holy-strike",
+       "name": "Holy Strike",
+       "desc": "The weapon blazes. A heavy holy blow, slow to return.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 13,
+         "dtype": "holy"
+        }
+       ]
+      }
+     },
+     {
+      "level": 14,
+      "ability": {
+       "id": "lay-on-hands",
+       "name": "Lay on Hands",
+       "desc": "Heal yourself a little. It works on no one else.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "heal",
+         "amount": 8
+        }
+       ],
+       "spell": true
+      }
+     },
+     {
+      "level": 20,
+      "ability": {
+       "id": "judgement",
+       "name": "Judgement",
+       "desc": "A verdict delivered by hand. Heavy holy damage and a stun.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 16,
+         "dtype": "holy"
+        },
+        {
+         "kind": "stun",
+         "turns": 1
+        }
+       ]
+      }
+     }
+    ],
+    "talents": [
+     {
+      "level": 12,
+      "options": [
+       {
+        "id": "zeal",
+        "name": "Zeal",
+        "desc": "Physical damage +8%.",
+        "mods": {
+         "physPct": 8
+        }
+       },
+       {
+        "id": "stalwart",
+        "name": "Stalwart",
+        "desc": "Armour +6%.",
+        "mods": {
+         "defence": 0.06
+        }
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "options": [
+       {
+        "id": "consecrate",
+        "name": "Consecrate",
+        "desc": "Gain holy ground that burns every enemy next to you.",
+        "grants": [
+         {
+          "id": "consecrate",
+          "name": "Consecrate",
+          "desc": "The ground under you turns holy. Every enemy within 1 hex takes holy damage.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "damage",
+            "amount": 6,
+            "dtype": "holy"
+           }
+          ],
+          "area": 1
+         }
+        ]
+       },
+       {
+        "id": "deep-faith",
+        "name": "Deep Faith",
+        "desc": "Lay on Hands heals half as much again.",
+        "replaces": [
+         {
+          "id": "lay-on-hands",
+          "name": "Lay on Hands",
+          "desc": "Heal yourself a little. It works on no one else.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 4,
+          "effects": [
+           {
+            "kind": "heal",
+            "amount": 12
+           }
+          ],
+          "spell": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "level": 18,
+      "options": [
+       {
+        "id": "vow",
+        "name": "Vow",
+        "desc": "HP +12%.",
+        "mods": {
+         "hpPct": 12
+        }
+       },
+       {
+        "id": "rally",
+        "name": "Rally",
+        "desc": "Gain a prayer that clears your head and hardens you.",
+        "grants": [
+         {
+          "id": "rally",
+          "name": "Rally",
+          "desc": "Shake off one poison, burn or curse and take 25% less damage for 2 turns.",
+          "target": "self",
+          "range": 0,
+          "cooldown": 5,
+          "effects": [
+           {
+            "kind": "cleanse",
+            "amount": 1
+           },
+           {
+            "kind": "dr",
+            "percent": 25,
+            "turns": 2
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "witch-doctor",

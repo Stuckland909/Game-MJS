@@ -197,7 +197,17 @@ How Kenny met the others, and what he is to each of them, is open for the author
 ### The party and the roster
 **Planned in the design brief.** The party is the hero plus three companions, chosen before each mission from a roster. The roster holds one ready-made companion per finished class, each with a fixed specialisation. Companions level with the hero. The player commands every unit. No computer bots control allies. A sound party covers three roles: tank, healer and damage. The pre-mission screen warns when a role is missing and still lets the player go ahead. Companions take a first name and one trait. Where none is given, the brief asks for original characters.
 
-Only Justine and Ethan exist as named companions. No other roster member is named.
+### Maren, "Storm-reader"
+**In the game now. An original character, not one of Matt's family.** A Wizard of the Elemental school and a ranged damage dealer. The game says: "A weather-witch from the salt marshes. Counts the seconds between flash and thunder out of habit." Her spells are **Spark** ("a crack of lightning from a clear sky"), **Gale** (a wall of wind that throws its target back) and **Mire** (the ground grips the target's boots). The Chronicler says of her: "Maren says rain by evening. She is seldom wrong, and never quiet about it."
+
+### Osric, "Oathkeeper"
+**In the game now. An original character, not one of Matt's family.** A Priest of the Crusader order and a second tank. The game says: "A road-chaplain who has kept every promise he ever made, including the foolish ones." He carries **Righteous Blow**, **Holy Strike**, **Oath of the Shield** (he swears to stand in the way, and nearby enemies must attack him) and **Lay on Hands**, which heals only himself. The Chronicler says of him: "Osric swore to see you through this. I have known him to keep worse promises."
+
+### The roster and the party
+**In the game now.** The roster holds five companions: Justine, Ethan, Kenny, Maren and Osric. Before each mission the player picks three. The game warns when the party lacks a tank, a healer or damage, and lets the player march anyway.
+
+### What the Chronicler says of the family companions
+**In the game now.** Of Justine: "Justine has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her." Of Ethan: "Ethan has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does." Of Kenny: "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt." 
 
 ## 6. The five peoples
 
@@ -242,7 +252,7 @@ The Naturalist's beasts (section 7) have racial affinities. The brief says only 
 
 ## 7. The nine classes
 
-The Wizard and the Warrior are playable now, each with all three specialisations. The other seven are listed in the game as unavailable, each with a one-line description. The brief gives full designs for all nine. Each class has three shared abilities from level 1. It has a class tree with one talent from a pair at levels 3, 6 and 9. At level 10 the player picks one of three specialisations. Each specialisation adds abilities at levels 10, 14 and 20 and one talent from a pair at levels 12, 15 and 18. The level cap is 20. Talents and the specialisation itself can be changed freely between missions.
+The Wizard, the Warrior and the Priest are playable now, each with all three specialisations. The other six are listed in the game as unavailable, each with a one-line description. The brief gives full designs for all nine. Each class has three shared abilities from level 1. It has a class tree with one talent from a pair at levels 3, 6 and 9. At level 10 the player picks one of three specialisations. Each specialisation adds abilities at levels 10, 14 and 20 and one talent from a pair at levels 12, 15 and 18. The level cap is 20. Talents and the specialisation itself can be changed freely between missions.
 
 HP and damage use five tiers: lowest, low, medium, high, highest. The brief says never to merge two classes or specialisations, and never to reuse one kit under two names.
 
@@ -279,11 +289,13 @@ Class talents: at level 3, Heavy Hand or Iron Stance. At level 6, Ringing Blow (
 - **Soldier.** Two one-handed weapons, or one with a shield or tome. Medium HP, medium damage. Level 10: **Twin Strike**, two quick blows on one target. Level 14: **Cover**, stepping in front of an ally. Level 20: **Forced March**, "a drilled order" that makes the Soldier and nearby allies act sooner. Talents: Drilled Hands or Field Dressing, Hamstring or Close Order, Captain (companions are tougher) or Tireless.
 
 ### Priest
-**Planned in the design brief.** "Shadow or light. Ends lives or saves them."
+**In the game now.** "Shadow or light. Ends lives or saves them." Low HP. Cloth or no armour. Staff, wand or mace. Starting abilities: **Smite** (a lance of holy light), **Mend** (closes an ally's wounds) and **Purify** (lifts one poison, burn or curse and steadies the ally).
 
-- **Unholy.** Shadow magic. It calls on the undead and the shadow world. Cloth only. Lowest HP, highest damage. Burst damage with no focus on damage over time.
-- **Angelic.** Heals self and allies through holy power. Cloth only, with a small healing bonus when wearing no armour at all. Staff only. Lowest HP, low damage, highest healing.
-- **Crusader.** Mail from level 1 and plate from level 15. One-handed sword or mace with a large shield. No two-handed weapons. Medium HP, low to medium damage, with a holy burst on a cooldown. It heals itself only, and only a little.
+Class talents: at level 3, Long Light or Gentle Hands. At level 6, Lingering Light (Mend leaves a thin shield) or Stern Word (a rebuke that silences an enemy caster). At level 9, Sanctuary (a prayer that protects everyone next to the Priest) or Devout.
+
+- **Unholy.** Shadow magic. Calls on the undead and the shadow world. Cloth only. The frailest body and the hardest single blows. Level 10: **Shadow Bolt**. Level 14: **Raise the Dead**, which calls a fallen soldier out of the ground to fight for a few turns. The Risen Soldier carries "an old blade in a hand that no longer tires." Level 20: **Night Falls**, darkness that harms every enemy near a target and shakes their nerve. Talents: Grave Chill or Dark Study, Restless Dead or Siphon (heals the caster for half the damage dealt), Dread (breaks one enemy's nerve) or Shade Walk (steps half into the shadow world, unseen).
+- **Angelic.** Heals self and allies through holy power. Staff only. Heals a little more with no armour at all. Level 10: **Radiant Mend**, a strong healing light at long reach. Level 14: **Circle of Light**, which heals everyone near the Priest. Level 20: **Benediction**, a radiant ward and a little healing for every ally nearby. Talents: Clear Sight or Overflow, Wide Circle or Guardian Light, Serenity or Halo.
+- **Crusader.** Mail, a large shield and a holy blow held in reserve. Plate from level 15. One-handed sword or mace. It gives up Mend and Purify and heals only itself. Level 10: **Righteous Blow** and **Holy Strike**, "the weapon blazes". Level 14: **Lay on Hands**, which "works on no one else". Level 20: **Judgement**, "a verdict delivered by hand". Talents: Zeal or Stalwart, Consecrate or Deep Faith, Vow or Rally.
 
 ### Witch Doctor
 **Planned in the design brief.** "Curses, bound demons and bargains with the dead."

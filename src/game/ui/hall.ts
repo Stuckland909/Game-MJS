@@ -1,0 +1,36 @@
+import { campaignBoard, classesOnBoard, missionBoard, type ScoreEntry } from '../core/hall';
+import { gameData, missions } from '../config';
+import { esc } from './text';
+
+const className = (id: string): string => gameData.classes.find((c) => c.id === id)?.name ?? id;
+const raceName = (id: string): string => gameData.races.find((r) => r.id === id)?.name ?? id;
+const specName = (classId: string, id: string | null): string => (id ? (gameData.classes.find((c) => c.id === classId)?.specs?.find((s) => s.id === id)?.name ?? id) : '');
+
+/** The Hall of Commanders: best scores on this device, per mission and for the campaign, filtered by class. */
+export function viewHall(scores: readonly ScoreEntry[], filter: string, rulesVersion: number): string {
+  const classId = filter === 'all' ? undefined : filter;
+  const filters = ['all', ...classesOnBoard(scores)]
+    .map((id) => `<button class="small" data-action="hall-filter" data-id="${esc(id)}" aria-pressed="${filter === id}">${esc(id === 'all' ? 'All classes' : className(id))}</button>`)
+    .join('');
+  const row = (i: number, s: ScoreEntry): string =>
+    `<tr><td>${i + 1}</td><td><strong>${esc(s.name)}</strong><br><span class="muted">${esc(raceName(s.race))} ${esc(specName(s.className, s.specialisation))} ${esc(className(s.className))}, level ${s.level}. ${esc(s.difficulty)}.${s.rulesVersion !== rulesVersion ? ' <span class="pill">legacy</span>' : ''}</span></td><td class="num">${s.total}</td></tr>`;
+  const perMission = missions
+    .map((m) => {
+      const rows = missionBoard(scores, m.id, classId);
+      return `<div class="panel"><h3>${esc(m.title)}</h3>${
+        rows.length ? `<table class="hall-table"><tbody>${rows.map((s, i) => row(i, s)).join('')}</tbody></table>` : `<p class="muted">No victory recorded yet.</p>`
+      }</div>`;
+    })
+    .join('');
+  const campaign = campaignBoard(scores, missions.map((m) => m.id), classId);
+  const campaignRows = campaign
+    .map((c, i) => `<tr><td>${i + 1}</td><td><strong>${esc(c.name)}</strong><br><span class="muted">${esc(className(c.className))}. Missions won: ${c.missions} of ${missions.length}.</span></td><td class="num">${c.total}</td></tr>`)
+    .join('');
+  return `<section class="screen narrow"><h2>Hall of Commanders</h2>
+    <p>The best scores won on this device. Each one is stored with its sealed orders, so the game can replay it and confirm it.</p>
+    <div class="row hall-filters" role="group" aria-label="Filter by class">${filters}</div>
+    <div class="panel"><h3>The campaign</h3>${campaign.length ? `<table class="hall-table"><tbody>${campaignRows}</tbody></table>` : `<p class="muted">No victory recorded yet.</p>`}</div>
+    ${perMission}
+    <div class="row" style="margin-top:14px"><button class="primary" data-action="title">Back</button></div>
+  </section>`;
+}

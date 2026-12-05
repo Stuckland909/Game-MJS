@@ -1,0 +1,60 @@
+import { z } from 'zod';
+
+const lines = z.array(z.string().min(1)).min(1);
+const beatSchema = z.object({
+  any: lines,
+  class: z.record(z.string(), lines).optional(),
+  race: z.record(z.string(), lines).optional(),
+  style: z.record(z.string(), lines).optional(),
+});
+export type Beat = z.infer<typeof beatSchema>;
+
+/** Every line the Chronicler speaks. All of it is written ahead of time in the content file. */
+export const chroniclerSchema = z.object({
+  name: z.string(),
+  beats: z.record(z.string(), beatSchema),
+  wins: z.record(z.string(), lines),
+  pattern: z.record(z.string(), z.string()),
+  styleTitle: z.string(),
+  loss: lines,
+  asides: z.record(z.string(), lines),
+  companions: z.record(z.string(), lines),
+  reportOpen: lines,
+  letterHandover: z.string(),
+  letterIntro: z.string(),
+});
+export type ChroniclerLines = z.infer<typeof chroniclerSchema>;
+
+/** Who the Chronicler is speaking to. Decides which variant of a line is used. */
+export interface Listener {
+  classId?: string;
+  raceId?: string;
+  style?: string;
+}
+
+/** Variants that fit the listener come first: play style, then class, then race, then the general lines. */
+export function variants(beat: Beat, who: Listener): string[] {
+  return [
+    ...((who.style && beat.style?.[who.style]) || []),
+    ...((who.classId && beat.class?.[who.classId]) || []),
+    ...((who.raceId && beat.race?.[who.raceId]) || []),
+    ...beat.any,
+  ];
+}
+
+/** One line for a story beat. The counter n walks through the variants so repeats differ. */
+export function beatLine(c: ChroniclerLines, id: string, who: Listener, n = 0): string {
+  const beat = c.beats[id];
+  if (!beat) return '';
+  const pool = variants(beat, who);
+  return pool[Math.abs(n) % pool.length] ?? '';
+}
+
+export function pick(list: readonly string[] | undefined, n = 0): string {
+  return list?.length ? (list[Math.abs(n) % list.length] ?? '') : '';
+}
+
+/** Sentences in a line, for the three-sentence limit. */
+export function sentenceCount(text: string): number {
+  return text.split(/[.!?]+(?:\s|$)/).filter((s) => s.trim().length > 0).length;
+}

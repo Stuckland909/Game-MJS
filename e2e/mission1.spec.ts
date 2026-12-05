@@ -41,5 +41,11 @@ test('a player wins mission 1 through the interface', async ({ page }) => {
   await expect(page.getByText('Level 3: Quick Mind.')).toBeVisible();
   await page.reload();
   await expect(page.getByText(/Human Wizard, level 4/)).toBeVisible();
+  // The win is on the board, and the earned title can be chosen on the sheet.
+  await page.getByRole('button', { name: 'Hall of Commanders' }).click();
+  await expect(page.locator('.hall-table').first()).toContainText('Mark');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: "Commander's sheet" }).click();
+  await expect(page.locator('button[data-action="title-pick"]').first()).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });

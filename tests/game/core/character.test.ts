@@ -85,7 +85,7 @@ describe('character sheet rules', () => {
     expect(validateSheet(gameData, { ...base(), stats: { str: 8, agi: 8, vig: 8, int: 8, spi: 8, pre: 8 } }).join(' ')).toMatch(/Too many/);
     expect(validateSheet(gameData, { ...base(), stats: { ...base().stats, int: 9, str: 1 } }).join(' ')).toMatch(/between/);
     expect(validateSheet(gameData, { ...base(), traits: ['bold', 'bold'] }).join(' ')).toMatch(/two different/);
-    expect(validateSheet(gameData, { ...base(), classId: 'priest' }).join(' ')).toMatch(/not available/);
+    expect(validateSheet(gameData, { ...base(), classId: 'spellcaster' }).join(' ')).toMatch(/not available/);
     expect(validateSheet(gameData, { ...base(), raceId: 'dragon' })).toEqual(['Unknown race.']);
     expect(validateSheet(gameData, { ...base(), raceId: 'elf' }).join(' ')).toMatch(/no free stat points/);
     expect(validateSheet(gameData, { ...base(), talents: { '3': 'far-sight' } }).join(' ')).toMatch(/not unlocked/);

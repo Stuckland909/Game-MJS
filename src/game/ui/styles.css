@@ -292,3 +292,19 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
   .steps { display: none; }
 }
 .passive { margin: 6px 0 0; color: var(--muted); }
+
+/* Party picker, on the parchment of a dispatch. */
+.dispatch .card-title { color: var(--brass); }
+.dispatch button[aria-pressed='true'] { background: var(--teal); border-color: var(--teal-bright); color: #fff; }
+.dispatch button:disabled { opacity: 0.55; }
+.dispatch .card .muted { color: #c9d6e6; }
+.party-warn { font-weight: 700; color: #8b1d12; border-left: 4px solid #8b1d12; padding-left: 10px; }
+.aside { font-style: italic; border-left: 3px solid #8a7350; padding-left: 10px; }
+
+/* Hall of Commanders. */
+.hall-table { width: 100%; border-collapse: collapse; }
+.hall-table td { padding: 8px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); vertical-align: top; font-size: 18px; }
+.hall-table td:first-child { width: 1.6em; color: var(--brass); font-family: var(--mono); }
+.hall-table td.num { text-align: right; font-family: var(--mono); font-size: 20px; color: var(--brass); white-space: nowrap; }
+.chronicler.beat { max-width: 680px; margin: 8px auto; }
+.hall-filters { margin: 10px 0 14px; }

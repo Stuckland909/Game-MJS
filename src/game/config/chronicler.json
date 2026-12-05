@@ -1,18 +1,143 @@
 {
-  "name": "the Chronicler",
-  "opening": "Sit down, {name}. Every commander arrives certain of victory. The good ones leave certain of nothing but their supply lines.",
-  "missionStart": [
-    "Your orders are sealed in wax and so are theirs. Neither side reads the other's mail. Begin, {title}."
+ "name": "the Chronicler",
+ "_note": "Every line the Chronicler speaks. Three sentences at most per appearance. Placeholders: {name}, {race}, {class}, {title}, {from}, {count}, {style}, {mission}.",
+ "beats": {
+  "opening": {
+   "any": [
+    "Sit down, {name}. Every commander arrives certain of victory. The good ones leave certain of nothing but their supply lines."
+   ],
+   "class": {
+    "warrior": [
+     "Sit down, {name}, and take the helmet off. A {class} wins with the arm, and a commander wins before the arm is needed. I mean to make you both."
+    ],
+    "priest": [
+     "Sit down, {name}. A {class} who commands must decide who is mended first and who must wait. I have never envied that arithmetic."
+    ]
+   },
+   "race": {
+    "dwarf": [
+     "Sit down, {name}. Your people say a tunnel is only as good as its props. An army is the same, and I am here to show you where the props go."
+    ],
+    "forgeborn": [
+     "Sit down, {name}. You were built for a war nobody remembers. Let us make certain that somebody remembers this one."
+    ]
+   }
+  },
+  "missionStart": {
+   "any": [
+    "Your orders are sealed in wax and so are theirs. Neither side reads the other's mail. Begin, {name}.",
+    "The ground is the same for both sides. The plan is not. Seal yours with care, {name}.",
+    "I have sharpened a pencil for the report. Try to give me something worth writing down."
+   ],
+   "class": {
+    "wizard": [
+     "A {class} sees further than a blade reaches. Use the distance, {name}, and let the others pay for it in steps."
+    ],
+    "warrior": [
+     "A {class} is tempted to answer every insult in person. Let them come to you, {name}. The ground you choose is a second shield."
+    ],
+    "priest": [
+     "A {class} decides who stands at the end. Watch your own people as closely as you watch theirs, {name}."
+    ]
+   }
+  },
+  "specChoice": {
+   "any": [
+    "Level 10, {name}. Until now you have been a {class} in general. It is time to be one in particular, and you may change your mind between missions."
+   ],
+   "class": {
+    "wizard": [
+     "Level 10, {name}. Three doors: the Arcane opens roads, the Elemental closes them, and Transfiguration forgets it was ever a {race}. Choose one, and choose again later if it pinches."
+    ],
+    "warrior": [
+     "Level 10, {name}. The Tank takes the blow, the Berserker gives it, and the Soldier does a measure of each and complains less. Choose one, and choose again later if it pinches."
+    ],
+    "priest": [
+     "Level 10, {name}. The Unholy ends lives, the Angelic saves them, and the Crusader does a little of both from behind a large shield. Choose one, and choose again later if it pinches."
+    ]
+   }
+  },
+  "finale": {
+   "any": [
+    "Seven chapters, {name}, and you have turned each of them into ground you held. I have read every campaign and lost a few. I would have lost fewer with you at the table."
+   ]
+  },
+  "tutorialEnd": {
+   "any": [
+    "That is the whole craft in small, {name}. The rest is the same four lessons with more at stake."
+   ]
+  }
+ },
+ "wins": {
+  "costly": [
+   "A victory, and an expensive one. Count your losses before you count your honours."
   ],
-  "winCostly": "A victory, and an expensive one. Count your losses before you count your honours.",
-  "winClean": "Not a soul lost. I have read many campaigns, {name}, and few end so tidily.",
-  "winMerciful": "They laid down their arms rather than die. That is a victory the history books undervalue.",
-  "loss": "Defeat is a teacher with a sharp tongue. It has taught me more than victory ever did.",
-  "reportOpen": [
-    "Both seals broken. Here is what the field saw.",
-    "The orders met the ground. The ground had opinions.",
-    "Read it slowly. The enemy wrote half of this."
+  "clean": [
+   "Not a soul lost. I have read many campaigns, {name}, and few end so tidily."
   ],
-  "letterHandover": "One more dispatch, {name}. I did not write this one, and I would not presume to.",
-  "letterIntro": "{name}, these words are not mine. {from} wrote them for you and asked me to carry them."
+  "deception": [
+   "You showed them one army and fought with another. I approve, and I will deny saying so."
+  ],
+  "patience": [
+   "You waited, and the waiting did half the work. Most commanders cannot sit still long enough to win that way."
+  ],
+  "boldness": [
+   "Quick, {name}. They were still reading their own orders when you finished yours."
+  ],
+  "mercy": [
+   "They laid down their arms rather than die. That is a victory the history books undervalue."
+  ]
+ },
+ "pattern": {
+  "deception": "That makes {count} wins by deception. I have begun to check my own pockets when you leave the room.",
+  "patience": "That makes {count} wins by patience. You would make a fine chronicler, and I do not say that lightly.",
+  "boldness": "That makes {count} wins by boldness. One day the field will be ready for you, {name}. It was not today.",
+  "mercy": "That makes {count} wins by mercy. Word travels, and the next garrison may surrender to your reputation alone."
+ },
+ "styleTitle": "I have a new name for you in the margin of my book: {name} {title}.",
+ "loss": [
+  "Defeat is a teacher with a sharp tongue. It has taught me more than victory ever did."
+ ],
+ "asides": {
+  "allyFell": [
+   "One of yours is down. A plan that needs every piece has no room for the enemy's plan.",
+   "A gap in the line. Close it before they find it."
+  ],
+  "enemySurrendered": [
+   "One of theirs has laid down arms. Cut a soldier off from supper and the fight leaves him.",
+   "A surrender. Cheaper than a funeral, and it counts the same."
+  ],
+  "heroHurt": [
+   "{name}, you are bleeding on my report. A commander who falls takes the plan down too.",
+   "Step back, {name}. The front is no place to do your thinking."
+  ],
+  "enemyFooled": [
+   "They struck at empty ground. Aim where the enemy will be, and be elsewhere yourself.",
+   "Their blades found air. I do enjoy it when the mail crosses in your favour."
+  ]
+ },
+ "companions": {
+  "justine": [
+   "Justine has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her."
+  ],
+  "ethan": [
+   "Ethan has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does."
+  ],
+  "kenny": [
+   "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt."
+  ],
+  "maren": [
+   "Maren says rain by evening. She is seldom wrong, and never quiet about it."
+  ],
+  "osric": [
+   "Osric swore to see you through this, {name}. I have known him to keep worse promises."
+  ]
+ },
+ "reportOpen": [
+  "Both seals broken. Here is what the field saw.",
+  "The orders met the ground. The ground had opinions.",
+  "Read it slowly. The enemy wrote half of this."
+ ],
+ "letterHandover": "One more dispatch, {name}. I did not write this one, and I would not presume to.",
+ "letterIntro": "{name}, these words are not mine. {from} wrote them for you and asked me to carry them."
 }

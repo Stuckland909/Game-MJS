@@ -253,6 +253,9 @@ export interface BattleStats {
   enemyFallen: number;
   enemySurrendered: number;
   damageTaken: number;
+  /** Enemy attacks that struck empty ground or a hidden target. */
+  enemyAttacksWasted: number;
+  enemyAttacksLanded: number;
 }
 
 export type GameEvent =

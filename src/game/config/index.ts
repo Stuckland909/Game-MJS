@@ -1,15 +1,19 @@
 import { z } from 'zod';
-import { backgroundSchema, classSchema, gearSchema, raceSchema, traitSchema, type GameData } from '../core/character';
+import { chroniclerSchema, type ChroniclerLines } from '../core/chronicler';
+import { backgroundSchema, classSchema, companionSchema, gearSchema, raceSchema, traitSchema, type Companion, type GameData } from '../core/character';
 import { itemsSchema, missionSchema, unitTemplatesSchema, type MissionData } from '../core/schemas';
 import type { Content } from '../core/game';
 import backgroundsRaw from './backgrounds.json';
+import chroniclerRaw from './chronicler.json';
 import classesRaw from './classes.json';
+import companionsRaw from './companions.json';
 import gearRaw from './gear.json';
 import itemsRaw from './items.json';
 import racesRaw from './races.json';
 import traitsRaw from './traits.json';
 import unitsRaw from './units.json';
 import m1 from './missions/m1-laying-plans.json';
+import tutorialRaw from './missions/tutorial.json';
 
 const templates = unitTemplatesSchema.parse(unitsRaw);
 
@@ -30,8 +34,17 @@ export const gameData: GameData = {
 
 export const missions: MissionData[] = [m1].map((m) => missionSchema.parse(m)).sort((a, b) => a.order - b.order);
 
+/** The Chronicler's lines, checked on load. */
+export const chronicler: ChroniclerLines = chroniclerSchema.parse(chroniclerRaw);
+
+/** The practice battle behind the Tutorial button. It sits outside the campaign. */
+export const tutorialMission: MissionData = missionSchema.parse(tutorialRaw);
+
+/** Companions the player may take into battle. Every entry must point at a real unit. */
+export const roster: Companion[] = z.array(companionSchema).parse(companionsRaw.roster).filter((c) => !!content.templates[c.templateId]);
+
 export function getMission(id: string): MissionData {
-  const m = missions.find((x) => x.id === id);
+  const m = id === tutorialMission.id ? tutorialMission : missions.find((x) => x.id === id);
   if (!m) throw new Error(`Unknown mission ${id}`);
   return m;
 }

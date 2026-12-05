@@ -1,0 +1,134 @@
+{
+ "id": "tutorial",
+ "order": 99,
+ "level": 1,
+ "practice": true,
+ "chapter": "0",
+ "chapterTitle": "The Drill Yard",
+ "title": "The Drill Yard",
+ "honour": "",
+ "principle": "Learn the field before it matters.",
+ "briefing": [
+  "Nobody dies in the drill yard, {name}. The volunteers across the way carry blunted blades and a grudge against officers.",
+  "I will walk you through sealed orders, abilities, threat and the three roles. Ten minutes, and then the real mail arrives."
+ ],
+ "maxTurns": 12,
+ "map": [
+  "...h...",
+  ".......",
+  "..f....",
+  ".......",
+  "....b..",
+  ".......",
+  "......."
+ ],
+ "party": [
+  {
+   "templateId": "wizard-apprentice",
+   "hero": true,
+   "at": [
+    3,
+    5
+   ]
+  },
+  {
+   "templateId": "justine",
+   "at": [
+    2,
+    4
+   ]
+  },
+  {
+   "templateId": "ethan",
+   "at": [
+    4,
+    5
+   ]
+  },
+  {
+   "templateId": "kenny",
+   "at": [
+    3,
+    6
+   ]
+  }
+ ],
+ "enemies": [
+  {
+   "templateId": "sparring-partner",
+   "at": [
+    2,
+    1
+   ]
+  },
+  {
+   "templateId": "sparring-partner",
+   "at": [
+    4,
+    1
+   ]
+  },
+  {
+   "templateId": "sparring-slinger",
+   "at": [
+    3,
+    0
+   ]
+  }
+ ],
+ "supply": [
+  {
+   "id": "home",
+   "side": "player",
+   "at": [
+    3,
+    6
+   ],
+   "capturable": false
+  },
+  {
+   "id": "drill-post",
+   "side": "enemy",
+   "at": [
+    0,
+    0
+   ],
+   "capturable": false
+  }
+ ],
+ "objectives": [
+  {
+   "id": "rout",
+   "text": "Beat every volunteer in the yard.",
+   "kind": "rout",
+   "optional": false
+  }
+ ],
+ "art": "planning",
+ "tutorial": {
+  "1": [
+   "Lesson one: sealed orders. Tap one of your units, then tap a blue hex to plan its move. Nothing happens yet. You are writing orders.",
+   "The volunteers write theirs at the same moment, and neither side reads the other's. Give each unit a move towards them, then press Seal orders."
+  ],
+  "2": [
+   "Lesson two: abilities and cooldowns. Tap {name} and look at the card. Each line is an ability with its damage and its reach.",
+   "Choose Ember Burst, then tap a red-ringed volunteer. A strong ability needs turns to recover, and the card will say 'ready in 3'."
+  ],
+  "3": [
+   "Lesson three: threat. An enemy strikes whoever holds the most threat within its reach. Left alone, that is often your frailest unit.",
+   "Tap Justine and choose Challenge. Every volunteer within 3 hexes must now come for her, and she is built to take it."
+  ],
+  "4": [
+   "Lesson four: the three roles. The tank holds the line. The healer keeps the tank standing. The damage dealers end the fight.",
+   "Tap Kenny, choose Share a Sandwich, and tap whoever is hurt. Then let {name} and Ethan finish the work."
+  ],
+  "5": [
+   "A last word on reading the field. Red-shaded hexes show where the enemy could strike next turn.",
+   "A unit with no orders braces and takes less damage. An enemy whose nerve breaks will surrender, and that counts as a win."
+  ]
+ },
+ "debrief": {
+  "win": "The volunteers have gone to find the cook. You know sealed orders, abilities, cooldowns, threat and the three roles.",
+  "loss": "The volunteers won, and they will not let you forget it. Run the drill again and keep Justine in front."
+ }
+}
