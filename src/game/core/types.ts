@@ -317,4 +317,7 @@ export type FxCode =
   | 'morale'
   | 'recoil'
   | 'drain'
-  | 'fizzle';
+  | 'fizzle'
+  | 'dogged'
+  | 'unmoved'
+  | 'void-touched';

@@ -33,7 +33,7 @@ import {
   type UnitTemplate,
 } from './types';
 
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 export const MAX_MORALE = 10;
 export const ITEM_PREFIX = 'item:';
 
@@ -48,16 +48,26 @@ export interface PartyMember {
   templateId: string;
   name: string;
   hero?: boolean;
+  /** Consumables carried into battle. */
+  items?: string[];
+  /** Added to starting morale. Presence sets it for companions. */
+  morale?: number;
 }
 
 export interface GameOptions {
   heroName?: string;
   /** Replaces the mission's default party, filling its start hexes in order. */
   party?: PartyMember[];
+  /** Added to every enemy's starting morale. Negative values bring surrender sooner. */
+  enemyMorale?: number;
+}
+
+function hasPassive(content: Content, u: Unit, id: string): boolean {
+  return content.templates[u.templateId]?.passives?.includes(id) ?? false;
 }
 
 const DIFF_RANK: Record<Difficulty, number> = { easy: 0, normal: 1, hard: 2 };
-const ENEMY_HP: Record<Difficulty, number> = { easy: 0.8, normal: 1.25, hard: 1.35 };
+const ENEMY_HP: Record<Difficulty, number> = { easy: 0.8, normal: 1.44, hard: 1.55 };
 
 export function template(content: Content, u: Unit): UnitTemplate {
   const t = content.templates[u.templateId];
@@ -162,12 +172,19 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     const t = need(custom?.templateId ?? slot.templateId);
     const hero = custom ? (custom.hero ?? false) : (slot.hero ?? false);
     const name = custom ? custom.name : hero && opts.heroName ? opts.heroName : slot.name;
-    state.units.push(newUnit(state, t, 'player', offsetToAxial(slot.at[0], slot.at[1]), 1, name, hero));
+    const unit = newUnit(state, t, 'player', offsetToAxial(slot.at[0], slot.at[1]), 1, name, hero);
+    if (custom?.items?.length) unit.items = [...custom.items];
+    if (custom?.morale) unit.morale = Math.max(4, MAX_MORALE + custom.morale);
+    state.units.push(unit);
   });
   state.nextId = 0;
   mission.enemies
     .filter((e) => DIFF_RANK[e.minDifficulty ?? 'easy'] <= DIFF_RANK[difficulty])
-    .forEach((e) => state.units.push(newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty], e.name)));
+    .forEach((e) => {
+      const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty], e.name);
+      unit.morale = Math.max(3, Math.min(MAX_MORALE, MAX_MORALE + (opts.enemyMorale ?? 0)));
+      state.units.push(unit);
+    });
   state.nextId = state.units.length;
 
   // Number duplicate names so reports can tell units apart: Brigand 1, Brigand 2.
@@ -217,7 +234,7 @@ export function initiative(content: Content, u: Unit): number {
 export function defenceOf(content: Content, state: GameState, u: Unit): number {
   const t = terrainAt(state, u.pos);
   let d = template(content, u).defence + (t ? TERRAIN[t].defence : 0);
-  if (hasStatus(u, 'braced')) d += 0.2;
+  if (hasStatus(u, 'braced')) d += hasPassive(content, u, 'stout-brace') ? 0.3 : 0.2;
   return Math.min(0.6, d);
 }
 
@@ -317,7 +334,8 @@ function fall(ctx: Ctx, u: Unit, byId?: string): void {
     if (u.side === 'player') ctx.state.stats.playerLosses++;
     else ctx.state.stats.enemyFallen++;
     for (const ally of activeUnits(ctx.state, u.side)) {
-      if (distance(ally.pos, u.pos) <= 2) ally.morale = Math.max(0, ally.morale - 1);
+      // Resolve halves morale loss, so a single point rounds down to nothing.
+      if (distance(ally.pos, u.pos) <= 2 && !hasPassive(ctx.content, ally, 'resolve')) ally.morale = Math.max(0, ally.morale - 1);
     }
   }
   for (const s of ctx.state.units) {
@@ -365,6 +383,11 @@ function dealDamage(ctx: Ctx, source: Unit | undefined, target: Unit, amount: nu
     return;
   }
 
+  if (remaining >= target.hp && hasPassive(ctx.content, target, 'dogged') && !target.spent?.dogged) {
+    target.spent = { ...(target.spent ?? {}), dogged: 1 };
+    remaining = Math.max(0, target.hp - 1);
+    fx(ctx, 'dogged', target.id);
+  }
   target.hp = Math.max(0, target.hp - remaining);
   ctx.abilityDamage += remaining;
   if (target.side === 'player') ctx.state.stats.damageTaken += remaining;
@@ -494,6 +517,10 @@ function applyEffect(ctx: Ctx, caster: Unit, target: Unit | undefined, hex: Hex,
     }
     case 'knockback': {
       if (!live) return;
+      if (hasPassive(content, live, 'stoneblood')) {
+        fx(ctx, 'unmoved', live.id);
+        return;
+      }
       for (let i = 0; i < effect.hexes; i++) {
         const dest = stepAway(caster.pos, live.pos);
         if (!passable(state, dest) || unitAt(state, dest)) break;
@@ -631,8 +658,9 @@ function applyEffect(ctx: Ctx, caster: Unit, target: Unit | undefined, hex: Hex,
       return;
     case 'morale':
       if (live && !live.isHero) {
-        live.morale = Math.max(0, live.morale - effect.amount);
-        fx(ctx, 'morale', live.id, { n: live.morale });
+        const loss = hasPassive(content, live, 'resolve') ? Math.ceil(effect.amount / 2) : effect.amount;
+        live.morale = Math.max(0, live.morale - loss);
+        fx(ctx, 'morale', live.id, { n: Math.min(MAX_MORALE, live.morale) });
       }
       return;
     case 'recoil': {
@@ -787,7 +815,14 @@ function resolveAbility(ctx: Ctx, u: Unit, order: Order): void {
     u.statuses = u.statuses.filter((s) => s.kind !== 'stealth');
     fx(ctx, 'revealed', u.id);
   }
-  if (ab.cooldown > 0) u.cooldowns[ab.id] = ab.cooldown + 1;
+  if (ab.cooldown > 0) {
+    if (ab.spell && hasPassive(content, u, 'void-touched') && !u.spent?.['void-touched']) {
+      u.spent = { ...(u.spent ?? {}), 'void-touched': 1 };
+      fx(ctx, 'void-touched', u.id, { name: ab.name });
+    } else {
+      u.cooldowns[ab.id] = ab.cooldown + 1;
+    }
+  }
   if (ab.charges !== undefined) u.spent = { ...(u.spent ?? {}), [ab.id]: (u.spent?.[ab.id] ?? 0) + 1 };
   if (ab.id.startsWith(ITEM_PREFIX) && u.items) {
     const idx = u.items.indexOf(ab.id.slice(ITEM_PREFIX.length));
@@ -834,15 +869,16 @@ function endOfTurn(ctx: Ctx, orders: Map<string, Order>): void {
     if (u.summonerId) continue;
     const supplied = inSupply(state, u);
     const ringed = surrounded(state, u);
+    const loss = hasPassive(content, u, 'resolve') ? 1 : 2;
     if (!supplied) {
-      u.morale -= 2;
+      u.morale -= loss;
       ctx.events.push({ t: 'supply', unitId: u.id, inSupply: false });
     }
     if (ringed) {
-      u.morale -= 2;
+      u.morale -= loss;
       ctx.events.push({ t: 'surrounded', unitId: u.id });
     }
-    if (supplied && !ringed) u.morale = Math.min(MAX_MORALE, u.morale + 1);
+    if (supplied && !ringed && u.morale < MAX_MORALE) u.morale += 1;
     if (u.isHero) u.morale = Math.max(1, u.morale);
     if (!supplied || ringed) ctx.events.push({ t: 'morale', unitId: u.id, morale: Math.max(0, u.morale) });
   }

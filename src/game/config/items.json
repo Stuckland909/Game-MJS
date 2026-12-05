@@ -1,0 +1,4 @@
+{
+  "potion": { "id": "potion", "name": "Healing potion", "desc": "Drink to recover 14 HP.", "target": "self", "range": 0, "cooldown": 0, "effects": [{ "kind": "heal", "amount": 14 }] },
+  "rations": { "id": "rations", "name": "Conjured rations", "desc": "Eat to recover 8 HP.", "target": "self", "range": 0, "cooldown": 0, "effects": [{ "kind": "heal", "amount": 8 }] }
+}

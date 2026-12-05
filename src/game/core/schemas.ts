@@ -78,6 +78,8 @@ const at = z.tuple([z.number().int().min(0), z.number().int().min(0)]);
 export const missionSchema = z.object({
   id: z.string().min(1),
   order: z.number().int().positive(),
+  /** Enemy level. Enemy HP and damage scale from it. */
+  level: z.number().int().min(1).max(20).default(1),
   chapter: z.string(),
   chapterTitle: z.string(),
   title: z.string(),

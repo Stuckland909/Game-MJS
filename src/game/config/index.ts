@@ -1,12 +1,31 @@
-import { missionSchema, unitTemplatesSchema, type MissionData } from '../core/schemas';
+import { z } from 'zod';
+import { backgroundSchema, classSchema, gearSchema, raceSchema, traitSchema, type GameData } from '../core/character';
+import { itemsSchema, missionSchema, unitTemplatesSchema, type MissionData } from '../core/schemas';
 import type { Content } from '../core/game';
+import backgroundsRaw from './backgrounds.json';
+import classesRaw from './classes.json';
+import gearRaw from './gear.json';
+import itemsRaw from './items.json';
+import racesRaw from './races.json';
+import traitsRaw from './traits.json';
 import unitsRaw from './units.json';
 import m1 from './missions/m1-laying-plans.json';
 
 const templates = unitTemplatesSchema.parse(unitsRaw);
 
+/** Ready-made units and consumables. The hero's own template is built per battle from the character sheet. */
 export const content: Content = {
   templates: Object.fromEntries(templates.map((t) => [t.id, t])),
+  items: itemsSchema.parse(itemsRaw),
+};
+
+/** Everything the character creator and the character sheet draw on. */
+export const gameData: GameData = {
+  races: z.array(raceSchema).parse(racesRaw),
+  classes: z.array(classSchema).parse(classesRaw),
+  traits: z.array(traitSchema).parse(traitsRaw),
+  backgrounds: z.array(backgroundSchema).parse(backgroundsRaw),
+  gear: gearSchema.parse(gearRaw),
 };
 
 export const missions: MissionData[] = [m1].map((m) => missionSchema.parse(m)).sort((a, b) => a.order - b.order);

@@ -1,0 +1,459 @@
+import { z } from 'zod';
+import type { Content, GameOptions, PartyMember } from './game';
+import { abilitySchema, type MissionData } from './schemas';
+import type { AbilityDef, Effect, UnitTemplate } from './types';
+
+/* ---------- data schemas ---------- */
+
+export const STAT_KEYS = ['str', 'agi', 'vig', 'int', 'spi', 'pre'] as const;
+export type StatKey = (typeof STAT_KEYS)[number];
+export const STAT_NAMES: Record<StatKey, string> = { str: 'Strength', agi: 'Agility', vig: 'Vigour', int: 'Intellect', spi: 'Spirit', pre: 'Presence' };
+export const STAT_HELP: Record<StatKey, string> = {
+  str: 'Physical damage: 6% per point.',
+  agi: 'Initiative: acts sooner each turn.',
+  vig: 'Hit points: 6% per point.',
+  int: 'Spell damage: 6% per point.',
+  spi: 'Healing, shields and wards: 6% per point.',
+  pre: 'Companion morale, and the strength of summons and minions.',
+};
+
+export const STAT_BASE = 4;
+export const STAT_MIN = 2;
+export const STAT_MAX = 8;
+export const STAT_POINTS = 10;
+export const LEVEL_CAP = 20;
+export const XP_PER_LEVEL = 100;
+
+const modsSchema = z
+  .object({
+    hpPct: z.number(),
+    damagePct: z.number(),
+    physPct: z.number(),
+    spellPct: z.number(),
+    healPct: z.number(),
+    defence: z.number(),
+    initiative: z.number().int(),
+    move: z.number().int(),
+    vision: z.number().int(),
+    companionHpPct: z.number(),
+    enemyMorale: z.number().int(),
+    startItem: z.string(),
+  })
+  .partial();
+export type Mods = z.infer<typeof modsSchema>;
+
+const statsSchema = z.object({ str: z.number().int(), agi: z.number().int(), vig: z.number().int(), int: z.number().int(), spi: z.number().int(), pre: z.number().int() });
+export type Stats = z.infer<typeof statsSchema>;
+
+export const raceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  blurb: z.string(),
+  lean: statsSchema.partial(),
+  freeLean: z.number().int().min(0),
+  trait: z.object({ id: z.string(), name: z.string(), desc: z.string(), passive: z.string().optional(), mods: modsSchema.optional() }),
+  beast: z.string(),
+  forms: z.array(z.string()).length(3),
+});
+export type Race = z.infer<typeof raceSchema>;
+
+const perkSchema = z.object({ text: z.string(), mods: modsSchema.optional(), passive: z.string().optional() });
+export const traitSchema = z.object({ id: z.string(), name: z.string(), personal: z.boolean().optional(), benefit: perkSchema, cost: perkSchema });
+export type Trait = z.infer<typeof traitSchema>;
+
+export const backgroundSchema = z.object({ id: z.string(), name: z.string(), perk: z.string(), mods: modsSchema });
+export type Background = z.infer<typeof backgroundSchema>;
+
+export const gearSchema = z.object({
+  armour: z.array(z.object({ id: z.string(), name: z.string(), defence: z.number(), initiative: z.number().int() })),
+  weapons: z.array(z.object({ id: z.string(), name: z.string(), hands: z.union([z.literal(1), z.literal(2)]), mods: modsSchema })),
+  offhands: z.array(z.object({ id: z.string(), name: z.string(), mods: modsSchema })),
+  banner: z.object({ colours: z.array(z.object({ id: z.string(), name: z.string(), hex: z.string().regex(/^#[0-9a-f]{6}$/i) })), crests: z.array(z.string()) }),
+});
+export type Gear = z.infer<typeof gearSchema>;
+
+const talentOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  desc: z.string(),
+  mods: modsSchema.optional(),
+  passive: z.string().optional(),
+  replaces: z.array(abilitySchema).optional(),
+  grants: z.array(abilitySchema).optional(),
+});
+const talentTierSchema = z.object({ level: z.number().int(), options: z.array(talentOptionSchema).length(2) });
+const levelledAbility = z.object({ level: z.number().int().min(1).max(20), ability: abilitySchema });
+const hpTier = z.enum(['lowest', 'low', 'medium', 'high', 'highest']);
+const limits = { armour: z.array(z.string()).min(1), weapons: z.array(z.string()).min(1), offhands: z.array(z.string()).min(1) };
+
+export const specSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  available: z.boolean(),
+  blurb: z.string(),
+  role: z.enum(['tank', 'healer', 'damage']).optional(),
+  hpTier: hpTier.optional(),
+  /** Armour allowed from a given level, for rules such as "plate from level 15". */
+  armour: z.array(z.string()).optional(),
+  armourFromLevel: z.record(z.string(), z.number().int()).optional(),
+  weapons: z.array(z.string()).optional(),
+  offhands: z.array(z.string()).optional(),
+  /** When set, two one-handed weapons may be carried. */
+  dualWield: z.boolean().optional(),
+  minion: z.string().optional(),
+  passives: z.array(z.string()).optional(),
+  mods: modsSchema.optional(),
+  abilities: z.array(levelledAbility).optional(),
+  talents: z.array(talentTierSchema).optional(),
+});
+export type Spec = z.infer<typeof specSchema>;
+
+export const classSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  available: z.boolean(),
+  blurb: z.string(),
+  role: z.enum(['tank', 'healer', 'damage']).optional(),
+  shape: z.enum(['circle', 'square', 'triangle', 'diamond', 'hexagon', 'star']).optional(),
+  hpTier: hpTier.optional(),
+  move: z.number().int().optional(),
+  initiative: z.number().int().optional(),
+  vision: z.number().int().optional(),
+  armour: limits.armour.optional(),
+  weapons: limits.weapons.optional(),
+  offhands: limits.offhands.optional(),
+  abilities: z.array(levelledAbility).optional(),
+  talents: z.array(talentTierSchema).optional(),
+  specs: z.array(specSchema).optional(),
+});
+export type ClassDef = z.infer<typeof classSchema>;
+
+export interface GameData {
+  races: Race[];
+  classes: ClassDef[];
+  traits: Trait[];
+  backgrounds: Background[];
+  gear: Gear;
+}
+
+/* ---------- the character sheet ---------- */
+
+export const sheetSchema = z.object({
+  v: z.literal(1),
+  name: z.string().min(1).max(20),
+  raceId: z.string().max(30),
+  /** Humans place their two lean points freely. */
+  freeLean: z.array(z.enum(STAT_KEYS)).max(2),
+  classId: z.string().max(30),
+  specId: z.string().max(30).optional(),
+  stats: statsSchema,
+  traits: z.array(z.string().max(40)).length(2),
+  backgroundId: z.string().max(30),
+  armour: z.string().max(30),
+  weapon: z.string().max(30),
+  offhand: z.string().max(30),
+  banner: z.object({ colour: z.string().max(20), crest: z.string().max(20) }),
+  xp: z.number().int().min(0).max(LEVEL_CAP * XP_PER_LEVEL),
+  /** Talent choices keyed by level. */
+  talents: z.record(z.string().max(4), z.string().max(40)),
+});
+export type Sheet = z.infer<typeof sheetSchema>;
+
+export const HP_TIERS: Record<z.infer<typeof hpTier>, number> = { lowest: 24, low: 30, medium: 38, high: 46, highest: 56 };
+
+export function levelOf(sheet: Pick<Sheet, 'xp'>): number {
+  return Math.min(LEVEL_CAP, 1 + Math.floor(sheet.xp / XP_PER_LEVEL));
+}
+
+export const hpScale = (level: number): number => 1 + 0.06 * (level - 1);
+export const damageScale = (level: number): number => 1 + 0.05 * (level - 1);
+
+export function pointsSpent(stats: Stats): number {
+  return STAT_KEYS.reduce((sum, k) => sum + (stats[k] - STAT_BASE), 0);
+}
+
+/** Final stats: point-buy plus the race lean. */
+export function finalStats(sheet: Sheet, race: Race): Stats {
+  const out = { ...sheet.stats };
+  for (const k of STAT_KEYS) out[k] += race.lean[k] ?? 0;
+  for (const k of sheet.freeLean.slice(0, race.freeLean)) out[k] += 1;
+  return out;
+}
+
+function find<T extends { id: string }>(list: T[], id: string, what: string): T {
+  const x = list.find((i) => i.id === id);
+  if (!x) throw new Error(`Unknown ${what}: ${id}`);
+  return x;
+}
+
+export function classOf(data: GameData, sheet: Sheet): ClassDef {
+  return find(data.classes, sheet.classId, 'class');
+}
+
+export function specOf(data: GameData, sheet: Sheet): Spec | undefined {
+  return sheet.specId ? classOf(data, sheet).specs?.find((s) => s.id === sheet.specId) : undefined;
+}
+
+/** Armour, weapons and off-hands this sheet may use at its level. Spec limits replace class limits. */
+export function allowedGear(data: GameData, sheet: Sheet): { armour: string[]; weapons: string[]; offhands: string[]; dualWield: boolean } {
+  const cls = classOf(data, sheet);
+  const spec = specOf(data, sheet);
+  const level = levelOf(sheet);
+  let armour = spec?.armour ?? cls.armour ?? [];
+  const gates = spec?.armourFromLevel ?? {};
+  armour = armour.filter((a) => (gates[a] ?? 1) <= level);
+  return { armour, weapons: spec?.weapons ?? cls.weapons ?? [], offhands: spec?.offhands ?? cls.offhands ?? ['none'], dualWield: spec?.dualWield ?? false };
+}
+
+/** Every reason a sheet breaks the rules. An empty list means it is legal. */
+export function validateSheet(data: GameData, sheet: Sheet): string[] {
+  const errors: string[] = [];
+  const race = data.races.find((r) => r.id === sheet.raceId);
+  const cls = data.classes.find((c) => c.id === sheet.classId);
+  if (!race) errors.push('Unknown race.');
+  if (!cls) errors.push('Unknown class.');
+  if (!race || !cls) return errors;
+  if (!cls.available) errors.push(`${cls.name} is not available yet.`);
+  if (sheet.specId) {
+    const spec = cls.specs?.find((s) => s.id === sheet.specId);
+    if (!spec) errors.push('Unknown specialisation.');
+    else if (!spec.available) errors.push(`${spec.name} is not available yet.`);
+    else if (levelOf(sheet) < 10) errors.push('A specialisation needs level 10.');
+  }
+  for (const k of STAT_KEYS) {
+    if (sheet.stats[k] < STAT_MIN || sheet.stats[k] > STAT_MAX) errors.push(`${STAT_NAMES[k]} must be between ${STAT_MIN} and ${STAT_MAX}.`);
+  }
+  if (pointsSpent(sheet.stats) > STAT_POINTS) errors.push('Too many stat points spent.');
+  if (sheet.freeLean.length > race.freeLean) errors.push(`${race.name} has no free stat points.`);
+  if (new Set(sheet.traits).size !== 2) errors.push('Pick two different traits.');
+  for (const t of sheet.traits) if (!data.traits.some((x) => x.id === t)) errors.push(`Unknown trait: ${t}.`);
+  if (!data.backgrounds.some((b) => b.id === sheet.backgroundId)) errors.push('Unknown background.');
+  if (!data.gear.banner.colours.some((c) => c.id === sheet.banner.colour)) errors.push('Unknown banner colour.');
+  if (!data.gear.banner.crests.includes(sheet.banner.crest)) errors.push('Unknown crest.');
+
+  const allowed = allowedGear(data, sheet);
+  const weapon = data.gear.weapons.find((w) => w.id === sheet.weapon);
+  if (!allowed.armour.includes(sheet.armour)) errors.push(`${cls.name} cannot wear ${sheet.armour}.`);
+  if (!weapon || !allowed.weapons.includes(sheet.weapon)) errors.push(`${cls.name} cannot wield ${sheet.weapon}.`);
+  const offIsWeapon = data.gear.weapons.find((w) => w.id === sheet.offhand);
+  if (offIsWeapon) {
+    if (!allowed.dualWield) errors.push(`${cls.name} cannot carry two weapons.`);
+    else if (offIsWeapon.hands !== 1 || !allowed.weapons.includes(sheet.offhand)) errors.push(`${sheet.offhand} cannot go in the off hand.`);
+  } else if (!allowed.offhands.includes(sheet.offhand)) errors.push(`${cls.name} cannot carry ${sheet.offhand} in the off hand.`);
+  if (weapon?.hands === 2 && sheet.offhand !== 'none') errors.push('A two-handed weapon leaves no hand free.');
+
+  const level = levelOf(sheet);
+  const tiers = [...(cls.talents ?? []), ...(specOf(data, sheet)?.talents ?? [])];
+  for (const [lvl, choice] of Object.entries(sheet.talents)) {
+    const tier = tiers.find((t) => String(t.level) === lvl);
+    if (!tier) errors.push(`No talent at level ${lvl}.`);
+    else if (tier.level > level) errors.push(`Talent at level ${lvl} is not unlocked.`);
+    else if (!tier.options.some((o) => o.id === choice)) errors.push(`Unknown talent choice at level ${lvl}.`);
+  }
+  return errors;
+}
+
+/** Talent tiers the sheet has reached but not yet chosen. */
+export function pendingTalents(data: GameData, sheet: Sheet): { level: number; options: z.infer<typeof talentOptionSchema>[] }[] {
+  const level = levelOf(sheet);
+  const tiers = [...(classOf(data, sheet).talents ?? []), ...(specOf(data, sheet)?.talents ?? [])];
+  return tiers.filter((t) => t.level <= level && !sheet.talents[String(t.level)]);
+}
+
+/** True when the hero has reached level 10 and still has to pick a specialisation that exists. */
+export function needsSpec(data: GameData, sheet: Sheet): boolean {
+  return levelOf(sheet) >= 10 && !sheet.specId && (classOf(data, sheet).specs ?? []).some((s) => s.available);
+}
+
+function addMods(total: Required<Omit<Mods, 'startItem'>> & { startItems: string[] }, m?: Mods): void {
+  if (!m) return;
+  total.hpPct += m.hpPct ?? 0;
+  total.damagePct += m.damagePct ?? 0;
+  total.physPct += m.physPct ?? 0;
+  total.spellPct += m.spellPct ?? 0;
+  total.healPct += m.healPct ?? 0;
+  total.defence += m.defence ?? 0;
+  total.initiative += m.initiative ?? 0;
+  total.move += m.move ?? 0;
+  total.vision += m.vision ?? 0;
+  total.companionHpPct += m.companionHpPct ?? 0;
+  total.enemyMorale += m.enemyMorale ?? 0;
+  if (m.startItem) total.startItems.push(m.startItem);
+}
+
+export interface Derived {
+  level: number;
+  stats: Stats;
+  maxHp: number;
+  move: number;
+  initiative: number;
+  vision: number;
+  defence: number;
+  physMult: number;
+  spellMult: number;
+  healMult: number;
+  summonMult: number;
+  companionHpMult: number;
+  companionMorale: number;
+  enemyMorale: number;
+  startItems: string[];
+  passives: string[];
+  abilities: AbilityDef[];
+}
+
+function scaleEffect(e: Effect, dmg: number, spellOrPhys: (dtype: string) => number, heal: number): Effect {
+  switch (e.kind) {
+    case 'damage':
+    case 'dot':
+      return { ...e, amount: Math.max(1, Math.round(e.amount * dmg * spellOrPhys(e.dtype))) };
+    case 'heal':
+    case 'shield':
+    case 'ward':
+      return { ...e, amount: Math.max(1, Math.round(e.amount * dmg * heal)) };
+    default:
+      return e;
+  }
+}
+
+/** Scale an ability's numbers by level and stat multipliers. Text and shape are untouched. */
+export function scaleAbility(ab: AbilityDef, level: number, physMult = 1, spellMult = 1, healMult = 1): AbilityDef {
+  const dmg = damageScale(level);
+  return { ...ab, effects: ab.effects.map((e) => scaleEffect(e, dmg, (dtype) => (dtype === 'physical' ? physMult : spellMult), healMult)) };
+}
+
+/** Scale a ready-made unit (an enemy or a companion) to a level. */
+export function scaleTemplate(t: UnitTemplate, level: number, hpMult = 1): UnitTemplate {
+  return { ...t, maxHp: Math.max(1, Math.round(t.maxHp * hpScale(level) * hpMult)), abilities: t.abilities.map((a) => scaleAbility(a, level)) };
+}
+
+/** Everything the sheet works out to: the numbers the creator shows and the battle uses. */
+export function derive(data: GameData, sheet: Sheet): Derived {
+  const race = find(data.races, sheet.raceId, 'race');
+  const cls = classOf(data, sheet);
+  const spec = specOf(data, sheet);
+  const level = levelOf(sheet);
+  const stats = finalStats(sheet, race);
+  const total = { hpPct: 0, damagePct: 0, physPct: 0, spellPct: 0, healPct: 0, defence: 0, initiative: 0, move: 0, vision: 0, companionHpPct: 0, enemyMorale: 0, startItems: [] as string[] };
+  const passives: string[] = [...(spec?.passives ?? [])];
+
+  addMods(total, race.trait.mods);
+  if (race.trait.passive) passives.push(race.trait.passive);
+  for (const id of sheet.traits) {
+    const t = data.traits.find((x) => x.id === id);
+    if (!t) continue;
+    for (const perk of [t.benefit, t.cost]) {
+      addMods(total, perk.mods);
+      if (perk.passive) passives.push(perk.passive);
+    }
+  }
+  addMods(total, data.backgrounds.find((b) => b.id === sheet.backgroundId)?.mods);
+  addMods(total, spec?.mods);
+  const armour = data.gear.armour.find((a) => a.id === sheet.armour);
+  total.defence += armour?.defence ?? 0;
+  total.initiative += armour?.initiative ?? 0;
+  addMods(total, data.gear.weapons.find((w) => w.id === sheet.weapon)?.mods);
+  addMods(total, (data.gear.offhands.find((o) => o.id === sheet.offhand) ?? data.gear.weapons.find((w) => w.id === sheet.offhand))?.mods);
+
+  // Abilities: class and specialisation abilities unlocked by level, then talents patch or add.
+  let abilities: AbilityDef[] = [...(cls.abilities ?? []), ...(spec?.abilities ?? [])].filter((a) => a.level <= level).map((a) => a.ability);
+  const tiers = [...(cls.talents ?? []), ...(spec?.talents ?? [])];
+  for (const tier of tiers) {
+    const choice = tier.options.find((o) => o.id === sheet.talents[String(tier.level)]);
+    if (!choice || tier.level > level) continue;
+    addMods(total, choice.mods);
+    if (choice.passive) passives.push(choice.passive);
+    for (const r of choice.replaces ?? []) abilities = abilities.map((a) => (a.id === r.id ? r : a));
+    abilities = [...abilities, ...(choice.grants ?? [])];
+  }
+
+  const per = (k: StatKey): number => 1 + 0.06 * (stats[k] - STAT_BASE);
+  const physMult = per('str') * (1 + (total.damagePct + total.physPct) / 100);
+  const spellMult = per('int') * (1 + (total.damagePct + total.spellPct) / 100);
+  const healMult = per('spi') * (1 + total.healPct / 100);
+  const tier = spec?.hpTier ?? cls.hpTier ?? 'medium';
+  const maxHp = Math.max(1, Math.round(HP_TIERS[tier] * hpScale(level) * per('vig') * (1 + total.hpPct / 100)));
+
+  return {
+    level,
+    stats,
+    maxHp,
+    move: Math.max(1, (cls.move ?? 3) + total.move),
+    initiative: (cls.initiative ?? 5) + Math.round((stats.agi - STAT_BASE) * 0.75) + total.initiative,
+    vision: Math.max(1, (cls.vision ?? 3) + total.vision),
+    defence: Math.max(0, Math.min(0.5, total.defence)),
+    physMult,
+    spellMult,
+    healMult,
+    summonMult: 1 + 0.06 * (stats.pre - STAT_BASE),
+    companionHpMult: 1 + total.companionHpPct / 100,
+    companionMorale: stats.pre - STAT_BASE,
+    enemyMorale: total.enemyMorale,
+    startItems: total.startItems,
+    passives: [...new Set(passives)],
+    abilities: abilities.map((a) => scaleAbility(a, level, physMult, spellMult, healMult)),
+  };
+}
+
+export const HERO_TEMPLATE_ID = 'hero';
+
+export function heroTemplate(data: GameData, sheet: Sheet): UnitTemplate {
+  const cls = classOf(data, sheet);
+  const spec = specOf(data, sheet);
+  const d = derive(data, sheet);
+  return {
+    id: HERO_TEMPLATE_ID,
+    name: sheet.name,
+    title: spec ? `${spec.name} ${cls.name}` : cls.name,
+    role: spec?.role ?? cls.role ?? 'damage',
+    shape: cls.shape ?? 'star',
+    maxHp: d.maxHp,
+    move: d.move,
+    initiative: d.initiative,
+    defence: d.defence,
+    vision: d.vision,
+    abilities: d.abilities,
+    passives: d.passives,
+    ...(spec?.minion ? { minion: spec.minion } : {}),
+  };
+}
+
+/**
+ * Build the content and options for one battle: enemies scaled to the mission's level,
+ * companions scaled to the hero's, and the hero built from the sheet.
+ */
+export function buildBattle(base: Content, data: GameData, mission: MissionData, sheet: Sheet): { content: Content; opts: GameOptions } {
+  const d = derive(data, sheet);
+  const enemyIds = new Set(mission.enemies.map((e) => e.templateId));
+  const templates: Record<string, UnitTemplate> = {};
+  for (const [id, t] of Object.entries(base.templates)) {
+    templates[id] = enemyIds.has(id) ? scaleTemplate(t, mission.level) : scaleTemplate(t, d.level, d.companionHpMult);
+  }
+  // Summons and minions answer to Presence.
+  templates[HERO_TEMPLATE_ID] = heroTemplate(data, sheet);
+  const party: PartyMember[] = mission.party.map((slot) => {
+    if (slot.hero) return { templateId: HERO_TEMPLATE_ID, name: sheet.name, hero: true, items: d.startItems };
+    const t = base.templates[slot.templateId];
+    return { templateId: slot.templateId, name: slot.name ?? t?.name ?? slot.templateId, morale: d.companionMorale };
+  });
+  return { content: { ...base, templates }, opts: { party, enemyMorale: d.enemyMorale } };
+}
+
+/** A ready Wizard named for the player, for the Quick start button. */
+export function quickStartSheet(name: string): Sheet {
+  return {
+    v: 1,
+    name,
+    raceId: 'human',
+    freeLean: ['int', 'vig'],
+    classId: 'wizard',
+    stats: { str: 2, agi: 6, vig: 6, int: 8, spi: 6, pre: 6 },
+    traits: ['mind-over-matter', 'unshakeable-doggedness'],
+    backgroundId: 'scholar',
+    armour: 'cloth',
+    weapon: 'staff',
+    offhand: 'none',
+    banner: { colour: 'brass', crest: 'star' },
+    xp: 0,
+    talents: {},
+  };
+}

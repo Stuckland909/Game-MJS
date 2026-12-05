@@ -1,0 +1,7 @@
+[
+  { "id": "soldier", "name": "Soldier", "perk": "Armour +5%.", "mods": { "defence": 0.05 } },
+  { "id": "scholar", "name": "Scholar", "perk": "Spell damage +6%.", "mods": { "spellPct": 6 } },
+  { "id": "wanderer", "name": "Wanderer", "perk": "Sees one hex further.", "mods": { "vision": 1 } },
+  { "id": "envoy", "name": "Envoy", "perk": "Enemies start with 1 less morale.", "mods": { "enemyMorale": -1 } },
+  { "id": "smith", "name": "Smith", "perk": "HP +6%.", "mods": { "hpPct": 6 } }
+]

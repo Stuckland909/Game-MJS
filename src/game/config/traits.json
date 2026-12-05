@@ -1,0 +1,14 @@
+[
+  { "id": "night-owl", "name": "Night Owl", "benefit": { "text": "Sees one hex further.", "mods": { "vision": 1 } }, "cost": { "text": "Acts a little later: initiative -1.", "mods": { "initiative": -1 } } },
+  { "id": "cautious", "name": "Cautious", "benefit": { "text": "Armour +8%.", "mods": { "defence": 0.08 } }, "cost": { "text": "Damage -8%.", "mods": { "damagePct": -8 } } },
+  { "id": "bold", "name": "Bold", "benefit": { "text": "Damage +10%.", "mods": { "damagePct": 10 } }, "cost": { "text": "HP -10%.", "mods": { "hpPct": -10 } } },
+  { "id": "scholar", "name": "Scholar", "benefit": { "text": "Spell damage +12%.", "mods": { "spellPct": 12 } }, "cost": { "text": "Acts a little later: initiative -1.", "mods": { "initiative": -1 } } },
+  { "id": "hardy", "name": "Hardy", "benefit": { "text": "HP +12%.", "mods": { "hpPct": 12 } }, "cost": { "text": "Damage -8%.", "mods": { "damagePct": -8 } } },
+  { "id": "silver-tongue", "name": "Silver Tongue", "benefit": { "text": "Enemies start each battle with 2 less morale, so they surrender sooner.", "mods": { "enemyMorale": -2 } }, "cost": { "text": "HP -8%.", "mods": { "hpPct": -8 } } },
+  { "id": "stubborn", "name": "Stubborn", "benefit": { "text": "Bracing blocks 30% instead of 20%.", "passive": "stout-brace" }, "cost": { "text": "Sees one hex less.", "mods": { "vision": -1 } } },
+  { "id": "tinkerer", "name": "Tinkerer", "benefit": { "text": "Starts each battle with a healing potion.", "mods": { "startItem": "potion" } }, "cost": { "text": "Damage -6%.", "mods": { "damagePct": -6 } } },
+  { "id": "unshakeable-doggedness", "name": "Unshakeable Doggedness", "personal": true, "benefit": { "text": "Once per battle, a blow that would fell him leaves him standing on 1 HP.", "passive": "dogged" }, "cost": { "text": "Slow and steady: initiative -1.", "mods": { "initiative": -1 } } },
+  { "id": "fighting-fit", "name": "Fighting Fit", "personal": true, "benefit": { "text": "Moves one hex further each turn.", "mods": { "move": 1 } }, "cost": { "text": "Eyes on the stopwatch: sees one hex less.", "mods": { "vision": -1 } } },
+  { "id": "mind-over-matter", "name": "Mind over Matter", "personal": true, "benefit": { "text": "Spell damage +12%.", "mods": { "spellPct": 12 } }, "cost": { "text": "The body disagrees: HP -10%.", "mods": { "hpPct": -10 } } },
+  { "id": "family-pride", "name": "Family Pride", "personal": true, "benefit": { "text": "Companions have 12% more HP.", "mods": { "companionHpPct": 12 } }, "cost": { "text": "He takes their knocks to heart: HP -6%.", "mods": { "hpPct": -6 } } }
+]

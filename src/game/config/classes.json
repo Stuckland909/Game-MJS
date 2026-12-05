@@ -1,0 +1,47 @@
+[
+  {
+    "id": "wizard", "name": "Wizard", "available": true, "role": "damage", "shape": "star",
+    "blurb": "A scholar of the old magic. Fragile, far-reaching, and the mind behind the plan.",
+    "hpTier": "low", "move": 3, "initiative": 5, "vision": 4,
+    "armour": ["none", "cloth"], "weapons": ["staff", "wand"], "offhands": ["none", "tome"],
+    "abilities": [
+      { "level": 1, "ability": { "id": "arcane-bolt", "name": "Arcane Bolt", "desc": "A dart of raw arcane force.", "target": "enemy", "range": 3, "cooldown": 0, "spell": true,
+          "effects": [{ "kind": "damage", "amount": 6, "dtype": "arcane" }] } },
+      { "level": 1, "ability": { "id": "ember-burst", "name": "Ember Burst", "desc": "A gout of flame. Heavy damage, slow to recover.", "target": "enemy", "range": 3, "cooldown": 3, "spell": true,
+          "effects": [{ "kind": "damage", "amount": 10, "dtype": "fire" }] } },
+      { "level": 1, "ability": { "id": "frost-bind", "name": "Frost Bind", "desc": "Light frost damage that roots the target for a turn.", "target": "enemy", "range": 3, "cooldown": 3, "spell": true,
+          "effects": [{ "kind": "damage", "amount": 3, "dtype": "frost" }, { "kind": "root", "turns": 1 }] } }
+    ],
+    "talents": [
+      { "level": 3, "options": [
+        { "id": "far-sight", "name": "Far Sight", "desc": "Arcane Bolt reaches one hex further.",
+          "replaces": [{ "id": "arcane-bolt", "name": "Arcane Bolt", "desc": "A dart of raw arcane force, thrown far.", "target": "enemy", "range": 4, "cooldown": 0, "spell": true, "effects": [{ "kind": "damage", "amount": 6, "dtype": "arcane" }] }] },
+        { "id": "quick-mind", "name": "Quick Mind", "desc": "Initiative +1. You act before most foes.", "mods": { "initiative": 1 } }
+      ] },
+      { "level": 6, "options": [
+        { "id": "kindling", "name": "Kindling", "desc": "Ember Burst also sets the target alight for 2 turns.",
+          "replaces": [{ "id": "ember-burst", "name": "Ember Burst", "desc": "A gout of flame that leaves the target burning.", "target": "enemy", "range": 3, "cooldown": 3, "spell": true, "effects": [{ "kind": "damage", "amount": 10, "dtype": "fire" }, { "kind": "dot", "amount": 2, "turns": 2, "dtype": "fire" }] }] },
+        { "id": "deep-frost", "name": "Deep Frost", "desc": "Frost Bind roots for 2 turns.",
+          "replaces": [{ "id": "frost-bind", "name": "Frost Bind", "desc": "Light frost damage that roots the target for 2 turns.", "target": "enemy", "range": 3, "cooldown": 3, "spell": true, "effects": [{ "kind": "damage", "amount": 3, "dtype": "frost" }, { "kind": "root", "turns": 2 }] }] }
+      ] },
+      { "level": 9, "options": [
+        { "id": "mana-shield", "name": "Mana Shield", "desc": "Gain a spell that shields you from damage for 2 turns.",
+          "grants": [{ "id": "mana-shield", "name": "Mana Shield", "desc": "A shell of force that absorbs damage for 2 turns.", "target": "self", "range": 0, "cooldown": 4, "spell": true, "effects": [{ "kind": "shield", "amount": 10, "turns": 2 }] }] },
+        { "id": "overcharge", "name": "Overcharge", "desc": "Spell damage +10%. HP -8%.", "mods": { "spellPct": 10, "hpPct": -8 } }
+      ] }
+    ],
+    "specs": [
+      { "id": "arcane", "name": "Arcane", "available": false, "blurb": "Magic drawn from another plane. Conjures supplies and opens portals." },
+      { "id": "elemental", "name": "Elemental", "available": false, "blurb": "Earth, wind, water and fire. Damage, and ground the enemy cannot cross." },
+      { "id": "transfiguration", "name": "Transfiguration", "available": false, "blurb": "Takes the shape of beasts and stranger things. Each race has its own forms." }
+    ]
+  },
+  { "id": "spellcaster", "name": "Spellcaster", "available": false, "blurb": "Illusion, counter-magic and time itself. Wins by denying the enemy its plan." },
+  { "id": "warrior", "name": "Warrior", "available": false, "blurb": "Shield, blade and nerve. Holds the line or breaks it." },
+  { "id": "priest", "name": "Priest", "available": false, "blurb": "Shadow or light. Ends lives or saves them." },
+  { "id": "witch-doctor", "name": "Witch Doctor", "available": false, "blurb": "Curses, bound demons and bargains with the dead." },
+  { "id": "warlock", "name": "Warlock", "available": false, "blurb": "Fights beside one bound minion and brings ruin in person." },
+  { "id": "titan", "name": "Titan", "available": false, "blurb": "A mountain that walks. Absorbs what would fell an army." },
+  { "id": "warden", "name": "Warden", "available": false, "blurb": "Controls the field, guards the weak and wards the party." },
+  { "id": "ranger", "name": "Ranger", "available": false, "blurb": "Bow, stealth and beasts. Strikes from where the enemy is not looking." }
+]

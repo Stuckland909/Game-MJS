@@ -113,7 +113,7 @@ export function reportLines(content: Content, before: GameState, after: GameStat
         lines.push(`${N(e.unitId)} is surrounded.`);
         break;
       case 'morale':
-        lines.push(`${N(e.unitId)}: morale ${e.morale} of 10.`);
+        lines.push(`${N(e.unitId)}: morale ${Math.min(10, e.morale)} of 10.`);
         break;
       case 'surrender':
         lines.push(`<span class="kill">${N(e.unitId)} lays down arms and surrenders.</span>`);
@@ -201,6 +201,12 @@ function fxLine(e: FxEvent, N: (id: string) => string, n: (id: string) => string
       return `${who} drains ${e.n ?? 0} HP.`;
     case 'fizzle':
       return `${who} finds no room for the spell. It fizzles.`;
+    case 'dogged':
+      return `<span class="good">${who} refuses to fall and stands on 1 HP.</span>`;
+    case 'unmoved':
+      return `${who} stands like stone and is not thrown back.`;
+    case 'void-touched':
+      return `${who} draws on the void. ${name} is ready again at once.`;
   }
 }
 
