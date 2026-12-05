@@ -24,6 +24,13 @@ export function viewHall(scores: readonly ScoreEntry[], filter: string, rulesVer
       }</div>`;
     })
     .join('');
+  const skirmishRows = scores
+    .filter((x) => x.missionId.startsWith('skirmish:') && !x.week && (!classId || x.className === classId))
+    .sort((x, y) => y.total - x.total || x.date.localeCompare(y.date))
+    .slice(0, 5);
+  const skirmishes = `<div class="panel"><h3>Skirmishes</h3>${
+    skirmishRows.length ? `<table class="hall-table"><tbody>${skirmishRows.map((x, i) => row(i, x)).join('')}</tbody></table>` : `<p class="muted">No skirmish won yet.</p>`
+  }</div>`;
   const campaign = campaignBoard(scores, missions.map((m) => m.id), classId);
   const campaignRows = campaign
     .map((c, i) => `<tr><td>${i + 1}</td><td><strong>${esc(c.name)}</strong><br><span class="muted">${esc(className(c.className))}. Missions won: ${c.missions} of ${missions.length}.</span></td><td class="num">${c.total}</td></tr>`)
@@ -33,6 +40,7 @@ export function viewHall(scores: readonly ScoreEntry[], filter: string, rulesVer
     <div class="row hall-filters" role="group" aria-label="Filter by class">${filters}</div>
     <div class="panel"><h3>The campaign</h3>${campaign.length ? `<table class="hall-table"><tbody>${campaignRows}</tbody></table>` : `<p class="muted">No victory recorded yet.</p>`}</div>
     ${perMission}
+    ${skirmishes}
     <div class="row" style="margin-top:14px"><button class="primary" data-action="title">Back</button><button data-action="post">Open a score code</button><button data-action="dispatch">The Weekly Dispatch</button></div>
   </section>`;
 }

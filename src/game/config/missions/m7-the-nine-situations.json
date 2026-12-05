@@ -231,8 +231,8 @@
       "hard": 0.35
     },
     "warrior": {
-      "normal": 0.43,
-      "hard": 0.3
+      "normal": 0.38,
+      "hard": 0.28
     },
     "priest": {
       "normal": 0.41,
@@ -248,7 +248,7 @@
     },
     "titan": {
       "normal": 0.43,
-      "hard": 0.39
+      "hard": 0.37
     },
     "warden": {
       "normal": 0.49,

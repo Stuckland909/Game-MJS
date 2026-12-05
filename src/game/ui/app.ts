@@ -17,7 +17,8 @@ import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from 
 import type { Difficulty, Effect, GameState, Order, Unit } from '../core/types';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
-import { chronicler, content as baseContent, duelMission, gameData, getMission, missions, roster, tutorialMission } from '../config';
+import { chronicler, content as baseContent, duelMission, findMission, gameData, missions, roster, tutorialMission } from '../config';
+import { isSkirmish, skirmishId } from '../core/skirmish';
 import { renderBoard } from './board';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
 import { badge } from './crest';
@@ -287,7 +288,7 @@ function clearBattle(): void {
 function loadBattle(): BattleSave | undefined {
   const save = activeProfile()?.battle;
   if (!save || save.rulesVersion !== RULES_VERSION) return undefined;
-  if (!missions.some((m) => m.id === save.missionId)) return undefined;
+  if (!findMission(save.missionId)) return undefined;
   return save;
 }
 
@@ -295,7 +296,8 @@ function resumeBattle(): void {
   const save = loadBattle();
   const profile = activeProfile();
   if (!save || !profile) return;
-  const mission = getMission(save.missionId);
+  const mission = findMission(save.missionId);
+  if (!mission) return;
   const party = save.party && validParty(baseContent, mission, save.party) ? save.party : defaultParty(mission);
   const built = buildBattle(baseContent, gameData, mission, profile.sheet, party);
   const opts = shapeBattle(mission, built.opts, save.choice, gambitById(save.gambit));
@@ -333,7 +335,8 @@ function resumeBattle(): void {
 function startMission(id: string, difficulty: Difficulty): void {
   const profile = activeProfile();
   if (!profile) return;
-  const mission = getMission(id);
+  const mission = findMission(id);
+  if (!mission) return;
   app.practice = false;
   app.duel = undefined;
   app.dispatch = undefined;
@@ -478,7 +481,7 @@ function resolveWith(playerOrders: Order[]): Report | undefined {
 
 /* ---------- play by post and the Weekly Dispatch ---------- */
 
-const postDeps: PostDeps = { base: baseContent, data: gameData, missions, gambits: chronicler.gambits };
+const postDeps: PostDeps = { base: baseContent, data: gameData, missions, gambits: chronicler.gambits, find: findMission };
 const thisWeek = (): Dispatch | undefined => dispatchFor(missions, weekId(new Date()));
 const allScores = (): ScoreEntry[] => parseScores(load<unknown>(STORE.scores, []));
 const linkFor = (code: string): string => `${location.origin}${location.pathname}#${LINK_KEY}=${code}`;
@@ -513,7 +516,7 @@ function addScore(entry: ScoreEntry): boolean {
 function shareScore(entry: ScoreEntry | undefined): void {
   const code = entry ? encodeScore(entry) : undefined;
   if (!entry || !code) return;
-  const mission = missions.find((m) => m.id === entry.missionId);
+  const mission = findMission(entry.missionId);
   app.post = {
     out: {
       title: `${entry.name}'s score: ${entry.total}`,
@@ -522,6 +525,16 @@ function shareScore(entry: ScoreEntry | undefined): void {
     },
   };
   app.screen = 'post';
+}
+
+/** "Chapter I: Laying Plans" for a campaign mission. A skirmish belongs to no chapter. */
+const chapterLine = (m: MissionData): string => (isSkirmish(m.id) ? `${m.chapter}: ${m.chapterTitle}` : `Chapter ${m.chapter}: ${m.chapterTitle}`);
+
+/** A new skirmish at the commander's level, on ground made from a fresh seed. */
+function startSkirmish(): void {
+  const p = activeProfile();
+  if (!p || loadBattle()) return;
+  startMission(skirmishId((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1, levelOf(p.sheet)), app.difficulty);
 }
 
 const weekWords = (week: string): string => `week ${Number(week.slice(6))} of ${week.slice(0, 4)}`;
@@ -542,7 +555,7 @@ function openPost(text: string): void {
     }
     const e = check.entry;
     const fresh = addScore(e);
-    const where = missions.find((m) => m.id === e.missionId)?.title ?? 'the field';
+    const where = findMission(e.missionId)?.title ?? 'the field';
     app.post = { msg: `Confirmed. The battle was fought again here and ${e.name} scored ${e.total} on ${where}${e.week ? `, the dispatch for ${weekWords(e.week)}` : ''}. ${fresh ? 'The score is on the board.' : 'The board already held it.'}`, ok: true };
     return;
   }
@@ -913,7 +926,7 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
     return;
   }
   const style = styleOf(state);
-  const result = recordResult(profile, { missionId: mission.id, honour: mission.honour, won, total: score.total, difficulty: state.difficulty, turns: state.turn - 1, ...(style ? { style } : {}) }, Date.now());
+  const result = recordResult(profile, { missionId: isSkirmish(mission.id) ? 'skirmish' : mission.id, honour: mission.honour, won, total: score.total, difficulty: state.difficulty, turns: state.turn - 1, ...(style ? { style } : {}) }, Date.now());
   app.xp = result.xp;
   // Gear: what the defeated dropped is kept at once. The choice of three waits for the commander.
   let next = result.profile;
@@ -1410,6 +1423,9 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'dispatch-start':
       startDispatch();
       break;
+    case 'skirmish':
+      startSkirmish();
+      break;
     case 'hall-filter':
       if (data.id) app.hallFilter = data.id;
       break;
@@ -1726,7 +1742,7 @@ function difficultyRow(): string {
 function viewTitle(): string {
   const p = activeProfile();
   const head = `${crest()}<h1>Mark's Gambit</h1><p class="muted">Seal your orders. Read the report. Outthink the field.</p>`;
-  const foot = `<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
+  const foot = `<p class="muted menu-label">More ways to play</p>${p ? `<button data-action="skirmish" ${loadBattle() ? 'disabled' : ''}>Skirmish: a new field every time</button>` : ''}<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><p class="muted menu-label">The record</p><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
   const soon = `<p class="muted" style="margin-top:28px">More missions and modes are coming in the next expansion.</p>`;
   if (!p) {
     return `<section class="screen title-screen">${head}
@@ -1749,7 +1765,7 @@ function viewTitle(): string {
     <p class="commander-line"><strong>${esc(styled(p))}</strong><br>${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}</p>
     <div class="stack">
       ${!save && needsSpec(gameData, p.sheet) ? `<button class="primary" data-action="sheet">Choose your specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a new talent</button>` : ''}
-      ${save ? `<button class="primary" data-action="continue">Continue battle: ${esc(getMission(save.missionId).title)}</button>` : ''}
+      ${save ? `<button class="primary" data-action="continue">Continue battle: ${esc(findMission(save.missionId)?.title ?? '')}</button>` : ''}
       ${missionButtons}
       ${difficultyRow()}
       <button data-action="sheet">Commander's sheet</button>
@@ -1997,7 +2013,7 @@ function viewBriefing(): string {
   const decided = app.practice || !m.choice || !!app.choice;
   return `<section class="screen">${opening}<div class="dispatch">
     ${postmark()}${envelope()}
-    <p class="chapter">${app.practice ? 'Tutorial' : `Dispatch. Chapter ${esc(m.chapter)}: ${esc(m.chapterTitle)}`}</p>
+    <p class="chapter">${app.practice ? 'Tutorial' : `Dispatch. ${esc(chapterLine(m))}`}</p>
     <h1>${esc(m.title)}</h1>
     <p class="principle">${esc(m.principle)}</p>
     ${quoteFor(m)}
@@ -2443,7 +2459,7 @@ function viewSimulated(): string {
   const won = game.outcome === 'victory';
   return `<section class="screen"><div class="dispatch report">
     ${postmark()}
-    <p class="chapter">Simulated battle. Chapter ${esc(m.chapter)}: ${esc(m.chapterTitle)}</p>
+    <p class="chapter">Simulated battle. ${esc(chapterLine(m))}</p>
     <h1>${esc(m.title)}</h1>
     <p class="speaker">The Chronicler:</p>
     <p>${esc(fill(pick(chronicler.simulated, game.seed), chroniclerVars()))}</p>
@@ -2505,7 +2521,7 @@ function viewDebrief(): string {
       : '';
   return `<section class="screen"><div class="dispatch">
     ${postmark()}
-    <p class="chapter">Debrief. Chapter ${esc(m.chapter)}: ${esc(m.chapterTitle)}</p>
+    <p class="chapter">Debrief. ${esc(chapterLine(m))}</p>
     <h1>${won ? 'Victory' : 'Defeat'}</h1>
     <p>${esc(won ? m.debrief.win : m.debrief.loss)}</p>
     <p class="speaker">The Chronicler:</p>
@@ -2527,7 +2543,7 @@ function viewDebrief(): string {
     ${won && !app.dispatch ? viewDrops() : ''}
     ${won && !app.dispatch ? viewSpoils(profile) : ''}
     ${won && !app.dispatch && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
-    <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button>${won && app.lastScore ? `<button data-action="score-share">Share this score</button>` : ''}${app.dispatch ? `<button data-action="dispatch">The week's board</button>` : ''}<button data-action="title">Main menu</button></div>
+    <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="retry">Fight it again</button>${isSkirmish(m.id) ? `<button data-action="skirmish">A new skirmish</button>` : ''}${won && app.lastScore ? `<button data-action="score-share">Share this score</button>` : ''}${app.dispatch ? `<button data-action="dispatch">The week's board</button>` : ''}<button data-action="title">Main menu</button></div>
   </div></section>`;
 }
 

@@ -102,6 +102,8 @@ export interface PostDeps {
   data: GameData;
   missions: readonly MissionData[];
   gambits: readonly Gambit[];
+  /** Finds missions outside the campaign list, such as a skirmish rebuilt from its id. */
+  find?: (id: string) => MissionData | undefined;
 }
 
 /** A score code for a recorded win. */
@@ -154,7 +156,7 @@ export function confirmScore(deps: PostDeps, payload: unknown): ScoreCheck {
   if (c.r !== RULES_VERSION) return { ok: false, error: 'That score was won under a different edition of the rules. It cannot be checked here.' };
   const problems = validateSheet(deps.data, c.sh);
   if (problems.length) return { ok: false, error: `The commander in that code breaks the rules: ${problems[0]}` };
-  let mission = deps.missions.find((m) => m.id === c.m);
+  let mission = deps.missions.find((m) => m.id === c.m) ?? deps.find?.(c.m);
   if (c.w) {
     const d = dispatchFor(deps.missions, c.w);
     if (!d || d.mission.id !== c.m || d.seed !== c.s || d.difficulty !== c.d) return { ok: false, error: 'That code does not match the Weekly Dispatch it names.' };

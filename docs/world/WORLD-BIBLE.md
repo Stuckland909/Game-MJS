@@ -623,6 +623,9 @@ Six more chapters follow later: Waging War (II), Tactical Dispositions (IV), Ene
 ### The Weekly Dispatch
 **In the game now.** One battle each week, the same field and the same luck for every commander. The best score of the week wins, and the Chronicler names the leader. It is fought for the board alone.
 
+### Skirmish
+**In the game now.** A battle on ground no one has drawn before, at the commander's own level. Each skirmish names its place from the old words of the marches, such as Crowbarrow or Thornwick. The band is a raiding party of the Company. The commander either routs it or takes its camp.
+
 ## 11. How things interact
 
 These are the rules of the world, told as world logic.

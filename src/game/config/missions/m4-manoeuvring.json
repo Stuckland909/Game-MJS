@@ -231,10 +231,10 @@
     },
     "warrior": {
       "normal": 0.87,
-      "hard": 0.63
+      "hard": 0.59
     },
     "priest": {
-      "normal": 0.96,
+      "normal": 0.97,
       "hard": 0.74
     },
     "witch-doctor": {

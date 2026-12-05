@@ -252,8 +252,8 @@
       "hard": 1.39
     },
     "warrior": {
-      "normal": 1.1,
-      "hard": 1.43
+      "normal": 0.96,
+      "hard": 1.17
     },
     "priest": {
       "normal": 0.88,
@@ -264,7 +264,7 @@
       "hard": 1.8
     },
     "warlock": {
-      "normal": 1.03,
+      "normal": 1.0,
       "hard": 1.43
     },
     "titan": {
@@ -276,7 +276,7 @@
       "hard": 1.34
     },
     "ranger": {
-      "normal": 1.0,
+      "normal": 1,
       "hard": 1.58
     }
   }

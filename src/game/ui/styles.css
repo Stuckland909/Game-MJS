@@ -347,3 +347,5 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 /* Simulated battle: one fold per turn report */
 .sim-turn { margin: 8px 0; border: 2px solid var(--brass-dim); border-radius: 8px; padding: 6px 12px; }
 .sim-turn summary { cursor: pointer; font-family: var(--mono); font-weight: 700; padding: 10px 0; }
+
+.menu-label { margin: 14px 0 0; font-size: 18px; text-align: center; }

@@ -1,0 +1,58 @@
+{
+  "_note": "Content for skirmish mode: who the enemy can field, place names and the words around a generated battle. Names are original to this world.",
+  "foes": [
+    { "id": "brigand", "from": 1, "line": "front" },
+    { "id": "slinger", "from": 1, "line": "back" },
+    { "id": "shieldman", "from": 4, "line": "front" },
+    { "id": "crossbowman", "from": 4, "line": "back" },
+    { "id": "marauder", "from": 7, "line": "front" },
+    { "id": "war-shaman", "from": 7, "line": "back", "max": 1 },
+    { "id": "outrider", "from": 10, "line": "front" }
+  ],
+  "leaders": [
+    { "id": "raider-captain", "from": 1 },
+    { "id": "warlord", "from": 13 }
+  ],
+  "enemyHp": [
+    { "from": 1, "easy": 1, "normal": 0.75, "hard": 0.84 },
+    { "from": 2, "easy": 1, "normal": 0.82, "hard": 0.98 },
+    { "from": 4, "easy": 1, "normal": 0.9, "hard": 1.02 },
+    { "from": 7, "easy": 1, "normal": 0.7, "hard": 0.76 },
+    { "from": 9, "easy": 1, "normal": 0.7, "hard": 0.72 },
+    { "from": 10, "easy": 1, "normal": 0.74, "hard": 0.78 },
+    { "from": 13, "easy": 1, "normal": 0.66, "hard": 0.72 },
+    { "from": 19, "easy": 1, "normal": 0.66, "hard": 0.71 }
+  ],
+  "placeFirst": ["Ash", "Crow", "Dun", "Grey", "Hollow", "Marsh", "Red", "Stone", "Thorn", "Wether", "Black", "Long", "Cold", "Elder"],
+  "placeSecond": ["ford", "barrow", "stead", "moor", "wick", "hythe", "combe", "fell", "holt", "mere", "garth", "stow"],
+  "honour": "the Skirmisher",
+  "principle": "No map shows this ground. Read it before you spend a soldier on it.",
+  "kinds": {
+    "rout": {
+      "title": "The Raid at {place}",
+      "briefing": [
+        "A raiding band has made camp at {place}. No one has drawn this ground before, so my notes begin with you.",
+        "Drive them off or make them yield. How you do it is your affair."
+      ],
+      "objective": "Defeat or force the surrender of every raider.",
+      "win": "The band at {place} is broken, and the ground has a name in my book now.",
+      "loss": "The raiders keep {place} for another night. The ground has not changed. Your plan can."
+    },
+    "capture": {
+      "title": "The Camp at {place}",
+      "briefing": [
+        "The Company has a supply camp at {place}. Take the camp and the band around it has nothing to fight for.",
+        "End a turn with one of yours standing on their supplies. The rest follows."
+      ],
+      "objective": "End a turn with one of your units on the enemy camp.",
+      "win": "Their stores at {place} are yours. A hungry band is a short-lived one.",
+      "loss": "The camp at {place} still feeds the Company. Find the way round what guards it."
+    }
+  },
+  "optional": {
+    "noLosses": "Lose no one.",
+    "swift": "Win within {turns} turns.",
+    "spare": "Kill no more than two of the band."
+  },
+  "hero": "Keep your hero standing."
+}

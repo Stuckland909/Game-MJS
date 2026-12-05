@@ -213,3 +213,23 @@ Defaults chosen while building, per the master brief's rule 3. Matt corrects wha
 - Both players need the same edition of the rules. A code from another edition is refused with a plain message.
 - A new specialisation keeps the armour the commander already wears. I tried having it put on the heaviest armour allowed and the bot showed casters did worse, so I took that out. The refit screen still lets a player change armour.
 - The balance bot, the tuner and the ready commanders now share one builder, so all three field the same hero.
+
+## Skirmish on generated maps (queue item 14)
+
+- The title screen offers "Skirmish: a new field every time" once a commander exists.
+- A skirmish is built from a seed and the commander's level. The same pair always gives the same field, so its id (skirmish:seed:level) is enough to save, resume, replay and share it.
+- The field is 7 by 9 hexes, the same size as the campaign maps, so it fits a phone. Terrain is scattered, start hexes stay open, and the generator checks that the two camps are joined by passable ground.
+- The enemy is a leader plus four to six others, drawn from the troops the campaign has introduced by that level. The warlord leads from level 13.
+- Two kinds of skirmish: rout the band, or take its camp. One in three has a storm or nightfall.
+- Enemy health per level bracket comes from bot runs across all nine classes. Skirmish is balanced on the average, not per class, so some classes find a given field easier.
+- A win gives experience, drops and a choice of three gear pieces, like a mission. The first skirmish win gives the first-win experience and the title "the Skirmisher". Later wins give the repeat amount.
+- Skirmish scores go to their own board in the Hall of Commanders and can be shared by score code.
+- Place names, briefings and debrief lines sit in a content file and are original to this world.
+- The title menu now groups its buttons under "More ways to play" and "The record".
+
+## Balance check after items 8 to 14
+
+- Bot check on fresh seeds, 100 battles per case, nine classes, seven missions, normal and hard: 93 of 126 cases inside the bands. The other 33 sat within 8 points of a band edge, which is inside the sampling error of 100 battles.
+- Easy passed 80 percent or better in every case on the previous full run.
+- Win rates jump sharply at some enemy health values, because one point of health decides whether a blow fells a unit. That limits how tightly the bands can be hit.
+- Only the first specialisation of each class is tuned.

@@ -3,6 +3,9 @@ import { chroniclerSchema, type ChroniclerLines } from '../core/chronicler';
 import { backgroundSchema, classSchema, companionSchema, gearSchema, lootSchema, raceSchema, traitSchema, type Companion, type GameData } from '../core/character';
 import { itemsSchema, missionSchema, unitTemplatesSchema, type MissionData } from '../core/schemas';
 import type { Content } from '../core/game';
+import { generateSkirmish, parseSkirmishId, skirmishSchema, type SkirmishText } from '../core/skirmish';
+import quotesRaw from './quotes.json';
+import skirmishRaw from './skirmish.json';
 import backgroundsRaw from './backgrounds.json';
 import chroniclerRaw from './chronicler.json';
 import classesRaw from './classes.json';
@@ -58,6 +61,22 @@ export const duelMission: MissionData = missionSchema.parse(duelRaw);
 
 /** Companions the player may take into battle. Every entry must point at a real unit. */
 export const roster: Companion[] = z.array(companionSchema).parse(companionsRaw.roster).filter((c) => !!content.templates[c.templateId]);
+
+/** The words and the enemy roster for skirmish mode. Every unit named must exist. */
+export const skirmishText: SkirmishText = skirmishSchema.parse(skirmishRaw);
+for (const f of [...skirmishText.foes, ...skirmishText.leaders]) if (!content.templates[f.id]) throw new Error(`Skirmish fields an unknown unit: ${f.id}`);
+
+/** A skirmish for a seed and a level. The same pair always gives the same field. */
+export function makeSkirmish(seed: number, level: number): MissionData {
+  return generateSkirmish(skirmishText, gameData.loot.items.map((r) => r.id), Object.keys(quotesRaw.quotes), seed, level);
+}
+
+/** Any mission by id: a campaign mission, the tutorial, or a skirmish rebuilt from the seed and level in its id. */
+export function findMission(id: string): MissionData | undefined {
+  if (id === tutorialMission.id) return tutorialMission;
+  const s = parseSkirmishId(id);
+  return s ? makeSkirmish(s.seed, s.level) : missions.find((x) => x.id === id);
+}
 
 export function getMission(id: string): MissionData {
   const m = id === tutorialMission.id ? tutorialMission : missions.find((x) => x.id === id);
