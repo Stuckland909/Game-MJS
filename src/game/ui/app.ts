@@ -1021,7 +1021,7 @@ function viewUnitCard(game: GameState, u: Unit): string {
   const statuses = u.statuses.filter((s) => s.kind !== 'braced');
   return `<div class="unit-card">
     <h3>${esc(isMine ? u.name : `Enemy ${u.name}`)}${u.isHero ? ' <span class="muted">(hero)</span>' : ''}</h3>
-    <div class="stats">${esc(t.title)} · ${esc(t.role)} · HP ${u.hp}/${u.maxHp} · move ${t.move} · initiative ${t.initiative} · armour ${Math.round(t.defence * 100)}% · morale ${u.morale}/10</div>
+    <div class="stats">${esc(t.title)} · ${esc(t.role)} · HP ${u.hp}/${u.maxHp} · move ${t.move} · initiative ${t.initiative} · armour ${Math.round(t.defence * 100)}% · morale ${Math.min(10, u.morale)}/10</div>
     <div class="hpbar ${isMine ? '' : 'enemy'}"><span style="width:${Math.round((100 * u.hp) / u.maxHp)}%"></span></div>
     ${statuses.length ? `<div class="tags">${statuses.map((s) => `<span class="tag">${esc(s.kind)}${s.amount ? ` ${s.amount}` : ''} · ${s.turns} turn${s.turns === 1 ? '' : 's'}</span>`).join('')}</div>` : ''}
     ${(t.passives ?? []).map((id) => PASSIVE_TEXT[id]).filter((x) => !!x).map((x) => `<p class="passive"><strong>${esc(x.name)}.</strong> ${esc(x.text)}</p>`).join('')}
