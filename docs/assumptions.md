@@ -617,3 +617,40 @@ The Warrior's search ran to the top of its range and still won 54%, so it is cap
 - The start flow, the lock during a battle, a change between battles and an old save: `e2e/muster.spec.ts`.
 - The pick screen offline, and every figure in full colour: `e2e/cast.spec.ts`.
 - 405 unit tests and 40 browser tests pass.
+
+## Matt's thirteen answers, evening of 6 December 2026
+
+Matt answered the thirteen questions raised by the art brief. Each answer, how it was read, and what was built.
+
+1. **No one is given a people or a class.** Paintings are offered and the player chooses at the start. Built before, kept.
+2. **The Ally is Matt.** The companion is named Matt, with the title "The Ally" and the gift Raise the Ward. The game says of him only "Mark's son." His trait and any line about him must be his own words, so none were written.
+3. **Each of the seven chooses a people, a class and a specialisation at the start, with a name and lore traits.** Built. Mark chooses on the first screen. Jus, Ety, Matt, Becks, Izzee and Kenny choose on the company screen: people, class, specialisation, a name to fight under (optional) and two traits (optional). No battle begins until each has named a specialisation.
+4. **Basher is a Gnome Cleric with two Shih Tzus, Bandit and Sapphire.** Built. Gnome is lore on her card. It is not a people a player can pick, because adding a ninth people means a beast, three forms and a painting for each class.
+5. **Dragonborne is the final spelling.** Built. The id in the data stays `dragonborn` so that old saves load.
+6. **Keep the built rules and fold in the brief's where they help.** Two folded in: Basher's "Yappers" and the Dragonborne's Dragon Breath, once a battle. Two left out: "Night-eyed" needs sight rules for single units that the game does not have, and the Orc's "Unbroken" repeats one of Mark's personal traits.
+7. **A Berserker class for Becks.** Built as the fifteenth class. Becks is still not given it: the player picks. The painting once tied to Becks is now the Human Berserker figure.
+8. **An image for each class and each people.** Every class and every people had one already. Eighteen more pairings were painted.
+9. **Real images for each pairing, and specialisation images where relevant.** 33 of 120 pairings are painted. Figma's credits ran out at that point. No specialisation images were made.
+10. **The draft lines are approved.** They are live. One is held back, see below.
+11. **Cover options.** Shown to Matt as two sheets. Nothing is built from them until he picks.
+12. **Likenesses are allowed to a degree.** No change made. No reference photos are needed yet.
+13. **Matt's own character is open, and is not an Orc Paladin.** The game gives him nothing until the player picks.
+
+**Decisions taken without asking.**
+
+- **A companion's specialisation is a title only.** A specialisation brings a role and abilities from level 10. A companion is built from the class's opening kit and scaled by level, and its strength was tuned on that kit. Giving companions the specialisation's abilities would need every class tuned again, which cannot be done before the 9th. So the specialisation shows on the card and in the company's words, and changes no numbers. The company screen says so. Open for Matt.
+- **The commander declares a path at the start and takes it up at level 10.** The rules give a specialisation at level 10. The choice made at the start is stored as the declared path and applied by itself when level 10 is reached.
+- **A companion's two traits are real.** Only traits that change the one who carries them are offered. Mark's four personal traits are his alone.
+- **A companion's chosen name** is plain text: letters, numbers, spaces, full stops, apostrophes and hyphens, 20 at most. It is the name on the field. The card still says who it is.
+- **The Warrior specialisation "Berserker" is renamed "Reaver".** Two things could not share the name. Its id is unchanged, so saves load.
+- **The Berserker's design.** Fury behind a shield, after the painting. Three specialisations: Shieldbreaker and Red Mist deal damage, Iron Fury is a tank. As a companion it fights at 1.25 of the opening kit, set by `npm run callings`: the bot then wins 62.2% against a target of 62.2%.
+- **Card notes.** The approved lines from the brief show on the cards. The Ally's note is held back because it spoke of a man with no name, and Matt is now named. Izzee's note speaks of a dwarf healer, so it shows only while Izzee is a Dwarf in a healing class.
+- **Trait titles stay.** "Shieldmaiden" and "Dwarf Healer" still stand beside any calling. Open for Matt.
+- **Stand-ins.** A pairing painted on its own people shows in full colour for every specialisation. For a pairing not painted, the same class on the same people in another specialisation comes first, then the class's first figure. A new pairing never stands in for another people.
+- **New paintings are 512 px tall,** half the height of the first cast, at about 50 KB a pairing. At the old size the 12 MB limit would have been passed after about ten.
+- **Painting stopped when Figma refused.** The credit limit is Matt's. Nothing was done to get round it. The prompts for the 87 pairings left are in `docs/art/pairing-prompts.json`.
+
+**Open for Matt.** Which cover, A to D. Whether to lift the 12 MB art limit (10.6 MB now, about 15 MB with every pairing). Whether to spend more Figma credits on the 87 pairings left. His own people, class, trait name and line. The two trait titles above. `mount-hill-mule.webp` is 202 KB, a little over the 200 KB rule, and was so before this round.
+
+**The checks.** 424 unit tests and 40 browser tests pass. The new ones: `tests/game/core/calling.test.ts` (name, specialisation, traits, declared path), `voice.test.ts` (Basher's lines, Yappers, card notes), `berserker.test.ts`, `newfolk.test.ts` (Dragon Breath), `portraits.test.ts` (new pairings and stand-ins), `e2e/muster.spec.ts` (the whole start flow).
+

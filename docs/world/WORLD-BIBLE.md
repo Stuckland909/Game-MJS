@@ -15,6 +15,17 @@ Where the data and the brief differ, the data is reported as it stands and the d
 
 Names and titles are quoted exactly as the game spells them. The spelling is British, for example "Manoeuvring" and "Armour".
 
+### Changed on the evening of 6 December 2026
+
+Matt answered thirteen questions about the cast. Where an older entry in this document disagrees with the list below, the list stands.
+
+- **No one is given a people or a class.** Mark, Jus, Ety, Matt, Becks, Izzee and Kenny each choose a people, a class and a specialisation at the start of a game. Each may also choose a name to fight under and two traits. The story must not fix any of these.
+- **Matt is in the company.** He is the figure the art brief called the Ally. See section 5.
+- **Basher is a Gnome Cleric.** Her two dogs are Shih Tzus named Bandit and Sapphire.
+- **The people is spelled Dragonborne.** They now breathe fire once a battle.
+- **There is a fifteenth class, the Berserker,** made for Becks. The Warrior specialisation that held the name is now the Reaver.
+- **The draft lines from the art brief are approved,** Basher's four among them, and her rule "Yappers".
+
 ## 2. Premise and tone
 
 ### The setting
@@ -269,7 +280,14 @@ The Chronicler says: "Becks carries a shield and has never once hidden behind it
 
 The Chronicler says: "Where Ety goes, Izzee goes. Izzee does not let a partner march alone." The line named a dwarf healer until 6 December 2026. Izzee's history is open for the author.
 
+### Matt, "The Ally"
+**In the game now.** Matt joined the roster on the evening of 6 December 2026. The game says of him only this: he is Mark's son, his title is "The Ally", and his gift is **Raise the Ward**, which he keeps under any calling. He chooses his people, class, specialisation, name and traits as the others do. Matt has ruled out one pairing for himself, Orc Paladin, and has not yet chosen. The Chronicler says: "Matt marches with you today, {name}. He asked me to keep his name out of the book, and then asked me to put it back." Nothing else about Matt is canon. His trait and any line about him must be his own words.
+
+The painting of a Starborn Warden whose visor never opens was made for him. It is now a figure any player may pick.
+
 ### Basher, "Proper Mad"
+**Changed on the evening of 6 December 2026.** Basher is a Gnome Cleric. Gnome is her people on her card and in the story. No player can pick it. Her dogs are two Shih Tzus, Bandit and Sapphire. Her rule **Yappers**: the dogs bark at anything that hides, so an enemy within 2 hexes of Basher cannot stay hidden, and Basher cannot be hidden herself. She speaks four lines in battle, approved by Matt: at the start, after a win, when she holds her ground, and when an enemy yields.
+
 **In the game now.** Matt added Basher on 6 December 2026. Basher is a little old cleric with a thick Cornish accent, and a little mad with it. Her two very small dogs follow her everywhere. The game says exactly that, and no more. Basher is a healer with 24 HP, initiative 4 and 5% defence. Her nerve never breaks when others fall. Basher carries:
 
 - "Proper Job": a blessing and a thump on the back. "There. Proper job, my lover." Heals an ally for 10. Range 2.
@@ -369,7 +387,9 @@ The Chronicler says: "Basher has blessed the whole column twice, and the baggage
   - Siege Walker (level 14): a slow gun platform. Bolt Thrower fires a heavy bolt from long range, and Mortar burns every enemy within 1 hex of the target.
   - Titan Frame (level 20): "a steel fist on a driving rod". Shockwave throws the target back a hex and stuns it, and Plating cuts the damage it takes by 40% for 2 turns.
 
-### Dragonborn
+### Dragonborne
+**Changed on the evening of 6 December 2026.** The final spelling is Dragonborne. Beside their scales they now carry **Dragon Breath**: once a battle, a breath of fire at an enemy within 2 hexes that also burns every enemy next to it.
+
 "A proud people with drake blood in them. Scaled, broad in the shoulder, and slow to forget a slight." Added on 6 December 2026 at Matt's request.
 - Lean: Strength and Spirit, one point each.
 - Trait **Scaled Hide**: armour +5%. Scales turn a blade that skin would not.
@@ -403,9 +423,9 @@ The histories of the three new peoples are open for the author. The game gives e
 
 The Naturalist's beasts (section 7) have racial affinities. The brief says only that each race has its own starting beast with its own affinities. The affinities themselves are not described. In the game now, a Naturalist of level 10 or more may keep the beast of their race at their side.
 
-## 7. The fourteen classes
+## 7. The fifteen classes
 
-All fourteen classes are playable now, each with all three specialisations. Each class has three shared abilities from level 1. It has a class tree with one talent from a pair at levels 3, 6 and 9. At level 10 the player picks one of three specialisations. Each specialisation adds abilities at levels 10, 14 and 20 and one talent from a pair at levels 12, 15 and 18. The level cap is 20. Talents and the specialisation itself can be changed freely between missions.
+All fifteen classes are playable now, each with all three specialisations. Each class has three shared abilities from level 1. It has a class tree with one talent from a pair at levels 3, 6 and 9. At level 10 the player picks one of three specialisations. Each specialisation adds abilities at levels 10, 14 and 20 and one talent from a pair at levels 12, 15 and 18. The level cap is 20. Talents and the specialisation itself can be changed freely between missions.
 
 HP and damage use five tiers: lowest, low, medium, high, highest. The brief says never to merge two classes or specialisations, and never to reuse one kit under two names.
 
@@ -440,7 +460,7 @@ Class talents: at level 3, Long Reach (Gale Lash reaches one hex further) or Qui
 Class talents: at level 3, Heavy Hand or Iron Stance. At level 6, Ringing Blow (Pommel Blow also slows) or Second Wind (a breath that heals). At level 9, Battle Cry (a roar that shakes the morale of nearby enemies) or Veteran.
 
 - **Tank.** High HP, lower damage, mail or plate, one weapon and a shield. Level 10: **Challenge**, a taunt on every enemy within 3 hexes, who must attack the Tank if they can reach. Level 14: **Shield Wall**, half damage for 2 turns. Level 20: **Unbreakable**, "a shield of sheer nerve" with a taunt. Talents: Loud Voice or Thick Plate, Shield Slam or Bulwark, Hold the Line (an order that protects every ally next to the Tank) or Iron Will.
-- **Berserker.** Two-handed weapons only. Low HP, high damage. Level 10: **Charge**, a run at an enemy up to 4 hexes away with a strike on arrival. Level 14: **Reckless Swing**, a huge blow that costs the Berserker a quarter of the damage it deals. Level 20: **Whirlwind**, the weapon spun through every enemy alongside. Talents: Momentum or Blood Price (Strike heals), Frenzy or Brutal, Executioner or Battle Hardened.
+- **Reaver.** Called Berserker until 6 December 2026, when that name went to the new class. Two-handed weapons only. Low HP, high damage. Level 10: **Charge**, a run at an enemy up to 4 hexes away with a strike on arrival. Level 14: **Reckless Swing**, a huge blow that costs the Berserker a quarter of the damage it deals. Level 20: **Whirlwind**, the weapon spun through every enemy alongside. Talents: Momentum or Blood Price (Strike heals), Frenzy or Brutal, Executioner or Battle Hardened.
 - **Soldier.** Two one-handed weapons, or one with a shield or tome. Medium HP, medium damage. Level 10: **Twin Strike**, two quick blows on one target. Level 14: **Cover**, stepping in front of an ally. Level 20: **Forced March**, "a drilled order" that makes the Soldier and nearby allies act sooner. Talents: Drilled Hands or Field Dressing, Hamstring or Close Order, Captain (companions are tougher) or Tireless.
 
 ### Priest
@@ -563,6 +583,17 @@ Minions, beasts, demons and summons all fight as separate units. They vanish whe
 
 ### The eight damage types
 Every attack carries one: physical, fire, water and frost, wind, earth, shadow, holy and arcane. The game stores "water and frost" as frost. The Wizard's Frost Bind is an example. The Rogue's poison is stored as physical damage and ignores armour.
+
+### Berserker
+**In the game now.** Added on the evening of 6 December 2026 at Matt's word, made for Becks. "Fury behind a shield. Goes at the thickest part of their line and breaks it." A damage class in leather or mail, with an axe, sword, mace, greataxe or hammer, and a shield where the weapon leaves a hand free. Starting abilities: **Hew** (a hard cut from behind the shield), **Shield Shove** (throws an enemy back 1 hex) and **Reckless Blow** (a huge blow that costs the Berserker a quarter of the damage it deals).
+
+Class talents: at level 3, Whetted Edge or Thick Skin. At level 6, Staggering Shove (Shield Shove also slows) or Bite Down (a breath that recovers HP). At level 9, War Howl (shakes the morale of every enemy within 2 hexes) or Scarred.
+
+- **Shieldbreaker.** "One weapon, one shield and no patience." Level 10: **Shield Bash**, a stun. Level 14: **Hewing Arc**, a swing through every enemy alongside. Level 20: **Break the Line**, a run at an enemy up to 4 hexes away with a strike and a throw back.
+- **Red Mist.** "The fury takes over." Level 10: **Blood Rush**, acting sooner for 2 turns. Level 14: **Feeding Blow**, which returns four tenths of its damage as HP. Level 20: **Red Harvest**, the weapon spun through every enemy alongside.
+- **Iron Fury.** "The fury turned outward as a wall." A tank. Plate from level 15. Level 10: **Come On Then**, a taunt on every enemy within 3 hexes. Level 14: **Shield High**, 40% less damage for 2 turns. Level 20: **Never Down**, which recovers HP and dulls blows for 2 turns.
+
+Becks is not a Berserker until the player picks it for Becks. The class is open to anyone.
 
 ## 8. Mounts, gear and objects
 
@@ -933,12 +964,12 @@ The other roster companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Ne
 - What did Sable's bargain cost, and who holds the other end of it?
 - Where do Brannoc, Tamsin, Garrow and Nettle come from, and how did each join the party?
 - What do Olophant, Momma Bear, Draco and Basilisk look like?
-- What do the fourteen classes call their orders, schools or guilds?
+- What do the fifteen classes call their orders, schools or guilds?
 - What are the enemy factions, if any?
-- Who is the Ally, the Starborn Warden whose visor never opens, and what is he to Mark and to Becks?
+- Answered on 6 December 2026: the Ally is Matt, Mark's son. What Matt's own trait and line say is his to write.
 - The family's callings are the player's to choose, so the story must not fix them. Does Matt want the book to name a calling for any of them, or to leave each one open?
 - Do the trait titles "Shieldmaiden" and "Dwarf Healer" stay when Becks or Izzee is picked as something else?
-- What are the names and breeds of Basher's two dogs?
+- Answered on 6 December 2026: Basher's dogs are Bandit and Sapphire, both Shih Tzus. Which dog is which in her painting, the sandy one or the dark one, is not stated.
 
 ### Optional ideas (suggestions, not canon)
 - The Chronicler could be a figure whose own lost campaigns appear as short interludes between chapters.

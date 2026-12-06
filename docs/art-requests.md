@@ -6,13 +6,25 @@ Kept by hand after each art pack. The numbers below come from the lookup in `src
 
 ## Where the game stands
 
-- **Painted and exact.** 14 of the 112 race and class pairs. 24 of the 336 race, class and specialisation combinations.
-- **Stand-ins for a hero.** The other 312 combinations show a ledger sketch: 168 borrow the right class and specialisation from another race, 144 borrow the class in another specialisation. No hero falls through to a race tile or a crest card.
-- **Choosing at the start, from 6 December.** The player picks the commander and a calling for each of Jus, Ety, Kenny, Becks and Izzee from fifteen painted figures. Every pick is in full colour at level 1, level 10 and level 20. Every one of the fourteen classes has at least one figure. Warrior has two.
-- **Roster of thirteen.** The five who choose wear the figure picked, in full colour, and a crest card before they have chosen. Basher is in full colour in her own painting, which no one else may wear. The seven ready-made companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) are stand-ins: each borrows the art of its class as a ledger sketch. **Stand-ins in use on the roster: 7.**
-- **The commander's path.** A picked figure stays in colour while the commander's specialisation is the one painted. Ten figures are painted in one specialisation each. If the commander takes one of the other two at level 10, the portrait turns to a sketch. The five newest classes (Cleric, Druid, Rogue, Paladin, Monk) are painted without a specialisation and stay in colour whatever is taken. That is request 1.
-- **One figure per class.** A player who wants an Orc Wizard or a Dwarf Paladin must use "Build a commander step by step", and gets a sketch. The family cannot be given a pairing that is not painted.
-- **Painted on 6 December to fill a gap.** A plain Human Cleric (`sheets/cleric.jpg`), so that the Cleric class has a figure anyone may pick. Basher's painting shows her two dogs and is hers alone. It was made with the brief's prompt wording on Matt's Figma account, one image.
+Counted on the evening of 6 December 2026 with the lookup in `src/game/core/portraits.ts`. The game has 8 peoples and 15 classes.
+
+- **Painted and exact.** 33 of the 120 race and class pairs. 81 of the 360 race, class and specialisation combinations.
+- **Stand-ins for a hero.** The other 279 combinations show a ledger sketch. No hero falls through to a race tile or a crest card.
+- **Choosing at the start.** The player picks the commander's class from one painted figure a class, then may change the people. A pairing that is painted shows in full colour. One that is not shows as a sketch and the screen says so. The six who choose (Jus, Ety, Matt, Becks, Izzee, Kenny) pick a people and a class from lists, and wear the painting of that pairing where there is one.
+- **Roster of fourteen.** Basher is in full colour in her own painting, which no one else may wear. The seven ready-made companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) borrow the art of their class as a ledger sketch. **Stand-ins in use on the roster: 7.**
+- **Painted on 6 December.** One plain Human Cleric in the afternoon. Eighteen pairings in the evening: Elf Spellcaster, Dwarf Warrior, Starborn Priest, Forgeborn Witch Doctor, Dragonborne Warlock, Dark Elf Titan, Orc Warden, Human Ranger, Elf Druid, Dwarf Rogue, Dark Elf Monk, Orc Berserker, Dwarf Wizard, Forgeborn Warrior, Dragonborne Priest, Dark Elf Witch Doctor, Orc Warlock and Human Titan. Each is one image on Matt's Figma account, made with the brief's prompt wording, viewed before it shipped, and painted with no specialisation so it stays in colour whatever is taken.
+- **Why it stopped at eighteen.** Figma refused further images that evening: the account's AI credits were spent. Seven refused calls made no image. The allowance resets at midnight UTC.
+- **Images made on Matt's Figma account so far: 56.**
+
+## The 87 pairings still to paint
+
+The prompts are ready, in the order they should be painted, in `docs/art/pairing-prompts.json`. The order spreads the work so that every people and every class gains a painting early. The first three: **Starborn Cleric, Forgeborn Paladin, Dragonborne Monk.**
+
+To add one: generate the image at 1536 by 1024 from its prompt, save it as a PNG, then run `python3 -I scripts/art/cut.py <image> <key> <outdir>` and `python3 -I scripts/art/merge.py . <dir holding prompts.json and out/> <key>`. `cut.py` finds the two gaps between the three figures and writes three WebP tiles 512 px tall. `merge.py` copies them in and adds the manifest entry. Then raise the file count in `tests/game/core/portraits.test.ts` by three.
+
+**The 12 MB limit.** Shipped art stands at 10.6 MB. A new pairing costs about 50 KB at 512 px tall. About 25 more pairings fit under 12 MB. All 87 need about 4.4 MB, which takes the total to about 15 MB. That is Matt's call: lift the limit, or shrink the first cast from 1024 px tall to 768.
+
+**Specialisation paintings.** None were made this round. Race and class pairings came first because every player meets them at the start. A specialisation shows from level 10.
 
 Every request below gives the race, class and specialisation, what stays constant, then the three tiers in a sentence each. Each was checked against the gear limits in the class files.
 
