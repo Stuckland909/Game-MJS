@@ -281,7 +281,7 @@
       "hard": 0.41
     },
     "rogue": {
-      "normal": 0.44,
+      "normal": 0.43,
       "hard": 0.34
     },
     "monk": {
@@ -311,7 +311,7 @@
     },
     "paladin": {
       "normal": 1.12,
-      "hard": 1.0
+      "hard": 1.03
     }
   }
 }

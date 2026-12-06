@@ -297,6 +297,10 @@
     "priest": {
       "normal": 1.2,
       "hard": 1.15
+    },
+    "druid": {
+      "normal": 1.0,
+      "hard": 1.1
     }
   }
 }

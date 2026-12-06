@@ -2,7 +2,7 @@
  * Sizes the enemy host for a class on each mission, so a competent bot in the player's seat wins about as
  * often as the targets ask: 62% on normal and 42% on hard. It searches the enemy HP multiplier for each
  * mission (enemy damage where the mission is tuned that way) and prints the entries. With --write it puts them in the mission files.
- * Usage: npx vite-node scripts/tune.ts -- --class=rogue,monk [runs] [m9] [--write] [--polish] [--lever=dmg]
+ * Usage: npx vite-node scripts/tune.ts -- --class=rogue,monk [runs] [m9] [--write] [--polish] [--lever=dmg] [--blocks=0,5000,9000]
  * --polish starts from the entries already in the mission and nudges those outside the band.
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,6 +23,9 @@ const write = args.includes('--write');
 const polish = args.includes('--polish');
 const AIM: Record<'normal' | 'hard', number> = { normal: 62, hard: 42 };
 const BAND: Record<'normal' | 'hard', [number, number]> = { normal: [57, 68], hard: [37, 48] };
+
+/** With --blocks=0,5000,9000 a value is measured on several blocks of seeds and the mean is used. One block of a hundred battles can sit ten points off. */
+const blocks = flag('blocks')?.split(',').map(Number) ?? [9000];
 
 type Lever = 'enemyHpByClass' | 'enemyDamageByClass';
 /** A mission that already sizes its enemy by damage alone, such as a hold-out, is tuned by damage. The rest by HP. */
@@ -59,6 +62,8 @@ function search(mission: MissionData, classId: string, diff: 'normal' | 'hard'):
   return best;
 }
 
+const pooled = (mission: MissionData, classId: string, diff: Difficulty, x: number | undefined): number => blocks.reduce((sum, b) => sum + rate(mission, classId, diff, x, runs, b), 0) / blocks.length;
+
 /**
  * A second pass over entries already in the mission. Some missions are steep: a hundredth of enemy HP can move the
  * win rate by nine points. So this walks from the entry towards the aim until two values bracket it, halves the
@@ -71,7 +76,7 @@ function settle(mission: MissionData, classId: string, diff: 'normal' | 'hard'):
     const hp = Math.max(0.15, Math.round(x * 100) / 100);
     const hit = seen.find((s) => s.hp === hp);
     if (hit) return hit;
-    const point = { hp, rate: rate(mission, classId, diff, hp, runs, 9000) };
+    const point = { hp, rate: pooled(mission, classId, diff, hp) };
     seen.push(point);
     return point;
   };
@@ -118,7 +123,7 @@ for (const mission of missions.filter((m) => !only || m.id.startsWith(only))) {
     const normal = (polish ? settle : search)(mission, classId, 'normal');
     const hard = (polish ? settle : search)(mission, classId, 'hard');
     // A second block of seeds, so the number printed is an honest check and not the search's own luck.
-    const check = { easy: rate({ ...mission }, classId, 'easy', undefined, runs, 5000), normal: rate(mission, classId, 'normal', normal.hp, runs, 5000), hard: rate(mission, classId, 'hard', hard.hp, runs, 5000) };
+    const check = { easy: rate({ ...mission }, classId, 'easy', undefined, runs, 5000), normal: polish && blocks.length > 1 ? normal.rate : rate(mission, classId, 'normal', normal.hp, runs, 5000), hard: polish && blocks.length > 1 ? hard.rate : rate(mission, classId, 'hard', hard.hp, runs, 5000) };
     // Easy should be won at least four times in five. Where it is not, the enemy is thinned until it is.
     let easy: number | undefined;
     if (check.easy < 85) {

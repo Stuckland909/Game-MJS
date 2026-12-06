@@ -258,7 +258,7 @@
       "hard": 0.93
     },
     "rogue": {
-      "normal": 0.99,
+      "normal": 1.0,
       "hard": 0.66
     },
     "monk": {

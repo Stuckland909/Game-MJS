@@ -292,7 +292,7 @@
     },
     "cleric": {
       "normal": 0.45,
-      "hard": 0.49
+      "hard": 0.46
     },
     "paladin": {
       "normal": 0.47,
