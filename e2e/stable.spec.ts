@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('the rare stable lists four mounts, the progress of each feat and the level a rider needs', async ({ page }) => {
   const errors: string[] = [];
@@ -7,7 +8,7 @@ test('the rare stable lists four mounts, the progress of each feat and the level
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.locator('button[data-action="title"]').click();
 
   // A new commander holds none of them.

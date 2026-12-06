@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('a clash can be fought through the commander\'s eyes, one choice a turn, and left at any time', async ({ page }) => {
   const errors: string[] = [];
@@ -7,7 +8,7 @@ test('a clash can be fought through the commander\'s eyes, one choice a turn, an
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.getByRole('button', { name: 'Take command' }).click();
 
   // No enemy is within reach on turn 1, so the offer is a line of text, not a button.
@@ -65,7 +66,7 @@ type Mg = { sealWithBot(): void };
 async function reachClash(page: import('@playwright/test').Page): Promise<void> {
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.evaluate(() => window.scrollTo(0, 99999));
   await page.getByRole('button', { name: 'Take command' }).click();
   // A new screen opens at its top, not where the last one was scrolled.

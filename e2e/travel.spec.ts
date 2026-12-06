@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('a mount shortens the march and the banner follows the company', async ({ page }) => {
   const errors: string[] = [];
@@ -7,7 +8,7 @@ test('a mount shortens the march and the banner follows the company', async ({ p
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.locator('button[data-action="title"]').click();
 
   // One win opens mission two, and a Hill Mule goes into the kit.

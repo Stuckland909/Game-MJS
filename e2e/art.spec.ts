@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 /** Every picture on the page has loaded, and none came from another site. */
 async function picturesLoaded(page: import('@playwright/test').Page, selector: string): Promise<number> {
@@ -26,7 +27,7 @@ test('the painted art loads from the game itself: title, briefing, stable and th
   expect(await picturesLoaded(page, '.title-hero img')).toBe(1);
   await expect(page.getByRole('heading', { name: "Mark's Gambit" })).toBeVisible();
 
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   expect(await picturesLoaded(page, '.dispatch-art')).toBe(1);
 
   // The stable shows all four rare mounts, each with its painting and a description for a reader who cannot see it.

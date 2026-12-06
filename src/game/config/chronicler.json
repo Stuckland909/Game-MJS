@@ -86,6 +86,26 @@
    "any": [
     "Level 20, {name}. I drew this page long ago and kept it at the back of the ledger. It is good to turn to it at last."
    ]
+  },
+  "pick": {
+   "any": [
+    "Tell me who you are, and I will write it down as you say it. I choose nothing for you."
+   ]
+  },
+  "muster": {
+   "any": [
+    "Now your company, {name}. I have their names and nothing more, and I will not guess the rest. Let each one say what they are."
+   ]
+  },
+  "musterChange": {
+   "any": [
+    "A calling may change between battles, {name}. I keep a spare page for it."
+   ]
+  },
+  "drillParts": {
+   "any": [
+    "This is a drill, so I have handed out parts. You play a wizard, Jus holds the front and Kenny mends. What each of you is in truth stays yours to choose."
+   ]
   }
  },
  "wins": {
@@ -138,10 +158,10 @@
  },
  "companions": {
   "justine": [
-   "Jus has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her."
+   "Jus has already counted the enemy twice and noticed the one you missed. Whoever comes for this company must get past her first."
   ],
   "ethan": [
-   "Ety has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does."
+   "Ety has studied this ground as if it were a table with a ruler on it. He says he will follow through, and these days he does."
   ],
   "kenny": [
    "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt."
@@ -150,7 +170,7 @@
    "Becks carries a shield and has never once hidden behind it. Point Becks at the thickest part of their line and stand well clear."
   ],
   "izzee": [
-   "Where Ety goes, Izzee goes, {name}. A dwarf healer does not let a partner march alone."
+   "Where Ety goes, Izzee goes, {name}. Izzee does not let a partner march alone."
   ],
   "basher": [
    "Basher has blessed the whole column twice, {name}, and the baggage mule once. Mind your ankles. Her two small dogs go where she goes, and they have opinions."

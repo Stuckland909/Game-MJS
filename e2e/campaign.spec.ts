@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('the campaign map opens missions in order and mission six offers spy tokens', async ({ page }) => {
   const errors: string[] = [];
@@ -7,7 +8,7 @@ test('the campaign map opens missions in order and mission six offers spy tokens
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.locator('button[data-action="title"]').click();
 
   // A new commander sees mission one open and the rest locked.

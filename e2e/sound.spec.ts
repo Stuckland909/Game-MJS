@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('sound stays off until the player turns it on, and the choice is kept', async ({ page }) => {
   const errors: string[] = [];
@@ -48,7 +49,7 @@ test('sound stays off until the player turns it on, and the choice is kept', asy
 
   // The choice survives a reload, and a sealed turn is heard.
   await page.reload();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.getByRole('button', { name: 'Take command' }).click();
   const before = (await audio()).notes;
   await page.locator('button[data-action="seal"]').click();

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test("the Chronicler's question and wager shape the battle and survive a reload", async ({ page }) => {
   const errors: string[] = [];
@@ -7,7 +8,7 @@ test("the Chronicler's question and wager shape the battle and survive a reload"
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
 
   // Mission one asks nothing, but it does offer a wager.
   await expect(page.getByRole('heading', { name: 'The Chronicler asks' })).toHaveCount(0);

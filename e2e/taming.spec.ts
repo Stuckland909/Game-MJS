@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 type Hook = { __mg: { become: (c: string, l: number, s?: string) => void; skirmish: (seed: number) => void; sealWithBot: () => void } };
 
@@ -9,7 +10,7 @@ test('a Naturalist keeps a kennel, meets a wild beast on a skirmish field and ta
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.locator('button[data-action="title"]').last().click();
   await page.evaluate(() => (window as unknown as Hook).__mg.become('ranger', 14, 'naturalist'));
   await page.locator('button[data-action="difficulty"][data-value="easy"]').click();
@@ -61,7 +62,7 @@ test('a Naturalist keeps a kennel, meets a wild beast on a skirmish field and ta
 test('a warlock binds a stronger demon at level 14', async ({ page }) => {
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.locator('button[data-action="title"]').last().click();
   await page.evaluate(() => (window as unknown as Hook).__mg.become('warlock', 14));
   await page.getByRole('button', { name: "Commander's sheet" }).click();

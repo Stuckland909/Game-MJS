@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('the game installs a service worker and loads with the network off', async ({ page, context }) => {
   await page.goto('/');
@@ -18,7 +19,7 @@ test('the game installs a service worker and loads with the network off', async 
   await context.setOffline(true);
   await page.reload();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.getByRole('button', { name: 'Take command' }).click();
   await expect(page.locator('button[data-action="seal"]')).toBeVisible();
   await context.setOffline(false);

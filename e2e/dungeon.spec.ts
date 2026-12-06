@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('a dungeon links its rooms: the party goes on as the last room left it', async ({ page }) => {
   const errors: string[] = [];
@@ -8,7 +9,7 @@ test('a dungeon links its rooms: the party goes on as the last room left it', as
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.locator('button[data-action="title"]').last().click();
 
   // A level 1 commander may look and may not enter.

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin, muster } from './start';
 
 test('create a commander, then move it to another device with a save code', async ({ page, browser }) => {
   const errors: string[] = [];
@@ -7,7 +8,7 @@ test('create a commander, then move it to another device with a save code', asyn
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: 'Create your commander' }).click();
+  await page.getByRole('button', { name: 'Build a commander step by step' }).click();
 
   // Step 1: the name is cleaned as it is typed, so markup never reaches the page.
   await page.locator('#cr-name').fill('<img src=x onerror=alert(1)>');
@@ -60,6 +61,9 @@ test('create a commander, then move it to another device with a save code', asyn
   await page.locator('button[data-action="cr-crest"][data-id="flame"]').click();
   await next.click();
 
+  // A commander built step by step asks the company to choose too, before the title.
+  await expect(page.getByRole('heading', { name: 'Your company' })).toBeVisible();
+  await muster(page);
   await expect(page.getByText('Elf Wizard, level 1')).toBeVisible();
 
   // Export the save code.
@@ -82,6 +86,8 @@ test('create a commander, then move it to another device with a save code', asyn
   await expect(other.getByText('Markus is loaded into slot 3.')).toBeVisible();
   await other.getByRole('button', { name: 'Back' }).click();
   await expect(other.getByText('Elf Wizard, level 1')).toBeVisible();
+  // The company's callings travel in the save code, so no one is asked twice.
+  await expect(other.getByRole('button', { name: 'Your company', exact: true })).toBeVisible();
 
   // The loaded commander takes the field under its own banner.
   await other.locator('button[data-action="mission"]').click();
@@ -92,10 +98,10 @@ test('create a commander, then move it to another device with a save code', asyn
   expect(errors).toEqual([]);
 });
 
-test('quick start reaches the first battle in two taps after the dedication', async ({ page }) => {
+test('a new player picks a figure and a company, then reaches the first battle', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.getByRole('button', { name: 'Take command' }).click();
   await expect(page.getByRole('button', { name: 'Seal orders' })).toBeVisible();
   // The battle is saved to the slot at once and survives a reload.

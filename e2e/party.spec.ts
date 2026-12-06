@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('the tutorial runs without a commander and gives no score', async ({ page }) => {
   const errors: string[] = [];
@@ -16,7 +17,7 @@ test('the tutorial runs without a commander and gives no score', async ({ page }
   await expect(page.getByText(/Lesson two: abilities and cooldowns/)).toBeVisible();
   // Leaving the drill stores nothing: no commander, no battle to continue.
   await page.getByRole('button', { name: 'Menu' }).click();
-  await expect(page.getByRole('button', { name: /Quick start/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Begin: choose who you will be/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Continue battle/ })).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('mg.scores.v2'))).toBeNull();
   expect(errors).toEqual([]);
@@ -29,7 +30,7 @@ test('the party is chosen before a mission, with a warning when a role is missin
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   // The opening beat greets a new commander once.
   await expect(page.getByText(/Sit down, Mark/)).toBeVisible();
   await expect(page.getByText('Mark (damage), Jus, Ety, Kenny.')).toBeVisible();

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { begin } from './start';
 
 /** Scrolls to every picture, then checks each one has loaded. Returns how many there were. */
 async function loaded(page: Page, selector: string): Promise<number> {
@@ -28,11 +29,19 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
 
   await page.goto('/?e2e&art=on');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  // Quick start shows Mark in his first look.
-  await expect(page.locator('.title-cast img')).toHaveAttribute('alt', 'Mark as a novice wizard in a plain navy robe with a wooden staff');
-  expect(await loaded(page, '.title-cast img')).toBe(1);
+  // No one is chosen before the player picks, so the title shows no commander.
+  await expect(page.locator('.title-cast')).toHaveCount(0);
+  // The pick screen offers every painted figure in full colour, and at least one for each of the fourteen classes.
+  await page.locator('[data-action="quick-start"]').click();
+  expect(await loaded(page, 'button[data-action="pick-look"] > .picture img')).toBe(15);
+  await expect(page.locator('button[data-action="pick-look"] .picture.sketch')).toHaveCount(0);
+  await expect(page.locator('button[data-action="pick-look"][data-id="basher"]')).toHaveCount(0);
+  // The picked card opens to show the three looks the figure grows through.
+  await page.locator('button[data-action="pick-look"][data-id="paladin"]').click();
+  expect(await loaded(page, 'button[data-action="pick-look"][data-id="paladin"] .tier-strip .picture img')).toBe(3);
+  await wellFormed(page);
 
-  await page.getByRole('button', { name: 'Create your commander' }).click();
+  await page.getByRole('button', { name: 'Build a commander step by step' }).click();
   await page.locator('#cr-name').fill('Mark');
   const next = page.locator('button[data-action="cr-next"]');
   await next.click();
@@ -69,7 +78,7 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
 test('the hero portrait changes at level 10 and at level 20', async ({ page }) => {
   await page.goto('/?e2e&art=on');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   const look = async (level: number): Promise<string> => {
     await page.evaluate((l) => (window as unknown as { __mg: { become: (c: string, l: number, s?: string) => void } }).__mg.become('wizard', l, l >= 10 ? 'arcane' : undefined), level);
     await page.goto('/?e2e&art=on');
@@ -85,20 +94,21 @@ test('the hero portrait changes at level 10 and at level 20', async ({ page }) =
   expect(await look(20)).toMatch(/archmage/);
 });
 
-test('the party shows each companion, with a sketch where the painting and the game disagree', async ({ page }) => {
+test('the party shows each companion as the figure picked, and a ready-made companion as a sketch', async ({ page }) => {
   await page.goto('/?e2e&art=on');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   // The Chronicler stands in full for the opening.
   expect(await loaded(page, '.chronicler .chron-figure')).toBe(1);
   expect(await loaded(page, '.party-line .picture img')).toBe(4);
-  // Kenny is painted as the game describes him. Jus and Ety are painted in each other's class, so they show as sketches.
-  await expect(page.locator('.party-line .picture.sketch')).toHaveCount(2);
+  // Each of the family wears the figure picked for them, in full colour.
+  await expect(page.locator('.party-line .picture.sketch')).toHaveCount(0);
   await page.locator('button[data-action="party-open"]').click();
-  // Thirteen on the roster: nine with a picture, four with a crest card. No broken picture anywhere.
+  // Thirteen on the roster, each with a picture. The five who chose and Basher are in colour. The seven ready-made companions borrow the art of their class as sketches.
   await expect(page.locator('button.party-card .picture')).toHaveCount(13);
-  expect(await loaded(page, 'button.party-card .picture img')).toBe(9);
-  await expect(page.locator('button.party-card .picture.bare .crest-card')).toHaveCount(4);
+  expect(await loaded(page, 'button.party-card .picture img')).toBe(13);
+  await expect(page.locator('button.party-card .picture.sketch')).toHaveCount(7);
+  await expect(page.locator('button.party-card .picture.bare')).toHaveCount(0);
   await wellFormed(page);
 });
 
@@ -106,6 +116,8 @@ test('a picture that fails to load gives way to the crest card', async ({ page }
   await page.route('**/assets/cast/mark-t1-*', (r) => r.abort());
   await page.goto('/?e2e&art=on');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await begin(page);
+  await page.locator('button[data-action="title"]').last().click();
   const fig = page.locator('.title-cast .picture');
   await expect(fig).toHaveClass(/bare/);
   await expect(fig.locator('.crest-card')).toBeVisible();
@@ -117,13 +129,13 @@ test('with painted art switched off no screen holds a picture', async ({ page })
   await page.goto('/?e2e&art=off');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.locator('.picture, .chron-art')).toHaveCount(0);
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await expect(page.locator('.picture, .chron-art')).toHaveCount(0);
   await page.getByRole('button', { name: 'Take command' }).click();
   await expect(page.locator('button[data-action="seal"]')).toBeVisible();
 });
 
-test('the pictures of the current save are there with the network off', async ({ page, context }) => {
+test('the pictures a new player chooses from are there with the network off', async ({ page, context }) => {
   await page.goto('/?art=on');
   await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible();
   // The worker keeps each picture as it loads. After first paint the game warms the ones this save needs.
@@ -133,8 +145,8 @@ test('the pictures of the current save are there with the network off', async ({
       const keys = await caches.keys();
       const cache = keys[0] ? await caches.open(keys[0]) : undefined;
       const cast = cache ? (await cache.keys()).filter((r) => r.url.includes('/assets/cast/')).length : 0;
-      // Eight race tiles, four Chronicler files and Mark's three looks at the least.
-      if (cast >= 15) return;
+      // Eight race tiles, four Chronicler files and the first look of each of the fifteen figures on offer.
+      if (cast >= 27) return;
       await new Promise((r) => setTimeout(r, 100));
     }
     throw new Error('The painted cast never reached the offline cache.');
@@ -142,8 +154,11 @@ test('the pictures of the current save are there with the network off', async ({
   await context.setOffline(true);
   await page.reload();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  expect(await loaded(page, '.title-cast img')).toBe(1);
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  // A new player can choose with the network off: every figure on offer is there.
+  await page.locator('[data-action="quick-start"]').click();
+  expect(await loaded(page, 'button[data-action="pick-look"] > .picture img')).toBe(15);
+  await page.locator('button[data-action="title"]').last().click();
+  await begin(page);
   expect(await loaded(page, '.chronicler .chron-figure')).toBe(1);
   await context.setOffline(false);
 });

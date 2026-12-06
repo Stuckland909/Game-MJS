@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { begin } from './start';
 
 /** Have battles simulated until one is won. Easy difficulty wins most of them. */
 async function simulateToVictory(page: Page): Promise<void> {
@@ -18,7 +19,7 @@ test('a score code is fought again on another device before the board accepts it
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await simulateToVictory(page);
 
   // The winner shares the score: a link and a code.
@@ -65,7 +66,7 @@ test('the Weekly Dispatch is one fixed battle that scores on the week board only
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.locator('button[data-action="title"]').last().click();
   const xpBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('mg.slots.v1')!).slots[0].sheet.xp);
 

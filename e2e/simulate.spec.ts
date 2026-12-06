@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('a battle can be simulated: the reports are printed and the score is halved', async ({ page }) => {
   const errors: string[] = [];
@@ -7,7 +8,7 @@ test('a battle can be simulated: the reports are printed and the score is halved
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await expect(page.getByText('the score is halved')).toBeVisible();
   await page.getByRole('button', { name: 'Have it simulated' }).click();
 

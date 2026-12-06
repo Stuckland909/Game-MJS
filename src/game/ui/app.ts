@@ -1,4 +1,5 @@
 import { planOrders } from '../core/ai';
+import { applyCallings, callingSheet, callingsFor, mergeCallings, soundParty, unchosen, type Callings } from '../core/calling';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
 import { buildBattle, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
@@ -32,6 +33,7 @@ import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../c
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
+import { figureOf, viewMuster, viewPick, type MusterRow } from './muster';
 import { initOnline, onlineAction, onlineOffer, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
 import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
 import { bandName, goodBandName, loadBands, nameList, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
@@ -39,7 +41,7 @@ import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './soun
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines, statusTag } from './text';
 
-type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'band-setup' | 'band-muster' | 'band-wait' | 'post' | 'dispatch' | 'march' | 'dungeons' | 'settings' | 'letter' | 'hall' | 'campaign';
+type Screen = 'dedication' | 'title' | 'pick' | 'muster' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'band-setup' | 'band-muster' | 'band-wait' | 'post' | 'dispatch' | 'march' | 'dungeons' | 'settings' | 'letter' | 'hall' | 'campaign';
 
 interface Settings {
   reducedMotion: boolean;
@@ -59,6 +61,12 @@ interface Report {
 }
 
 interface App {
+  /** A new game: the name typed and the figure picked. Nothing is picked until the player picks it. */
+  pick?: { slot: number; name: string; look?: string | undefined };
+  /** The company chooses: the row whose figures are open. */
+  muster?: { open?: string | undefined };
+  /** Where the game goes once the company has chosen. */
+  afterMuster?: (() => void) | undefined;
   /** The tier whose new look the Chronicler has already presented on this debrief. */
   tierSeen?: TierId;
   screen: Screen;
@@ -160,6 +168,32 @@ interface App {
 
 /** Content for the battle in hand: ready-made units plus the hero built from the active sheet. */
 let content: Content = baseContent;
+
+const callingsOf = (): Callings | undefined => activeProfile()?.callings;
+let fielded: { key: string; content: Content } | undefined;
+/** The ready-made units as this save fields them: every companion who chose, rebuilt from the calling picked. */
+function fieldBase(): Content {
+  const k = callingsOf();
+  const key = k ? JSON.stringify(k) : '';
+  if (!fielded || fielded.key !== key) fielded = { key, content: applyCallings(baseContent, gameData, k) };
+  return fielded.content;
+}
+/** The companions of this save who have yet to choose. Without a save nobody is waiting: nobody can march either. */
+const yetToChoose = (): string[] => (activeProfile() ? unchosen(gameData, callingsOf()) : []);
+/** A companion who chooses can take the field only once a calling is picked. */
+const canField = (c: { templateId: string; chooses?: boolean | undefined }): boolean => !c.chooses || (!!callingsOf()?.[c.templateId] && !yetToChoose().includes(c.templateId));
+const fieldRoster = (): typeof roster => roster.filter(canField);
+/** Why some of the family are missing from a picker. No one is fielded before a player has chosen for them. */
+function waitingNote(): string {
+  const ids = roster.filter((c) => !canField(c)).map((c) => baseContent.templates[c.templateId]?.name ?? c.templateId);
+  if (!ids.length) return '';
+  const names = ids.length === 1 ? ids[0]! : `${ids.slice(0, -1).join(', ')} and ${ids[ids.length - 1]}`;
+  return activeProfile()
+    ? `${names} ${ids.length === 1 ? 'has' : 'have'} yet to choose a calling, so cannot be picked here. Choose for them under Your company on the title screen.`
+    : `${names} choose their callings at the start of a campaign. Until this device holds a commander, they cannot be picked here.`;
+}
+/** A battle or a delve in hand fixes the company as it stands. */
+const musterLocked = (): boolean => !!activeProfile()?.battle || !!activeProfile()?.dungeon;
 
 const DEFAULT_NAME = typeof personal.playerName === 'string' && personal.playerName ? personal.playerName : 'Mark';
 const heroName = (): string => (app.duel ? app.duel.players[app.duel.turn].name : (activeProfile()?.sheet.name ?? DEFAULT_NAME));
@@ -274,7 +308,7 @@ export function startApp(el: HTMLElement): void {
   root.addEventListener('click', onClick);
   installPictureFallback(root);
   // Painted art never holds up the first paint. Once the shell is up, the pictures this save needs are fetched for offline play.
-  const warm = (): void => warmCast(activeProfile()?.sheet ?? quickStartSheet(DEFAULT_NAME), roster.filter((c) => c.personal || app.party.includes(c.templateId)).map((c) => ({ c, name: baseContent.templates[c.templateId]?.name ?? c.id })));
+  const warm = (): void => warmCast(activeProfile()?.sheet, roster.filter((c) => c.personal || app.party.includes(c.templateId)).map((c) => ({ c, name: baseContent.templates[c.templateId]?.name ?? c.id, calling: callingsOf()?.[c.templateId] })));
   if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, { timeout: 4000 });
   else setTimeout(warm, 2500);
   openLink();
@@ -329,6 +363,14 @@ export function startApp(el: HTMLElement): void {
           if (go) go.disabled = true;
         }
       }
+      return;
+    }
+    if (el instanceof HTMLInputElement && el.id === 'pick-name' && app.pick) {
+      const clean = cleanName(el.value);
+      if (clean !== el.value) el.value = clean;
+      app.pick.name = clean;
+      const go = root.querySelector<HTMLButtonElement>('button[data-action="pick-go"]');
+      if (go) go.disabled = !clean.trim() || !app.pick.look;
       return;
     }
     if (el instanceof HTMLInputElement && el.id === 'cr-name' && app.draft) {
@@ -397,7 +439,7 @@ function resumeBattle(): void {
   const mission = findMission(save.missionId);
   if (!mission) return;
   const party = save.party && validParty(baseContent, mission, save.party) ? save.party : defaultParty(mission);
-  const built = buildBattle(baseContent, gameData, mission, profile.sheet, party);
+  const built = buildBattle(fieldBase(), gameData, mission, profile.sheet, party);
   const run = delveOf(mission.id);
   const opts = run ? carryInto(run, built.opts) : shapeBattle(mission, built.opts, save.choice, gambitById(save.gambit));
   let game: GameState;
@@ -431,15 +473,31 @@ function resumeBattle(): void {
 
 /* ---------- flow ---------- */
 
+/** The company chooses before anyone marches. True when the muster has taken the screen. It goes on to `then` once all have chosen. */
+/** The party a mission opens with: the suggestion, mended for the roles the company chose. */
+function offeredParty(mission: MissionData, sheet: Sheet): string[] {
+  return soundParty(fieldBase(), gameData, mission, sheet, fieldRoster().map((c) => c.templateId));
+}
+
+function musterFirst(then: () => void): boolean {
+  if (!activeProfile() || yetToChoose().length === 0) return false;
+  // The first one who has yet to choose is opened, so the player goes straight to picking.
+  app.muster = { open: yetToChoose()[0] };
+  app.afterMuster = then;
+  app.screen = 'muster';
+  return true;
+}
+
 function startMission(id: string, difficulty: Difficulty): void {
   const profile = activeProfile();
   if (!profile) return;
+  if (musterFirst(() => startMission(id, difficulty))) return;
   const mission = findMission(id);
   if (!mission) return;
   app.practice = false;
   app.duel = undefined;
   app.dispatch = undefined;
-  app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => roster.some((c) => c.templateId === t)) ? [...profile.party] : suggestedParty(baseContent, gameData, mission, profile.sheet);
+  app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => fieldRoster().some((c) => c.templateId === t)) ? [...profile.party] : offeredParty(mission, profile.sheet);
   app.mission = mission;
   app.difficulty = difficulty;
   app.choice = undefined;
@@ -473,6 +531,7 @@ function startDungeon(dungeonId: string): void {
   const p = activeProfile();
   const def = dungeons.find((d) => d.id === dungeonId);
   if (!p || !def || p.dungeon || loadBattle() || levelOf(p.sheet) < def.from) return;
+  if (musterFirst(() => startDungeon(dungeonId))) return;
   const run = startRun(def.id, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1, levelOf(p.sheet), app.difficulty);
   writeProfile(slots().active, { ...p, dungeon: run, updated: Date.now() });
   enterRoom();
@@ -490,7 +549,7 @@ function enterRoom(): void {
   app.delve = undefined;
   app.mission = mission;
   app.difficulty = run.difficulty;
-  app.party = run.party && validParty(baseContent, mission, run.party) ? [...run.party] : suggestedParty(baseContent, gameData, mission, p.sheet);
+  app.party = run.party && validParty(baseContent, mission, run.party) ? [...run.party] : offeredParty(mission, p.sheet);
   app.choice = undefined;
   app.gambit = undefined;
   buildGame(p.sheet, (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1);
@@ -512,8 +571,9 @@ function abandonDungeon(): void {
 function buildGame(sheet: Sheet, seed: number): void {
   const mission = app.mission;
   if (!mission) return;
-  const party = validParty(baseContent, mission, app.party) ? app.party : suggestedParty(baseContent, gameData, mission, sheet);
-  const built = buildBattle(baseContent, gameData, mission, sheet, party, app.dispatch ? levelOf(sheet) : undefined);
+  const party = validParty(baseContent, mission, app.party) ? app.party : app.practice ? suggestedParty(baseContent, gameData, mission, sheet) : offeredParty(mission, sheet);
+  // The drill yard hands out parts, so the tutorial fields the ready-made units. Every other battle fields the company as it chose.
+  const built = buildBattle(app.practice ? baseContent : fieldBase(), gameData, mission, sheet, party, app.dispatch ? levelOf(sheet) : undefined);
   content = built.content;
   // A dungeon room after the first takes the party as the last room left it.
   const run = delveOf(mission.id);
@@ -563,7 +623,20 @@ function quickStart(slot = firstEmptySlot()): void {
     app.screen = 'slots';
     return;
   }
-  writeProfile(slot, newProfile(quickStartSheet(DEFAULT_NAME), Date.now()));
+  app.pick = { slot, name: DEFAULT_NAME };
+  app.screen = 'pick';
+}
+
+/** The figure is picked: write the commander, let the company choose, then open the first briefing. */
+function finishPick(): void {
+  const d = app.pick;
+  const f = figureOf(d?.look);
+  const name = cleanName(d?.name ?? '').trim();
+  if (!d || !f || !name) return;
+  const sheet = callingSheet(gameData, name, f);
+  if (!sheet) return;
+  writeProfile(d.slot, newProfile(sheet, Date.now()));
+  app.pick = undefined;
   startMission(missions[0]?.id ?? 'm1-laying-plans', app.difficulty);
 }
 
@@ -591,6 +664,9 @@ function finishCreator(): void {
   } else {
     writeProfile(d.slot, newProfile(d.sheet, Date.now()));
     app.screen = 'title';
+    musterFirst(() => {
+      app.screen = 'title';
+    });
   }
   app.draft = undefined;
 }
@@ -646,12 +722,13 @@ function startDispatch(): void {
   const profile = activeProfile();
   const d = thisWeek();
   if (!profile || !d || loadBattle()) return;
+  if (musterFirst(() => startDispatch())) return;
   app.practice = false;
   app.duel = undefined;
   app.dispatch = d.week;
   app.mission = d.mission;
   app.difficulty = d.difficulty;
-  app.party = profile.party && validParty(baseContent, d.mission, profile.party) && profile.party.every((t) => roster.some((c) => c.templateId === t)) ? [...profile.party] : suggestedParty(baseContent, gameData, d.mission, profile.sheet);
+  app.party = profile.party && validParty(baseContent, d.mission, profile.party) && profile.party.every((t) => fieldRoster().some((c) => c.templateId === t)) ? [...profile.party] : offeredParty(d.mission, profile.sheet);
   app.choice = undefined;
   app.gambit = undefined;
   buildGame(profile.sheet, d.seed);
@@ -762,7 +839,11 @@ const SLOT = 'slot:';
 function openDuelSetup(mode: 'local' | 'duel' | 'coop' = 'local', join?: PostGame): void {
   const active = activeProfile() ? `${SLOT}${slots().active}` : `${READY}wizard`;
   const mine = activeProfile() ? active : `${READY}warrior`;
-  const parties: [string[], string[]] = mode === 'coop' ? [['kenny'], ['becks']] : [['justine', 'ethan', 'kenny'], ['becks', 'izzee', 'maren']];
+  // The usual parties, less anyone who has yet to choose. Free places go to whoever stands next on the roster.
+  const can = fieldRoster().map((c) => c.templateId);
+  const fill = (want: string[], size: number, taken: string[]): string[] => [...want.filter((t) => can.includes(t)), ...can.filter((t) => !want.includes(t) && !taken.includes(t))].slice(0, size);
+  const firstParty = mode === 'coop' ? fill(['kenny'], 1, ['becks']) : fill(['justine', 'ethan', 'kenny'], 3, ['becks', 'izzee', 'maren']);
+  const parties: [string[], string[]] = [firstParty, mode === 'coop' ? fill(['becks'], 1, firstParty) : fill(['becks', 'izzee', 'maren'], 3, firstParty)];
   if (!app.duelSetup || app.duelSetup.mode !== mode || mode !== 'local') {
     app.duelSetup = { level: 10, heroes: [active, mode === 'local' ? `${READY}warrior` : mine], parties, mode, ...(join ? { join } : {}), ...(mode === 'coop' ? { missionId: join?.m ?? missions[0]!.id } : {}) };
   }
@@ -779,23 +860,25 @@ function duellist(i: 0 | 1): Duellist | undefined {
   const setup = app.duelSetup;
   if (!setup) return undefined;
   const id = setup.heroes[i];
-  const party = setup.parties[i].filter((t) => roster.some((c) => c.templateId === t)).slice(0, setupSize());
+  const party = setup.parties[i].filter((t) => fieldRoster().some((c) => c.templateId === t)).slice(0, setupSize());
+  // The companions fight as the save on this device chose them. The callings go with the party, so another device builds the same units.
+  const callings = callingsFor(callingsOf(), party);
   if (id.startsWith(SLOT)) {
     const p = slots().slots[Number(id.slice(SLOT.length))];
-    return p ? { name: p.sheet.name, sheet: p.sheet, party } : undefined;
+    return p ? { name: p.sheet.name, sheet: p.sheet, party, callings } : undefined;
   }
   const cls = gameData.classes.find((c) => c.available && c.id === id.slice(READY.length));
   const name = i === 0 ? 'Player One' : 'Player Two';
   // In co-op a ready commander arrives at the mission's own level.
   const level = setup.mode === 'coop' ? (missions.find((m) => m.id === setup.missionId)?.level ?? setup.level) : setup.level;
-  return cls ? { name, sheet: readyHero(gameData, cls.id, level, name), party } : undefined;
+  return cls ? { name, sheet: readyHero(gameData, cls.id, level, name), party, callings } : undefined;
 }
 
 function startDuel(): void {
   const one = duellist(0);
   const two = duellist(1);
   if (!one || !two || one.party.length !== DUEL_PARTY_SIZE || two.party.length !== DUEL_PARTY_SIZE) return;
-  const built = buildDuel(baseContent, gameData, duelMission, one, two);
+  const built = buildDuel(applyCallings(baseContent, gameData, mergeCallings([one.callings, two.callings])), gameData, duelMission, one, two);
   content = built.content;
   app.opts = built.opts;
   app.mission = duelMission;
@@ -1199,7 +1282,9 @@ function bandSeatFor(name: string): WarbandSeat | undefined {
     const cls = gameData.classes.find((c) => c.available && c.id === s.hero.slice(READY.length));
     if (cls) sheet = readyHero(gameData, cls.id, level, name);
   }
-  return sheet ? { n: name, sh: sheet, p: s.mate ? [s.mate] : [] } : undefined;
+  const mates = s.mate ? [s.mate] : [];
+  const y = callingsFor(callingsOf(), mates);
+  return sheet ? { n: name, sh: sheet, p: mates, ...(y ? { y } : {}) } : undefined;
 }
 
 /** The seat count and seat this setup is for. */
@@ -1272,9 +1357,9 @@ function viewBandScreen(): string {
   const host = join?.game.pl.find((p) => !!p)?.n ?? '';
   // A companion who shares a first name with a player would stand on the field as a second one of them.
   const atTable = new Set(s.names.slice(0, n).map((x) => x.trim().toLowerCase()));
-  const mates = roster.map((c) => {
+  const mates = fieldRoster().map((c) => {
     const mateName = baseContent.templates[c.templateId]?.name ?? c.templateId;
-    return { id: c.templateId, label: `${mateName} (${baseContent.templates[c.templateId]?.role ?? ''})`, on: s.mate === c.templateId, disabled: taken.has(c.templateId) || atTable.has(mateName.toLowerCase()) };
+    return { id: c.templateId, label: `${mateName} (${fieldBase().templates[c.templateId]?.role ?? ''})`, on: s.mate === c.templateId, disabled: taken.has(c.templateId) || atTable.has(mateName.toLowerCase()) };
   });
   if (s.mate && mates.some((c) => c.id === s.mate && c.disabled)) s.mate = undefined;
   const wantMate = seat >= 0 && warbandMates(n, seat) === 1;
@@ -1297,6 +1382,7 @@ function viewBandScreen(): string {
     },
     heroes: [...saved, ...ready].map((h) => ({ id: h.id, label: h.label, on: s.hero === h.id })),
     mates,
+    mateNote: waitingNote(),
     mateWanted: seat >= 0 && warbandMates(n, seat) === 1,
     go: join ? 'Take the seat' : 'Make the invite',
     ok,
@@ -1501,6 +1587,7 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
       level: levelOf(profile.sheet),
       sheet: profile.sheet,
       party: app.party,
+      ...(callingsFor(callingsOf(), app.party) ? { callings: callingsFor(callingsOf(), app.party)! } : {}),
       ...(app.choice ? { choice: app.choice } : {}),
       ...(app.gambit ? { gambit: app.gambit } : {}),
       ...(app.simulated ? { simulated: true } : {}),
@@ -1973,8 +2060,44 @@ function handleAction(action: string, data: DOMStringMap): void {
       quickStart(data.slot !== undefined ? Number(data.slot) : undefined);
       break;
     case 'create':
-      openCreator(data.slot !== undefined ? Number(data.slot) : undefined);
+      openCreator(data.slot !== undefined ? Number(data.slot) : (app.pick?.slot ?? undefined));
+      if (app.screen === 'creator') app.pick = undefined;
       break;
+    case 'pick-look':
+      if (app.pick && figureOf(data.id)) app.pick.look = app.pick.look === data.id ? undefined : data.id;
+      break;
+    case 'pick-go':
+      finishPick();
+      break;
+    case 'muster':
+      if (activeProfile()) {
+        app.muster = { open: musterLocked() ? undefined : yetToChoose()[0] };
+        app.afterMuster = undefined;
+        app.screen = 'muster';
+      }
+      break;
+    case 'muster-open':
+      if (app.muster && !musterLocked()) app.muster.open = app.muster.open === data.id ? undefined : data.id;
+      break;
+    case 'muster-pick': {
+      const p = activeProfile();
+      const f = figureOf(data.id);
+      const who = roster.find((c) => c.chooses && c.templateId === data.who);
+      if (!p || !f || !who || !app.muster || musterLocked()) break;
+      writeProfile(slots().active, { ...p, callings: { ...(p.callings ?? {}), [who.templateId]: { raceId: f.raceId, classId: f.classId, look: f.look } }, updated: Date.now() });
+      // On to the next one who has yet to choose.
+      app.muster.open = yetToChoose()[0];
+      break;
+    }
+    case 'muster-go': {
+      if (!app.muster || yetToChoose().length) break;
+      const then = app.afterMuster;
+      app.muster = undefined;
+      app.afterMuster = undefined;
+      app.screen = 'title';
+      then?.();
+      break;
+    }
     case 'cr-cancel':
       app.screen = app.draft?.refit ? 'sheet' : 'title';
       app.draft = undefined;
@@ -2223,7 +2346,7 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'party-toggle': {
       const m = app.mission;
       const p = activeProfile();
-      const c = roster.find((x) => x.id === data.id);
+      const c = fieldRoster().find((x) => x.id === data.id);
       if (!m || !p || !c || app.practice || app.screen !== 'briefing' || !app.game) break;
       const size = defaultParty(m).length;
       if (app.party.includes(c.templateId)) app.party = app.party.filter((t) => t !== c.templateId);
@@ -2421,7 +2544,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     case 'band-mate': {
       const s = app.bandSetup;
-      if (s && data.id && roster.some((c) => c.templateId === data.id)) s.mate = s.mate === data.id ? undefined : data.id;
+      if (s && data.id && fieldRoster().some((c) => c.templateId === data.id)) s.mate = s.mate === data.id ? undefined : data.id;
       break;
     }
     case 'band-seat':
@@ -2462,8 +2585,8 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (!setup || !data.id) break;
       if (action === 'duel-hero') setup.heroes[i] = data.id;
       else if (setup.parties[i].includes(data.id)) setup.parties[i] = setup.parties[i].filter((t) => t !== data.id);
-      else if (setupSize() === 1 && roster.some((c) => c.templateId === data.id)) setup.parties[i] = [data.id];
-      else if (setup.parties[i].length < setupSize() && roster.some((c) => c.templateId === data.id)) setup.parties[i] = [...setup.parties[i], data.id];
+      else if (setupSize() === 1 && fieldRoster().some((c) => c.templateId === data.id)) setup.parties[i] = [data.id];
+      else if (setup.parties[i].length < setupSize() && fieldRoster().some((c) => c.templateId === data.id)) setup.parties[i] = [...setup.parties[i], data.id];
       break;
     }
     case 'duel-start':
@@ -2602,6 +2725,12 @@ function render(): void {
     case 'creator':
       html = app.draft ? viewCreator(app.draft) : viewTitle();
       break;
+    case 'pick':
+      html = app.pick ? viewPick({ name: app.pick.name, look: app.pick.look, note: chronNote(`<p>${esc(say('pick'))}</p>`) }) : viewTitle();
+      break;
+    case 'muster':
+      html = activeProfile() && app.muster ? viewMuster({ rows: musterRows(), open: app.muster.open, note: chronNote(`<p>${esc(say(app.afterMuster ? 'muster' : 'musterChange'))}</p>`), locked: musterLocked(), cta: app.afterMuster ? 'March' : 'Done' }) : viewTitle();
+      break;
     case 'sheet':
       html = viewSheet();
       break;
@@ -2707,12 +2836,11 @@ function viewTitle(): string {
   const foot = `${resume}<p class="muted menu-label">More ways to play</p>${p ? `<button data-action="skirmish" ${loadBattle() ? 'disabled' : ''}>Skirmish: a new field every time</button><button data-action="dungeons">Dungeons: three rooms and a boss</button>` : ''}<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><p class="muted menu-label">The record</p><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
   const soon = `<p class="muted" style="margin-top:28px">More missions and modes are coming in the next expansion.</p>`;
   if (!p) {
-    const mark = pictureCard(heroPicture(quickStartSheet(DEFAULT_NAME)), { name: DEFAULT_NAME, classId: 'wizard', cls: 'md' });
+    // Nobody is chosen before the player chooses: no ready commander stands on the title.
     return `<section class="screen title-screen">${head}
-      ${mark ? `<div class="title-cast">${mark}</div>` : ''}
       <div class="stack">
-        <button class="primary" data-action="quick-start">Quick start: ${esc(DEFAULT_NAME)} the Wizard</button>
-        <button data-action="create">Create your commander</button>
+        <button class="primary" data-action="quick-start">Begin: choose who you will be</button>
+        <button data-action="create">Build a commander step by step</button>
         ${difficultyRow()}
         <button class="ghost" data-action="slots">Save slots and save codes</button>
         ${foot}
@@ -2737,6 +2865,7 @@ function viewTitle(): string {
       ${missionButtons}
       ${difficultyRow()}
       <button data-action="sheet">Commander's sheet</button>
+      <button class="${yetToChoose().length ? 'primary' : ''}" data-action="muster">${yetToChoose().length ? 'Your company has yet to choose' : 'Your company'}</button>
       <button class="ghost" data-action="slots">Save slots and save codes</button>
       ${campaignDone(p) ? `<button class="ghost" data-action="letter">Your letter from ${esc(personal.from)}</button>` : ''}
       ${foot}
@@ -2749,7 +2878,7 @@ function viewSlots(): string {
     .map((p, i) => {
       if (!p) {
         return `<div class="panel slot"><h3>Slot ${i + 1}: empty</h3>
-          <div class="row"><button class="small" data-action="quick-start" data-slot="${i}">Quick start</button><button class="small" data-action="create" data-slot="${i}">Create a commander</button><button class="small ghost" data-action="slot-code" data-slot="${i}">Enter a save code</button></div></div>`;
+          <div class="row"><button class="small" data-action="quick-start" data-slot="${i}">Choose a commander</button><button class="small" data-action="create" data-slot="${i}">Build one step by step</button><button class="small ghost" data-action="slot-code" data-slot="${i}">Enter a save code</button></div></div>`;
       }
       const b = bannerOf(p.sheet);
       const won = Object.keys(p.wins).length;
@@ -3219,13 +3348,42 @@ function companionWords(c: { templateId: string; trait?: string | undefined; abo
   return { name, trait: mine?.trait ?? c.trait ?? '', about: mine?.about ?? c.about ?? '' };
 }
 
+/** One row per companion who chooses, for the muster. */
+function musterRows(): MusterRow[] {
+  const p = activeProfile();
+  const level = p ? levelOf(p.sheet) : 1;
+  return roster
+    .filter((c) => c.chooses)
+    .map((c) => {
+      const w = companionWords(c);
+      const calling = yetToChoose().includes(c.templateId) ? undefined : callingsOf()?.[c.templateId];
+      const f = figureOf(calling?.look);
+      const t = fieldBase().templates[c.templateId];
+      const gift = baseContent.templates[c.templateId]?.abilities.find((a) => a.id === c.gift?.ability)?.name ?? '';
+      const role = ({ damage: 'Damage', tank: 'Tank', healer: 'Healer' } as Record<string, string>)[t?.role ?? ''] ?? '';
+      return {
+        id: c.templateId,
+        name: w.name,
+        trait: w.trait,
+        about: w.about,
+        look: f?.look,
+        art: pictureCard(companionPicture(c, w.name, level, calling), { name: w.name, classId: calling?.classId, cls: 'sm', caption: '' }),
+        facts: f && t ? `${f.title}. ${role}. ${t.abilities.map((a) => a.name).join(', ')}.` : '',
+        gift,
+      };
+    });
+}
+
 /** The pre-mission party panel: three companions from the roster, with a warning when a role is missing. */
 function viewParty(m: MissionData): string {
   const size = defaultParty(m).length;
   const chosen = app.party.map((t) => roster.find((c) => c.templateId === t)).filter((c) => !!c);
   const names = app.party.map((t) => baseContent.templates[t]?.name ?? t);
   const heroRole = heroTemplate(gameData, listenerSheet()).role;
-  const roles = new Set<string>([heroRole, ...app.party.map((t) => baseContent.templates[t]?.role ?? '')]);
+  // The drill yard fields the ready-made units. Every other battle fields the company as it chose.
+  const units = app.practice ? baseContent : fieldBase();
+  const callings = app.practice ? undefined : callingsOf();
+  const roles = new Set<string>([heroRole, ...app.party.map((t) => units.templates[t]?.role ?? '')]);
   const missing = ['tank', 'healer', 'damage'].filter((r) => !roles.has(r));
   const warn =
     app.party.length < size
@@ -3239,21 +3397,23 @@ function viewParty(m: MissionData): string {
   const level = levelOf(hero);
   const face = (c: (typeof roster)[number]): string => {
     const name = baseContent.templates[c.templateId]?.name ?? c.id;
-    return pictureCard(companionPicture(c, name, level), { name, classId: c.classId, cls: 'sm', caption: name, inline: true });
+    const mine = callingsOf()?.[c.templateId];
+    return pictureCard(companionPicture(c, name, level, mine), { name, classId: c.chooses ? mine?.classId : c.classId, cls: 'sm', caption: name, inline: true });
   };
   const line = [pictureCard(heroPicture(hero), { name: hero.name, classId: hero.classId, cls: 'sm', caption: hero.name }), ...chosen.map((c) => face(c).replaceAll('<span class="picture', '<span role="figure" class="picture'))].join('');
   const head = `<h3>Your party</h3>${line ? `<div class="party-line">${line}</div>` : ''}<p>${esc(heroName())} (${esc(heroRole)})${names.length ? `, ${esc(names.join(', '))}` : ''}.</p>`;
-  if (app.practice) return head;
+  if (app.practice) return `${head}<p><em>${esc(say('drillParts'))}</em></p>`;
   if (!app.partyOpen) return `${head}${word}${warn}<div class="row"><button class="small" data-action="party-open">Change party</button></div>`;
-  const cards = roster
+  const cards = fieldRoster()
     .map((c) => {
-      const t = baseContent.templates[c.templateId];
+      const t = units.templates[c.templateId];
+      const picked = c.chooses ? figureOf(callings?.[c.templateId]?.look) : undefined;
       const w = companionWords(c);
       const on = app.party.includes(c.templateId);
       const full = !on && app.party.length >= size;
       const art = face(c);
       const words = `<span class="card-title">${esc(w.name)}${w.trait ? `, ${esc(w.trait)}` : ''}</span>
-        <span class="card-body">${esc(c.calling)}. Role: ${esc(t?.role ?? '')}.${w.about ? ` ${esc(w.about)}` : ''}<br><span class="muted">${esc((t?.abilities ?? []).map((a) => a.name).join(', '))}</span></span>`;
+        <span class="card-body">${esc(picked?.title ?? c.calling)}. Role: ${esc(t?.role ?? '')}.${w.about ? ` ${esc(w.about)}` : ''}<br><span class="muted">${esc((t?.abilities ?? []).map((a) => a.name).join(', '))}</span></span>`;
       return `<button class="card party-card ${art ? 'with-art' : ''}" data-action="party-toggle" data-id="${esc(c.id)}" aria-pressed="${on}" ${full ? 'disabled' : ''}>
         ${art ? `${art}<span class="card-text">${words}</span>` : words}
       </button>`;
@@ -3520,13 +3680,13 @@ function viewDuelSetup(): string {
         .map((h) => `<button class="small" data-action="duel-hero" data-p="${i}" data-id="${esc(h.id)}" aria-pressed="${setup.heroes[i] === h.id}">${esc(h.label)}</button>`)
         .join('')}</div>
       <p><strong>${size === 1 ? 'Companion.</strong> Pick one.' : `Companions.</strong> Pick three. ${setup.parties[i].length} of ${size} chosen.`}</p>
-      <div class="row wrap" role="group" aria-label="Companions for player ${i + 1}">${roster
+      <div class="row wrap" role="group" aria-label="Companions for player ${i + 1}">${fieldRoster()
         .map((c) => {
           const on = setup.parties[i].includes(c.templateId);
-          const t = baseContent.templates[c.templateId];
+          const t = fieldBase().templates[c.templateId];
           return `<button class="small" data-action="duel-mate" data-p="${i}" data-id="${esc(c.templateId)}" aria-pressed="${on}" ${!on && full ? 'disabled' : ''}>${esc(t?.name ?? c.templateId)} <span class="muted">(${esc(t?.role ?? '')})</span></button>`;
         })
-        .join('')}</div></div>`;
+        .join('')}</div>${waitingNote() ? `<p class="muted waiting-note">${esc(waitingNote())}</p>` : ''}</div>`;
   };
   const ok = seats.every((i) => !!duellist(i) && setup.parties[i].length === size);
   const from = setup.join?.pl[0]?.n ?? '';

@@ -733,3 +733,29 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
   .cards > .card.with-art { container-type: inline-size; }
   .cards > .card.with-art .tier-strip { --h: min(200px, calc(60cqw - 22px)); }
 }
+
+/* Choosing who to be: the commander's figure and the company's. */
+.pick-screen, .muster-screen { padding-bottom: 96px; }
+.muster-row { margin: 12px 0; }
+.muster-head { display: flex; gap: 14px; align-items: flex-start; }
+.muster-head > div { flex: 1; min-width: 0; }
+.muster-head h3 { margin: 0 0 4px; }
+.muster-head p { margin: 4px 0; }
+.muster-head .picture { flex: none; margin: 0; }
+.muster-row .figure-cards { margin-top: 14px; }
+.sticky-row {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  justify-content: center;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(10, 18, 28, 0.94);
+  border-top: 1px solid rgba(212, 168, 75, 0.35);
+}
+.sticky-row button { margin: 0; }
+/* One line on a phone: the main button takes the room and Back keeps its width. */
+.sticky-row { flex-wrap: nowrap; }
+.sticky-row .primary { flex: 0 1 auto; min-width: 0; }
+.sticky-row .ghost { flex: none; }

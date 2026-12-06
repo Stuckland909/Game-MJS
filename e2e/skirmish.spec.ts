@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('a skirmish is a fresh field that saves, resumes, scores and shares like a mission', async ({ page }) => {
   const errors: string[] = [];
@@ -7,7 +8,7 @@ test('a skirmish is a fresh field that saves, resumes, scores and shares like a 
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.locator('button[data-action="title"]').last().click();
 
   await page.getByRole('button', { name: /^Skirmish/ }).click();

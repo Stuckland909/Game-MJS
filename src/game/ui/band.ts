@@ -91,6 +91,8 @@ export interface SetupView {
   heroes: Choice[];
   mates: Choice[];
   mateWanted: boolean;
+  /** Why some of the family cannot be picked, where that is so. */
+  mateNote?: string;
   go: string;
   ok: boolean;
   /** What is still missing, shown while the button is off. */
@@ -124,7 +126,7 @@ export function viewBandSetup(v: SetupView): string {
     !v.join || v.seat !== undefined
       ? `<div class="panel"><h3>Your commander</h3>
           ${group('Commander', 'band-hero', v.heroes)}
-          ${v.mateWanted ? `<p><strong>Companion.</strong> Pick one to fight beside your commander. A companion who shares a name with a player, or who is already in the warband, cannot be picked.</p>${group('Companion', 'band-mate', v.mates)}` : `<p class="muted">With ${v.n} players you bring a commander and no companion.</p>`}</div>`
+          ${v.mateWanted ? `<p><strong>Companion.</strong> Pick one to fight beside your commander. A companion who shares a name with a player, or who is already in the warband, cannot be picked.</p>${group('Companion', 'band-mate', v.mates)}${v.mateNote ? `<p class="muted waiting-note">${esc(v.mateNote)}</p>` : ''}` : `<p class="muted">With ${v.n} players you bring a commander and no companion.</p>`}</div>`
       : '';
   return `<section class="screen narrow"><h2>${esc(v.title)}</h2>
     <p>${esc(v.intro)}</p>

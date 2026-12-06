@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { begin } from './start';
 
 const watch = (page: Page, errors: string[]): void => {
   page.on('pageerror', (e) => errors.push(e.message));
@@ -30,6 +31,9 @@ test('a warband of three plays one battle on three devices by passing links', as
   // Mark makes the game: three players, their names, a commander and a companion.
   await a.goto('/?e2e');
   await a.getByRole('button', { name: 'Continue', exact: true }).click();
+  // The family can be picked once this device's save has chosen their callings.
+  await begin(a);
+  await a.locator('button[data-action="title"]').last().click();
   await a.getByRole('button', { name: /^Play by post/ }).click();
   await a.getByRole('button', { name: 'Co-op for two to four' }).click();
   await expect(a.getByRole('heading', { name: 'Co-op for two to four' })).toBeVisible();

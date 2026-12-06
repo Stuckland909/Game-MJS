@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { begin } from './start';
 
 test('the Kit panel states the drop chances and what each tier is worth', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Quick start/ }).click();
+  await begin(page);
   await page.locator('button[data-action="title"]').last().click();
   await page.locator('button[data-action="sheet"]').first().click();
   const odds = page.locator('details.odds');
