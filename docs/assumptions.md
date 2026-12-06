@@ -403,7 +403,7 @@ Whole delves fought by the bot at each dungeon's entry level, on seeds the tunin
 
 Matt asked for the clash screen and the game's visuals to be massively improved, to a high fantasy standard, and for images of the mounts.
 
-- **The art is painted, not drawn in SVG.** A hand-built SVG test of Momma Bear looked like a storybook, which fell short of what was asked. The paintings were made with the image generator in Matt's own Figma account. Each call spends Figma AI credits. 32 pictures were made: 7 mounts, 6 battlefields, 16 enemy figures, 2 pairs of hands and the title painting.
+- **The art is painted, not drawn in SVG.** A hand-built SVG test of Momma Bear looked like a storybook, which fell short of what was asked. The paintings were made with the image generator in Matt's own Figma account. Each call spends Figma AI credits. 33 pictures were made: 7 mounts, 6 battlefields, 17 enemy figures, 2 pairs of hands and the title painting.
 - **This changes one rule of the brief on purpose.** The brief says SVG and no external images. The board, tokens, crests and maps are still SVG. The paintings are files in the repository under `src/game/art/`, built into the game and cached by the service worker for offline play. Nothing is fetched from another site, and a browser test checks that.
 - **No personal details went into any prompt.** The prompts hold no names of people and no franchise names. Each one asks for an original world. The figures and beasts are generic fantasy types described from the game's own text.
 - **Size.** The art adds about 3.7 MB. Each picture loads only on the screen that shows it. The first visit caches all of it so the game still runs offline.

@@ -69,7 +69,7 @@ const FIGURES: Record<string, { file: string; size?: number; lift?: number }> = 
   'sky-hawk': { file: 'hawk', size: 0.5, lift: 0.22 },
   'storm-eagle': { file: 'hawk', size: 0.6, lift: 0.2 },
   'sabre-cat': { file: 'cat', size: 0.6 },
-  'star-lynx': { file: 'cat', size: 0.5 },
+  'star-lynx': { file: 'lynx', size: 0.5 },
   'young-drake': { file: 'drake', size: 0.8 },
   'ember-imp': { file: 'imp', size: 0.7, lift: 0.08 },
   'cinder-imp': { file: 'imp', size: 0.7, lift: 0.08 },
