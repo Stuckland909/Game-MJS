@@ -146,7 +146,10 @@ button[aria-pressed='true'] { background: var(--teal); border-color: var(--teal-
 .battle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .battle > * { min-width: 0; }
 @media (min-width: 900px) {
-  .battle { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
+  .battle { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto 1fr; align-items: start; }
+  /* On a wide screen the key sits under the map. On a phone it comes last, so the orders follow the map. */
+  .battle > .stack { grid-column: 2; grid-row: 1 / span 2; }
+  .battle > .legend { grid-column: 1; grid-row: 2; margin-top: 0; }
 }
 .battle-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .battle-head .turn { font-family: var(--mono); color: var(--brass); font-size: 18px; }

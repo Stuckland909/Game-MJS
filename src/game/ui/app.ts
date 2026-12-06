@@ -3224,7 +3224,6 @@ function viewBattle(): string {
     <div class="battle" style="margin-top:8px">
       <div>
         <div class="board-wrap field-${fieldFor(Object.values(game.map.terrain))}">${board}</div>
-        <div class="legend"><span>Your units: banner colour, solid edge</span>${app.duel?.band ? '<span>Other players: grey-blue</span>' : ''}<span>Enemy: red, dashed edge</span><span>Teal: where you can move</span><span>Red shade: enemy reach</span><span>Dark shade: fog, out of sight</span></div>
       </div>
       <div class="stack">
         ${hint}
@@ -3241,6 +3240,7 @@ function viewBattle(): string {
         </div>
         ${viewObjectives(game)}
       </div>
+      <div class="legend"><span>Your units: banner colour, solid edge</span>${app.duel?.band ? '<span>Other players: grey-blue</span>' : ''}<span>Enemy: red, dashed edge</span><span>Teal: where you can move</span><span>Red shade: enemy reach</span><span>Dark shade: fog, out of sight</span></div>
     </div>
     ${report}
   </section>`;
