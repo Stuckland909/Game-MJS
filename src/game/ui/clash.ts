@@ -28,7 +28,7 @@ export interface ClashScene {
   missionTitle: string;
   turn: number;
   maxTurns: number;
-  hero: { name: string; hp: number; maxHp: number; down: boolean; statuses: StatusKind[]; caster: boolean; /** Which painted hands to show. Without it, a caster shows a staff and anyone else a sword. */ hands?: HandStyle };
+  hero: { name: string; hp: number; maxHp: number; down: boolean; statuses: StatusKind[]; caster: boolean; /** Which painted hands to show. Without it, a caster shows a staff and anyone else a sword. */ hands?: HandStyle | 'none' };
   foe: ClashFigure;
   banner: string;
   /** The ground under the foe. */
@@ -69,6 +69,12 @@ const STATUS_WORD: Partial<Record<StatusKind, string>> = {
   stealth: 'hidden',
 };
 
+/** The painted hands for the commander, or nothing in a changed shape, which has paws and no staff. */
+export function clashHands(hero: ClashScene['hero']): string | undefined {
+  if (hero.hands === 'none' || hero.statuses.includes('transform')) return undefined;
+  return handsArt(hero.hands ?? hero.caster);
+}
+
 const words = (kinds: readonly StatusKind[]): string =>
   [...new Set(kinds.map((k) => STATUS_WORD[k]).filter((w): w is string => !!w))].join(', ');
 
@@ -101,7 +107,7 @@ function gauge(cls: string, hp: number, maxHp: number): string {
 function scenePicture(s: ClashScene): string {
   const field = fieldArt(s.terrain);
   const art = foeArt(s.foe.kind, s.foe.role, s.foe.boss);
-  const hands = handsArt(s.hero.hands ?? s.hero.caster);
+  const hands = clashHands(s.hero);
   const { h, feet } = stance(s.foe.distance, art?.size ?? 1, art?.lift ?? 0, s.foe.down);
   const x = s.fresh ? s.last : undefined;
   const dealt = x && x.dealt > 0 ? x.dealt : 0;

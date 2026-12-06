@@ -1,7 +1,7 @@
 import { getUnit } from '../core/board';
-import { ability, type Content } from '../core/game';
+import { ability, template, type Content } from '../core/game';
 import { axialToOffset, type Hex } from '../core/hex';
-import type { DamageType, GameEvent, GameState } from '../core/types';
+import type { DamageType, GameEvent, GameState, Status, StatusKind, Unit } from '../core/types';
 
 /** Escape any string before it goes into HTML. Content, saves and codes all pass through here. */
 export function esc(value: unknown): string {
@@ -28,6 +28,35 @@ export const DAMAGE_LABEL: Record<DamageType, string> = {
   arcane: 'arcane',
 };
 
+/** Player-facing name for every status kind. Keep one entry per kind in StatusKind. */
+export const STATUS_LABEL: Record<StatusKind, string> = {
+  dot: 'Damage over time',
+  shield: 'Shielded',
+  ward: 'Warded',
+  dr: 'Guarded',
+  convert: 'Blows become a slow burn',
+  stun: 'Stunned',
+  silence: 'Silenced',
+  root: 'Rooted',
+  slow: 'Slowed',
+  haste: 'Hastened',
+  taunt: 'Taunted',
+  stealth: 'Hidden',
+  glide: 'Gliding',
+  transform: 'Changed shape',
+  braced: 'Braced',
+};
+
+/** The words on a status tag in the unit panel, such as "Warhound form, 3 turns left". */
+export function statusTag(content: Content, u: Unit, s: Status): string {
+  let label = STATUS_LABEL[s.kind];
+  if (s.kind === 'transform') label = `${template(content, u).name} form`;
+  else if (s.kind === 'ward' && s.substance) label = `${cap(s.substance)} ward`;
+  else if (s.kind === 'dot' && s.dtype) label = `${cap(DAMAGE_LABEL[s.dtype])} damage over time`;
+  const size = s.amount ? (s.kind === 'dr' ? ` ${s.amount}%` : ` ${s.amount}`) : '';
+  return `${label}${size}, ${s.turns} turn${s.turns === 1 ? '' : 's'} left`;
+}
+
 export function grid(h: Hex): string {
   const [c, r] = axialToOffset(h);
   return `${String.fromCharCode(65 + c)}${r + 1}`;
@@ -51,7 +80,16 @@ export function reportLines(
   const n = (id: string): string => esc(name(id));
   const lines: string[] = [];
   let hidden = 0;
+  // An ability whose only results were empty (a cleanse of nothing, a heal of nothing) still gets one plain line.
+  let sinceAbility = -1;
+  let emptyNote = '';
+  const closeAbility = (): void => {
+    if (sinceAbility >= 0 && emptyNote && lines.length === sinceAbility) lines.push(emptyNote);
+    sinceAbility = -1;
+    emptyNote = '';
+  };
   for (const e of events) {
+    if (e.t === 'ability') closeAbility();
     switch (e.t) {
       case 'turn':
       case 'status':
@@ -83,10 +121,13 @@ export function reportLines(
         lines.push(`${N(e.unitId)} is goaded into attacking ${n(e.byId)}.`);
         break;
       case 'ability': {
-        const u = getUnit(after, e.unitId);
-        const ab = u ? ability(content, u, e.abilityId) : undefined;
-        const abName = ab?.name ?? e.abilityId;
+        // The unit may have changed shape or spent the item during the turn, so look at both states.
+        const ub = getUnit(before, e.unitId);
+        const ua = getUnit(after, e.unitId);
+        const ab = (ub ? ability(content, ub, e.abilityId) : undefined) ?? (ua ? ability(content, ua, e.abilityId) : undefined);
+        const abName = ab?.name ?? 'an ability';
         lines.push(e.targetId === e.unitId ? `${N(e.unitId)} uses ${esc(abName)}.` : `${N(e.unitId)} uses ${esc(abName)} on ${n(e.targetId)}.`);
+        sinceAbility = lines.length;
         break;
       }
       case 'out-of-range': {
@@ -98,14 +139,16 @@ export function reportLines(
         break;
       case 'damage':
         lines.push(
-          `${N(e.targetId)} takes ${e.amount} ${DAMAGE_LABEL[e.dtype]} damage${e.flanked ? ' (flanked)' : ''}${e.absorbed ? `, ${e.absorbed} absorbed by a ward` : ''}.`,
+          `${N(e.targetId)} takes ${e.amount} ${DAMAGE_LABEL[e.dtype]} damage${e.flanked ? ' (flanked)' : ''}${e.absorbed ? `, ${e.absorbed} absorbed by ${e.absorbedBy === 'shield' ? 'a shield' : e.absorbedBy === 'both' ? 'a ward and a shield' : 'a ward'}` : ''}.`,
         );
         break;
       case 'heal':
-        lines.push(`<span class="good">${N(e.targetId)} recovers ${e.amount} HP.</span>`);
+        if (e.amount > 0) lines.push(`<span class="good">${N(e.targetId)} recovers ${e.amount} HP.</span>`);
+        else emptyNote ||= `${N(e.targetId)} is already at full health.`;
         break;
       case 'cleanse':
-        lines.push(`${N(e.targetId)} is cleansed of ${e.removed} lingering effect${e.removed === 1 ? '' : 's'}.`);
+        if (e.removed > 0) lines.push(`${N(e.targetId)} is cleansed of ${e.removed} lingering effect${e.removed === 1 ? '' : 's'}.`);
+        else emptyNote ||= `${N(e.targetId)} had nothing to cleanse.`;
         break;
       case 'knockback':
         lines.push(`${N(e.targetId)} is thrown back to ${grid(e.to)}.`);
@@ -143,6 +186,7 @@ export function reportLines(
         break;
     }
   }
+  closeAbility();
   if (hidden > 0) lines.push(`Scouts report ${hidden === 1 ? 'movement' : `${hidden} movements`} in the fog.`);
   return lines;
 }
@@ -199,6 +243,8 @@ function fxLine(e: FxEvent, N: (id: string) => string, n: (id: string) => string
       return `${who} turns ${e.n ?? 0} damage into a slow burn.`;
     case 'ward':
       return `${who} is wrapped in a ${name} ward (${e.n ?? 0}).`;
+    case 'shield':
+      return `${who} is shielded against the next ${e.n ?? 0} damage.`;
     case 'ward-break':
       return `The ward on ${e.unitId ? n(e.unitId) : 'the unit'} breaks.`;
     case 'stealth':
@@ -243,5 +289,5 @@ export const PASSIVE_TEXT: Record<string, { name: string; text: string }> = {
   dogged: { name: 'Unshakeable Doggedness', text: 'Once per battle, a blow that would fell the unit leaves it on 1 HP.' },
   'stout-brace': { name: 'Stubborn', text: 'Bracing blocks 30% in place of 20%.' },
   'stealth-on-hold': { name: 'Scout', text: 'Holding position for a turn grants stealth.' },
-  unaware: { name: 'Blissfully Unaware', text: 'Never loses morale and never surrenders. He has not noticed the danger.' },
+  unaware: { name: 'Blissfully Unaware', text: 'Never loses morale and never surrenders. The danger has gone unnoticed.' },
 };

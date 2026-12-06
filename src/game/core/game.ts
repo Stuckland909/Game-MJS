@@ -407,6 +407,8 @@ function fall(ctx: Ctx, u: Unit, byId?: string): void {
 function dealDamage(ctx: Ctx, source: Unit | undefined, target: Unit, amount: number, dtype: DamageType, flanked: boolean, isDot = false): void {
   let remaining = amount;
   let absorbed = 0;
+  let wardSoak = 0;
+  let shieldSoak = 0;
 
   const ward = target.statuses.find((s) => s.kind === 'ward' && s.turns > 0 && (s.amount ?? 0) > 0);
   if (ward?.substance) {
@@ -421,6 +423,7 @@ function dealDamage(ctx: Ctx, source: Unit | undefined, target: Unit, amount: nu
     if (weak) ward.amount = Math.max(0, ward.amount - Math.ceil(remaining * 0.5));
     remaining -= soak;
     absorbed += soak;
+    wardSoak = soak;
     if ((ward.amount ?? 0) <= 0) {
       target.statuses = target.statuses.filter((s) => s !== ward);
       fx(ctx, 'ward-break', target.id);
@@ -432,6 +435,7 @@ function dealDamage(ctx: Ctx, source: Unit | undefined, target: Unit, amount: nu
     shield.amount = (shield.amount ?? 0) - soak;
     remaining -= soak;
     absorbed += soak;
+    shieldSoak = soak;
     if ((shield.amount ?? 0) <= 0) target.statuses = target.statuses.filter((s) => s !== shield);
   }
   const convert = isDot ? undefined : target.statuses.find((s) => s.kind === 'convert' && s.turns > 0);
@@ -453,7 +457,7 @@ function dealDamage(ctx: Ctx, source: Unit | undefined, target: Unit, amount: nu
   ctx.abilityDamage += remaining;
   if (target.side === 'player') ctx.state.stats.damageTaken += remaining;
   if (source) source.threat += remaining + absorbed;
-  ctx.events.push({ t: 'damage', sourceId: source?.id ?? '', targetId: target.id, amount: remaining, absorbed, dtype, flanked });
+  ctx.events.push({ t: 'damage', sourceId: source?.id ?? '', targetId: target.id, amount: remaining, absorbed, ...(absorbed > 0 ? { absorbedBy: wardSoak > 0 && shieldSoak > 0 ? ('both' as const) : wardSoak > 0 ? ('ward' as const) : ('shield' as const) } : {}), dtype, flanked });
   if (target.hp <= 0) fall(ctx, target, source?.id);
 }
 
@@ -527,7 +531,10 @@ function applyEffect(ctx: Ctx, caster: Unit, target: Unit | undefined, hex: Hex,
       if (live) addStatus(ctx, live, { kind: 'dot', turns: effect.turns, amount: effect.amount, dtype: effect.dtype, sourceId: caster.id });
       return;
     case 'shield':
-      if (live) addStatus(ctx, live, { kind: 'shield', turns: effect.turns, amount: effect.amount });
+      if (live) {
+        addStatus(ctx, live, { kind: 'shield', turns: effect.turns, amount: effect.amount });
+        fx(ctx, 'shield', live.id, { n: effect.amount });
+      }
       return;
     case 'ward':
       if (!live) return;
@@ -609,7 +616,7 @@ function applyEffect(ctx: Ctx, caster: Unit, target: Unit | undefined, hex: Hex,
       if (effect.kind === 'minion' && state.units.some((x) => isActive(x) && x.summonerId === caster.id && x.templateId === effect.templateId)) return;
       const t = effect.kind === 'decoy' ? template(content, caster) : content.templates[effect.templateId];
       if (!t) return;
-      const u = newUnit(state, t, caster.side, spot, 1, effect.kind === 'decoy' ? caster.name : undefined);
+      const u = newUnit(state, t, caster.side, spot, 1, effect.kind === 'decoy' ? (caster.side === 'player' ? `${caster.name}'s double` : caster.name) : undefined);
       u.summonerId = caster.id;
       if (effect.kind === 'summon' && effect.turns > 0) u.expires = effect.turns;
       if (effect.kind === 'decoy') {

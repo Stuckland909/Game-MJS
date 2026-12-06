@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { content, dungeons, gameData, makeRoom, makeSkirmish, missions, tutorialMission } from '../../../src/game/config';
-import { stance } from '../../../src/game/ui/clash';
+import { clashHands, stance } from '../../../src/game/ui/clash';
 import { artUrl, fieldArt, fieldFor, foeArt, handsArt, handStyle, hasMountArt, mountPicture, titleArt } from '../../../src/game/ui/art';
 
 describe('the painted art', () => {
@@ -81,5 +81,12 @@ describe('the painted art', () => {
     expect(handStyle({ caster: false })).toBe('sword');
     // Every class in the game ends on a painting that exists.
     for (const c of gameData.classes) expect(handsArt(handStyle({ classId: c.id, caster: false })), c.id).toBeTruthy();
+  });
+  it('draws no painted hands for a commander in a changed shape', () => {
+    const hero = { name: 'Mark', hp: 10, maxHp: 10, down: false, caster: true };
+    expect(clashHands({ ...hero, statuses: [] })).toBeTruthy();
+    expect(clashHands({ ...hero, statuses: ['transform'] })).toBeUndefined();
+    expect(clashHands({ ...hero, statuses: [], hands: 'none' })).toBeUndefined();
+    expect(clashHands({ ...hero, statuses: [], hands: 'mace' })).toBeTruthy();
   });
 });

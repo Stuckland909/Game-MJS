@@ -35,7 +35,7 @@ import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, pa
 import { bandName, goodBandName, loadBands, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
-import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
+import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines, statusTag } from './text';
 
 type Screen = 'dedication' | 'title' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'band-setup' | 'band-muster' | 'band-wait' | 'post' | 'dispatch' | 'march' | 'dungeons' | 'settings' | 'letter' | 'hall' | 'campaign';
 
@@ -1576,14 +1576,55 @@ function effectWords(e: Effect): string {
     case 'root':
     case 'slow':
     case 'haste':
-    case 'stealth':
-      return `${e.kind} for ${e.turns} turn${e.turns === 1 ? '' : 's'}`;
+    case 'stealth': {
+      const word = { stun: 'stuns', silence: 'silences', root: 'roots', slow: 'slows', haste: 'hastens', stealth: 'hides' }[e.kind];
+      return `${word} for ${e.turns} turn${e.turns === 1 ? '' : 's'}`;
+    }
+    case 'transform':
+      return e.templateId ? `changes shape for ${e.turns} turn${e.turns === 1 ? '' : 's'}` : 'returns to its own shape';
+    case 'decoy':
+      return `leaves a double for ${e.turns} turn${e.turns === 1 ? '' : 's'}`;
+    case 'cleanse':
+      return `clears ${e.amount} harmful effect${e.amount === 1 ? '' : 's'}`;
+    case 'dispel':
+      return `strips ${e.amount} enchantment${e.amount === 1 ? '' : 's'}`;
+    case 'knockback':
+      return `throws back ${e.hexes} hex${e.hexes === 1 ? '' : 'es'}`;
+    case 'swap':
+      return 'swaps places';
+    case 'rewind':
+      return 'turns back time';
+    case 'heal':
+      return `heals ${e.amount}`;
+    case 'convert':
+      return 'turns blows into a slow burn';
     case 'rest':
       return `then rests ${e.turns} turn${e.turns === 1 ? '' : 's'}`;
     case 'movement':
-      return e.mode;
-    default:
-      return e.kind;
+      return e.mode === 'glide' ? 'glides' : e.mode === 'blink' ? 'blinks' : 'charges';
+    case 'summon':
+    case 'minion':
+      return 'calls an ally';
+    case 'resurrect':
+      return 'raises the fallen';
+    case 'terrain':
+      return 'reshapes the ground';
+    case 'portal':
+      return 'opens a portal';
+    case 'conjure':
+      return 'conjures an item';
+    case 'morale':
+      return `shakes morale by ${e.amount}`;
+    case 'tame':
+      return 'tames a wild beast';
+    case 'calm':
+      return 'wipes all threat';
+    case 'recoil':
+      return 'costs some of its own HP';
+    case 'drain':
+      return 'drains HP';
+    case 'damage':
+      return `${e.amount} ${DAMAGE_LABEL[e.dtype]} damage`;
   }
 }
 
@@ -1612,7 +1653,7 @@ function predict(game: GameState, o: Order): { text: string; warn: boolean } {
     if (e.kind === 'damage') {
       const hit = hitDamage(content, planned, me, tgt, e.amount, e.dtype);
       parts.push(`${hit.amount} ${DAMAGE_LABEL[e.dtype]}${hit.flanked ? ', flanked' : ''}${hit.amount >= tgt.hp ? ', would fell it' : ''}`);
-    } else if (e.kind === 'heal') parts.push(`heals up to ${Math.min(e.amount, tgt.maxHp - tgt.hp)}`);
+    } else if (e.kind === 'heal') parts.push(tgt.hp >= tgt.maxHp ? 'already at full health' : `heals up to ${Math.min(e.amount, tgt.maxHp - tgt.hp)}`);
     else parts.push(effectWords(e));
   }
   const who = target.id === u.id ? '' : ` on ${target.name}`;
@@ -3135,7 +3176,7 @@ function viewUnitCard(game: GameState, u: Unit): string {
     <h3>${esc(isMine ? u.name : `Enemy ${u.name}`)}${u.isHero ? ' <span class="muted">(hero)</span>' : ''}</h3>
     <div class="stats">${esc(t.title)} · ${esc(t.role)} · HP ${u.hp}/${u.maxHp} · move ${t.move} · initiative ${t.initiative} · armour ${Math.round(t.defence * 100)}% · morale ${Math.min(10, u.morale)}/10</div>
     <div class="hpbar ${isMine ? '' : 'enemy'}"><span style="width:${Math.round((100 * u.hp) / u.maxHp)}%"></span></div>
-    ${statuses.length ? `<div class="tags">${statuses.map((s) => `<span class="tag">${esc(s.kind)}${s.amount ? ` ${s.amount}` : ''} · ${s.turns} turn${s.turns === 1 ? '' : 's'}</span>`).join('')}</div>` : ''}
+    ${statuses.length ? `<div class="tags">${statuses.map((s) => `<span class="tag">${esc(statusTag(content, u, s))}</span>`).join('')}</div>` : ''}
     ${(t.passives ?? []).map((id) => PASSIVE_TEXT[id]).filter((x) => !!x).map((x) => `<p class="passive"><strong>${esc(x.name)}.</strong> ${esc(x.text)}</p>`).join('')}
     ${t.boss && !isMine ? `<p class="passive"><strong>Boss.</strong> Always drops gear when defeated, and from better odds.</p>` : ''}
     <div class="abilities">
@@ -3227,7 +3268,7 @@ function viewBattle(): string {
       <div class="row"><button class="small" data-action="toggle-threat" aria-pressed="${app.settings.showThreat}">Enemy reach</button>${app.duel?.band ? `<button class="small" data-action="band-share">Share the latest</button>` : ''}<button class="small ghost" data-action="menu">Menu</button></div>
     </div>
     <div class="battle" style="margin-top:8px">
-      <div>
+      <div class="battle-map">
         <div class="board-wrap field-${fieldFor(Object.values(game.map.terrain))}">${board}</div>
       </div>
       <div class="stack">
@@ -3289,7 +3330,7 @@ function viewClashScreen(): string {
     missionTitle: app.mission?.title ?? '',
     turn: game.turn,
     maxTurns: game.maxTurns,
-    hero: { name: hero.name, hp: hero.hp, maxHp: hero.maxHp, down: !isActive(hero), statuses: hero.statuses.map((x) => x.kind), caster, hands: handStyle({ classId: sheet?.classId, weapon: sheet?.weapon, caster }) },
+    hero: { name: hero.name, hp: hero.hp, maxHp: hero.maxHp, down: !isActive(hero), statuses: hero.statuses.map((x) => x.kind), caster, hands: hero.statuses.some((x) => x.kind === 'transform') ? 'none' : handStyle({ classId: sheet?.classId, weapon: sheet?.weapon, caster }) },
     foe: { name: foe.name, title: t.title, kind: foe.templateId, hp: foe.hp, maxHp: foe.maxHp, role: t.role, shape: t.shape, boss: t.boss === true, down: !isActive(foe), distance: distance(hero.pos, foe.pos), statuses: foe.statuses.map((x) => x.kind) },
     banner: banner().colour,
     terrain: terrainAt(game, foe.pos),
