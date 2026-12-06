@@ -616,3 +616,6 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
 }
 .dispatch :focus-visible, .chronicler :focus-visible, .report :focus-visible { outline-color: #0b6e63; }
 .dispatch button:focus-visible, .chronicler button:focus-visible { box-shadow: 0 0 0 2px #f4ead5 !important; }
+
+/* What an ability does for this unit now, set apart from the words written for a new commander. */
+.ability-now { color: var(--text); }

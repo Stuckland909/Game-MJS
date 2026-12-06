@@ -172,7 +172,7 @@ export function viewClash(s: ClashScene): string {
   const last = s.last ? `<ul class="clash-log" role="status">${exchangeLines(s.last, s.foe.name, s.pulledName).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
   const report = s.reportLines?.length ? `<details class="clash-report"><summary>Read the rest of the field, turn ${s.turn - (s.over ? 0 : 1)}</summary><ol>${s.reportLines.map((l) => `<li>${l}</li>`).join('')}</ol></details>` : '';
   const choice = (c: ClashScene['choices'][number]): string => {
-    const note = !c.open && c.closed ? (c.closed === 'cooldown' ? `ready in ${c.wait}` : CLOSED[c.closed]) : c.damage ? `about ${c.damage} damage` : c.aim === 'guard' ? 'on yourself' : '';
+    const note = !c.open && c.closed ? (c.closed === 'cooldown' ? `ready in ${c.wait}` : CLOSED[c.closed]) : c.damage ? `about ${c.damage} damage to this foe` : c.aim === 'guard' ? 'on yourself' : '';
     const left = c.left !== undefined ? `, ${c.left} left` : '';
     return `<button class="clash-choice${c.aim === 'guard' ? ' guard' : ''}" data-action="clash-pick" data-id="${esc(c.ability.id)}" ${c.open ? '' : 'disabled'}>
       <strong>${esc(c.ability.name)}</strong><span class="note">${esc(note + left)}</span><span class="desc">${esc(c.ability.desc)}</span></button>`;

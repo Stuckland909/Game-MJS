@@ -265,6 +265,9 @@
   ],
   "lostMany": [
    "{count} commanders and still the field went the other way. Compare notes, then muster again."
+  ],
+  "wonLosses": [
+   "The field is won, and {fallen} fell to win it. Their orders were part of the plan, so the victory is theirs too. I have written down every name."
   ]
  },
  "dispatch": {

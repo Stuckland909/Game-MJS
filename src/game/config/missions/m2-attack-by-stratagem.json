@@ -251,11 +251,11 @@
     },
     "druid": {
       "normal": 1.08,
-      "hard": 0.88
+      "hard": 0.87
     },
     "cleric": {
       "normal": 1.08,
-      "hard": 0.77
+      "hard": 0.83
     },
     "paladin": {
       "normal": 1.08,

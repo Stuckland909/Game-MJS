@@ -17,11 +17,6 @@ export function bandName(raw: string): string {
 }
 export const goodBandName = (s: string): boolean => FIRST_NAME.test(s);
 
-/**
- * The Chronicler's line for a won field where commanders fell, with {fallen} as their names.
- * It lives here and not in chronicler.json because that file's schema has no place for it yet.
- */
-export const WON_WITH_LOSSES = 'The field is won, and {fallen} fell to win it. Their orders were part of the plan, so the victory is theirs too. I have written down every name.';
 
 export interface BandRec {
   game: WarbandGame;

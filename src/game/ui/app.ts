@@ -32,7 +32,7 @@ import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
 import { initOnline, onlineAction, onlineOffer, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
 import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
-import { bandName, goodBandName, loadBands, nameList, saveBands, WON_WITH_LOSSES, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
+import { bandName, goodBandName, loadBands, nameList, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines, statusTag } from './text';
@@ -3239,9 +3239,10 @@ function viewUnitCard(game: GameState, u: Unit): string {
           const left = chargesLeft(u, a);
           const spent = left <= 0;
           const label = `${a.name}${a.charges !== undefined ? ` (${Math.max(0, left)} use${left === 1 ? '' : 's'} left)` : ''}${a.id.startsWith('item:') ? ' (item)' : ''}`;
-          const reach = ` ${abilityLine(a)}`;
+          // The words on a card are written for a new commander. The line after them is what this unit does now.
+          const reach = `<br><span class="ability-now">In this battle: ${esc(abilityLine(a))}</span>`;
           return isMine
-            ? `<button class="small ability" data-action="select-ability" data-id="${esc(a.id)}" aria-pressed="${chosen === a.id}" ${cd || spent ? 'disabled' : ''}><span>${esc(label)}<br><span class="muted">${esc(a.desc)}${reach}</span></span><span class="cd">${spent ? 'spent' : cd ? `ready in ${cd}` : 'ready'}</span></button>`
+            ? `<button class="small ability" data-action="select-ability" data-id="${esc(a.id)}" aria-pressed="${chosen === a.id}" ${cd || spent ? 'disabled' : ''}><span>${esc(label)}<br><span class="muted">${esc(a.desc)}</span>${reach}</span><span class="cd">${spent ? 'spent' : cd ? `ready in ${cd}` : 'ready'}</span></button>`
             : `<div class="tag" style="border-radius:8px">${esc(label)}: ${esc(a.desc)}${reach}${cd ? ` Ready in ${cd}.` : ''}</div>`;
         })
         .join('')}
@@ -3547,7 +3548,7 @@ function viewBandEnd(d: NonNullable<App['duel']>): string {
   const commander = (i: number): Unit | undefined => d.state.units.find((u) => u.side === 'player' && u.isHero && !u.decoy && warbandSeat(battle, d.state, u) === i);
   const fell = b.game.nm.filter((_, i) => { const c = commander(i); return !c || !isActive(c); });
   const line = fill(
-    won && fell.length ? WON_WITH_LOSSES : pick(won ? (many ? chronicler.coop.wonMany : chronicler.coop.won) : many ? chronicler.coop.lostMany : chronicler.coop.lost, d.state.seed),
+    pick(won && fell.length ? chronicler.coop.wonLosses : won ? (many ? chronicler.coop.wonMany : chronicler.coop.won) : many ? chronicler.coop.lostMany : chronicler.coop.lost, d.state.seed),
     { count: b.game.n === 3 ? 'Three' : 'Four', fallen: nameList(fell) },
   );
   const standing = (side: 'player' | 'enemy'): number => d.state.units.filter((u) => u.side === side && u.state === 'active' && !u.decoy).length;

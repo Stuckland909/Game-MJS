@@ -285,7 +285,7 @@
     },
     "monk": {
       "normal": 1.06,
-      "hard": 1.36
+      "hard": 1.39
     },
     "druid": {
       "normal": 1.13,
@@ -297,7 +297,7 @@
     },
     "paladin": {
       "normal": 1.13,
-      "hard": 1.59
+      "hard": 1.54
     }
   }
 }

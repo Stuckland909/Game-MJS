@@ -281,7 +281,7 @@
       "hard": 0.41
     },
     "rogue": {
-      "normal": 0.41,
+      "normal": 0.44,
       "hard": 0.34
     },
     "monk": {
@@ -304,6 +304,10 @@
   "enemyDamageByClass": {
     "wizard": {
       "hard": 1.15
+    },
+    "druid": {
+      "normal": 1.11,
+      "hard": 1.0
     }
   }
 }
