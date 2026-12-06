@@ -1,0 +1,287 @@
+import { z } from 'zod';
+import { planOrders } from './ai';
+import { isActive } from './board';
+import { buildBattle, derive, FORM_PREFIX, HERO_TEMPLATE_ID, heroTemplate, sheetSchema, validateSheet } from './character';
+import { RULES_VERSION, createGame, resolveTurn, type Content, type GameOptions, type PartyMember } from './game';
+import { pack, packOrders, packedTurn, unpackOrders, type PackedOrder, type PostDeps } from './post';
+import type { MissionData } from './schemas';
+import type { Difficulty, GameEvent, GameState, Order, Unit } from './types';
+
+/**
+ * The warband: co-op by post for two to four players, each on their own device.
+ *
+ * One code format carries the whole game, so it works by link through any group chat and
+ * through a live room alike. Every device holds the same game and merges what it is sent:
+ * seats, the turn log and the sealed orders for the turn in hand. Merging is commutative and
+ * idempotent, and any device that holds every seat's orders resolves the turn the same way.
+ * Every payload is untrusted. It must pass a schema and the game replays it before it believes it.
+ */
+export const WARBAND_MIN = 2;
+export const WARBAND_MAX = 4;
+const MAX_TURNS = 60;
+
+/** A first name as the game takes it: letters, with a hyphen, apostrophe or space inside. */
+export const FIRST_NAME = /^\p{L}[\p{L}' -]{0,19}$/u;
+const nameSchema = z.string().min(1).max(20).regex(FIRST_NAME);
+
+const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1) });
+export type WarbandSeat = z.infer<typeof seatSchema>;
+
+const seatKey = z.string().regex(/^[0-3]$/);
+
+export const warbandSchema = z
+  .object({
+    k: z.literal('w'),
+    r: z.number().int(),
+    id: z.string().regex(/^[a-z0-9]{6,12}$/),
+    s: z.number().int().nonnegative(),
+    m: z.string().max(40),
+    d: z.enum(['easy', 'normal', 'hard']),
+    n: z.number().int().min(WARBAND_MIN).max(WARBAND_MAX),
+    /** The names the host typed. A joiner takes one of the open names, which fixes their seat. */
+    nm: z.array(nameSchema).min(WARBAND_MIN).max(WARBAND_MAX),
+    pl: z.array(seatSchema.nullable()).min(WARBAND_MIN).max(WARBAND_MAX),
+    /** Each resolved turn: one packed order list for every seat. */
+    l: z.array(z.array(packedTurn).min(WARBAND_MIN).max(WARBAND_MAX)).max(MAX_TURNS),
+    /** Sealed orders for the turn in hand, by seat. */
+    q: z.record(seatKey, packedTurn),
+    /** The seat that sent this code. */
+    f: z.number().int().min(0).max(WARBAND_MAX - 1),
+  })
+  .superRefine((g, ctx) => {
+    const bad = (message: string): void => ctx.addIssue({ code: 'custom', message });
+    if (g.nm.length !== g.n || g.pl.length !== g.n) bad('seat count');
+    if (new Set(g.nm.map((x) => x.toLowerCase())).size !== g.nm.length) bad('names');
+    if (g.l.some((t) => t.length !== g.n)) bad('log');
+    if (Object.keys(g.q).some((k) => Number(k) >= g.n)) bad('sealed');
+    if (g.f >= g.n) bad('sender');
+    if ((g.l.length > 0 || Object.keys(g.q).length > 0) && g.pl.some((p) => !p)) bad('early orders');
+  });
+export type WarbandGame = z.infer<typeof warbandSchema>;
+export type WarbandCheck = { ok: true; game: WarbandGame } | { ok: false; error: string };
+
+/**
+ * Companions for a seat. Every mission has four places on the field.
+ * Two seats keep a commander and a companion each. Three seats put a commander in three places and the host's companion in the fourth.
+ * Four seats are four commanders and no companions.
+ */
+export const warbandMates = (n: number, seat: number): number => (n === 2 ? 1 : n === 3 && seat === 0 ? 1 : 0);
+/**
+ * Enemy hit points added for each seat count, set by fighting the bot's orders over every seat.
+ * Two seats match the old shared command. A commander is worth more than a companion, so four commanders face the most.
+ * Three seats field one commander fewer than four, so they face the least.
+ */
+export const WARBAND_ENEMY_HP_PCT: Record<number, number> = { 2: 15, 3: 10, 4: 35 };
+
+/** The template a seat's commander is built as. Seat 0 holds the usual hero place. */
+export const seatTemplateId = (seat: number): string => (seat === 0 ? HERO_TEMPLATE_ID : `hero-seat-${seat}`);
+
+/** A short random id for a new game. */
+export function newWarbandId(random: () => number = Math.random): string {
+  const letters = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let id = '';
+  for (let i = 0; i < 8; i++) id += letters[Math.floor(random() * letters.length)]!;
+  return id;
+}
+
+/** Check a warband code: the schema, the edition, every claimed commander and companion, and the mission. */
+export function readWarband(deps: PostDeps, payload: unknown): WarbandCheck {
+  const parsed = warbandSchema.safeParse(payload);
+  if (!parsed.success) return { ok: false, error: 'The code does not hold a valid game.' };
+  const g = parsed.data;
+  if (g.r !== RULES_VERSION) return { ok: false, error: 'That game was begun under a different edition of the rules. Everyone needs the same version of the game.' };
+  if (!deps.missions.some((m) => m.id === g.m)) return { ok: false, error: 'That game is for a mission this game does not know.' };
+  const mates = new Set<string>();
+  for (const [i, seat] of g.pl.entries()) {
+    if (!seat) continue;
+    if (seat.n !== g.nm[i]) return { ok: false, error: 'A seat in that code does not carry its own name.' };
+    const problems = validateSheet(deps.data, seat.sh);
+    if (problems.length) return { ok: false, error: `A commander in that code breaks the rules: ${problems[0]}` };
+    const known = seat.p.every((id) => !!deps.base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
+    const size = warbandMates(g.n, i);
+    if (seat.p.length !== size || new Set(seat.p).size !== size || !known) return { ok: false, error: 'A party in that code does not fit the game.' };
+    for (const id of seat.p) {
+      if (mates.has(id)) return { ok: false, error: 'Two seats in that code chose the same companion.' };
+      mates.add(id);
+    }
+  }
+  return { ok: true, game: g };
+}
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/** The game in one fixed order, so that two copies that agree also compare equal. */
+function tidy(g: WarbandGame): WarbandGame {
+  const q: Record<string, PackedOrder[]> = {};
+  for (const k of Object.keys(g.q).sort()) q[k] = g.q[k]!;
+  return { ...g, q };
+}
+
+export const sameWarband = (a: WarbandGame, b: WarbandGame): boolean => same(tidy(a), tidy(b));
+
+export type Merged = { ok: true; game: WarbandGame } | { ok: false; error: string };
+
+/**
+ * Join two copies of one game. Seats and sealed orders are unioned. The longer log wins, and the shorter must be its start.
+ * Sealed orders belong to the turn in hand, so those from a copy that is a turn behind are dropped.
+ * It does not resolve a turn. Call advanceWarband on the result.
+ */
+export function mergeWarband(mine: WarbandGame, theirs: WarbandGame): Merged {
+  if (mine.id !== theirs.id || mine.s !== theirs.s || mine.m !== theirs.m || mine.d !== theirs.d || mine.n !== theirs.n || mine.r !== theirs.r) return { ok: false, error: 'That code belongs to a different game.' };
+  if (!same(mine.nm, theirs.nm)) return { ok: false, error: 'That code names different players, so it is from another game.' };
+  const pl: (WarbandGame['pl'][number])[] = [];
+  for (let i = 0; i < mine.n; i++) {
+    const a = mine.pl[i] ?? null;
+    const b = theirs.pl[i] ?? null;
+    if (a && b && !same(a, b)) return { ok: false, error: `${mine.nm[i]}'s seat is held by two different commanders. One of the two codes is from a different game.` };
+    pl.push(a ?? b);
+  }
+  const [long, short] = mine.l.length >= theirs.l.length ? [mine, theirs] : [theirs, mine];
+  for (let i = 0; i < short.l.length; i++) if (!same(short.l[i], long.l[i])) return { ok: false, error: `The two games disagree about turn ${i + 1}. One of the two codes is from a different game.` };
+  const q: Record<string, PackedOrder[]> = {};
+  for (const side of [mine, theirs]) {
+    if (side.l.length !== long.l.length) continue;
+    for (const [k, orders] of Object.entries(side.q)) {
+      if (q[k] && !same(q[k], orders)) return { ok: false, error: `${mine.nm[Number(k)]} sealed two different sets of orders for turn ${long.l.length + 1}.` };
+      q[k] = orders;
+    }
+  }
+  return { ok: true, game: tidy({ ...long, pl, q, f: Math.max(mine.f, theirs.f) }) };
+}
+
+export interface WarbandBattle {
+  mission: MissionData;
+  difficulty: Difficulty;
+  content: Content;
+  opts: GameOptions;
+  n: number;
+  /** The seat that commands each place in the party, in the order the units stand on the field. */
+  owners: number[];
+}
+
+/** The field. It needs every seat claimed. */
+export function warbandBattle(deps: PostDeps, g: WarbandGame): WarbandBattle | undefined {
+  const mission = deps.missions.find((m) => m.id === g.m);
+  if (!mission || g.pl.length !== g.n || g.pl.some((p) => !p)) return undefined;
+  const seats = g.pl.map((p) => p!);
+  const built = buildBattle(deps.base, deps.data, mission, seats[0]!.sh);
+  const templates = { ...built.content.templates };
+  const members: { member: PartyMember; seat: number }[] = [];
+  for (const [i, d] of seats.entries()) {
+    const id = seatTemplateId(i);
+    if (i > 0) templates[id] = { ...heroTemplate(deps.data, d.sh), id };
+    const stats = derive(deps.data, d.sh);
+    members.push({ member: { templateId: id, name: d.n, hero: true, items: stats.startItems }, seat: i });
+    for (const mate of d.p) members.push({ member: { templateId: mate, name: deps.base.templates[mate]?.name ?? mate, morale: stats.companionMorale }, seat: i });
+  }
+  // The mission's hero place goes to the first commander. The other places fill in order.
+  const heroAt = Math.max(0, mission.party.findIndex((slot) => slot.hero));
+  const rest = members.slice(1);
+  const placed = mission.party.map((_, i) => (i === heroAt ? members[0] : rest.shift())).filter((m) => !!m);
+  return {
+    mission,
+    difficulty: g.d,
+    content: { ...deps.base, templates },
+    opts: { ...built.opts, party: placed.map((p) => p.member), enemyHpPct: (built.opts.enemyHpPct ?? 0) + (WARBAND_ENEMY_HP_PCT[g.n] ?? 15) },
+    n: g.n,
+    owners: placed.map((p) => p.seat),
+  };
+}
+
+/** Which seat commands a unit. A summoned unit follows its summoner. An enemy has no seat. */
+export function warbandSeat(b: Pick<WarbandBattle, 'owners'>, state: GameState, unit: Unit): number | undefined {
+  let u: Unit | undefined = unit;
+  for (let i = 0; u?.summonerId && i < 8; i++) u = state.units.find((x) => x.id === u!.summonerId);
+  if (!u || u.side !== 'player') return undefined;
+  const at = state.units.filter((x) => x.side === 'player' && !x.summonerId).findIndex((x) => x.id === u!.id);
+  return at >= 0 ? b.owners[at] : undefined;
+}
+
+/** Whether a seat still has anyone on its feet. A seat without is sealed for it, so the game never waits on a fallen player. */
+export function seatStanding(b: Pick<WarbandBattle, 'owners'>, state: GameState, seat: number): boolean {
+  return state.units.some((u) => isActive(u) && warbandSeat(b, state, u) === seat);
+}
+
+/** The seats whose orders the turn still waits for. */
+export function warbandWaiting(b: WarbandBattle, g: WarbandGame, state: GameState): number[] {
+  if (state.outcome !== 'ongoing') return [];
+  const waiting: number[] = [];
+  for (let i = 0; i < g.n; i++) if (!g.q[String(i)] && seatStanding(b, state, i)) waiting.push(i);
+  return waiting;
+}
+
+/** Resolve one turn from each seat's sealed orders. Each seat's orders count only for the units it commands. The computer leads the enemy. */
+export function stepWarband(b: WarbandBattle, state: GameState, orders: readonly (readonly Order[])[]): { state: GameState; events: GameEvent[] } {
+  const own = (list: readonly Order[], seat: number): Order[] =>
+    list.filter((o) => {
+      const u = state.units.find((x) => x.id === o.unitId);
+      return !!u && warbandSeat(b, state, u) === seat;
+    });
+  const player = orders.flatMap((list, seat) => own(list, seat));
+  return resolveTurn(b.content, state, player, planOrders(b.content, state, 'enemy', state.difficulty));
+}
+
+/** Rebuild a game by replaying its log. Also gives the state before the last turn and that turn's events, for the report. */
+export function replayWarband(b: WarbandBattle, g: WarbandGame): { state: GameState; before?: GameState; events?: GameEvent[] } {
+  let state = createGame(b.mission, b.content, b.difficulty, g.s, b.opts);
+  let before: GameState | undefined;
+  let events: GameEvent[] | undefined;
+  for (const turn of g.l) {
+    if (state.outcome !== 'ongoing') break;
+    before = state;
+    const r = stepWarband(b, state, turn.map((t) => unpackOrders(t)));
+    state = r.state;
+    events = r.events;
+  }
+  return { state, ...(before && events ? { before, events } : {}) };
+}
+
+/**
+ * Resolve every turn whose orders are all in. Any device that holds the same orders gets the same game.
+ * Returns the game as it now stands, and how many turns were resolved.
+ */
+export function advanceWarband(b: WarbandBattle, g: WarbandGame): { game: WarbandGame; resolved: number } {
+  let game = g;
+  let resolved = 0;
+  let state = replayWarband(b, game).state;
+  while (state.outcome === 'ongoing' && game.l.length < MAX_TURNS && warbandWaiting(b, game, state).length === 0) {
+    const turn = Array.from({ length: game.n }, (_, i): PackedOrder[] => game.q[String(i)] ?? []);
+    state = stepWarband(b, state, turn.map((t) => unpackOrders(t))).state;
+    game = { ...game, l: [...game.l, turn], q: {} };
+    resolved++;
+  }
+  return { game: tidy(game), resolved };
+}
+
+/** Put a seat's sealed orders into the game. */
+export function sealWarband(g: WarbandGame, seat: number, orders: readonly Order[]): WarbandGame {
+  return tidy({ ...g, q: { ...g.q, [String(seat)]: packOrders(orders) }, f: seat });
+}
+
+/** Put a commander in an open seat. */
+export function claimWarband(g: WarbandGame, seat: number, who: WarbandSeat): WarbandGame {
+  return { ...g, pl: g.pl.map((p, i) => (i === seat ? (p ?? who) : p)), f: seat };
+}
+
+/** A fresh game with the host in seat 0. */
+export function startWarband(init: { id: string; seed: number; mission: string; difficulty: Difficulty; names: string[]; host: WarbandSeat }): WarbandGame {
+  return {
+    k: 'w',
+    r: RULES_VERSION,
+    id: init.id,
+    s: init.seed,
+    m: init.mission,
+    d: init.difficulty,
+    n: init.names.length,
+    nm: init.names,
+    pl: init.names.map((_, i) => (i === 0 ? init.host : null)),
+    l: [],
+    q: {},
+    f: 0,
+  };
+}
+
+export const packWarband = (g: WarbandGame): string => pack(tidy(g));
+
+/** The seats still open. */
+export const openSeats = (g: WarbandGame): number[] => g.pl.flatMap((p, i) => (p ? [] : [i]));
