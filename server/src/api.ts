@@ -333,6 +333,17 @@ export async function admitToRoom(req: Request, env: ApiEnv): Promise<{ player: 
   return { player, code: code.data };
 }
 
+/** Seats in a live room, and the codes a room keeps: the newest from each seat. */
+export const ROOM_SEATS = 4;
+
+/** Which kept codes to delete so that no more than `max` stay. The oldest go first. */
+export function keptToDrop(kept: readonly (readonly [string, { at: number }])[], max: number): string[] {
+  return [...kept]
+    .sort((a, b) => a[1].at - b[1].at)
+    .slice(0, Math.max(0, kept.length - max))
+    .map(([key]) => key);
+}
+
 /** Messages one seat may send in a room in all, and in any one short window. */
 export const ROOM_MAX_MESSAGES = 400;
 export const ROOM_BURST = 6;
@@ -356,7 +367,7 @@ export function countMessage(seat: Seat, now: number): Seat | string {
 }
 
 /**
- * A room passes play by post codes between two seats and nothing else. It checks the shape of each
+ * A room passes play by post codes between up to four seats and nothing else. It checks the shape of each
  * message, not the battle inside it: the receiving game replays every code before it trusts it, as
  * it does for a code that came by hand.
  */
@@ -364,7 +375,7 @@ export function relayable(text: unknown): text is string {
   if (typeof text !== 'string' || text.length > 60_000) return false;
   const opened = unpack(text);
   const kind = opened.ok ? kindOf(opened.payload) : undefined;
-  return kind === 'duel' || kind === 'coop';
+  return kind === 'duel' || kind === 'coop' || kind === 'warband';
 }
 
 export async function handleApi(req: Request, env: ApiEnv): Promise<Response> {

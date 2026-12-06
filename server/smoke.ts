@@ -1,8 +1,8 @@
 /**
  * A smoke test against a running server: `npm run dev` in server/, then from the repository root
  * `npx vite-node server/smoke.ts [http://localhost:8787] [http://localhost:5173]`.
- * It registers two players, sends a real win, a doctored win and a repeat, reads the board,
- * and passes a duel code through a live room. It exits with 1 on the first failure.
+ * It registers four players, sends a real win, a doctored win and a repeat, reads the board,
+ * passes a duel code through a live room, and runs a four-seat warband room. It exits with 1 on the first failure.
  */
 import { chronicler, content, gameData, missions } from '../src/game/config';
 import { planOrders } from '../src/game/core/ai';
@@ -106,10 +106,37 @@ await wait(700);
 check('anything else closes the socket', closed && !one.got.includes('not a code'));
 one.ws.close();
 
+// A warband room: four seats. The room keeps the newest code from each seat, so a late joiner gets up to three.
+const c = await call('POST', '/api/register', { name: 'Kenny' });
+const d = await call('POST', '/api/register', { name: 'Jus' });
+check('register two more players', c.status === 201 && d.status === 201);
+const tc = String(c.json.token);
+const td = String(d.json.token);
+const band = 'SMW' + String(Math.floor(Math.random() * 900) + 100).replace(/[01]/g, '7');
+const w = (note: string): string => pack({ k: 'w', note });
+const s1 = await socket(`/api/room/${band}?t=${ta}`);
+const s2 = await socket(`/api/room/${band}?t=${tb}`);
+const s3 = await socket(`/api/room/${band}?t=${tc}`);
+s1.ws.send(w('one'));
+s2.ws.send(w('two'));
+s3.ws.send(w('three'));
+await wait(900);
+const s4 = await socket(`/api/room/${band}?t=${td}`);
+await wait(900);
+check('a fourth seat is counted', s1.got.some((m) => m === JSON.stringify({ t: 'seats', n: 4 })));
+check('a warband code passes to every other seat', s1.got.includes(w('two')) && s1.got.includes(w('three')) && s2.got.includes(w('one')) && s3.got.includes(w('two')) && !s1.got.includes(w('one')));
+check('a late fourth seat gets the three newest codes', [w('one'), w('two'), w('three')].every((x) => s4.got.includes(x)));
+s4.ws.send(w('four'));
+await wait(700);
+check('and its own code reaches the other three', [s1, s2, s3].every((x) => x.got.includes(w('four'))));
+for (const x of [s1, s2, s3, s4]) x.ws.close();
+
 const gone = await call('DELETE', '/api/me', undefined, ta);
 const after = await call('GET', `/api/board?mission=${missions[0]!.id}&difficulty=easy`);
 check('a player can remove themselves and their scores', gone.status === 200 && !((after.json.rows ?? []) as { total: number; name: string }[]).some((r) => r.name === 'Mark' && r.total === won.total));
 await call('DELETE', '/api/me', undefined, tb);
+await call('DELETE', '/api/me', undefined, tc);
+await call('DELETE', '/api/me', undefined, td);
 
 console.log(failed ? `${failed} check(s) failed` : 'all checks passed');
 process.exit(failed ? 1 : 0);

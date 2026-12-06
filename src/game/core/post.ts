@@ -92,9 +92,9 @@ export function unpack(text: string): Unpacked {
 }
 
 /** What kind of code this is, read from the payload without trusting the rest of it. */
-export function kindOf(payload: unknown): 'score' | 'duel' | 'coop' | undefined {
+export function kindOf(payload: unknown): 'score' | 'duel' | 'coop' | 'warband' | undefined {
   const k = typeof payload === 'object' && payload !== null ? (payload as { k?: unknown }).k : undefined;
-  return k === 's' ? 'score' : k === 'd' ? 'duel' : k === 'c' ? 'coop' : undefined;
+  return k === 's' ? 'score' : k === 'd' ? 'duel' : k === 'c' ? 'coop' : k === 'w' ? 'warband' : undefined;
 }
 
 export interface PostDeps {

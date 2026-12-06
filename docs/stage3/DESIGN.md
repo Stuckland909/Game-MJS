@@ -5,7 +5,7 @@ Status: built behind a feature flag. Nothing is deployed. Switching it on needs 
 ## What it is
 
 - An online board. A player sends a score code. The server fights the battle again from the orders in the code and stores the score only if the replay wins with the same total.
-- Live rooms. Two players join a room with a six-character code. Each sealed turn of a duel or a shared command goes to the other player the moment it is sealed. This is play by post with the post office removed: the same codes, the same checks on arrival, no link to copy.
+- Live rooms. Up to four players join a room with a six-character code. Each sealed turn of a duel, a shared command or a warband goes to the other players the moment it is sealed. This is play by post with the post office removed: the same codes, the same checks on arrival, no link to copy.
 
 ## Parts
 
@@ -42,12 +42,12 @@ Input validation
 - Every body and query passes a zod schema before use. Unknown fields are refused. Bodies over 70,000 characters are refused before parsing.
 - A name is 1 to 20 letters, with a hyphen, apostrophe or space inside. First names only.
 - A score code goes through the same `confirmScore` the game uses for a code that arrives by hand: schema, rules edition, a legal commander, a legal party, then the replay.
-- A room passes on duel and co-op codes only. A score code, plain text or an oversized message closes the socket.
+- A room has four seats. A fifth player is turned away. A room passes on duel, co-op and warband codes only. A score code, plain text or an oversized message closes the socket.
 - The client checks every answer from the server against a schema and escapes every string it draws.
 
 Rate limiting
 - Counted in the database in fixed windows. Registration: 5 an hour for one address. Scores: 20 an hour for one player and 40 an hour for one address. Board: 120 a minute for one address. Rooms: 30 joins an hour for one player. Removal: 5 an hour for one address.
-- A room seat may send 6 messages in 10 seconds and 400 in all.
+- A room seat may send 6 messages in 10 seconds and 400 in all. A four-seat warband sends about one code for each seal, so a long battle is a few hundred messages in all, shared among the seats.
 - If the count cannot be read the request is refused.
 
 Audit logging
@@ -80,7 +80,7 @@ Read from the live pages on developers.cloudflare.com. Each line gives the page'
 | Rate Limiting binding | Period of 10 or 60 seconds only. The page names no plan. | `/workers/runtime-apis/bindings/rate-limit/` (12 Nov 2026) |
 | Pages Functions | Count toward the same 100,000 requests a day. Static files are free and uncounted. | `/pages/functions/pricing/` (3 Dec 2026) |
 
-The Durable Objects limits page says 10 GB for one object in its table and 1 GB on the free plan in a footnote. A room stores one code, so it does not matter here.
+The Durable Objects limits page says 10 GB for one object in its table and 1 GB on the free plan in a footnote. A room stores at most four codes, the newest from each seat, so it does not matter here.
 
 ## The one thing that does not fit the free plan
 
@@ -101,6 +101,12 @@ The choices, for Matt:
 1. Workers Paid, 5 USD a month. The server works as built. `wrangler.jsonc` already asks for 2 s of CPU, which the paid plan allows. This is my recommendation if the online board matters.
 2. Stay free and run live rooms only. A room does no replay and fits in 10 ms. The board stays local, shared by score codes as it is today. To do this, leave `limits` out of `wrangler.jsonc` and hide the board part of the panel.
 3. Stay free and let devices check each other. A score waits until two other players' games have fought it again. This breaks the brief's rule that the server replays every log, so I did not build it.
+
+## A four-seat warband on the free plan
+
+A room only relays. It never opens a battle, never replays one and never plans a move, so each message costs a few milliseconds of CPU, far under the 10 ms for one request. A room keeps the newest code from each seat, at most four rows, and deletes older ones. A late joiner receives up to four codes on coming in and merges them in the game.
+
+The sums for one battle with four players: about twelve turns, one message from each seat for each seal, one for each seat taken and one when a room opens. Call it 60 incoming messages. They count 20 to 1 against the 100,000 requests a day, so about 3 requests. Messages sent out to the other seats are not counted. Each incoming message also writes one storage row. The burst limit stays at 6 messages in 10 seconds for each seat, which a seal a minute never reaches. A fifth player gets a refusal and the room is unchanged.
 
 Everything else fits the free plan with room to spare. A family of ten playing every day is some hundreds of requests and rows.
 
