@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 async function picturesLoaded(page: import('@playwright/test').Page, selector: string): Promise<number> {
   const imgs = page.locator(selector);
   const n = await imgs.count();
+  // Pictures below the fold load as the page is scrolled to them, so scroll to each one.
+  for (let i = 0; i < n; i++) await imgs.nth(i).evaluate((el) => el.scrollIntoView({ block: "center" }));
   for (let i = 0; i < n; i++) await expect.poll(() => imgs.nth(i).evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0)).toBe(true);
   return n;
 }

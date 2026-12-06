@@ -121,7 +121,7 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
   });
   const minX = Math.min(...pts.map((p) => p.x)) - HEX_SIZE - 16;
   const maxX = Math.max(...pts.map((p) => p.x)) + HEX_SIZE;
-  const minY = Math.min(...pts.map((p) => p.y)) - HEX_SIZE - 14;
+  const minY = Math.min(...pts.map((p) => p.y)) - HEX_SIZE - 16;
   const maxY = Math.max(...pts.map((p) => p.y)) + HEX_SIZE;
   const w = maxX - minX;
   const h = maxY - minY;
@@ -151,11 +151,11 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
   const labels: string[] = [];
   for (let c = 0; c < state.map.cols; c++) {
     const p = toPixel(offsetToAxial(c, 0), HEX_SIZE);
-    labels.push(`<text x="${p.x}" y="${p.y - HEX_SIZE - 3}" text-anchor="middle" font-size="11" fill="#a9bccb" font-family="Courier New, monospace" pointer-events="none">${String.fromCharCode(65 + c)}</text>`);
+    labels.push(`<text x="${p.x}" y="${p.y - HEX_SIZE - 3}" text-anchor="middle" font-size="13" font-weight="700" fill="#c4d3de" font-family="Courier New, monospace" pointer-events="none">${String.fromCharCode(65 + c)}</text>`);
   }
   for (let r = 0; r < state.map.rows; r++) {
     const p = toPixel(offsetToAxial(0, r), HEX_SIZE);
-    labels.push(`<text x="${p.x - HEX_SIZE - 4}" y="${p.y + 4}" text-anchor="end" font-size="11" fill="#a9bccb" font-family="Courier New, monospace" pointer-events="none">${r + 1}</text>`);
+    labels.push(`<text x="${p.x - HEX_SIZE - 4}" y="${p.y + 5}" text-anchor="end" font-size="13" font-weight="700" fill="#c4d3de" font-family="Courier New, monospace" pointer-events="none">${r + 1}</text>`);
   }
 
   // A wild beast waits where it stands: a paw print in a ring, until someone tames it.

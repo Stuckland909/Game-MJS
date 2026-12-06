@@ -1269,7 +1269,7 @@ function viewBandScreen(): string {
     missionTitle: mission?.title ?? '',
     pickers: {
       missions: missions.filter((m) => m.order === 1 || missionOpen(open, m)).map((m) => ({ id: m.id, label: `${m.order}. ${m.title}`, on: s.missionId === m.id })),
-      difficultyRow: difficultyRow(),
+      difficultyRow: difficultyRow(true),
     },
     heroes: [...saved, ...ready].map((h) => ({ id: h.id, label: h.label, on: s.hero === h.id })),
     mates,
@@ -2247,6 +2247,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       else if (app.duel) duelSeal();
       else seal();
       break;
+    case 'close-report-top':
     case 'close-report': {
       app.report = undefined;
       const d = app.duel;
@@ -2443,9 +2444,33 @@ function missionOpen(p: Profile | undefined, m: MissionData): boolean {
 
 /* ---------- views ---------- */
 
+/** What was drawn last: the screen, and whether it was the clash. A redraw of the same view keeps the scroll. */
+let drawnView = '';
+
+/**
+ * Scroll after a draw. A new screen opens at its top. A pick in the clash puts the scene and the
+ * result of the exchange in view together. A redraw of the same view leaves the page alone.
+ */
+function settleScroll(changed: boolean, picked: boolean): void {
+  if (changed) {
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (!picked) return;
+  const scene = root.querySelector<HTMLElement>('.clash-scene');
+  const log = root.querySelector<HTMLElement>('.clash-log');
+  if (!scene) return;
+  const top = scene.getBoundingClientRect().top + window.scrollY;
+  const bottom = (log ?? scene).getBoundingClientRect().bottom + window.scrollY;
+  // Show the log's foot if it will fit, but never push the top of the scene out of view.
+  const want = Math.min(Math.max(0, bottom + 8 - window.innerHeight), Math.max(0, top - 6));
+  window.scrollTo(0, want);
+}
+
 function render(): void {
   document.documentElement.classList.toggle('reduce-motion', app.settings.reducedMotion);
   if (app.screen !== 'battle') app.clash = undefined;
+  const picked = app.clash?.fresh === true;
   let html = '';
   switch (app.screen) {
     case 'dedication':
@@ -2523,6 +2548,9 @@ function render(): void {
       break;
   }
   root.innerHTML = html;
+  const view = app.clash ? `${app.screen}:clash` : app.screen;
+  settleScroll(view !== drawnView, picked);
+  drawnView = view;
   // A duel or co-op turn sealed while a live room is open goes to the other player now.
   onlineOffer(app.post?.out?.code);
 }
@@ -2547,9 +2575,9 @@ function viewDedication(): string {
   </div></section>`;
 }
 
-function difficultyRow(): string {
+function difficultyRow(left = false): string {
   const diffBtn = (d: Difficulty, label: string): string => `<button class="small" data-action="difficulty" data-value="${d}" aria-pressed="${app.difficulty === d}">${label}</button>`;
-  return `<div><p class="muted" style="margin:6px 0">Difficulty</p><div class="row" style="justify-content:center">${diffBtn('easy', 'Easy')}${diffBtn('normal', 'Normal')}${diffBtn('hard', 'Hard')}</div></div>`;
+  return `<div><p class="muted" style="margin:6px 0">Difficulty</p><div class="row"${left ? '' : ' style="justify-content:center"'}>${diffBtn('easy', 'Easy')}${diffBtn('normal', 'Normal')}${diffBtn('hard', 'Hard')}</div></div>`;
 }
 
 function viewTitle(): string {
@@ -2603,7 +2631,7 @@ function viewSlots(): string {
       const won = Object.keys(p.wins).length;
       const confirm = app.confirmDelete === i;
       return `<div class="panel slot ${i === s.active ? 'active' : ''}">
-        <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h3>Slot ${i + 1}: ${esc(styled(p))}</h3><p class="muted" style="margin:0">${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}. Missions won: ${won} of ${missions.length}.${p.battle ? ' Battle in progress.' : ''}</p></div></div>
+        <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h3>Slot ${i + 1}: ${esc(styled(p))}</h3><p class="muted" style="margin:0">${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}. Missions won across both books: ${won} of ${missions.length}.${p.battle ? ' Battle in progress.' : ''}</p></div></div>
         ${
           confirm
             ? `<p class="warn-line" role="alert">Delete ${esc(p.sheet.name)} for good? This cannot be undone.</p><div class="row"><button class="small danger" data-action="slot-delete-yes" data-slot="${i}">Yes, delete</button><button class="small" data-action="slot-delete-no">Keep</button></div>`
@@ -2976,7 +3004,7 @@ function viewSettings(): string {
 }
 
 function postmark(): string {
-  return `<svg class="postmark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#7a4f12" stroke-width="3"/><circle cx="50" cy="50" r="34" fill="none" stroke="#7a4f12" stroke-width="1.5"/><text x="50" y="46" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#7a4f12">FIELD POST</text><text x="50" y="62" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#7a4f12">SEALED</text></svg>`;
+  return `<svg class="postmark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#7a4f12" stroke-width="3"/><circle cx="50" cy="50" r="38" fill="none" stroke="#7a4f12" stroke-width="1.5"/><text x="50" y="47" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#7a4f12">FIELD POST</text><text x="50" y="62" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#7a4f12">SEALED</text></svg>`;
 }
 
 function envelope(): string {
@@ -3196,7 +3224,7 @@ function viewBattle(): string {
     <div class="battle" style="margin-top:8px">
       <div>
         <div class="board-wrap field-${fieldFor(Object.values(game.map.terrain))}">${board}</div>
-        <div class="legend"><span>Your units: banner colour, solid edge</span>${app.duel?.band ? '<span>Other players: grey-blue</span>' : ''}<span>Enemy: red, dashed edge</span><span>Blue: move</span><span>Red shade: enemy reach</span></div>
+        <div class="legend"><span>Your units: banner colour, solid edge</span>${app.duel?.band ? '<span>Other players: grey-blue</span>' : ''}<span>Enemy: red, dashed edge</span><span>Teal: where you can move</span><span>Red shade: enemy reach</span><span>Dark shade: fog, out of sight</span></div>
       </div>
       <div class="stack">
         ${hint}
@@ -3263,6 +3291,7 @@ function viewClashScreen(): string {
     over,
     stunned: hero.statuses.some((x) => x.kind === 'stun'),
     ...(c.last ? { last: c.last } : {}),
+    ...(c.last?.pulledTo && getUnit(game, c.last.pulledTo) ? { pulledName: getUnit(game, c.last.pulledTo)!.name } : {}),
     ...(c.fresh ? { fresh: true } : {}),
     ...(c.lines ? { reportLines: c.lines } : {}),
     ...(next ? { next: { id: next.id, name: next.name } } : {}),
@@ -3316,6 +3345,7 @@ function viewReport(game: GameState, r: Report): string {
   const done = game.outcome !== 'ongoing';
   return `<div class="overlay" role="dialog" aria-modal="true" aria-label="Turn report"><div class="dispatch report">
     <div class="head"><span>TURN REPORT No. ${r.turn}</span><span>${esc(app.mission?.title ?? '')}</span></div>
+    <div class="row report-top"><button class="small" data-action="close-report-top">Close the report</button></div>
     <div>Commander: ${esc(app.practice ? heroName() : styled(activeProfile()))}, ${esc(calling(listenerSheet()))}</div>
     <div class="rule"></div>
     <p><em>${esc(r.opener)}</em></p>
@@ -3375,7 +3405,7 @@ function viewDuelSetup(): string {
             : `<div class="row wrap" role="group" aria-label="Mission">${missions
                 .filter((m) => m.order === 1 || missionOpen(open, m))
                 .map((m) => `<button class="small" data-action="post-mission" data-id="${esc(m.id)}" aria-pressed="${setup.missionId === m.id}">${m.order}. ${esc(m.title)}</button>`)
-                .join('')}</div>${difficultyRow()}`
+                .join('')}</div>${difficultyRow(true)}`
         }<p class="muted">A ready commander arrives at the mission's level. The enemy musters a little stronger for two commanders.</p></div>`
       : `<div class="panel"><h3>Ready commanders fight at level</h3><div class="row" role="group" aria-label="Level for ready commanders">${[1, 10, 20]
           .map((l) => `<button class="small" data-action="duel-level" data-value="${l}" aria-pressed="${setup.level === l}">Level ${l}</button>`)

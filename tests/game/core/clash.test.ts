@@ -3,6 +3,7 @@ import { content, gameData, missions } from '../../../src/game/config';
 import { planOrders } from '../../../src/game/core/ai';
 import { buildBattle, suggestedParty } from '../../../src/game/core/character';
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, stillFacing, taunter } from '../../../src/game/core/clash';
+import { exchangeLines } from '../../../src/game/ui/clash';
 import { readyHero } from '../../../src/game/core/duel';
 import { createGame, replay, resolveTurn, type Content, type GameOptions } from '../../../src/game/core/game';
 import { distance } from '../../../src/game/core/hex';
@@ -126,6 +127,34 @@ describe('the first-person clash', () => {
     expect(x.dealt).toBe(0);
     expect(x.pulled).toBe(10);
     expect(exchangeOf(events, 'p0', 'e3').pulled).toBeUndefined();
+  });
+
+  it('names the enemy a taunt pulled the strike onto', () => {
+    const events: GameEvent[] = [
+      { t: 'taunted', unitId: 'p0', byId: 'e3' },
+      { t: 'damage', sourceId: 'p0', targetId: 'e3', amount: 10, absorbed: 0, dtype: 'arcane', flanked: false },
+    ];
+    expect(exchangeOf(events, 'p0', 'e1').pulledTo).toBe('e3');
+  });
+
+  it('says the foe had already fallen when allies finished it before the blow', () => {
+    const events: GameEvent[] = [
+      { t: 'fall', unitId: 'e1', byId: 'p1' },
+      { t: 'target-gone', unitId: 'p0', abilityId: 'slash', targetId: 'e1' },
+    ];
+    const x = exchangeOf(events, 'p0', 'e1');
+    expect(x.missed).toBe(true);
+    expect(x.gone).toBe(true);
+    expect(x.foeFell).toBe(true);
+    // A strike that was merely out of reach is not called a fall.
+    expect(exchangeOf([{ t: 'out-of-range', unitId: 'p0', abilityId: 'slash', targetId: 'e1' }], 'p0', 'e1').gone).toBeUndefined();
+  });
+
+  it('tells a pulled blow and a fallen foe in plain lines', () => {
+    const base = exchangeOf([], 'p0', 'e1');
+    expect(exchangeLines({ ...base, pulled: 10, pulledTo: 'e3', missed: false }, 'Brigand 1', 'Brigand 3')).toEqual(['A taunt pulled your blow onto Brigand 3 for 10.']);
+    expect(exchangeLines({ ...base, missed: true, gone: true, foeFell: true }, 'Brigand 1')).toEqual(['Your blow did not land. Brigand 1 had already fallen.']);
+    expect(exchangeLines({ ...base, missed: true }, 'Brigand 1')).toEqual(['Your blow did not land. Brigand 1 was out of reach.']);
   });
 
   it('faces the enemy whose taunt holds the commander first', () => {

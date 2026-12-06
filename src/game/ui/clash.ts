@@ -49,6 +49,8 @@ export interface ClashScene {
   reportLines?: string[];
   /** The commander is stunned and can only stand. */
   stunned: boolean;
+  /** The name of the enemy a taunt pulled the last blow onto. */
+  pulledName?: string;
   /** Another enemy's taunt holds the commander: strikes within its reach go to it, not to the foe in front. */
   tauntedBy?: string;
 }
@@ -103,6 +105,7 @@ function scenePicture(s: ClashScene): string {
   const { h, feet } = stance(s.foe.distance, art?.size ?? 1, art?.lift ?? 0, s.foe.down);
   const x = s.fresh ? s.last : undefined;
   const dealt = x && x.dealt > 0 ? x.dealt : 0;
+  const pulled = x && x.pulled ? x.pulled : 0;
   const hurt = x ? x.taken + x.takenElsewhere : 0;
   const healed = x && x.healed > 0 ? x.healed : 0;
   const label = `The view from ${s.hero.name}'s eyes. ${s.foe.down ? `${s.foe.name} is down.` : `Enemy ${s.foe.name} stands ${s.foe.distance <= 1 ? 'toe to toe' : `${s.foe.distance} hexes off`} with ${s.foe.hp} of ${s.foe.maxHp} HP.`}`;
@@ -120,6 +123,7 @@ function scenePicture(s: ClashScene): string {
     ${art ? `<div class="clash-foe${s.foe.down ? ' down' : ''}${s.foe.boss ? ' boss' : ''}" style="height:${pct(h)};bottom:${pct(feet)}"><img src="${art.url}" alt="" draggable="false"></div>` : ''}
     ${strike}
     ${dealt ? `<span class="clash-num hit" aria-hidden="true">${dealt}</span>` : ''}
+    ${pulled ? `<span class="clash-num hit pulled" aria-hidden="true">${pulled}<small>Landed on ${esc(s.pulledName ?? 'another enemy')}</small></span>` : ''}
     ${hands ? `<img class="clash-hands" src="${hands}" alt="" draggable="false">` : ''}
     <div class="clash-flash" aria-hidden="true"></div>
     ${hurt ? `<span class="clash-num hurt" aria-hidden="true">${hurt}</span>` : ''}
@@ -138,17 +142,18 @@ function scenePicture(s: ClashScene): string {
 }
 
 /** What the last exchange did, in plain sentences. */
-export function exchangeLines(x: Exchange, foe: string): string[] {
+export function exchangeLines(x: Exchange, foe: string, pulledName?: string): string[] {
   const out: string[] = [];
   if (x.dealt > 0) out.push(`You struck ${foe} for ${x.dealt}.`);
-  else if (x.pulled !== undefined) out.push(`A taunt pulled your blow onto another enemy${x.pulled ? ` for ${x.pulled}` : ''}.`);
+  else if (x.pulled !== undefined) out.push(`A taunt pulled your blow onto ${pulledName ?? 'another enemy'}${x.pulled ? ` for ${x.pulled}` : ''}.`);
+  else if (x.gone) out.push(`Your blow did not land. ${foe} had already ${x.foeFell ? 'fallen' : 'left the fight'}.`);
   else if (x.missed) out.push(`Your blow did not land. ${foe} was out of reach.`);
   if (x.onFoe.length && words(x.onFoe)) out.push(`${foe} is now ${words(x.onFoe)}.`);
   if (x.taken > 0) out.push(`${foe} struck you for ${x.taken}.`);
   if (x.takenElsewhere > 0) out.push(`Others on the field hurt you for ${x.takenElsewhere}.`);
   if (x.healed > 0) out.push(`You got back ${x.healed} HP.`);
   if (x.onHero.length && words(x.onHero)) out.push(`You are now ${words(x.onHero)}.`);
-  if (x.foeFell) out.push(`${foe} is down.`);
+  if (x.foeFell && !x.gone) out.push(`${foe} is down.`);
   else if (x.foeYielded) out.push(`${foe} throws down its arms.`);
   if (x.heroFell) out.push('You are down.');
   if (!out.length) out.push('Neither of you landed a blow.');
@@ -158,7 +163,7 @@ export function exchangeLines(x: Exchange, foe: string): string[] {
 const CLOSED: Record<NonNullable<ClashChoice['closed']>, string> = { stunned: 'stunned', cooldown: 'not ready', spent: 'none left', silenced: 'silenced', range: 'out of reach' };
 
 export function viewClash(s: ClashScene): string {
-  const last = s.last ? `<ul class="clash-log" role="status">${exchangeLines(s.last, s.foe.name).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
+  const last = s.last ? `<ul class="clash-log" role="status">${exchangeLines(s.last, s.foe.name, s.pulledName).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
   const report = s.reportLines?.length ? `<details class="clash-report"><summary>Read the rest of the field, turn ${s.turn - (s.over ? 0 : 1)}</summary><ol>${s.reportLines.map((l) => `<li>${l}</li>`).join('')}</ol></details>` : '';
   const choice = (c: ClashScene['choices'][number]): string => {
     const note = !c.open && c.closed ? (c.closed === 'cooldown' ? `ready in ${c.wait}` : CLOSED[c.closed]) : c.damage ? `about ${c.damage} damage` : c.aim === 'guard' ? 'on yourself' : '';
@@ -192,6 +197,7 @@ export function viewClash(s: ClashScene): string {
     <div class="clash-body">
       <div class="clash-view">${scenePicture(s)}</div>
       <div class="stack">
+        <p class="clash-turn muted">${esc(s.missionTitle)} · Turn ${s.turn} of ${s.maxTurns}</p>
         <dl class="clash-stats">
           <div><dt>${esc(s.hero.name)}</dt><dd>${s.hero.down ? 'down' : `${s.hero.hp} of ${s.hero.maxHp} HP`}${heroState ? `, ${esc(heroState)}` : ''}</dd></div>
           <div><dt>${esc(s.foe.name)}, ${esc(s.foe.title)}</dt><dd>${s.foe.down ? 'down' : `${s.foe.hp} of ${s.foe.maxHp} HP`}${foeState ? `, ${esc(foeState)}` : ''}</dd></div>

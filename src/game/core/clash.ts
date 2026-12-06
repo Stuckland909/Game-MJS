@@ -46,6 +46,10 @@ export interface Exchange {
   missed: boolean;
   /** A taunt pulled the commander's strike onto another enemy, for this much damage. */
   pulled?: number;
+  /** The unit id of the enemy the strike was pulled onto. */
+  pulledTo?: string;
+  /** The foe in front had already fallen or left when the commander's blow came. */
+  gone?: true;
 }
 
 /** The enemy whose taunt holds the commander, if it still stands. Strikes within its reach go to it. */
@@ -133,6 +137,7 @@ export function exchangeOf(events: readonly GameEvent[], heroId: string, foeId: 
       case 'taunted':
         if (e.unitId === heroId && e.byId !== foeId) {
           pulledTo = e.byId;
+          x.pulledTo = e.byId;
           x.pulled = 0;
         }
         break;
@@ -157,8 +162,13 @@ export function exchangeOf(events: readonly GameEvent[], heroId: string, foeId: 
         if (e.unitId === foeId) x.foeYielded = true;
         break;
       case 'out-of-range':
-      case 'target-gone':
         if (e.unitId === heroId) x.missed = true;
+        break;
+      case 'target-gone':
+        if (e.unitId === heroId) {
+          x.missed = true;
+          if (e.targetId === foeId) x.gone = true;
+        }
         break;
       default:
         break;

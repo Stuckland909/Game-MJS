@@ -33,7 +33,7 @@ export function viewHall(scores: readonly ScoreEntry[], filter: string, rulesVer
   }</div>`;
   const campaign = campaignBoard(scores, missions.map((m) => m.id), classId);
   const campaignRows = campaign
-    .map((c, i) => `<tr><td>${i + 1}</td><td><strong>${esc(c.name)}</strong><br><span class="muted">${esc(className(c.className))}. Missions won: ${c.missions} of ${missions.length}.</span></td><td class="num">${c.total}</td></tr>`)
+    .map((c, i) => `<tr><td>${i + 1}</td><td><strong>${esc(c.name)}</strong><br><span class="muted">${esc(className(c.className))}. Missions won across both books: ${c.missions} of ${missions.length}.</span></td><td class="num">${c.total}</td></tr>`)
     .join('');
   return `<section class="screen narrow"><h2>Hall of Commanders</h2>
     <p>The family board on this device. Each score is stored with its sealed orders, so the game can replay it and confirm it. Press Share to send a score to another device.</p>
