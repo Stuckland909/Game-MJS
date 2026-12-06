@@ -1,6 +1,833 @@
 {
  "id": "monk",
  "name": "Monk",
- "available": false,
- "blurb": "A fighter with no weapon and no armour, who needs neither."
+ "available": true,
+ "role": "damage",
+ "shape": "circle",
+ "blurb": "A fighter with no weapon and no armour, who needs neither.",
+ "hpTier": "medium",
+ "move": 3,
+ "initiative": 5,
+ "vision": 3,
+ "armour": [
+  "none"
+ ],
+ "weapons": [
+  "staff",
+  "dagger"
+ ],
+ "offhands": [
+  "none"
+ ],
+ "growth": {
+  "hpPct": 0.5,
+  "damagePct": 0.5
+ },
+ "party": [
+  "justine",
+  "ethan",
+  "maren"
+ ],
+ "abilities": [
+  {
+   "level": 1,
+   "ability": {
+    "id": "open-palm",
+    "name": "Open Palm",
+    "desc": "A flat-handed blow. 9 damage.",
+    "target": "enemy",
+    "range": 1,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 9,
+      "dtype": "physical"
+     }
+    ]
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "pressure-point",
+    "name": "Pressure Point",
+    "desc": "A finger to the nerve. 3 damage and a stun for 1 turn. A fast stun stops a slower spell.",
+    "target": "enemy",
+    "range": 1,
+    "cooldown": 3,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 3,
+      "dtype": "physical"
+     },
+     {
+      "kind": "stun",
+      "turns": 1
+     }
+    ]
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "steady-breath",
+    "name": "Steady Breath",
+    "desc": "Slow your breathing and your heart. Heals 8 HP and lifts 1 poison, burn or curse.",
+    "target": "self",
+    "range": 0,
+    "cooldown": 4,
+    "effects": [
+     {
+      "kind": "heal",
+      "amount": 8
+     },
+     {
+      "kind": "cleanse",
+      "amount": 1
+     }
+    ]
+   }
+  }
+ ],
+ "talents": [
+  {
+   "level": 3,
+   "options": [
+    {
+     "id": "toughened-skin",
+     "name": "Toughened Skin",
+     "desc": "Armour +6%.",
+     "mods": {
+      "defence": 0.06
+     }
+    },
+    {
+     "id": "light-on-the-feet",
+     "name": "Light on the Feet",
+     "desc": "Gain a burst of speed that hastens you for 2 turns.",
+     "grants": [
+      {
+       "id": "springing-step",
+       "name": "Springing Step",
+       "desc": "Spring into motion. You act sooner for 2 turns.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "haste",
+         "turns": 2
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "options": [
+    {
+     "id": "deeper-breath",
+     "name": "Deeper Breath",
+     "desc": "Steady Breath heals 12 HP.",
+     "replaces": [
+      {
+       "id": "steady-breath",
+       "name": "Steady Breath",
+       "desc": "Slow your breathing and your heart. Heals 12 HP and lifts 1 poison, burn or curse.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "heal",
+         "amount": 12
+        },
+        {
+         "kind": "cleanse",
+         "amount": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lingering-touch",
+     "name": "Lingering Touch",
+     "desc": "Pressure Point also slows its target for 2 turns.",
+     "replaces": [
+      {
+       "id": "pressure-point",
+       "name": "Pressure Point",
+       "desc": "A finger to the nerve. 3 damage, a stun for 1 turn and a slow for 2 turns. A fast stun stops a slower spell.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 3,
+         "dtype": "physical"
+        },
+        {
+         "kind": "stun",
+         "turns": 1
+        },
+        {
+         "kind": "slow",
+         "turns": 2
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "options": [
+    {
+     "id": "hands-in-pairs",
+     "name": "Hands in Pairs",
+     "desc": "Gain two quick palm strikes on one target.",
+     "grants": [
+      {
+       "id": "twin-palms",
+       "name": "Twin Palms",
+       "desc": "Two quick palm strikes on one target. 5 damage each.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 2,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 5,
+         "dtype": "physical"
+        },
+        {
+         "kind": "damage",
+         "amount": 5,
+         "dtype": "physical"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "disciplined-body",
+     "name": "Disciplined Body",
+     "desc": "HP +10%.",
+     "mods": {
+      "hpPct": 10
+     }
+    }
+   ]
+  }
+ ],
+ "specs": [
+  {
+   "id": "striker",
+   "name": "Striker",
+   "available": true,
+   "role": "damage",
+   "hpTier": "medium",
+   "blurb": "Flurries, leaps and stunning blows. Quick to strike and quick to stop the enemy striking back.",
+   "mods": {
+    "physPct": -4
+   },
+   "noArmourMods": {
+    "defence": 0.06
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "rushing-fists",
+      "name": "Rushing Fists",
+      "desc": "Three quick blows on one target. 4 damage each.",
+      "target": "enemy",
+      "range": 1,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 4,
+        "dtype": "physical"
+       },
+       {
+        "kind": "damage",
+        "amount": 4,
+        "dtype": "physical"
+       },
+       {
+        "kind": "damage",
+        "amount": 4,
+        "dtype": "physical"
+       }
+      ]
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "flying-heel",
+      "name": "Flying Heel",
+      "desc": "Leap at an enemy up to 4 hexes away and kick on arrival. 8 damage, and the target is slowed for 2 turns.",
+      "target": "enemy",
+      "range": 4,
+      "cooldown": 4,
+      "effects": [
+       {
+        "kind": "movement",
+        "mode": "charge",
+        "turns": 0
+       },
+       {
+        "kind": "damage",
+        "amount": 8,
+        "dtype": "physical"
+       },
+       {
+        "kind": "slow",
+        "turns": 2
+       }
+      ]
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "quiet-thunder",
+      "name": "Quiet Thunder",
+      "desc": "A burst of force from the palms. Every enemy within 1 hex takes 7 damage and is stunned for 1 turn.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "area": 1,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 7,
+        "dtype": "physical"
+       },
+       {
+        "kind": "stun",
+        "turns": 1
+       }
+      ]
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "hard-knuckles",
+       "name": "Hard Knuckles",
+       "desc": "Physical damage +8%.",
+       "mods": {
+        "physPct": 8
+       }
+      },
+      {
+       "id": "fast-fists",
+       "name": "Fast Fists",
+       "desc": "Rushing Fists are ready again after 2 turns.",
+       "replaces": [
+        {
+         "id": "rushing-fists",
+         "name": "Rushing Fists",
+         "desc": "Three quick blows on one target. 4 damage each.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 2,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 4,
+           "dtype": "physical"
+          },
+          {
+           "kind": "damage",
+           "amount": 4,
+           "dtype": "physical"
+          },
+          {
+           "kind": "damage",
+           "amount": 4,
+           "dtype": "physical"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "blur-talent",
+       "name": "Blur of Motion",
+       "desc": "Gain a burst of speed that hastens you for 2 turns.",
+       "grants": [
+        {
+         "id": "blur-of-motion",
+         "name": "Blur of Motion",
+         "desc": "Move faster than the eye can follow. You act sooner for 2 turns.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "haste",
+           "turns": 2
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "feather-tread",
+       "name": "Feather Tread",
+       "desc": "Initiative +2.",
+       "mods": {
+        "initiative": 2
+       }
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "rising-tempo",
+       "name": "Rising Tempo",
+       "desc": "Physical damage +10%.",
+       "mods": {
+        "physPct": 10
+       }
+      },
+      {
+       "id": "long-stride",
+       "name": "Long Stride",
+       "desc": "Move one hex further each turn.",
+       "mods": {
+        "move": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stone-body",
+   "name": "Stone Body",
+   "available": true,
+   "role": "tank",
+   "hpTier": "high",
+   "blurb": "Bare skin that turns blades. Takes the blows, goads the enemy into aiming at it and cannot be shoved. Low damage.",
+   "mods": {
+    "damagePct": -10
+   },
+   "noArmourMods": {
+    "defence": 0.22
+   },
+   "passives": [
+    "stoneblood",
+    "stout-brace"
+   ],
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "mountain-stance",
+      "name": "Mountain Stance",
+      "desc": "Root yourself to the ground. You take 40% less damage for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 4,
+      "effects": [
+       {
+        "kind": "dr",
+        "percent": 40,
+        "turns": 2
+       }
+      ]
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "fixed-stare",
+      "name": "Fixed Stare",
+      "desc": "Hold one enemy within 3 hexes with your eyes. 2 damage, and it must attack you for 2 turns if it can reach you.",
+      "target": "enemy",
+      "range": 3,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 2,
+        "dtype": "physical"
+       },
+       {
+        "kind": "taunt",
+        "turns": 2
+       }
+      ]
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "heart-of-stone",
+      "name": "Heart of Stone",
+      "desc": "A shield of sheer will that absorbs 20 damage for 3 turns. You also take 30% less damage for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "shield",
+        "amount": 20,
+        "turns": 3
+       },
+       {
+        "kind": "dr",
+        "percent": 30,
+        "turns": 2
+       }
+      ]
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "rooted-stance",
+       "name": "Rooted Stance",
+       "desc": "Mountain Stance lasts 3 turns.",
+       "replaces": [
+        {
+         "id": "mountain-stance",
+         "name": "Mountain Stance",
+         "desc": "Root yourself to the ground. You take 40% less damage for 3 turns.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "dr",
+           "percent": 40,
+           "turns": 3
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "granite-skin",
+       "name": "Granite Skin",
+       "desc": "Armour +6%.",
+       "mods": {
+        "defence": 0.06
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "heel-of-the-hand",
+       "name": "Heel of the Hand",
+       "desc": "Gain a shove that knocks an enemy back a hex.",
+       "grants": [
+        {
+         "id": "palm-shove",
+         "name": "Palm Shove",
+         "desc": "A shove with the heel of the hand. 4 damage, and the target is knocked back a hex.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 4,
+           "dtype": "physical"
+          },
+          {
+           "kind": "knockback",
+           "hexes": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "bulwark-flesh",
+       "name": "Bulwark Flesh",
+       "desc": "HP +12%.",
+       "mods": {
+        "hpPct": 12
+       }
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "shoulder-to-shoulder",
+       "name": "Shoulder to Shoulder",
+       "desc": "Gain a stance that shields you and every ally within 1 hex.",
+       "grants": [
+        {
+         "id": "stone-circle",
+         "name": "Stone Circle",
+         "desc": "You and every ally within 1 hex take 25% less damage for 2 turns.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 5,
+         "area": 1,
+         "effects": [
+          {
+           "kind": "dr",
+           "percent": 25,
+           "turns": 2
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "endless-breath",
+       "name": "Endless Breath",
+       "desc": "Regain 2 HP at the end of every turn.",
+       "passive": "regen"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "serene",
+   "name": "Serene",
+   "available": true,
+   "role": "healer",
+   "hpTier": "medium",
+   "blurb": "Heals, cleanses and hastens the line from arm's reach. Calm enough to take the fight out of the enemy. Heals a little more with no armour at all.",
+   "mods": {
+    "healPct": 6,
+    "damagePct": -20
+   },
+   "noArmourMods": {
+    "healPct": 6,
+    "defence": 0.06
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "shared-breath",
+      "name": "Shared Breath",
+      "desc": "Lend a measured breath to an ally within 2 hexes. Heals 11 HP and lifts 1 poison, burn or curse.",
+      "target": "ally",
+      "range": 2,
+      "cooldown": 2,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 11
+       },
+       {
+        "kind": "cleanse",
+        "amount": 1
+       }
+      ]
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "gift-of-pace",
+      "name": "Gift of Pace",
+      "desc": "An ally within 3 hexes heals 5 HP and acts sooner for 2 turns.",
+      "target": "ally",
+      "range": 3,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 5
+       },
+       {
+        "kind": "haste",
+        "turns": 2
+       }
+      ]
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "perfect-calm",
+      "name": "Perfect Calm",
+      "desc": "A stillness that spreads. You and every ally within 2 hexes heal 8 HP and lift 1 poison, burn or curse. Every enemy within 2 hexes loses 2 morale.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "area": 2,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 8
+       },
+       {
+        "kind": "cleanse",
+        "amount": 1
+       },
+       {
+        "kind": "morale",
+        "amount": 2
+       }
+      ]
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "long-draught",
+       "name": "Long Breath",
+       "desc": "Shared Breath heals 16 HP.",
+       "replaces": [
+        {
+         "id": "shared-breath",
+         "name": "Shared Breath",
+         "desc": "Lend a measured breath to an ally within 2 hexes. Heals 16 HP and lifts 1 poison, burn or curse.",
+         "target": "ally",
+         "range": 2,
+         "cooldown": 2,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 16
+          },
+          {
+           "kind": "cleanse",
+           "amount": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "open-hand",
+       "name": "Open Hand",
+       "desc": "HP +10%.",
+       "mods": {
+        "hpPct": 10
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "quiet-ward",
+       "name": "Quiet Ward",
+       "desc": "Gain a calm that makes one ally take 30% less damage for 2 turns.",
+       "grants": [
+        {
+         "id": "still-guard",
+         "name": "Still Guard",
+         "desc": "One ally within 3 hexes takes 30% less damage for 2 turns.",
+         "target": "ally",
+         "range": 3,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "dr",
+           "percent": 30,
+           "turns": 2
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "long-pace",
+       "name": "Long Pace",
+       "desc": "Gift of Pace hastens for 3 turns.",
+       "replaces": [
+        {
+         "id": "gift-of-pace",
+         "name": "Gift of Pace",
+         "desc": "An ally within 3 hexes heals 5 HP and acts sooner for 3 turns.",
+         "target": "ally",
+         "range": 3,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 5
+          },
+          {
+           "kind": "haste",
+           "turns": 3
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "soft-hands",
+       "name": "Soft Hands",
+       "desc": "Healing and shields +10%.",
+       "mods": {
+        "healPct": 10
+       }
+      },
+      {
+       "id": "cold-eye",
+       "name": "Cold Eye",
+       "desc": "Gain a stare that breaks an enemy's nerve.",
+       "grants": [
+        {
+         "id": "calm-stare",
+         "name": "Calm Stare",
+         "desc": "A look that drains the will to fight. One enemy within 3 hexes loses 4 morale.",
+         "target": "enemy",
+         "range": 3,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "morale",
+           "amount": 4
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }
