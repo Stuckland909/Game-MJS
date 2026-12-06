@@ -24,7 +24,7 @@ import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, re
 import { badge } from './crest';
 import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
-import { artUrl, fieldFor, mountPicture, titleArt } from './art';
+import { artUrl, fieldFor, handStyle, mountPicture, titleArt } from './art';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
@@ -3277,11 +3277,14 @@ function viewClashScreen(): string {
   // Another enemy's taunt outranks the foe in front, so it is the one offered next.
   const pull = isActive(hero) ? taunter(game, hero) : undefined;
   const next = foes.find((f) => f.id !== foe.id);
+  const caster = abilitiesOf(content, hero).find((a) => a.target === 'enemy')?.spell === true;
+  // The hands in the picture follow the commander's class and weapon.
+  const sheet = app.duel ? app.duel.players[app.duel.turn].sheet : activeProfile()?.sheet;
   const scene: ClashScene = {
     missionTitle: app.mission?.title ?? '',
     turn: game.turn,
     maxTurns: game.maxTurns,
-    hero: { name: hero.name, hp: hero.hp, maxHp: hero.maxHp, down: !isActive(hero), statuses: hero.statuses.map((x) => x.kind), caster: abilitiesOf(content, hero).find((a) => a.target === 'enemy')?.spell === true },
+    hero: { name: hero.name, hp: hero.hp, maxHp: hero.maxHp, down: !isActive(hero), statuses: hero.statuses.map((x) => x.kind), caster, hands: handStyle({ classId: sheet?.classId, weapon: sheet?.weapon, caster }) },
     foe: { name: foe.name, title: t.title, kind: foe.templateId, hp: foe.hp, maxHp: foe.maxHp, role: t.role, shape: t.shape, boss: t.boss === true, down: !isActive(foe), distance: distance(hero.pos, foe.pos), statuses: foe.statuses.map((x) => x.kind) },
     banner: banner().colour,
     terrain: terrainAt(game, foe.pos),

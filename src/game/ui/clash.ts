@@ -1,6 +1,6 @@
 import type { ClashChoice, Exchange } from '../core/clash';
 import type { Role, Shape, StatusKind, Terrain } from '../core/types';
-import { fieldArt, foeArt, handsArt } from './art';
+import { fieldArt, foeArt, handsArt , type HandStyle } from './art';
 import { esc } from './text';
 
 /**
@@ -28,7 +28,7 @@ export interface ClashScene {
   missionTitle: string;
   turn: number;
   maxTurns: number;
-  hero: { name: string; hp: number; maxHp: number; down: boolean; statuses: StatusKind[]; caster: boolean };
+  hero: { name: string; hp: number; maxHp: number; down: boolean; statuses: StatusKind[]; caster: boolean; /** Which painted hands to show. Without it, a caster shows a staff and anyone else a sword. */ hands?: HandStyle };
   foe: ClashFigure;
   banner: string;
   /** The ground under the foe. */
@@ -101,7 +101,7 @@ function gauge(cls: string, hp: number, maxHp: number): string {
 function scenePicture(s: ClashScene): string {
   const field = fieldArt(s.terrain);
   const art = foeArt(s.foe.kind, s.foe.role, s.foe.boss);
-  const hands = handsArt(s.hero.caster);
+  const hands = handsArt(s.hero.hands ?? s.hero.caster);
   const { h, feet } = stance(s.foe.distance, art?.size ?? 1, art?.lift ?? 0, s.foe.down);
   const x = s.fresh ? s.last : undefined;
   const dealt = x && x.dealt > 0 ? x.dealt : 0;
