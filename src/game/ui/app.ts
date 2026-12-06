@@ -3003,7 +3003,7 @@ function viewSettings(): string {
 }
 
 function postmark(): string {
-  return `<svg class="postmark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#7a4f12" stroke-width="3"/><circle cx="50" cy="50" r="34" fill="none" stroke="#7a4f12" stroke-width="1.5"/><text x="50" y="46" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#7a4f12">FIELD POST</text><text x="50" y="62" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#7a4f12">SEALED</text></svg>`;
+  return `<svg class="postmark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#7a4f12" stroke-width="3"/><circle cx="50" cy="50" r="38" fill="none" stroke="#7a4f12" stroke-width="1.5"/><text x="50" y="47" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#7a4f12">FIELD POST</text><text x="50" y="62" text-anchor="middle" font-family="Courier New, monospace" font-size="10" fill="#7a4f12">SEALED</text></svg>`;
 }
 
 function envelope(): string {
@@ -3223,7 +3223,7 @@ function viewBattle(): string {
     <div class="battle" style="margin-top:8px">
       <div>
         <div class="board-wrap field-${fieldFor(Object.values(game.map.terrain))}">${board}</div>
-        <div class="legend"><span>Your units: banner colour, solid edge</span>${app.duel?.band ? '<span>Other players: grey-blue</span>' : ''}<span>Enemy: red, dashed edge</span><span>Blue: move</span><span>Red shade: enemy reach</span></div>
+        <div class="legend"><span>Your units: banner colour, solid edge</span>${app.duel?.band ? '<span>Other players: grey-blue</span>' : ''}<span>Enemy: red, dashed edge</span><span>Teal: where you can move</span><span>Red shade: enemy reach</span><span>Dark shade: fog, out of sight</span></div>
       </div>
       <div class="stack">
         ${hint}

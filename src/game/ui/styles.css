@@ -158,6 +158,8 @@ button[aria-pressed='true'] { background: var(--teal); border-color: var(--teal-
   touch-action: manipulation;
 }
 .board { display: block; margin: 0 auto; max-height: 78vh; }
+/* On a small screen the board keeps its natural size, so hexes stay 44px and the grid letters stay readable. The page scrolls instead. */
+@media (max-width: 560px), (max-height: 520px) { .board { max-height: none; } }
 .panel {
   background: var(--navy-2);
   border: 2px solid var(--navy-3);
@@ -578,3 +580,12 @@ button[aria-pressed='true'] { background: linear-gradient(180deg, #36b0a1, #1c82
 .band-seats .waiting .band-state, .band-seats .open .band-state { border-color: var(--brass-dim); color: var(--brass); }
 .band-seats .fallen .band-state { border-color: var(--crimson); color: #ffb4ab; }
 .band-share textarea { max-width: 100%; }
+
+/* ---------- Keyboard focus: a dark line inside and a bright line outside, so it reads on dark and on parchment ---------- */
+button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .text-input:focus-visible, .code-box:focus-visible {
+  outline: 3px solid #ffd35a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #0a1420 !important;
+}
+.dispatch :focus-visible, .chronicler :focus-visible, .report :focus-visible { outline-color: #0b6e63; }
+.dispatch button:focus-visible, .chronicler button:focus-visible { box-shadow: 0 0 0 2px #f4ead5 !important; }
