@@ -619,3 +619,80 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
 
 /* What an ability does for this unit now, set apart from the words written for a new commander. */
 .ability-now { color: var(--text); }
+
+/* ---- The painted cast. Every picture sits on a parchment card and is laid out by height. ---- */
+.picture {
+  --h: 280px;
+  margin: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: #e9d6b1;
+  border: 2px solid var(--brass-dim);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  vertical-align: top;
+  max-width: 100%;
+}
+.picture img { display: block; height: var(--h); width: auto; max-width: 100%; object-fit: contain; }
+.picture figcaption {
+  width: 100%;
+  padding: 4px 8px 6px;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--parchment);
+  border-top: 1px solid var(--brass-dim);
+}
+.picture figcaption b { display: block; font-weight: 600; }
+.picture .ledger { display: block; font-family: var(--mono); font-size: 18px; color: #6b5330; letter-spacing: 0.04em; }
+/* A stand-in is a sketch from the Chronicler's ledger: greyscale with a light sepia tint. Full colour means the art matches. */
+.picture.sketch img { filter: grayscale(1) sepia(0.38) contrast(0.95); }
+.picture.sketch { border-style: dashed; }
+.picture.sm { --h: 132px; }
+.picture.md { --h: 200px; }
+.picture.lg { --h: 340px; }
+.picture.sm figcaption, .picture.sm .ledger { font-size: 18px; }
+/* The crest card: the last fallback, and what shows if a picture fails to load. */
+.crest-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--h);
+  aspect-ratio: 1 / 2;
+  max-width: 100%;
+  padding: 10px 6px;
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.crest-card[hidden] { display: none; }
+.crest-card svg {
+  width: min(72%, 84px);
+  aspect-ratio: 1;
+  padding: 12%;
+  border-radius: 50%;
+  background: var(--crest-ground);
+  color: var(--crest-ink);
+  border: 2px solid var(--brass-dim);
+  box-sizing: border-box;
+}
+/* A small crop of a tile: head and shoulders, beside a name or a score. */
+.picture.crop { --h: 96px; width: 76px; border-radius: 6px; }
+.picture.crop img { width: 100%; height: var(--h); object-fit: cover; object-position: 50% 4%; }
+.picture.crop .crest-card { aspect-ratio: auto; width: 100%; font-size: 0; gap: 0; }
+.picture.crop .crest-card svg { width: 80%; }
+.hero-art { display: flex; justify-content: center; margin: 8px 0 12px; }
+.title-cast { display: flex; justify-content: center; gap: 10px; margin: 0 0 12px; }
+@media (min-width: 700px) {
+  .sheet-top { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  .sheet-top .hero-art { margin: 0; }
+}

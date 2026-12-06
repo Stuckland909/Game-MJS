@@ -12,7 +12,9 @@ function offline(): Plugin {
     name: 'marks-gambit-offline',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const files = [...Object.keys(bundle), ...readdirSync('public')].filter((f) => f !== 'robots.txt' && f !== 'sw.js').sort();
+      // The painted cast is not fetched up front: 57 pictures would hold up the first visit.
+      // The worker keeps each one as it loads, and the game warms the ones the current save needs.
+      const files = [...Object.keys(bundle), ...readdirSync('public')].filter((f) => f !== 'robots.txt' && f !== 'sw.js' && !f.startsWith('assets/cast/')).sort();
       const version = createHash('sha256')
         .update(files.join('|'))
         .update(Object.values(bundle).map((c) => ('code' in c ? c.code : String(c.source).length)).join('|'))
@@ -33,7 +35,10 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./', copy)); return res; }).catch(() => caches.match('./', { cacheName: CACHE, ignoreVary: true }).then((hit) => hit || Response.error())));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req)));
+  e.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
+    if (res.ok && new URL(req.url).pathname.includes('/assets/cast/')) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    return res;
+  })));
 });
 `;
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
@@ -43,7 +48,16 @@ self.addEventListener('fetch', (e) => {
 
 export default defineConfig({
   base: './',
-  build: { outDir: 'dist', target: 'es2022' },
+  build: {
+    outDir: 'dist',
+    target: 'es2022',
+    rollupOptions: {
+      output: {
+        // The painted cast builds into a folder of its own so the offline worker can tell it from the shell.
+        assetFileNames: (asset) => ((asset.originalFileNames ?? []).some((f) => f.includes('art/cast/')) ? 'assets/cast/[name]-[hash][extname]' : 'assets/[name]-[hash][extname]'),
+      },
+    },
+  },
   plugins: [offline()],
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 });

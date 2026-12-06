@@ -25,6 +25,7 @@ import { badge } from './crest';
 import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
 import { artUrl, fieldFor, handStyle, mountPicture, titleArt } from './art';
+import { chroniclerImg, companionPicture, heroPicture, installPictureFallback, pictureCard, warmCast } from './portrait';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
@@ -258,6 +259,11 @@ export function startApp(el: HTMLElement): void {
     },
   });
   root.addEventListener('click', onClick);
+  installPictureFallback(root);
+  // Painted art never holds up the first paint. Once the shell is up, the pictures this save needs are fetched for offline play.
+  const warm = (): void => warmCast(activeProfile()?.sheet, roster.filter((c) => c.personal || app.party.includes(c.templateId)).map((c) => ({ c, name: baseContent.templates[c.templateId]?.name ?? c.id })));
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, { timeout: 4000 });
+  else setTimeout(warm, 2500);
   openLink();
   window.addEventListener('hashchange', () => {
     if (openLink()) render();
@@ -2683,7 +2689,9 @@ function viewTitle(): string {
   const foot = `${resume}<p class="muted menu-label">More ways to play</p>${p ? `<button data-action="skirmish" ${loadBattle() ? 'disabled' : ''}>Skirmish: a new field every time</button><button data-action="dungeons">Dungeons: three rooms and a boss</button>` : ''}<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><p class="muted menu-label">The record</p><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
   const soon = `<p class="muted" style="margin-top:28px">More missions and modes are coming in the next expansion.</p>`;
   if (!p) {
+    const mark = pictureCard(heroPicture(quickStartSheet(DEFAULT_NAME)), { name: DEFAULT_NAME, classId: 'wizard', cls: 'md' });
     return `<section class="screen title-screen">${head}
+      ${mark ? `<div class="title-cast">${mark}</div>` : ''}
       <div class="stack">
         <button class="primary" data-action="quick-start">Quick start: ${esc(DEFAULT_NAME)} the Wizard</button>
         <button data-action="create">Create your commander</button>
@@ -2700,6 +2708,10 @@ function viewTitle(): string {
     next ? `<button class="${busy ? '' : 'primary'}" data-action="mission" data-id="${esc(next.id)}" ${save ? 'disabled' : ''}>Mission ${next.order}: ${esc(next.title)}</button>` : ''
   }<button class="${!next && !busy ? 'primary' : ''}" data-action="campaign">Campaign map${next ? '' : ': all seven won'}</button>`;
   return `<section class="screen title-screen">${head}
+    ${(() => {
+      const own = pictureCard(heroPicture(p.sheet), { name: p.sheet.name, classId: p.sheet.classId, cls: 'md' });
+      return own ? `<div class="title-cast">${own}</div>` : '';
+    })()}
     <p class="commander-line"><strong>${esc(styled(p))}</strong><br>${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}</p>
     <div class="stack">
       ${!save && needsSpec(gameData, p.sheet) ? `<button class="primary" data-action="sheet">Choose your specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a new talent</button>` : ''}
@@ -2725,7 +2737,7 @@ function viewSlots(): string {
       const won = Object.keys(p.wins).length;
       const confirm = app.confirmDelete === i;
       return `<div class="panel slot ${i === s.active ? 'active' : ''}">
-        <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h3>Slot ${i + 1}: ${esc(styled(p))}</h3><p class="muted" style="margin:0">${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}. Missions won across both books: ${won} of ${missions.length}.${p.battle ? ' Battle in progress.' : ''}</p></div></div>
+        <div class="slot-head">${pictureCard(heroPicture(p.sheet), { name: p.sheet.name, classId: p.sheet.classId, cls: 'crop', caption: '' }) || badge(b.colour, b.crest, 'crest small-crest')}<div><h3>Slot ${i + 1}: ${esc(styled(p))}</h3><p class="muted" style="margin:0">${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}. Missions won across both books: ${won} of ${missions.length}.${p.battle ? ' Battle in progress.' : ''}</p></div></div>
         ${
           confirm
             ? `<p class="warn-line" role="alert">Delete ${esc(p.sheet.name)} for good? This cannot be undone.</p><div class="row"><button class="small danger" data-action="slot-delete-yes" data-slot="${i}">Yes, delete</button><button class="small" data-action="slot-delete-no">Keep</button></div>`
@@ -2802,6 +2814,7 @@ function viewSheet(): string {
     .join('');
   const spec = specOf(gameData, sheet);
   const choosing = needsSpec(gameData, sheet);
+  const portrait = pictureCard(heroPicture(sheet), { name: sheet.name, classId: sheet.classId, cls: 'lg', eager: true });
   const specGear = (sp: NonNullable<typeof spec>): string => {
     const g = [sp.armour ? `Armour: ${sp.armour.join(', ')}.` : '', sp.weapons ? `Weapons: ${sp.weapons.map((w) => gearName(w).toLowerCase()).join(', ')}.` : '', sp.dualWield ? 'May carry two weapons.' : ''].filter(Boolean).join(' ');
     return g ? `<br><span class="muted">${esc(g)}</span>` : '';
@@ -2820,10 +2833,12 @@ function viewSheet(): string {
       : (cls.specs ?? []).map((sp) => `<li class="muted"><strong>${esc(sp.name)}.</strong> ${esc(sp.blurb)}${sp.available ? '' : ' <span class="pill">Coming in the next expansion</span>'}</li>`).join('');
   return `<section class="screen narrow">
     <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h2 style="margin:0">${esc(styled(p))}</h2><p class="muted" style="margin:0">${esc(calling(sheet))}</p></div></div>
+    <div class="sheet-top">${portrait ? `<div class="hero-art">${portrait}</div>` : ''}<div>
     <p>${esc(xpLine)}</p>
     <div class="xpbar" role="img" aria-label="${esc(xpLine)}"><span style="width:${level >= LEVEL_CAP ? 100 : Math.round((100 * into) / XP_PER_LEVEL)}%"></span></div>
     ${locked ? `<p class="notice" role="status">A battle is in progress. Finish it before changing talents or gear.</p>` : ''}
     <div class="panel"><h3>Stats</h3><div class="stat-grid">${stats}</div></div>
+    </div></div>
     ${sheetSummary(sheet)}
     ${choosing ? `<div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(say('specChoice'))}</p></div>` : ''}
     <div class="panel"><h3>Specialisation${spec ? '' : ' at level 10'}</h3><ul class="plain">${specs}</ul>
