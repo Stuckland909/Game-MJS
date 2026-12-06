@@ -12,12 +12,14 @@ import {
   sheetSchema,
   STAT_POINTS,
   pointsSpent,
+  suggestedStats,
   validateSheet,
   type GameData,
   type Sheet,
 } from '../../../src/game/core/character';
 import { createGame, resolveTurn } from '../../../src/game/core/game';
 import { unitTemplateSchema } from '../../../src/game/core/schemas';
+import { abilityLine, creatorAction, newDraft } from '../../../src/game/ui/creator';
 
 const base = (): Sheet => quickStartSheet('Mark');
 const mission = missions[0]!;
@@ -179,5 +181,37 @@ describe('choosing a specialisation', () => {
     expect(validateSheet(gameData, tank)).toEqual([]);
     // The sheet given is left as it was.
     expect(warrior.specId).toBeUndefined();
+  });
+});
+
+describe('the creator fits a new commander to the class', () => {
+  it('offers a spread for every class that spends every point and is legal', () => {
+    for (const c of gameData.classes) {
+      const stats = suggestedStats(c.id);
+      expect(pointsSpent(stats), c.id).toBe(STAT_POINTS);
+      expect(validateSheet(gameData, { ...base(), stats }).join(' '), c.id).not.toMatch(/Too many|between/);
+    }
+    expect(suggestedStats('monk').str).toBeGreaterThan(suggestedStats('monk').int);
+    expect(suggestedStats('cleric').spi).toBe(8);
+  });
+
+  it('gives a Monk strength and bare hands, and leaves a spread the player has touched alone', () => {
+    const d = newDraft(0, 'Mark');
+    creatorAction(d, 'cr-class', { id: 'monk' });
+    expect(d.sheet.stats.str).toBe(8);
+    expect(d.sheet.weapon).toBe('fists');
+    expect(d.sheet.armour).toBe('none');
+    expect(validateSheet(gameData, d.sheet)).toEqual([]);
+    creatorAction(d, 'cr-stat', { id: 'str', dir: 'down' });
+    creatorAction(d, 'cr-class', { id: 'cleric' });
+    expect(d.sheet.stats.str).toBe(7);
+    expect(validateSheet(gameData, d.sheet)).toEqual([]);
+  });
+
+  it('counts three like blows as three', () => {
+    const hit = { kind: 'damage' as const, amount: 4, dtype: 'physical' as const };
+    const line = abilityLine({ id: 'x', name: 'X', desc: '', target: 'enemy', range: 1, cooldown: 2, effects: [hit, hit, hit] });
+    expect(line).toMatch(/4 physical damage 3 times/);
+    expect(abilityLine({ id: 'x', name: 'X', desc: '', target: 'enemy', range: 1, cooldown: 2, effects: [hit, hit] })).toMatch(/twice/);
   });
 });

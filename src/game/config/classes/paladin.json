@@ -4,7 +4,7 @@
  "available": true,
  "role": "tank",
  "shape": "hexagon",
- "blurb": "An oath in plate. Shields the weak and smites what threatens them.",
+ "blurb": "An oath in steel. Shields the weak and smites what threatens them.",
  "hpTier": "high",
  "move": 3,
  "initiative": 4,

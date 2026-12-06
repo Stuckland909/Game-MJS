@@ -231,7 +231,6 @@
    "blurb": "One target, one cut. Hits harder than any other knife and wants nothing between it and the kill. Low HP.",
    "armour": [
     "none",
-    "cloth",
     "leather"
    ],
    "weapons": [
@@ -426,7 +425,6 @@
    "blurb": "False copies, swapped places and spiked ground. Pulls friends out of trouble and leaves the enemy chasing shadows. Wins by wasting enemy turns, not by killing quickly.",
    "armour": [
     "none",
-    "cloth",
     "leather"
    ],
    "weapons": [
@@ -654,7 +652,6 @@
    "blurb": "Vials, fumes and slow death. Poison goes through armour and stacks, so it wins long fights. The knife is for show.",
    "armour": [
     "none",
-    "cloth",
     "leather"
    ],
    "weapons": [

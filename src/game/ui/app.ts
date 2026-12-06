@@ -2690,14 +2690,19 @@ function viewSheet(): string {
   const gearName = (id: string): string => [...gameData.gear.armour, ...gameData.gear.weapons, ...gameData.gear.offhands].find((g) => g.id === id)?.name ?? id;
   const optionCard = (action: string, attrs: string, name: string, desc: string, extra = ''): string =>
     `<button class="card" data-action="${action}" ${attrs} ${locked ? 'disabled' : ''}><span class="card-title">${esc(name)}</span><span class="card-body">${esc(desc)}${extra}</span></button>`;
+  // A talent often grants an ability under a name of its own. The card says which, so the sheet below makes sense.
+  const grantNote = (o: { name: string; grants?: { name: string }[] | undefined }): string => {
+    const names = (o.grants ?? []).map((g) => g.name).filter((n) => n !== o.name);
+    return names.length ? ` The ability is called ${names.join(' and ')}.` : '';
+  };
   const tiers = talentTiers(gameData, sheet)
     .map((tier) => {
       const chosen = tier.options.find((o) => o.id === sheet.talents[String(tier.level)]);
-      if (chosen) return `<li><strong>Level ${tier.level}: ${esc(chosen.name)}.</strong> ${esc(chosen.desc)}</li>`;
+      if (chosen) return `<li><strong>Level ${tier.level}: ${esc(chosen.name)}.</strong> ${esc(chosen.desc + grantNote(chosen))}</li>`;
       const summary = tier.options.length > 2 ? `one of ${tier.options.length} talents` : tier.options.map((o) => o.name).join(' or ');
       if (tier.level > level) return `<li class="muted">Level ${tier.level}: ${esc(summary)}. Not yet reached.</li>`;
       return `<li><strong>Level ${tier.level}: choose one.</strong><div class="cards">${openOptions(gameData, sheet, tier)
-        .map((o) => optionCard('talent', `data-level="${tier.level}" data-id="${esc(o.id)}"`, o.name, o.desc, o.mods ? ` <span class="muted">(${esc(modsText(o.mods))})</span>` : ''))
+        .map((o) => optionCard('talent', `data-level="${tier.level}" data-id="${esc(o.id)}"`, o.name, o.desc + grantNote(o), o.mods ? ` <span class="muted">(${esc(modsText(o.mods))})</span>` : ''))
         .join('')}</div></li>`;
     })
     .join('');

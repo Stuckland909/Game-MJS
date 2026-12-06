@@ -13,6 +13,7 @@ import {
   STAT_MIN,
   STAT_NAMES,
   STAT_POINTS,
+  suggestedStats,
   validateSheet,
   type Mods,
   type Sheet,
@@ -32,6 +33,8 @@ export interface Draft {
   index: number;
   sheet: Sheet;
   refit: boolean;
+  /** True once the player has moved a stat point. Until then the spread follows the class chosen. */
+  statsTouched?: boolean;
 }
 
 export function newDraft(slot: number, name: string): Draft {
@@ -135,14 +138,15 @@ export function abilityLine(a: AbilityDef): string {
     }
   });
   // Two identical effects read as one line with a count.
-  const merged: string[] = [];
+  const merged: { text: string; count: number }[] = [];
   for (const b of bits) {
-    const i = merged.findIndex((m) => m === b || m === `${b} twice`);
-    if (i < 0) merged.push(b);
-    else merged[i] = `${b} twice`;
+    const hit = merged.find((m) => m.text === b);
+    if (hit) hit.count++;
+    else merged.push({ text: b, count: 1 });
   }
+  const lines = merged.map((m) => (m.count === 1 ? m.text : `${m.text} ${m.count === 2 ? 'twice' : `${m.count} times`}`));
   const range = a.target === 'self' ? (a.area ? `Around you, ${a.area} hex${a.area === 1 ? '' : 'es'}` : 'On self') : `Range ${a.range}${a.area ? `, area ${a.area}` : ''}`;
-  return `${merged.length ? `${cap(merged.join(', '))}. ` : ''}${range}${a.cooldown ? `, cooldown ${a.cooldown}` : ''}.`;
+  return `${lines.length ? `${cap(lines.join(', '))}. ` : ''}${range}${a.cooldown ? `, cooldown ${a.cooldown}` : ''}.`;
 }
 
 /** Why the current step cannot be left yet, if anything. */
@@ -214,6 +218,12 @@ export function creatorAction(d: Draft, action: string, data: DOMStringMap): boo
         s.classId = cls.id;
         delete s.specId;
         s.talents = {};
+        if (!d.statsTouched) s.stats = suggestedStats(cls.id);
+        // Gear starts as the class would carry it: its heaviest armour and its first weapon.
+        const allowed = allowedGear(gameData, s);
+        s.armour = allowed.armour[allowed.armour.length - 1] ?? 'none';
+        s.weapon = allowed.weapons[0] ?? s.weapon;
+        s.offhand = allowed.offhands[0] ?? 'none';
         fitGear(s);
       }
       return false;
@@ -225,6 +235,7 @@ export function creatorAction(d: Draft, action: string, data: DOMStringMap): boo
       if (next < STAT_MIN || next > STAT_MAX) return false;
       if (data.dir === 'up' && pointsSpent(s.stats) >= STAT_POINTS) return false;
       s.stats = { ...s.stats, [k]: next };
+      d.statsTouched = true;
       return false;
     }
     case 'cr-trait':

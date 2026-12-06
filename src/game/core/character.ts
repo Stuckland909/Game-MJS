@@ -291,6 +291,27 @@ export function pointsSpent(stats: Stats): number {
   return STAT_KEYS.reduce((sum, k) => sum + (stats[k] - STAT_BASE), 0);
 }
 
+/** Starting spreads the creator offers. Each spends every point, and the player may move any of them. */
+const SPREADS = {
+  caster: { str: 2, agi: 6, vig: 6, int: 8, spi: 6, pre: 6 },
+  devout: { str: 2, agi: 6, vig: 6, int: 6, spi: 8, pre: 6 },
+  bulwark: { str: 8, agi: 5, vig: 8, int: 2, spi: 5, pre: 6 },
+  skirmisher: { str: 8, agi: 8, vig: 6, int: 2, spi: 4, pre: 6 },
+  oathsworn: { str: 7, agi: 4, vig: 7, int: 5, spi: 6, pre: 5 },
+  ascetic: { str: 8, agi: 7, vig: 6, int: 2, spi: 6, pre: 5 },
+} satisfies Record<string, Stats>;
+const CLASS_SPREAD: Record<string, keyof typeof SPREADS> = {
+  warrior: 'bulwark', titan: 'bulwark', warden: 'bulwark',
+  ranger: 'skirmisher', rogue: 'skirmisher',
+  priest: 'devout', cleric: 'devout', druid: 'devout',
+  paladin: 'oathsworn', monk: 'ascetic',
+};
+
+/** A spread that suits the class: strength for those who fight by hand, spirit for healers, intellect for the rest. */
+export function suggestedStats(classId: string): Stats {
+  return { ...SPREADS[CLASS_SPREAD[classId] ?? 'caster'] };
+}
+
 /** Final stats: point-buy plus the race lean. */
 export function finalStats(sheet: Sheet, race: Race): Stats {
   const out = { ...sheet.stats };
