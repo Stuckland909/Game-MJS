@@ -102,7 +102,7 @@ describe('character sheet rules', () => {
       expect(t.cost.text.length).toBeGreaterThan(0);
     }
     expect(gameData.races).toHaveLength(8);
-    expect(gameData.classes).toHaveLength(14);
+    expect(gameData.classes).toHaveLength(15);
   });
 });
 

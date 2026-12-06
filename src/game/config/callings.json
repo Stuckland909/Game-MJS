@@ -14,6 +14,7 @@
   "rogue": 0.85,
   "cleric": 0.82,
   "paladin": 0.88,
-  "monk": 0.97
+  "monk": 0.97,
+  "berserker": 1.25
  }
 }

@@ -24,7 +24,7 @@ export interface Duellist {
 
 const STURDY: Partial<Sheet> = { stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, freeLean: ['str', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'soldier' };
 const DEVOUT: Partial<Sheet> = { stats: { str: 2, agi: 6, vig: 6, int: 6, spi: 8, pre: 6 }, freeLean: ['spi', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'scholar' };
-const BUILD: Record<string, Partial<Sheet>> = { warrior: STURDY, ranger: STURDY, warden: STURDY, titan: STURDY, priest: DEVOUT, rogue: STURDY, paladin: STURDY, monk: STURDY, cleric: DEVOUT, druid: DEVOUT };
+const BUILD: Record<string, Partial<Sheet>> = { warrior: STURDY, ranger: STURDY, warden: STURDY, titan: STURDY, priest: DEVOUT, rogue: STURDY, paladin: STURDY, monk: STURDY, berserker: STURDY, cleric: DEVOUT, druid: DEVOUT };
 
 /**
  * A ready-made commander of any class at a level, with the first specialisation (unless one is named) and the first talent of each tier.

@@ -12,7 +12,7 @@ export const FIGURES: Record<string, { raceId: string; classId: string }> = {
   jus: { raceId: 'elf', classId: 'ranger' },
   ety: { raceId: 'human', classId: 'warrior' },
   ally: { raceId: 'starborn', classId: 'warden' },
-  becks: { raceId: 'human', classId: 'warrior' },
+  becks: { raceId: 'human', classId: 'berserker' },
   izzee: { raceId: 'dwarf', classId: 'priest' },
   kenny: { raceId: 'forgeborn', classId: 'titan' },
   spellcaster: { raceId: 'starborn', classId: 'spellcaster' },

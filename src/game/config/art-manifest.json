@@ -281,8 +281,8 @@
   "becks": {
    "character": "Becks",
    "race": "human",
-   "class": "warrior",
-   "spec": "berserker-style",
+   "class": "berserker",
+   "spec": null,
    "sheet": "sheets/becks.jpg",
    "cuts": [
     482,

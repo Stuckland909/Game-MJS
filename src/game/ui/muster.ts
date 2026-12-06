@@ -1,7 +1,7 @@
 import { gameData } from '../config';
 import { companionTraits, specsOf } from '../core/calling';
 import { TIER_IDS } from '../core/portraits';
-import { figures, figureTile, pictureCard } from './portrait';
+import { figures, figureTile, heroPicture, pictureCard } from './portrait';
 import { esc } from './text';
 
 /**
@@ -23,10 +23,12 @@ export interface Figure {
 
 const ROLE_WORD: Record<string, string> = { damage: 'Damage', tank: 'Tank', healer: 'Healer' };
 
-/** Every figure on offer, in the order the classes are listed. Two figures of one class sit side by side. */
+/** One figure for each class, in the order the classes are listed: the first one painted. The player may then change its people. */
 export function figureList(): Figure[] {
   const order = new Map(gameData.classes.map((c, i) => [c.id, i]));
+  const seen = new Set<string>();
   return figures()
+    .filter((f) => (seen.has(f.classId) ? false : !!seen.add(f.classId)))
     .map((f) => {
       const race = gameData.races.find((r) => r.id === f.raceId);
       const cls = gameData.classes.find((c) => c.id === f.classId);
@@ -81,8 +83,17 @@ export function specChips(action: string, classId: string, specId: string | unde
 }
 
 /** The first screen of a new game: a name, a figure and a specialisation. Nothing is picked until the player picks it. */
-export function viewPick(o: { name: string; look: string | undefined; specId: string | undefined; note: string }): string {
+export function viewPick(o: { name: string; look: string | undefined; raceId: string | undefined; specId: string | undefined; note: string }): string {
   const f = figureOf(o.look);
+  const raceId = o.raceId ?? f?.raceId;
+  const race = gameData.races.find((r) => r.id === raceId);
+  const cls = gameData.classes.find((c) => c.id === f?.classId);
+  const title = `${race?.name ?? ''} ${cls?.name ?? ''}`.trim();
+  // The figure as painted shows on its card. Another people shows here, as painted or as a ledger sketch where no painting exists yet.
+  const strip =
+    f && raceId && raceId !== f.raceId
+      ? `<div class="tier-strip muster-strip">${TIER_IDS.map((t) => pictureCard(heroPicture({ name: o.name || 'Your commander', raceId, classId: f.classId, specId: undefined, xp: 0, look: undefined }, t), { name: title, classId: f.classId, inline: true, note: false, caption: '' })).join('')}</div>`
+      : '';
   const specs = f ? specsOf(gameData, f.classId) : [];
   const spec = specs.find((x) => x.id === o.specId);
   const ready = !!f && !!o.name.trim() && (!!spec || specs.length === 0);
@@ -91,12 +102,13 @@ export function viewPick(o: { name: string; look: string | undefined; specId: st
     ${o.note}
     <label for="pick-name" class="field-label">Your name</label>
     <input id="pick-name" class="text-input" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(o.name)}">
-    <p>Choose a figure. Each one is painted three times: as you start, at level 10 and at level 20.</p>
+    <p>Choose a class. Each one is painted three times: as you start, at level 10 and at level 20. You may then change its people.</p>
     ${figureCards('pick-look', o.look)}
+    ${f ? `<div class="panel" id="pick-race"><h3>People</h3>${chips('pick-race', gameData.races.map((x) => ({ id: x.id, label: x.name })), raceId ? [raceId] : [])}${race ? `<p class="muted">${esc(race.trait.name)}: ${esc(race.trait.desc)}</p>` : ''}${strip}</div>` : ''}
     ${f && specs.length ? `<div class="panel" id="pick-spec"><h3>Choose a specialisation</h3><p>You declare it now and take it up at level 10.</p>${specChips('pick-spec', f.classId, o.specId)}</div>` : ''}
-    <p class="muted">Want a pairing that is not here, or your own stats, traits and gear? <button class="small" data-action="create">Build a commander step by step</button></p>
+    <p class="muted">Want your own stats, traits and gear? <button class="small" data-action="create">Build a commander step by step</button></p>
     <div class="row sticky-row">
-      <button class="primary" data-action="pick-go" ${ready ? '' : 'disabled'}>${f ? (ready || !o.name.trim() ? `Begin as a ${esc(f.title)}` : 'Choose a specialisation') : 'Choose a figure'}</button>
+      <button class="primary" data-action="pick-go" ${ready ? '' : 'disabled'}>${f ? (ready || !o.name.trim() ? `Begin as ${/^[AEIOU]/.test(title) ? 'an' : 'a'} ${esc(title)}` : 'Choose a specialisation') : 'Choose a class'}</button>
       <button class="ghost" data-action="title">Back</button>
     </div>
   </section>`;

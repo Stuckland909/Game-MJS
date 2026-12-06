@@ -63,7 +63,7 @@ interface Report {
 
 interface App {
   /** A new game: the name typed and the figure picked. Nothing is picked until the player picks it. */
-  pick?: { slot: number; name: string; look?: string | undefined; specId?: string | undefined };
+  pick?: { slot: number; name: string; look?: string | undefined; raceId?: string | undefined; specId?: string | undefined };
   /** The company chooses: the row that is open, and what is picked so far for each one, before it is enough to save. */
   muster?: { open?: string | undefined; draft: Record<string, MusterEdit> };
   /** Where the game goes once the company has chosen. */
@@ -653,7 +653,8 @@ function finishPick(): void {
   if (!d || !f || !name) return;
   const specs = specsOf(gameData, f.classId);
   if (specs.length && !specs.some((x) => x.id === d.specId)) return;
-  const sheet = callingSheet(gameData, name, { raceId: f.raceId, classId: f.classId, look: f.look, ...(d.specId ? { specId: d.specId } : {}) });
+  const raceId = d.raceId && gameData.races.some((r) => r.id === d.raceId) ? d.raceId : f.raceId;
+  const sheet = callingSheet(gameData, name, { raceId, classId: f.classId, ...(raceId === f.raceId ? { look: f.look } : {}), ...(d.specId ? { specId: d.specId } : {}) });
   if (!sheet) return;
   writeProfile(d.slot, newProfile(sheet, Date.now()));
   app.pick = undefined;
@@ -2098,7 +2099,11 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (app.pick && figureOf(data.id)) {
         app.pick.look = app.pick.look === data.id ? undefined : data.id;
         app.pick.specId = undefined;
+        app.pick.raceId = undefined;
       }
+      break;
+    case 'pick-race':
+      if (app.pick?.look && gameData.races.some((r) => r.id === data.id)) app.pick.raceId = data.id;
       break;
     case 'pick-spec': {
       const f = figureOf(app.pick?.look);
@@ -2783,7 +2788,7 @@ function render(): void {
       html = app.draft ? viewCreator(app.draft) : viewTitle();
       break;
     case 'pick':
-      html = app.pick ? viewPick({ name: app.pick.name, look: app.pick.look, specId: app.pick.specId, note: chronNote(`<p>${esc(say('pick'))}</p>${typeof personal.chroniclerNote === 'string' && personal.chroniclerNote ? `<p class="card-note muted">${esc(personal.chroniclerNote)}</p>` : ''}`) }) : viewTitle();
+      html = app.pick ? viewPick({ name: app.pick.name, look: app.pick.look, raceId: app.pick.raceId, specId: app.pick.specId, note: chronNote(`<p>${esc(say('pick'))}</p>${typeof personal.chroniclerNote === 'string' && personal.chroniclerNote ? `<p class="card-note muted">${esc(personal.chroniclerNote)}</p>` : ''}`) }) : viewTitle();
       break;
     case 'muster':
       html = activeProfile() && app.muster ? viewMuster({ rows: musterRows(), open: app.muster.open, note: chronNote(`<p>${esc(say(app.afterMuster ? 'muster' : 'musterChange'))}</p>`), locked: musterLocked(), cta: app.afterMuster ? 'March' : 'Done' }) : viewTitle();

@@ -1,0 +1,842 @@
+{
+ "id": "berserker",
+ "name": "Berserker",
+ "available": true,
+ "role": "damage",
+ "shape": "diamond",
+ "blurb": "Fury behind a shield. Goes at the thickest part of their line and breaks it.",
+ "hpTier": "medium",
+ "move": 3,
+ "initiative": 6,
+ "vision": 3,
+ "armour": [
+  "leather",
+  "mail"
+ ],
+ "weapons": [
+  "axe",
+  "sword",
+  "mace",
+  "greataxe",
+  "hammer"
+ ],
+ "offhands": [
+  "none",
+  "small-shield",
+  "shield"
+ ],
+ "abilities": [
+  {
+   "level": 1,
+   "ability": {
+    "id": "hew",
+    "name": "Hew",
+    "desc": "A hard cut from behind the shield.",
+    "target": "enemy",
+    "range": 1,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 9,
+      "dtype": "physical"
+     }
+    ]
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "shield-shove",
+    "name": "Shield Shove",
+    "desc": "Slam the shield into an enemy and throw it back 1 hex.",
+    "target": "enemy",
+    "range": 1,
+    "cooldown": 3,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 4,
+      "dtype": "physical"
+     },
+     {
+      "kind": "knockback",
+      "hexes": 1
+     }
+    ]
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "reckless-blow",
+    "name": "Reckless Blow",
+    "desc": "A huge blow that costs you a quarter of the damage it deals.",
+    "target": "enemy",
+    "range": 1,
+    "cooldown": 2,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 13,
+      "dtype": "physical"
+     },
+     {
+      "kind": "recoil",
+      "fraction": 0.25
+     }
+    ]
+   }
+  }
+ ],
+ "talents": [
+  {
+   "level": 3,
+   "options": [
+    {
+     "id": "whetted-edge",
+     "name": "Whetted Edge",
+     "desc": "Physical damage +8%.",
+     "mods": {
+      "physPct": 8
+     }
+    },
+    {
+     "id": "thick-skin",
+     "name": "Thick Skin",
+     "desc": "Armour +5%.",
+     "mods": {
+      "defence": 0.05
+     }
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "options": [
+    {
+     "id": "staggering-shove",
+     "name": "Staggering Shove",
+     "desc": "Shield Shove also slows its target for 2 turns.",
+     "replaces": [
+      {
+       "id": "shield-shove",
+       "name": "Shield Shove",
+       "desc": "Slam the shield into an enemy, throw it back 1 hex and slow it for 2 turns.",
+       "target": "enemy",
+       "range": 1,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 4,
+         "dtype": "physical"
+        },
+        {
+         "kind": "knockback",
+         "hexes": 1
+        },
+        {
+         "kind": "slow",
+         "turns": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bite-down",
+     "name": "Bite Down",
+     "desc": "Gain a moment to bite down on the pain and recover HP.",
+     "grants": [
+      {
+       "id": "bite-down",
+       "name": "Bite Down",
+       "desc": "Bite down on the pain and recover HP.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "heal",
+         "amount": 9
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "options": [
+    {
+     "id": "war-howl",
+     "name": "War Howl",
+     "desc": "Gain a howl that shakes the morale of every enemy within 2 hexes.",
+     "grants": [
+      {
+       "id": "war-howl",
+       "name": "War Howl",
+       "desc": "A howl. Every enemy within 2 hexes loses 2 morale.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "morale",
+         "amount": 2
+        }
+       ],
+       "area": 2
+      }
+     ]
+    },
+    {
+     "id": "scarred",
+     "name": "Scarred",
+     "desc": "HP +10%.",
+     "mods": {
+      "hpPct": 10
+     }
+    }
+   ]
+  }
+ ],
+ "specs": [
+  {
+   "id": "shieldbreaker",
+   "name": "Shieldbreaker",
+   "available": true,
+   "role": "damage",
+   "hpTier": "medium",
+   "blurb": "One weapon, one shield and no patience. Stuns, cleaves and charges through a line.",
+   "armour": [
+    "leather",
+    "mail"
+   ],
+   "weapons": [
+    "axe",
+    "sword",
+    "mace"
+   ],
+   "offhands": [
+    "small-shield",
+    "shield"
+   ],
+   "mods": {
+    "physPct": 10
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "shield-bash",
+      "name": "Shield Bash",
+      "desc": "The rim of the shield, hard. Stuns for a turn.",
+      "target": "enemy",
+      "range": 1,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 8,
+        "dtype": "physical"
+       },
+       {
+        "kind": "stun",
+        "turns": 1
+       }
+      ]
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "hewing-arc",
+      "name": "Hewing Arc",
+      "desc": "Swing the weapon through every enemy next to you.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 10,
+        "dtype": "physical"
+       }
+      ],
+      "area": 1
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "break-the-line",
+      "name": "Break the Line",
+      "desc": "Run at an enemy up to 4 hexes away, strike on arrival and throw it back 1 hex.",
+      "target": "enemy",
+      "range": 4,
+      "cooldown": 4,
+      "effects": [
+       {
+        "kind": "movement",
+        "mode": "charge",
+        "turns": 0
+       },
+       {
+        "kind": "damage",
+        "amount": 16,
+        "dtype": "physical"
+       },
+       {
+        "kind": "knockback",
+        "hexes": 1
+       }
+      ]
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "ringing-shield",
+       "name": "Ringing Shield",
+       "desc": "Shield Bash also slows its target for 2 turns.",
+       "replaces": [
+        {
+         "id": "shield-bash",
+         "name": "Shield Bash",
+         "desc": "The rim of the shield, hard. Stuns for a turn and slows for 2 more.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 8,
+           "dtype": "physical"
+          },
+          {
+           "kind": "stun",
+           "turns": 1
+          },
+          {
+           "kind": "slow",
+           "turns": 2
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "hard-hands",
+       "name": "Hard Hands",
+       "desc": "Physical damage +8%.",
+       "mods": {
+        "physPct": 8
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "headlong",
+       "name": "Headlong",
+       "desc": "Gain a short charge.",
+       "grants": [
+        {
+         "id": "headlong",
+         "name": "Headlong",
+         "desc": "Run at an enemy up to 3 hexes away and strike on arrival.",
+         "target": "enemy",
+         "range": 3,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "movement",
+           "mode": "charge",
+           "turns": 0
+          },
+          {
+           "kind": "damage",
+           "amount": 9,
+           "dtype": "physical"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "shield-arm",
+       "name": "Shield Arm",
+       "desc": "Armour +6%.",
+       "mods": {
+        "defence": 0.06
+       }
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "the-ender",
+       "name": "The Ender",
+       "desc": "Gain one enormous blow on a long cooldown.",
+       "grants": [
+        {
+         "id": "the-ender",
+         "name": "The Ender",
+         "desc": "Everything behind one swing.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 5,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 20,
+           "dtype": "physical"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "unbowed-fury",
+       "name": "Unbowed",
+       "desc": "HP +12%.",
+       "mods": {
+        "hpPct": 12
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "red-mist",
+   "name": "Red Mist",
+   "available": true,
+   "role": "damage",
+   "hpTier": "low",
+   "blurb": "The fury takes over. Acts sooner, feeds on the blows it lands, and cannot take much in return.",
+   "armour": [
+    "leather",
+    "mail"
+   ],
+   "weapons": [
+    "greataxe",
+    "hammer",
+    "axe"
+   ],
+   "offhands": [
+    "none",
+    "small-shield"
+   ],
+   "mods": {
+    "physPct": 15
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "blood-rush",
+      "name": "Blood Rush",
+      "desc": "The blood is up. You act sooner for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 4,
+      "effects": [
+       {
+        "kind": "haste",
+        "turns": 2
+       }
+      ]
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "feeding-blow",
+      "name": "Feeding Blow",
+      "desc": "A blow that feeds you four tenths of its damage as HP.",
+      "target": "enemy",
+      "range": 1,
+      "cooldown": 2,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 12,
+        "dtype": "physical"
+       },
+       {
+        "kind": "drain",
+        "fraction": 0.4
+       }
+      ]
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "red-harvest",
+      "name": "Red Harvest",
+      "desc": "Spin the weapon through every enemy next to you.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 4,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 13,
+        "dtype": "physical"
+       }
+      ],
+      "area": 1
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "long-rage",
+       "name": "Long Rage",
+       "desc": "Blood Rush lasts 3 turns.",
+       "replaces": [
+        {
+         "id": "blood-rush",
+         "name": "Blood Rush",
+         "desc": "The blood is up. You act sooner for 3 turns.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "haste",
+           "turns": 3
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "deeper-cut",
+       "name": "Deeper Cut",
+       "desc": "Hew leaves a wound that bleeds 2 a turn for 2 turns.",
+       "replaces": [
+        {
+         "id": "hew",
+         "name": "Hew",
+         "desc": "A hard cut that leaves a wound. It bleeds 2 a turn for 2 turns.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 0,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 9,
+           "dtype": "physical"
+          },
+          {
+           "kind": "dot",
+           "amount": 2,
+           "turns": 2,
+           "dtype": "physical"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "no-pain",
+       "name": "No Pain",
+       "desc": "Gain a rage that dulls every blow for 2 turns.",
+       "grants": [
+        {
+         "id": "no-pain",
+         "name": "No Pain",
+         "desc": "Too angry to feel it. Take 30% less damage for 2 turns.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "dr",
+           "percent": 30,
+           "turns": 2
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "savage-fury",
+       "name": "Savage",
+       "desc": "Physical damage +10%. HP -6%.",
+       "mods": {
+        "physPct": 10,
+        "hpPct": -6
+       }
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "last-word",
+       "name": "Last Word",
+       "desc": "Gain one enormous blow on a long cooldown.",
+       "grants": [
+        {
+         "id": "last-word",
+         "name": "Last Word",
+         "desc": "The argument ends here.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 5,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 20,
+           "dtype": "physical"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "thick-blood",
+       "name": "Thick Blood",
+       "desc": "HP +12%.",
+       "mods": {
+        "hpPct": 12
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iron-fury",
+   "name": "Iron Fury",
+   "available": true,
+   "role": "tank",
+   "hpTier": "high",
+   "blurb": "The fury turned outward as a wall. Calls the enemy on, stands under the blows and gives them back. Plate from level 15.",
+   "armour": [
+    "mail",
+    "plate"
+   ],
+   "armourFromLevel": {
+    "plate": 15
+   },
+   "weapons": [
+    "axe",
+    "sword",
+    "mace"
+   ],
+   "offhands": [
+    "shield",
+    "large-shield"
+   ],
+   "mods": {
+    "damagePct": -15
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "come-on-then",
+      "name": "Come On Then",
+      "desc": "Taunt every enemy within 3 hexes for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "taunt",
+        "turns": 2
+       }
+      ]
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "shield-high",
+      "name": "Shield High",
+      "desc": "Get behind the shield and take 40% less damage for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "dr",
+        "percent": 40,
+        "turns": 2
+       }
+      ]
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "never-down",
+      "name": "Never Down",
+      "desc": "Recover 18 HP and take 30% less damage for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 18
+       },
+       {
+        "kind": "dr",
+        "percent": 30,
+        "turns": 2
+       }
+      ]
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "louder",
+       "name": "Louder",
+       "desc": "Come On Then holds the enemy for 3 turns.",
+       "replaces": [
+        {
+         "id": "come-on-then",
+         "name": "Come On Then",
+         "desc": "Taunt every enemy within 3 hexes for 3 turns.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "taunt",
+           "turns": 3
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "thick-shield",
+       "name": "Thick Shield",
+       "desc": "Armour +6%.",
+       "mods": {
+        "defence": 0.06
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "shove-back",
+       "name": "Shove Back",
+       "desc": "Gain a shove that throws an enemy back 2 hexes.",
+       "grants": [
+        {
+         "id": "shove-back",
+         "name": "Shove Back",
+         "desc": "Put a shoulder behind the shield and throw an enemy back 2 hexes.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 6,
+           "dtype": "physical"
+          },
+          {
+           "kind": "knockback",
+           "hexes": 2
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "stubborn-blood",
+       "name": "Stubborn Blood",
+       "desc": "HP +10%.",
+       "mods": {
+        "hpPct": 10
+       }
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "answering-blow",
+       "name": "Answering Blow",
+       "desc": "Gain a heavy blow that stuns for a turn.",
+       "grants": [
+        {
+         "id": "answering-blow",
+         "name": "Answering Blow",
+         "desc": "Take the hit, then give one back. Stuns for a turn.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 5,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 14,
+           "dtype": "physical"
+          },
+          {
+           "kind": "stun",
+           "turns": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "iron-hide",
+       "name": "Iron Hide",
+       "desc": "Armour +8%.",
+       "mods": {
+        "defence": 0.08
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "growth": {
+  "hpPct": 1.5,
+  "damagePct": 2.5
+ },
+ "party": [
+  "justine",
+  "ethan",
+  "maren"
+ ]
+}

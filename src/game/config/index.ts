@@ -20,6 +20,7 @@ import rogueRaw from './classes/rogue.json';
 import clericRaw from './classes/cleric.json';
 import paladinRaw from './classes/paladin.json';
 import monkRaw from './classes/monk.json';
+import berserkerRaw from './classes/berserker.json';
 import callingsRaw from './callings.json';
 import companionsRaw from './companions.json';
 import gearRaw from './gear.json';
@@ -56,7 +57,7 @@ export const content: Content = {
 export const gameData: GameData = {
   races: z.array(raceSchema).parse(racesRaw),
   // The first nine classes share one file. Each later class has a file of its own under classes/.
-  classes: z.array(classSchema).parse([...classesRaw, druidRaw, rogueRaw, clericRaw, paladinRaw, monkRaw]),
+  classes: z.array(classSchema).parse([...classesRaw, druidRaw, rogueRaw, clericRaw, paladinRaw, monkRaw, berserkerRaw]),
   traits: z.array(traitSchema).parse(traitsRaw),
   backgrounds: z.array(backgroundSchema).parse(backgroundsRaw),
   gear: gearSchema.parse(gearRaw),

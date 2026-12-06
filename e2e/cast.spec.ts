@@ -55,7 +55,7 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
   await next.click();
   // Fourteen classes, each as painted and in full colour. The chosen class shows its three tiers.
   await page.locator('button[data-action="cr-class"][data-id="druid"]').click();
-  expect(await loaded(page, 'button[data-action="cr-class"] > .picture img')).toBe(14);
+  expect(await loaded(page, 'button[data-action="cr-class"] > .picture img')).toBe(15);
   await expect(page.locator('button[data-action="cr-class"] > .picture.sketch')).toHaveCount(0);
   const strip = page.locator('button[data-action="cr-class"][data-id="druid"] .tier-strip .picture');
   await expect(strip).toHaveCount(3);

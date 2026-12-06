@@ -182,7 +182,7 @@ function fromRace(m: ArtManifest, raceId: string | undefined): Portrait {
 
 /**
  * A subject whose specialisation is a real one of its class, or none at all, paints the class.
- * A subject painted in a look of its own (Becks, "berserker-style") paints only that character.
+ * A subject painted in a look of its own, one that is no specialisation of its class, paints only that character.
  */
 function paintsClass(s: ArtSubject, classes: readonly ClassRef[]): boolean {
   if (s.spec === null) return true;
