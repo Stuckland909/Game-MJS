@@ -218,12 +218,24 @@
       "hard": 0.96
     },
     "rogue": {
-      "normal": 1.04,
+      "normal": 1.08,
       "hard": 1.08
     },
     "monk": {
       "normal": 0.95,
+      "hard": 1.04
+    },
+    "druid": {
+      "normal": 1.13,
       "hard": 0.99
+    },
+    "cleric": {
+      "normal": 1.02,
+      "hard": 0.93
+    },
+    "paladin": {
+      "normal": 1.08,
+      "hard": 0.97
     }
   }
 }

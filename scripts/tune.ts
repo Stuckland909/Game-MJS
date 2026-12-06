@@ -2,7 +2,7 @@
  * Sizes the enemy host for a class on each mission, so a competent bot in the player's seat wins about as
  * often as the targets ask: 62% on normal and 42% on hard. It searches the enemy HP multiplier for each
  * mission (enemy damage where the mission is tuned that way) and prints the entries. With --write it puts them in the mission files.
- * Usage: npx vite-node scripts/tune.ts -- --class=rogue,monk [runs] [m9] [--write] [--polish]
+ * Usage: npx vite-node scripts/tune.ts -- --class=rogue,monk [runs] [m9] [--write] [--polish] [--lever=dmg]
  * --polish starts from the entries already in the mission and nudges those outside the band.
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -26,7 +26,8 @@ const BAND: Record<'normal' | 'hard', [number, number]> = { normal: [57, 68], ha
 
 type Lever = 'enemyHpByClass' | 'enemyDamageByClass';
 /** A mission that already sizes its enemy by damage alone, such as a hold-out, is tuned by damage. The rest by HP. */
-const leverOf = (m: MissionData): Lever => (!m.enemyHpByClass && m.enemyDamageByClass ? 'enemyDamageByClass' : 'enemyHpByClass');
+const forced = flag('lever');
+const leverOf = (m: MissionData): Lever => (forced === 'dmg' || (!forced && !m.enemyHpByClass && m.enemyDamageByClass) ? 'enemyDamageByClass' : 'enemyHpByClass');
 
 function rate(mission: MissionData, classId: string, diff: Difficulty, x: number | undefined, n: number, offset = 0): number {
   const lever = leverOf(mission);
@@ -58,15 +59,55 @@ function search(mission: MissionData, classId: string, diff: 'normal' | 'hard'):
   return best;
 }
 
-/** A second pass over entries already in the mission: measure on fresh seeds and nudge whatever sits outside the band. */
+/**
+ * A second pass over entries already in the mission. Some missions are steep: a hundredth of enemy HP can move the
+ * win rate by nine points. So this walks from the entry towards the aim until two values bracket it, halves the
+ * bracket down to a hundredth, and keeps the value that landed nearest. Every value is measured on the same seeds.
+ */
 function settle(mission: MissionData, classId: string, diff: 'normal' | 'hard'): { hp: number; rate: number } {
-  let x = mission[leverOf(mission)]?.[classId]?.[diff] ?? 1;
-  let r = rate(mission, classId, diff, x, runs, 9000);
-  for (let i = 1; i <= 4 && Math.abs(r - AIM[diff]) > 5; i++) {
-    x = Math.max(0.15, Math.round(x * (1 + (0.7 * (r - AIM[diff])) / 100) * 100) / 100);
-    r = rate(mission, classId, diff, x, runs, 9000 + i * 1000);
+  const aim = AIM[diff];
+  const seen: { hp: number; rate: number }[] = [];
+  const at = (x: number): { hp: number; rate: number } => {
+    const hp = Math.max(0.15, Math.round(x * 100) / 100);
+    const hit = seen.find((s) => s.hp === hp);
+    if (hit) return hit;
+    const point = { hp, rate: rate(mission, classId, diff, hp, runs, 9000) };
+    seen.push(point);
+    return point;
+  };
+  let cur = at(mission[leverOf(mission)]?.[classId]?.[diff] ?? 1);
+  if (Math.abs(cur.rate - aim) <= 6) return cur;
+  let prev = cur;
+  let step = 0.03;
+  for (let i = 0; i < 7; i++) {
+    prev = cur;
+    cur = at(cur.hp + (cur.rate > aim ? step : -step));
+    if ((prev.rate - aim) * (cur.rate - aim) <= 0 || cur.hp === prev.hp) break;
+    step *= 1.6;
   }
-  return { hp: x, rate: r };
+  if ((prev.rate - aim) * (cur.rate - aim) <= 0) {
+    let [soft, stiff] = prev.rate > cur.rate ? [prev, cur] : [cur, prev];
+    while (Math.abs(stiff.hp - soft.hp) > 0.011) {
+      const mid = at((soft.hp + stiff.hp) / 2);
+      if (mid.rate > aim) soft = mid;
+      else stiff = mid;
+    }
+  }
+  return seen.reduce((a, b) => (Math.abs(b.rate - aim) < Math.abs(a.rate - aim) ? b : a));
+}
+
+const grid = flag('grid')?.split(',').map(Number);
+if (grid) {
+  // A plain table of win rates over a list of multipliers, on two blocks of seeds, to see how steep a mission is.
+  for (const mission of missions.filter((m) => !only || m.id.startsWith(only))) {
+    for (const classId of classes) {
+      for (const diff of ['normal', 'hard'] as const) {
+        const cells = grid.map((x) => `x${x.toFixed(2)} ${rate(mission, classId, diff, x, runs, 5000).toFixed(0)}/${rate(mission, classId, diff, x, runs, 9000).toFixed(0)}`);
+        console.log(`${mission.id.padEnd(30)} ${classId.padEnd(8)} ${diff.padEnd(6)} ${cells.join('   ')}`);
+      }
+    }
+  }
+  process.exit(0);
 }
 
 const dir = new URL('../src/game/config/missions/', import.meta.url);

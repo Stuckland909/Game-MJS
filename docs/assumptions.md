@@ -453,3 +453,8 @@ Matt asked for three races (Dragonborn, Dark Elf, Orc), five classes (Druid, Rog
 - **Basher's nerve never breaks.** She carries the same rule as Kenny for morale, as the plainest way to make "a little mad" matter in play.
 - **Each new class has a file of its own** under `src/game/config/classes/`. A class shows as "Coming in the next expansion" until its file is finished.
 - **Matt's own character waits for Matt.** He was offered a list of race and class pairs. His trait and the line about him will be his own words.
+- **All five classes are playable.** Druid (Shifter, Grovekeeper, Tempest), Rogue, Cleric (Mender, War Chaplain, Seer), Paladin (Protector, Lightbringer, Avenger) and Monk each have three level-1 abilities, talents at 3, 6 and 9, and three specialisations. Every ability uses rules the game already had. No ability name is shared between classes.
+- **The Monk's first weapon is "Bare hands"**, one hand, Initiative +1. A Monk may still carry a staff or a dagger.
+- **Enemy strength is set per class on every mission**, as for the first nine classes. `scripts/tune.ts` searches the enemy HP multiplier (enemy damage on The Narrows) so a bot wins about 62% on normal and 42% on hard, then a second pass rechecks on fresh seeds. The numbers are for each class's first specialisation, as before. Other specialisations swing more widely, which was already true of the older classes.
+- **The new classes have no ready-made roster companion yet.** The roster still holds one for each of the first nine classes, plus the family.
+- **Lightning is stored as wind damage and the Rogue's poison as physical damage that ignores armour.** No new damage type was added.

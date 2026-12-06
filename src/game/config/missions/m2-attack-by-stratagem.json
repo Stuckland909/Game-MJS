@@ -248,6 +248,18 @@
     "monk": {
       "normal": 1.43,
       "hard": 0.93
+    },
+    "druid": {
+      "normal": 1.08,
+      "hard": 0.88
+    },
+    "cleric": {
+      "normal": 1.08,
+      "hard": 0.77
+    },
+    "paladin": {
+      "normal": 1.08,
+      "hard": 0.82
     }
   },
   "enemyDamageByClass": {
