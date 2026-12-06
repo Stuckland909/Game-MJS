@@ -129,19 +129,28 @@ export type Merged = { ok: true; game: WarbandGame } | { ok: false; error: strin
 export function mergeWarband(mine: WarbandGame, theirs: WarbandGame): Merged {
   if (mine.id !== theirs.id || mine.s !== theirs.s || mine.m !== theirs.m || mine.d !== theirs.d || mine.n !== theirs.n || mine.r !== theirs.r) return { ok: false, error: 'That code belongs to a different game.' };
   if (!same(mine.nm, theirs.nm)) return { ok: false, error: 'That code names different players, so it is from another game.' };
+  const [long, short] = mine.l.length >= theirs.l.length ? [mine, theirs] : [theirs, mine];
+  for (let i = 0; i < short.l.length; i++) if (!same(short.l[i], long.l[i])) return { ok: false, error: `The two games disagree about turn ${i + 1}. One of the two codes is from a different game.` };
+  // Two people can take the same seat from the same invite, each on their own device. Every device must then
+  // settle on the same one of the two, whatever order the codes reach it in. Once a turn is on the log, the
+  // seats that fought it stand. Before that, the claim that sorts first as text wins.
   const pl: (WarbandGame['pl'][number])[] = [];
+  const lost = new Set<number>();
   for (let i = 0; i < mine.n; i++) {
     const a = mine.pl[i] ?? null;
     const b = theirs.pl[i] ?? null;
-    if (a && b && !same(a, b)) return { ok: false, error: `${mine.nm[i]}'s seat is held by two different commanders. One of the two codes is from a different game.` };
-    pl.push(a ?? b);
+    if (a && b && !same(a, b)) {
+      const keep = long.l.length > 0 && mine.l.length !== theirs.l.length ? (long.pl[i] ?? a) : JSON.stringify(a) <= JSON.stringify(b) ? a : b;
+      pl.push(keep);
+      lost.add(i);
+    } else pl.push(a ?? b);
   }
-  const [long, short] = mine.l.length >= theirs.l.length ? [mine, theirs] : [theirs, mine];
-  for (let i = 0; i < short.l.length; i++) if (!same(short.l[i], long.l[i])) return { ok: false, error: `The two games disagree about turn ${i + 1}. One of the two codes is from a different game.` };
   const q: Record<string, PackedOrder[]> = {};
   for (const side of [mine, theirs]) {
     if (side.l.length !== long.l.length) continue;
     for (const [k, orders] of Object.entries(side.q)) {
+      // Orders sealed for a seat by the claim that lost are not the seat's orders.
+      if (lost.has(Number(k)) && !same(side.pl[Number(k)], pl[Number(k)])) continue;
       if (q[k] && !same(q[k], orders)) return { ok: false, error: `${mine.nm[Number(k)]} sealed two different sets of orders for turn ${long.l.length + 1}.` };
       q[k] = orders;
     }

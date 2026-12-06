@@ -30,9 +30,9 @@ import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../c
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
-import { initOnline, onlineAction, onlineOffer, onlineSend, viewOnline, type OnlineView } from './online';
-import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
-import { bandName, goodBandName, loadBands, saveBands, shareBox, viewBandList, viewBandMuster, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
+import { initOnline, onlineAction, onlineOffer, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
+import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
+import { bandName, goodBandName, loadBands, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines } from './text';
@@ -106,6 +106,12 @@ interface App {
   /** The warband: a setup in hand (a host making a game, or a player opening an invite), and the game this device is in. */
   bandSetup?: { n: number; names: string[]; missionId: string; hero: string; mate?: string; join?: { game: WarbandGame; seat?: number }; msg?: string };
   band?: BandRec;
+  /** A link this device should post before play goes on: it took the last seat, its seal resolved the turn, or the player asked to share. */
+  bandStep?: 'joined' | 'resolved' | 'share';
+  /** This device's seal resolved the turn, so the others wait on its link. Shown once the report is read. */
+  bandOwes?: boolean;
+  /** One line about the last link opened: nothing new in it, or a seat that went to someone else. */
+  bandNote?: string;
   duel?: {
     players: [Duellist, Duellist];
     /** The real field. The second player sees a mirrored copy of it. */
@@ -291,6 +297,19 @@ export function startApp(el: HTMLElement): void {
       const clean = bandName(el.value);
       if (clean !== el.value) el.value = clean;
       app.bandSetup.names[Number(el.id.slice('band-name-'.length))] = clean;
+      // A companion who shares a name with a player cannot be picked. The list follows the names as they are typed, without a redraw that would take the cursor.
+      const atTable = new Set(app.bandSetup.names.slice(0, app.bandSetup.n).map((x) => x.trim().toLowerCase()));
+      const held = app.bandSetup.mate;
+      for (const b of root.querySelectorAll<HTMLButtonElement>('button[data-action="band-mate"]')) {
+        const clash = atTable.has((baseContent.templates[b.dataset.id ?? '']?.name ?? '').toLowerCase());
+        b.disabled = clash;
+        if (clash && held === b.dataset.id) {
+          app.bandSetup.mate = undefined;
+          b.setAttribute('aria-pressed', 'false');
+          const go = root.querySelector<HTMLButtonElement>('button[data-action="band-go"]');
+          if (go) go.disabled = true;
+        }
+      }
       return;
     }
     if (el instanceof HTMLInputElement && el.id === 'cr-name' && app.draft) {
@@ -984,6 +1003,7 @@ function bandField(g: WarbandGame): { battle: WarbandBattle; state: GameState; b
 /** The screen this game belongs on now: the muster, the field, the wait for other seats, or the end. */
 function bandRoute(): void {
   const b = app.band;
+  app.bandStep = undefined;
   if (!b) return;
   const g = b.game;
   const field = bandField(g);
@@ -1028,7 +1048,10 @@ function bandSeal(): void {
   app.history = [];
   app.selectedId = undefined;
   app.inspectId = undefined;
+  const turns = b.game.l.length;
   b.game = advanceWarband(d.band.battle, sealWarband(b.game, b.seat, orders)).game;
+  app.bandOwes = b.game.l.length > turns && !onlineRoomLive();
+  app.bandNote = undefined;
   bandPersist();
   onlineSend(bandCode());
   bandRoute();
@@ -1078,8 +1101,29 @@ function bandReceive(incoming: WarbandGame, fromRoom: boolean): void {
   }
   const battle = warbandBattle(postDeps, merged.game);
   const game = battle ? advanceWarband(battle, merged.game).game : merged.game;
+  if (JSON.stringify(game.pl[known.seat]) !== JSON.stringify(known.game.pl[known.seat])) {
+    // Someone else took the same seat on another device, and theirs is the claim every device keeps.
+    const name = game.nm[known.seat] ?? 'That';
+    delete bandRecs()[game.id];
+    saveBands(bandRecs());
+    if (active) {
+      app.band = undefined;
+      app.duel = undefined;
+    }
+    if (fromRoom && !active) return;
+    if (openSeats(game).length) {
+      openBandJoin(game);
+      if (app.bandSetup) app.bandSetup.msg = `Someone else took ${name}'s seat on another device, and the game keeps theirs. Pick a seat that is still open.`;
+    } else {
+      app.post = { msg: `Someone else took ${name}'s seat on another device, and the game keeps theirs. Every seat is now taken, so this device has no place in that game.`, ok: false };
+      app.screen = 'post';
+    }
+    return;
+  }
   const grew = game.l.length > known.game.l.length;
+  const news = !sameWarband({ ...known.game, f: 0 }, { ...game, f: 0 });
   known.game = game;
+  if (!fromRoom) app.bandNote = news ? undefined : 'That link holds nothing new. This device is already up to date.';
   if (!active) {
     if (fromRoom) {
       bandRecs()[game.id] = known;
@@ -1176,10 +1220,17 @@ function bandGo(): void {
     if (!read.ok) return fail(read.error);
     app.band = { game: read.game, seat: 0, seen: 0, at: Date.now() };
   }
+  const joined = !!s.join;
   app.bandSetup = undefined;
+  app.bandNote = undefined;
   bandPersist();
   onlineSend(bandCode());
   bandRoute();
+  // The last player to join holds the only copy with every seat taken. The others cannot start until it is posted.
+  if (joined && app.band && !openSeats(app.band.game).length && !onlineRoomLive()) {
+    app.bandStep = 'joined';
+    app.screen = 'band-wait';
+  }
 }
 
 /** The setup screen, from the state it keeps. */
@@ -1195,8 +1246,16 @@ function viewBandScreen(): string {
   const taken = new Set((join?.game.pl ?? []).flatMap((p) => p?.p ?? []));
   const name = join ? (seat >= 0 ? join.game.nm[seat] : undefined) : s.names[0];
   const host = join?.game.pl.find((p) => !!p)?.n ?? '';
-  const mates = roster.map((c) => ({ id: c.templateId, label: `${baseContent.templates[c.templateId]?.name ?? c.templateId} (${baseContent.templates[c.templateId]?.role ?? ''})`, on: s.mate === c.templateId, disabled: taken.has(c.templateId) }));
+  // A companion who shares a first name with a player would stand on the field as a second one of them.
+  const atTable = new Set(s.names.slice(0, n).map((x) => x.trim().toLowerCase()));
+  const mates = roster.map((c) => {
+    const mateName = baseContent.templates[c.templateId]?.name ?? c.templateId;
+    return { id: c.templateId, label: `${mateName} (${baseContent.templates[c.templateId]?.role ?? ''})`, on: s.mate === c.templateId, disabled: taken.has(c.templateId) || atTable.has(mateName.toLowerCase()) };
+  });
+  if (s.mate && mates.some((c) => c.id === s.mate && c.disabled)) s.mate = undefined;
+  const wantMate = seat >= 0 && warbandMates(n, seat) === 1;
   const ok = seat >= 0 && !!name && warbandMates(n, seat) === (s.mate ? 1 : 0) && (!join || !!bandSeatFor(name));
+  const need = seat < 0 ? 'Pick your name first.' : wantMate && !s.mate ? 'Pick a companion to go on.' : undefined;
   return viewBandSetup({
     join: !!join,
     title: join ? `${host} calls you to the warband` : 'Co-op for two to four',
@@ -1217,6 +1276,7 @@ function viewBandScreen(): string {
     mateWanted: seat >= 0 && warbandMates(n, seat) === 1,
     go: join ? 'Take the seat' : 'Make the invite',
     ok,
+    need,
     msg: s.msg,
   });
 }
@@ -1228,16 +1288,21 @@ function viewBandStatus(): string {
   const g = b.game;
   const mission = missions.find((m) => m.id === g.m);
   const share = bandShareBox();
+  const note = app.bandNote;
   if (app.screen === 'band-muster') {
     const seats: SeatLine[] = g.nm.map((name, i) => ({ name, me: i === b.seat, state: g.pl[i] ? 'joined' : 'open', ...(g.pl[i] ? { calling: calling(g.pl[i]!.sh) } : {}) }));
-    return viewBandMuster({ mission: mission?.title ?? '', difficulty: g.d, seats, share });
+    return viewBandMuster({ mission: mission?.title ?? '', difficulty: g.d, seats, share, note });
   }
   const d = app.duel;
   const state = d?.state;
   const battle = d?.band?.battle;
   if (!state || !battle) return viewTitle();
+  if (app.bandStep) {
+    const others = g.nm.filter((_, i) => i !== b.seat);
+    return viewBandPost({ step: app.bandStep, mission: mission?.title ?? '', turn: state.turn, others, share, mine: seatStanding(battle, state, b.seat) && !g.q[String(b.seat)] });
+  }
   const seats: SeatLine[] = g.nm.map((name, i) => ({ name, me: i === b.seat, state: !seatStanding(battle, state, i) ? 'fallen' : g.q[String(i)] ? 'sealed' : 'waiting' }));
-  return viewBandWait({ mission: mission?.title ?? '', turn: state.turn, maxTurns: state.maxTurns, seats, share, mineSealed: !!g.q[String(b.seat)] });
+  return viewBandWait({ mission: mission?.title ?? '', turn: state.turn, maxTurns: state.maxTurns, seats, share, mineSealed: !!g.q[String(b.seat)], fallen: !seatStanding(battle, state, b.seat), note });
 }
 
 /** The warband games this device remembers, newest first. */
@@ -2190,6 +2255,11 @@ function handleAction(action: string, data: DOMStringMap): void {
         app.band.seen = app.band.game.l.length;
         bandPersist();
         bandRoute();
+        if (app.bandOwes && app.screen === 'battle') {
+          app.bandStep = 'resolved';
+          app.screen = 'band-wait';
+        }
+        app.bandOwes = false;
         break;
       }
       if (d?.post) {
@@ -2254,12 +2324,19 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     case 'band-share':
       bandOut();
-      app.screen = 'post';
+      app.bandStep = 'share';
+      app.screen = 'band-wait';
+      break;
+    case 'band-on':
+      app.bandStep = undefined;
+      bandRoute();
       break;
     case 'band-resume': {
       const rec = data.id ? bandRecs()[data.id] : app.band;
       if (!rec) break;
       app.band = rec;
+      app.bandStep = undefined;
+      app.bandNote = undefined;
       bandRoute();
       break;
     }
@@ -2302,6 +2379,8 @@ function handleAction(action: string, data: DOMStringMap): void {
       app.duel = undefined;
       app.band = undefined;
       app.bandSetup = undefined;
+      app.bandStep = undefined;
+      app.bandNote = undefined;
       app.practice = false;
       app.dispatch = undefined;
       app.screen = 'title';
@@ -2477,7 +2556,9 @@ function viewTitle(): string {
   const p = activeProfile();
   const art = titleArt();
   const head = `<div class="title-hero">${art ? `<img src="${art}" alt="" width="1440" height="960" decoding="async">` : ''}<div class="title-lockup">${crest()}<h1>Mark's Gambit</h1><p class="tagline">Seal your orders. Read the report. Outthink the field.</p></div></div>`;
-  const foot = `<p class="muted menu-label">More ways to play</p>${p ? `<button data-action="skirmish" ${loadBattle() ? 'disabled' : ''}>Skirmish: a new field every time</button><button data-action="dungeons">Dungeons: three rooms and a boss</button>` : ''}<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><p class="muted menu-label">The record</p><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
+  const waiting = bandGames()[0];
+  const resume = waiting ? `<p class="muted menu-label">A game with friends is waiting</p><button data-action="band-resume" data-id="${esc(waiting.id)}">Resume the warband game: ${esc(waiting.title)}</button>` : '';
+  const foot = `${resume}<p class="muted menu-label">More ways to play</p>${p ? `<button data-action="skirmish" ${loadBattle() ? 'disabled' : ''}>Skirmish: a new field every time</button><button data-action="dungeons">Dungeons: three rooms and a boss</button>` : ''}<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><p class="muted menu-label">The record</p><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
   const soon = `<p class="muted" style="margin-top:28px">More missions and modes are coming in the next expansion.</p>`;
   if (!p) {
     return `<section class="screen title-screen">${head}
@@ -3083,6 +3164,7 @@ function viewBattle(): string {
     banner: banner().colour,
     crest: banner().crest,
     showThreat: app.settings.showThreat,
+    ...(app.duel?.band ? { allies: new Set(game.units.filter((u) => u.side === 'player' && !commands(u)).map((u) => u.id)) } : {}),
   });
 
   // The first mission's hints are for a lone commander learning the game. A shared or posted battle goes without them.
@@ -3093,7 +3175,7 @@ function viewBattle(): string {
       : '';
 
   const inspect = app.inspectId ? getUnit(game, app.inspectId) : undefined;
-  const card = inspect && isActive(inspect) ? viewUnitCard(game, inspect) : `<p class="muted">Tap one of your units to give it orders. Units without orders brace.</p>`;
+  const card = inspect && isActive(inspect) ? viewUnitCard(game, inspect) : `<p class="muted">${app.duel?.band ? `Tap one of your units to give it orders: ${esc(activeUnits(game, 'player').filter(commands).map((u) => u.name).join(', ') || 'none still stand')}. Units without orders brace.` : 'Tap one of your units to give it orders. Units without orders brace.'}</p>`;
 
   const mine = activeUnits(game, 'player');
   const ordersList = mine
@@ -3101,7 +3183,7 @@ function viewBattle(): string {
       if (!commands(u)) return `<li><strong>${esc(u.name)}</strong>: <span class="muted">under ${esc(commanderOf(u))}'s command</span></li>`;
       const o = app.orders.get(u.id);
       const p = o ? predict(game, o) : { text: 'braces (no order)', warn: false };
-      return `<li><strong>${esc(u.name)}</strong>: <span class="${p.warn ? 'warn' : 'pred'}">${esc(p.text)}</span></li>`;
+      return `<li><strong>${esc(u.name)}</strong>${app.duel?.band ? ' (yours)' : ''}: <span class="${p.warn ? 'warn' : 'pred'}">${esc(p.text)}</span></li>`;
     })
     .join('');
 
@@ -3114,7 +3196,7 @@ function viewBattle(): string {
     <div class="battle" style="margin-top:8px">
       <div>
         <div class="board-wrap field-${fieldFor(Object.values(game.map.terrain))}">${board}</div>
-        <div class="legend"><span>Your units: banner colour, solid edge</span><span>Enemy: red, dashed edge</span><span>Blue: move</span><span>Red shade: enemy reach</span></div>
+        <div class="legend"><span>Your units: banner colour, solid edge</span>${app.duel?.band ? '<span>Other players: grey-blue</span>' : ''}<span>Enemy: red, dashed edge</span><span>Blue: move</span><span>Red shade: enemy reach</span></div>
       </div>
       <div class="stack">
         ${hint}
@@ -3344,8 +3426,10 @@ function viewBandEnd(d: NonNullable<App['duel']>): string {
       <tr><td>The enemy: still standing</td><td>${standing('enemy')}</td></tr>
     </table>
     <p class="muted" style="color:#6b5330">A co-op battle gives no experience, no score and no gear.</p>
-    <div class="row" style="margin-top:10px"><button class="primary" data-action="band-share">Send the result to the others</button><button data-action="menu">Main menu</button></div>
-  </div></section>`;
+  </div>
+  ${shareBox({ title: 'Send the result to the others', about: 'Post this link to the group so every device shows the end of the battle.', link: linkFor(bandCode()), code: bandCode(), ...(app.post?.copied ? { copied: app.post.copied } : {}), canShare: typeof navigator.share === 'function' })}
+  <div class="row" style="margin-top:14px"><button data-action="band-new">Start a new warband game</button><button data-action="menu">Main menu</button></div>
+  </section>`;
 }
 
 function viewDuelEnd(): string {

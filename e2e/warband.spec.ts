@@ -39,7 +39,11 @@ test('a warband of three plays one battle on three devices by passing links', as
   await a.locator('#band-name-2').fill('Jus');
   // Three players put the host's companion in the fourth place.
   await expect(a.getByRole('button', { name: 'Make the invite' })).toBeDisabled();
-  await a.locator('button[data-action="band-mate"]').first().click();
+  // A companion who shares a first name with a player cannot be picked.
+  await expect(a.locator('button[data-action="band-mate"]', { hasText: /^Jus / })).toBeDisabled();
+  await expect(a.locator('button[data-action="band-mate"]', { hasText: /^Kenny / })).toBeDisabled();
+  await expect(a.getByText('Pick a companion to go on.')).toBeVisible();
+  await a.locator('button[data-action="band-mate"]:not([disabled])').first().click();
   await a.getByRole('button', { name: 'Make the invite' }).click();
   await expect(a.getByRole('heading', { name: 'The warband musters' })).toBeVisible();
   await expect(a.locator('.band-seats li')).toHaveCount(3);
@@ -68,10 +72,15 @@ test('a warband of three plays one battle on three devices by passing links', as
   await c.getByRole('button', { name: 'Jus', exact: true }).click();
   await c.locator('button[data-action="band-hero"][data-id="ready:ranger"]').click();
   await c.getByRole('button', { name: 'Take the seat' }).click();
+  // The last to join is told to post a link before anything else: the others cannot start without it.
+  await expect(c.getByRole('heading', { name: 'Everyone is here' })).toBeVisible();
+  await expect(c.getByText('Mark and Kenny cannot start until they open your link.')).toBeVisible();
+  const fromJus = await c.locator('#post-link').inputValue();
+  await c.getByRole('button', { name: 'Give orders for turn 1' }).click();
   await expect(c.locator('.orders-list li')).toHaveCount(4);
   // Jus commands one unit. The other three are under the others' command.
   await expect(c.locator('.orders-list li', { hasText: "command" })).toHaveCount(3);
-  const fromJus = await latest(c);
+  await expect(c.locator('.orders-list li', { hasText: '(yours)' })).toHaveCount(1);
 
   // Mark and Kenny open Jus's link and the field opens for them.
   for (const p of [a, b]) {
@@ -89,14 +98,15 @@ test('a warband of three plays one battle on three devices by passing links', as
   await expect(a.locator('.band-seats li', { hasText: 'Jus' })).toContainText('Waiting');
   expect(await noSideScroll(a)).toBe(true);
 
-  // A device remembers its game. After a reload it resumes from the play by post screen.
+  // A device remembers its game. After a reload the title screen offers to resume it.
   const markLink = await a.locator('#post-link').inputValue();
   await a.goto('about:blank');
   await a.goto('/?e2e');
-  await expect(a.getByRole('button', { name: /^Play by post/ })).toBeVisible();
-  await a.getByRole('button', { name: /^Play by post/ }).click();
-  await expect(a.getByRole('heading', { name: 'Your warband games' })).toBeVisible();
-  await a.getByRole('button', { name: 'Resume' }).click();
+  await a.getByRole('button', { name: /^Resume the warband game/ }).click();
+  await expect(a.getByRole('heading', { name: 'Your orders are sealed' })).toBeVisible();
+  // A link the device already holds says so, and changes nothing.
+  await a.goto(e2e(markLink));
+  await expect(a.getByText('That link holds nothing new. This device is already up to date.')).toBeVisible();
   await expect(a.getByRole('heading', { name: 'Your orders are sealed' })).toBeVisible();
 
   // The others read Mark's link, seal, and pass links on. The last seal resolves the turn on its device.
@@ -123,8 +133,6 @@ test('a warband of three plays one battle on three devices by passing links', as
   expect(ended).toBe(true);
   // Every device lands on the same ending. Fourth-wall check: nothing in it is a score.
   for (const p of pages) {
-    // The device that sealed last is on the share screen. It goes back to the game.
-    if ((await p.getByRole('heading', { name: /^The field is (won|lost)$/ }).count()) === 0) await p.getByRole('button', { name: 'Back to the warband game' }).click();
     await expect(p.getByRole('heading', { name: /^The field is (won|lost)$/ })).toBeVisible();
     await expect(p.getByText('A co-op battle gives no experience, no score and no gear.')).toBeVisible();
   }

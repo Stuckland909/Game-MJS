@@ -31,6 +31,8 @@ export interface BoardView {
   /** Crest carried by every unit in the player's party. */
   crest?: string;
   showThreat: boolean;
+  /** Units on the player's side that another player commands. They are drawn in a quieter colour, with no crest. */
+  allies?: Set<string>;
 }
 
 function corners(cx: number, cy: number, size: number): string {
@@ -86,7 +88,8 @@ function terrainMark(t: Terrain, x: number, y: number): string {
 function unitSvg(content: Content, u: Unit, x: number, y: number, view: BoardView, ghost = false): string {
   const t = template(content, u);
   const isPlayer = u.side === 'player';
-  const fill = isPlayer ? view.banner : '#b23a30';
+  const ally = isPlayer && view.allies?.has(u.id) === true;
+  const fill = ally ? '#8ea3b8' : isPlayer ? view.banner : '#b23a30';
   const stroke = isPlayer ? '#f4ead5' : '#ffd2cc';
   const dash = isPlayer ? '' : ' stroke-dasharray="4 2"';
   const r = 13;
@@ -97,7 +100,7 @@ function unitSvg(content: Content, u: Unit, x: number, y: number, view: BoardVie
     .slice(0, isPlayer ? 3 : 4)
     .map((s, i) => `<circle cx="${x - 14 + i * 7}" cy="${y - 18}" r="3" fill="${s.kind === 'dot' ? '#e07a3a' : s.kind === 'shield' ? '#5fd4c4' : '#d4a84b'}"/>`)
     .join('');
-  const label = `${u.side === 'enemy' ? 'Enemy ' : ''}${u.name}, ${u.hp} of ${u.maxHp} HP, ${grid(u.pos)}`;
+  const label = `${u.side === 'enemy' ? 'Enemy ' : ally ? 'Ally ' : ''}${u.name}, ${u.hp} of ${u.maxHp} HP, ${grid(u.pos)}`;
   const dim = !ghost && (u.statuses.some((s) => s.kind === 'stealth') || (u.decoy && isPlayer));
   return `<g class="unit" data-unit="${esc(u.id)}" ${ghost ? 'opacity="0.45" pointer-events="none"' : dim ? 'style="opacity:0.6"' : ''} role="img" aria-label="${esc(label)}">
     ${selected ? `<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="#5fd4c4" stroke-width="3"/>` : ''}
@@ -106,7 +109,7 @@ function unitSvg(content: Content, u: Unit, x: number, y: number, view: BoardVie
     <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${isPlayer ? '#0d1b2a' : '#fff'}" font-family="system-ui" pointer-events="none">${esc(t.id === 'medic' ? '+' : u.name.charAt(0))}</text>
     ${ghost ? '' : `<rect x="${x - 14}" y="${y + 15}" width="28" height="4" fill="#1a1a1a"/><rect x="${x - 14}" y="${y + 15}" width="${(28 * hpFrac).toFixed(1)}" height="4" fill="${isPlayer ? '#5fd4c4' : '#ff7a6b'}"/>`}
     ${ghost ? '' : status}
-    ${!ghost && isPlayer && view.crest ? `<rect x="${x + 8}" y="${y - 23}" width="13" height="13" rx="2" fill="#0d1b2a" stroke="${view.banner}" stroke-width="1" pointer-events="none"/>${crestGlyph(view.crest, x + 9.5, y - 21.5, 10, view.banner)}` : ''}
+    ${!ghost && isPlayer && !ally && view.crest ? `<rect x="${x + 8}" y="${y - 23}" width="13" height="13" rx="2" fill="#0d1b2a" stroke="${view.banner}" stroke-width="1" pointer-events="none"/>${crestGlyph(view.crest, x + 9.5, y - 21.5, 10, view.banner)}` : ''}
   </g>`;
 }
 

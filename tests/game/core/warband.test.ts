@@ -103,12 +103,33 @@ describe('merging', () => {
     expect(sameWarband(read(ab), ab)).toBe(true);
   });
 
-  it('names the seat when two commanders claim it', () => {
+  it('settles a seat two people took on the same claim, whatever order the codes arrive in', () => {
     const other = claimWarband(host, 1, { ...seatFor(1, 4), sh: readyHero(gameData, 'priest', m1.level, 'Kenny') });
-    const r = mergeWarband(a, other);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toContain("Kenny's seat");
-    expect(mergeWarband(other, a).ok).toBe(false);
+    const ab = mergeWarband(a, other);
+    const ba = mergeWarband(other, a);
+    expect(ab.ok && ba.ok).toBe(true);
+    if (!ab.ok || !ba.ok) return;
+    expect(sameWarband(ab.game, ba.game)).toBe(true);
+    // One of the two claims holds the seat, whole, on every device.
+    const kept = JSON.stringify(ab.game.pl[1]);
+    expect([JSON.stringify(a.pl[1]), JSON.stringify(other.pl[1])]).toContain(kept);
+    // A third device that hears them in either order, or twice, ends on the same game.
+    const again = mergeWarband(ab.game, other);
+    expect(again.ok && sameWarband(again.game, ab.game)).toBe(true);
+  });
+
+  it('drops orders sealed for a seat by the claim that lost it', () => {
+    const base = full(2);
+    const rival = { ...base, pl: [base.pl[0]!, { ...base.pl[1]!, sh: readyHero(gameData, 'priest', m1.level, 'Kenny') }] };
+    const loser = JSON.stringify(base.pl[1]) <= JSON.stringify(rival.pl[1]) ? rival : base;
+    const winner = loser === rival ? base : rival;
+    const sealed = sealWarband(loser, 1, []);
+    const r = mergeWarband(winner, sealed);
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(JSON.stringify(r.game.pl[1])).toBe(JSON.stringify(winner.pl[1]));
+      expect(r.game.q['1']).toBeUndefined();
+    }
   });
 
   it('refuses a code from another game', () => {

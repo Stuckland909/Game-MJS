@@ -17,7 +17,7 @@ let failed = false;
 // The player's seat fields each class in turn, as a first-time player would.
 const martial: Partial<Sheet> = { stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, freeLean: ['str', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'soldier' };
 const devout: Partial<Sheet> = { stats: { str: 2, agi: 6, vig: 6, int: 6, spi: 8, pre: 6 }, freeLean: ['spi', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'scholar' };
-const BUILD: Record<string, Partial<Sheet>> = { warrior: martial, ranger: martial, warden: martial, titan: martial, priest: devout };
+const BUILD: Record<string, Partial<Sheet>> = { warrior: martial, ranger: martial, warden: martial, titan: martial, priest: devout, rogue: martial, paladin: martial, monk: martial, cleric: devout, druid: devout };
 const sheetFor = (classId: string): Sheet => {
   const s: Sheet = { ...quickStartSheet('Mark'), ...(BUILD[classId] ?? {}), classId };
   fitGear(gameData, s);

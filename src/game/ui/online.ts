@@ -181,6 +181,9 @@ export function onlineSend(code: string): void {
   socket.send(code);
 }
 
+/** Whether a live room is open now, so that a warband code reaches the other seats without a link. */
+export const onlineRoomLive = (): boolean => onlineOn() && !!socket && socket.readyState === WebSocket.OPEN && !!state.room;
+
 export interface OnlineView {
   /** The commander's name, offered as the name on the board. */
   name: string;

@@ -12,6 +12,11 @@ import dungeonsRaw from './dungeons.json';
 import backgroundsRaw from './backgrounds.json';
 import chroniclerRaw from './chronicler.json';
 import classesRaw from './classes.json';
+import druidRaw from './classes/druid.json';
+import rogueRaw from './classes/rogue.json';
+import clericRaw from './classes/cleric.json';
+import paladinRaw from './classes/paladin.json';
+import monkRaw from './classes/monk.json';
 import companionsRaw from './companions.json';
 import gearRaw from './gear.json';
 import itemsRaw from './items.json';
@@ -46,7 +51,8 @@ export const content: Content = {
 /** Everything the character creator and the character sheet draw on. */
 export const gameData: GameData = {
   races: z.array(raceSchema).parse(racesRaw),
-  classes: z.array(classSchema).parse(classesRaw),
+  // The first nine classes share one file. Each later class has a file of its own under classes/.
+  classes: z.array(classSchema).parse([...classesRaw, druidRaw, rogueRaw, clericRaw, paladinRaw, monkRaw]),
   traits: z.array(traitSchema).parse(traitsRaw),
   backgrounds: z.array(backgroundSchema).parse(backgroundsRaw),
   gear: gearSchema.parse(gearRaw),
