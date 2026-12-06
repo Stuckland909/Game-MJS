@@ -12,7 +12,7 @@ test('pass and play: two players seal in turn behind a hand-over screen', async 
 
   // No one has chosen for the family on this device, so none of them can be picked, and the screen says why.
   await expect(page.locator('button[data-action="duel-mate"][data-id="justine"]')).toHaveCount(0);
-  await expect(page.locator('.waiting-note').first()).toContainText('Jus, Ety, Kenny, Becks and Izzee choose their callings at the start of a campaign.');
+  await expect(page.locator('.waiting-note').first()).toContainText('Jus, Ety, Matt, Becks, Izzee and Kenny choose their callings at the start of a campaign.');
 
   // Player two swaps a companion. The duel waits until both parties are full.
   const start = page.getByRole('button', { name: 'Begin the duel' });

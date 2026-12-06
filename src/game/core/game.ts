@@ -556,7 +556,8 @@ function applyEffect(ctx: Ctx, caster: Unit, target: Unit | undefined, hex: Hex,
       if (live) addStatus(ctx, live, { kind: effect.kind, turns: effect.turns, sourceId: caster.id });
       return;
     case 'stealth':
-      if (live) {
+      // The dogs give her away: stealth never takes on a unit with Yappers.
+      if (live && !hasPassive(ctx.content, live, 'yappers')) {
         addStatus(ctx, live, { kind: 'stealth', turns: effect.turns });
         fx(ctx, 'stealth', live.id);
       }
@@ -960,6 +961,14 @@ function applyPassives(ctx: Ctx, orders: Map<string, Order>): void {
       if ((held && !attacked) || terr === 'brush') {
         u.statuses.push({ kind: 'stealth', turns: 3 });
         fx(ctx, 'stealth', u.id);
+      }
+    }
+    // Yappers: the dogs bark at anything hidden within two hexes, and it is hidden no longer.
+    if (passives.includes('yappers')) {
+      for (const foe of activeUnits(state)) {
+        if (foe.side === u.side || !hasStatus(foe, 'stealth') || distance(foe.pos, u.pos) > 2) continue;
+        foe.statuses = foe.statuses.filter((s) => s.kind !== 'stealth');
+        fx(ctx, 'revealed', foe.id);
       }
     }
     // Forgeborn self-repair and similar.

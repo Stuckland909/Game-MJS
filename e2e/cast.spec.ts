@@ -104,9 +104,9 @@ test('the party shows each companion as the figure picked, and a ready-made comp
   // Each of the family wears the figure picked for them, in full colour.
   await expect(page.locator('.party-line .picture.sketch')).toHaveCount(0);
   await page.locator('button[data-action="party-open"]').click();
-  // Thirteen on the roster, each with a picture. The five who chose and Basher are in colour. The seven ready-made companions borrow the art of their class as sketches.
-  await expect(page.locator('button.party-card .picture')).toHaveCount(13);
-  expect(await loaded(page, 'button.party-card .picture img')).toBe(13);
+  // Fourteen on the roster, each with a picture. The six who chose and Basher are in colour. The seven ready-made companions borrow the art of their class as sketches.
+  await expect(page.locator('button.party-card .picture')).toHaveCount(14);
+  expect(await loaded(page, 'button.party-card .picture img')).toBe(14);
   await expect(page.locator('button.party-card .picture.sketch')).toHaveCount(7);
   await expect(page.locator('button.party-card .picture.bare')).toHaveCount(0);
   await wellFormed(page);

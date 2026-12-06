@@ -1,8 +1,9 @@
 import { planOrders } from '../core/ai';
-import { applyCallings, callingSheet, callingsFor, mergeCallings, soundParty, unchosen, type Callings } from '../core/calling';
+import { applyCallings, callingSheet, callingsFor, callingTitle, mergeCallings, readyCalling, soundParty, specsOf, unchosen, validCalling, companionTraits, type Calling, type Callings } from '../core/calling';
+import { spokenLines, winLine, type Voice } from '../core/voice';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { buildBattle, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { buildBattle, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
@@ -33,7 +34,7 @@ import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../c
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
-import { figureOf, viewMuster, viewPick, type MusterRow } from './muster';
+import { figureOf, viewMuster, viewPick, type MusterEdit, type MusterRow } from './muster';
 import { initOnline, onlineAction, onlineOffer, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
 import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
 import { bandName, goodBandName, loadBands, nameList, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
@@ -62,9 +63,9 @@ interface Report {
 
 interface App {
   /** A new game: the name typed and the figure picked. Nothing is picked until the player picks it. */
-  pick?: { slot: number; name: string; look?: string | undefined };
-  /** The company chooses: the row whose figures are open. */
-  muster?: { open?: string | undefined };
+  pick?: { slot: number; name: string; look?: string | undefined; specId?: string | undefined };
+  /** The company chooses: the row that is open, and what is picked so far for each one, before it is enough to save. */
+  muster?: { open?: string | undefined; draft: Record<string, MusterEdit> };
   /** Where the game goes once the company has chosen. */
   afterMuster?: (() => void) | undefined;
   /** The tier whose new look the Chronicler has already presented on this debrief. */
@@ -209,6 +210,12 @@ function calling(sheet: Sheet): string {
   const cls = classOf(gameData, sheet);
   const spec = specOf(gameData, sheet);
   return `${race?.name ?? ''} ${spec ? `${spec.name} ` : ''}${cls.name}`.trim();
+}
+
+/** "Declared path: Arcane, taken up at level 10." Empty once the specialisation is held, or where none was declared. */
+function pathLine(sheet: Sheet): string {
+  const path = sheet.specId ? undefined : declaredSpec(gameData, sheet);
+  return path ? `Declared path: ${path.name}, taken up at level 10.` : '';
 }
 
 /** The hero's name with the latest earned title, as it appears on every turn report. */
@@ -370,7 +377,18 @@ export function startApp(el: HTMLElement): void {
       if (clean !== el.value) el.value = clean;
       app.pick.name = clean;
       const go = root.querySelector<HTMLButtonElement>('button[data-action="pick-go"]');
-      if (go) go.disabled = !clean.trim() || !app.pick.look;
+      const f = figureOf(app.pick.look);
+      if (go) go.disabled = !clean.trim() || !f || (specsOf(gameData, f.classId).length > 0 && !app.pick.specId);
+      return;
+    }
+    if (el instanceof HTMLInputElement && el.classList.contains('muster-name') && app.muster && !musterLocked()) {
+      const clean = cleanName(el.value);
+      if (clean !== el.value) el.value = clean;
+      const who = el.dataset.who ?? '';
+      if (roster.some((c) => c.chooses && c.templateId === who)) {
+        musterEdit(who).name = clean;
+        commitMuster(who);
+      }
       return;
     }
     if (el instanceof HTMLInputElement && el.id === 'cr-name' && app.draft) {
@@ -482,7 +500,7 @@ function offeredParty(mission: MissionData, sheet: Sheet): string[] {
 function musterFirst(then: () => void): boolean {
   if (!activeProfile() || yetToChoose().length === 0) return false;
   // The first one who has yet to choose is opened, so the player goes straight to picking.
-  app.muster = { open: yetToChoose()[0] };
+  app.muster = { open: yetToChoose()[0], draft: {} };
   app.afterMuster = then;
   app.screen = 'muster';
   return true;
@@ -633,7 +651,9 @@ function finishPick(): void {
   const f = figureOf(d?.look);
   const name = cleanName(d?.name ?? '').trim();
   if (!d || !f || !name) return;
-  const sheet = callingSheet(gameData, name, f);
+  const specs = specsOf(gameData, f.classId);
+  if (specs.length && !specs.some((x) => x.id === d.specId)) return;
+  const sheet = callingSheet(gameData, name, { raceId: f.raceId, classId: f.classId, look: f.look, ...(d.specId ? { specId: d.specId } : {}) });
   if (!sheet) return;
   writeProfile(d.slot, newProfile(sheet, Date.now()));
   app.pick = undefined;
@@ -676,6 +696,10 @@ function pushHistory(): void {
   if (app.history.length > 50) app.history.shift();
 }
 
+/** The companions who have lines of their own, by unit. */
+const VOICES: Record<string, Voice | undefined> = Object.fromEntries(roster.filter((c) => c.voice).map((c) => [c.templateId, c.voice]));
+const voiced: { seed: number; said: Set<string> } = { seed: -1, said: new Set() };
+
 /** Write the report of one resolved turn, as seen from the player's seat of the states given. */
 function makeReport(before: GameState, after: GameState, events: Parameters<typeof reportLines>[3]): Report {
   const vis = visibleHexes(after, 'player', sight(after));
@@ -688,7 +712,14 @@ function makeReport(before: GameState, after: GameState, events: Parameters<type
     return vis.has(key(u.pos)) || (b ? visBefore.has(key(b.pos)) : false);
   };
   const openers = chronicler.reportOpen;
-  return { turn: before.turn, lines: reportLines(content, before, after, events, seen, chronicler.twists), opener: openers[before.turn % openers.length] ?? '', cues: cuesFor(events) };
+  const lines = reportLines(content, before, after, events, seen, chronicler.twists);
+  // A companion with a voice says each of their lines once a battle.
+  if (voiced.seed !== after.seed || before.turn === 1) {
+    voiced.seed = after.seed;
+    voiced.said = new Set();
+  }
+  if (!app.practice) for (const v of spokenLines(VOICES, before, after, events, voiced.said)) lines.push(`<span class="voice">${esc(v.name)}: "${esc(v.line)}"</span>`);
+  return { turn: before.turn, lines, opener: openers[before.turn % openers.length] ?? '', cues: cuesFor(events) };
 }
 
 /** Resolve one turn with the given orders for the player's side and write its report. */
@@ -2064,14 +2095,22 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (app.screen === 'creator') app.pick = undefined;
       break;
     case 'pick-look':
-      if (app.pick && figureOf(data.id)) app.pick.look = app.pick.look === data.id ? undefined : data.id;
+      if (app.pick && figureOf(data.id)) {
+        app.pick.look = app.pick.look === data.id ? undefined : data.id;
+        app.pick.specId = undefined;
+      }
       break;
+    case 'pick-spec': {
+      const f = figureOf(app.pick?.look);
+      if (app.pick && f && specsOf(gameData, f.classId).some((x) => x.id === data.id)) app.pick.specId = data.id;
+      break;
+    }
     case 'pick-go':
       finishPick();
       break;
     case 'muster':
       if (activeProfile()) {
-        app.muster = { open: musterLocked() ? undefined : yetToChoose()[0] };
+        app.muster = { open: musterLocked() ? undefined : yetToChoose()[0], draft: {} };
         app.afterMuster = undefined;
         app.screen = 'muster';
       }
@@ -2079,16 +2118,34 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'muster-open':
       if (app.muster && !musterLocked()) app.muster.open = app.muster.open === data.id ? undefined : data.id;
       break;
-    case 'muster-pick': {
-      const p = activeProfile();
-      const f = figureOf(data.id);
-      const who = roster.find((c) => c.chooses && c.templateId === data.who);
-      if (!p || !f || !who || !app.muster || musterLocked()) break;
-      writeProfile(slots().active, { ...p, callings: { ...(p.callings ?? {}), [who.templateId]: { raceId: f.raceId, classId: f.classId, look: f.look } }, updated: Date.now() });
-      // On to the next one who has yet to choose.
-      app.muster.open = yetToChoose()[0];
+    case 'muster-race':
+    case 'muster-class':
+    case 'muster-spec':
+    case 'muster-trait': {
+      const who = data.who ?? '';
+      const id = data.id ?? '';
+      if (!app.muster || musterLocked() || !roster.some((c) => c.chooses && c.templateId === who)) break;
+      const d = musterEdit(who);
+      if (action === 'muster-race' && gameData.races.some((r) => r.id === id)) {
+        d.raceId = id;
+        d.look = undefined;
+      } else if (action === 'muster-class' && gameData.classes.some((c) => c.id === id && c.available) && d.classId !== id) {
+        d.classId = id;
+        d.specId = undefined;
+        d.look = undefined;
+      } else if (action === 'muster-spec' && d.classId && specsOf(gameData, d.classId).some((x) => x.id === id)) {
+        d.specId = id;
+      } else if (action === 'muster-trait' && companionTraits(gameData).some((t) => t.id === id)) {
+        const have = d.traits ?? [];
+        d.traits = have.includes(id) ? have.filter((t) => t !== id) : have.length < 2 ? [...have, id] : have;
+      }
+      commitMuster(who);
       break;
     }
+    case 'muster-next':
+      // On to the next one who has yet to choose.
+      if (app.muster && !musterLocked()) app.muster.open = yetToChoose()[0];
+      break;
     case 'muster-go': {
       if (!app.muster || yetToChoose().length) break;
       const then = app.afterMuster;
@@ -2726,7 +2783,7 @@ function render(): void {
       html = app.draft ? viewCreator(app.draft) : viewTitle();
       break;
     case 'pick':
-      html = app.pick ? viewPick({ name: app.pick.name, look: app.pick.look, note: chronNote(`<p>${esc(say('pick'))}</p>`) }) : viewTitle();
+      html = app.pick ? viewPick({ name: app.pick.name, look: app.pick.look, specId: app.pick.specId, note: chronNote(`<p>${esc(say('pick'))}</p>${typeof personal.chroniclerNote === 'string' && personal.chroniclerNote ? `<p class="card-note muted">${esc(personal.chroniclerNote)}</p>` : ''}`) }) : viewTitle();
       break;
     case 'muster':
       html = activeProfile() && app.muster ? viewMuster({ rows: musterRows(), open: app.muster.open, note: chronNote(`<p>${esc(say(app.afterMuster ? 'muster' : 'musterChange'))}</p>`), locked: musterLocked(), cta: app.afterMuster ? 'March' : 'Done' }) : viewTitle();
@@ -2858,7 +2915,7 @@ function viewTitle(): string {
       const own = pictureCard(heroPicture(p.sheet), { name: p.sheet.name, classId: p.sheet.classId, cls: 'md' });
       return own ? `<div class="title-cast">${own}</div>` : '';
     })()}
-    <p class="commander-line"><strong>${esc(styled(p))}</strong><br>${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}</p>
+    <p class="commander-line"><strong>${esc(styled(p))}</strong><br>${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}${pathLine(p.sheet) ? `<br><span class="muted">${esc(pathLine(p.sheet))}</span>` : ''}</p>
     <div class="stack">
       ${!save && needsSpec(gameData, p.sheet) ? `<button class="primary" data-action="sheet">Choose your specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a new talent</button>` : ''}
       ${save ? `<button class="primary" data-action="continue">Continue battle: ${esc(findMission(save.missionId)?.title ?? '')}</button>` : ''}
@@ -2979,9 +3036,10 @@ function viewSheet(): string {
           .join('')}</div></li>`
       : (cls.specs ?? []).map((sp) => `<li class="muted"><strong>${esc(sp.name)}.</strong> ${esc(sp.blurb)}${sp.available ? '' : ' <span class="pill">Coming in the next expansion</span>'}</li>`).join('');
   return `<section class="screen narrow">
-    <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h2 style="margin:0">${esc(styled(p))}</h2><p class="muted" style="margin:0">${esc(calling(sheet))}</p></div></div>
+    <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h2 style="margin:0">${esc(styled(p))}</h2><p class="muted" style="margin:0">${esc(calling(sheet))}${pathLine(sheet) ? `. ${esc(pathLine(sheet))}` : ''}</p></div></div>
     <div class="sheet-top">${portrait ? `<div class="hero-art">${portrait}</div>` : ''}<div>
     <p>${esc(xpLine)}</p>
+    ${sheet.name === DEFAULT_NAME && typeof personal.playerNote === 'string' && personal.playerNote ? `<p class="card-note"><em>The Chronicler: ${esc(personal.playerNote)}</em></p>` : ''}
     <div class="xpbar" role="img" aria-label="${esc(xpLine)}"><span style="width:${level >= LEVEL_CAP ? 100 : Math.round((100 * into) / XP_PER_LEVEL)}%"></span></div>
     ${locked ? `<p class="notice" role="status">A battle is in progress. Finish it before changing talents or gear.</p>` : ''}
     <div class="panel"><h3>Stats</h3><div class="stat-grid">${stats}</div></div>
@@ -3341,34 +3399,80 @@ function viewWager(m: MissionData, vars: Record<string, string>): string {
   </div>`;
 }
 
+/** A card note may hold only under a calling: Izzee's speaks of a dwarf healer, so it shows while Izzee is one. */
+interface NoteWhen {
+  raceId?: string;
+  classId?: string;
+  role?: string;
+}
+
 /** Trait and words for a companion: Matt's own for the people he named, written ones for the rest. */
-function companionWords(c: { templateId: string; trait?: string | undefined; about?: string | undefined }): { name: string; trait: string; about: string } {
+function companionWords(c: { templateId: string; trait?: string | undefined; about?: string | undefined }): { name: string; trait: string; about: string; note: string } {
   const name = baseContent.templates[c.templateId]?.name ?? c.templateId;
-  const mine = (personal.companions as { name: string; trait?: string | null; about?: string | null }[]).find((x) => x.name === name);
-  return { name, trait: mine?.trait ?? c.trait ?? '', about: mine?.about ?? c.about ?? '' };
+  const mine = (personal.companions as { name: string; trait?: string | null; about?: string | null; note?: string | null; noteWhen?: NoteWhen | null }[]).find((x) => x.name === name);
+  const when = mine?.noteWhen;
+  const k = callingsOf()?.[c.templateId];
+  const fits = !when || (!!k && (!when.raceId || k.raceId === when.raceId) && (!when.classId || k.classId === when.classId) && (!when.role || fieldBase().templates[c.templateId]?.role === when.role));
+  return { name, trait: mine?.trait ?? c.trait ?? '', about: mine?.about ?? c.about ?? '', note: fits ? (mine?.note ?? '') : '' };
+}
+
+/** What is picked so far for one of the family: the saved calling to begin with, then every tap since. */
+function musterEdit(who: string): MusterEdit {
+  if (!app.muster) return {};
+  const saved = callingsOf()?.[who];
+  return (app.muster.draft[who] ??= saved ? { ...saved, ...(saved.traits ? { traits: [...saved.traits] } : {}) } : {});
+}
+
+/** Save what is picked for one of the family, once it names a people and a class. A name or a trait pair that will not stand is left out. */
+function commitMuster(who: string): void {
+  const p = activeProfile();
+  const d = app.muster?.draft[who];
+  if (!p || !d || !d.raceId || !d.classId) return;
+  const own = baseContent.templates[who]?.name ?? '';
+  const name = (d.name ?? '').trim();
+  const c: Calling = {
+    raceId: d.raceId,
+    classId: d.classId,
+    ...(d.look ? { look: d.look } : {}),
+    ...(d.specId ? { specId: d.specId } : {}),
+    ...(name && name !== own ? { name } : {}),
+    ...(d.traits?.length === 2 ? { traits: [...d.traits] } : {}),
+  };
+  if (!validCalling(gameData, c)) return;
+  writeProfile(slots().active, { ...p, callings: { ...(p.callings ?? {}), [who]: c }, updated: Date.now() });
 }
 
 /** One row per companion who chooses, for the muster. */
 function musterRows(): MusterRow[] {
   const p = activeProfile();
   const level = p ? levelOf(p.sheet) : 1;
+  const ROLE: Record<string, string> = { damage: 'Damage', tank: 'Tank', healer: 'Healer' };
   return roster
     .filter((c) => c.chooses)
     .map((c) => {
       const w = companionWords(c);
-      const calling = yetToChoose().includes(c.templateId) ? undefined : callingsOf()?.[c.templateId];
-      const f = figureOf(calling?.look);
-      const t = fieldBase().templates[c.templateId];
+      const saved = callingsOf()?.[c.templateId];
+      const edit: MusterEdit = app.muster?.draft[c.templateId] ?? (saved ? { ...saved } : {});
+      const pair = edit.raceId && edit.classId ? { raceId: edit.raceId, classId: edit.classId, ...(edit.look ? { look: edit.look } : {}) } : undefined;
+      const ready = readyCalling(gameData, saved);
+      const t = pair ? fieldBase().templates[c.templateId] : undefined;
       const gift = baseContent.templates[c.templateId]?.abilities.find((a) => a.id === c.gift?.ability)?.name ?? '';
-      const role = ({ damage: 'Damage', tank: 'Tank', healer: 'Healer' } as Record<string, string>)[t?.role ?? ''] ?? '';
+      const fights = saved?.name && saved.name !== w.name ? `Fights as ${saved.name}. ` : '';
+      const strip = pair
+        ? `<div class="tier-strip muster-strip">${[1, 10, 20].map((lv) => pictureCard(companionPicture(c, w.name, lv, pair), { name: w.name, classId: pair.classId, inline: true, note: false, caption: '' })).join('')}</div>`
+        : '';
       return {
         id: c.templateId,
         name: w.name,
         trait: w.trait,
         about: w.about,
-        look: f?.look,
-        art: pictureCard(companionPicture(c, w.name, level, calling), { name: w.name, classId: calling?.classId, cls: 'sm', caption: '' }),
-        facts: f && t ? `${f.title}. ${role}. ${t.abilities.map((a) => a.name).join(', ')}.` : '',
+        note: w.note,
+        edit,
+        ready,
+        art: pictureCard(companionPicture(c, w.name, level, pair), { name: w.name, classId: pair?.classId, cls: 'sm', caption: '' }),
+        strip,
+        title: pair && saved ? `${fights}${callingTitle(gameData, { ...pair, specId: edit.specId })}.` : '',
+        facts: pair && t ? `${ROLE[t.role] ?? ''}. ${t.abilities.map((a) => a.name).join(', ')}.` : '',
         gift,
       };
     });
@@ -3407,13 +3511,14 @@ function viewParty(m: MissionData): string {
   const cards = fieldRoster()
     .map((c) => {
       const t = units.templates[c.templateId];
-      const picked = c.chooses ? figureOf(callings?.[c.templateId]?.look) : undefined;
+      const mine = c.chooses ? callings?.[c.templateId] : undefined;
       const w = companionWords(c);
       const on = app.party.includes(c.templateId);
       const full = !on && app.party.length >= size;
       const art = face(c);
-      const words = `<span class="card-title">${esc(w.name)}${w.trait ? `, ${esc(w.trait)}` : ''}</span>
-        <span class="card-body">${esc(picked?.title ?? c.calling)}. Role: ${esc(t?.role ?? '')}.${w.about ? ` ${esc(w.about)}` : ''}<br><span class="muted">${esc((t?.abilities ?? []).map((a) => a.name).join(', '))}</span></span>`;
+      const as = mine?.name && mine.name !== w.name ? ` as ${mine.name}` : '';
+      const words = `<span class="card-title">${esc(w.name)}${esc(as)}${w.trait ? `, ${esc(w.trait)}` : ''}</span>
+        <span class="card-body">${esc(mine ? callingTitle(gameData, mine) : c.calling)}. Role: ${esc(t?.role ?? '')}.${w.about ? ` ${esc(w.about)}` : ''}${w.note ? ` <em>${esc(w.note)}</em>` : ''}<br><span class="muted">${esc((t?.abilities ?? []).map((a) => a.name).join(', '))}</span></span>`;
       return `<button class="card party-card ${art ? 'with-art' : ''}" data-action="party-toggle" data-id="${esc(c.id)}" aria-pressed="${on}" ${full ? 'disabled' : ''}>
         ${art ? `${art}<span class="card-text">${words}</span>` : words}
       </button>`;
@@ -3978,6 +4083,7 @@ function viewDebrief(): string {
     <p>${esc(won ? m.debrief.win : m.debrief.loss)}</p>
     ${speaker(!won || lineStyle === 'costly' ? 'head-stern' : 'head-wry')}
     <p>${esc(fill(line, vars))}</p>
+    ${((v) => (v ? `<p class="voice">${esc(v.name)}: "${esc(v.line)}"</p>` : ''))(winLine(VOICES, game))}
     ${app.dispatch ? `<p><strong>The Weekly Dispatch, ${esc(weekWords(app.dispatch))}.</strong> ${won ? 'The score stands on the week\'s board.' : 'Only a win goes on the board. The same field waits for another try.'}</p>` : won && (!isDungeon(m.id) || app.delve?.cleared !== undefined) ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
     ${viewDelveEnd()}
     ${memory}

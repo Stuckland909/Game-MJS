@@ -1,14 +1,15 @@
 import { z } from 'zod';
-import { fitGear, heroTemplate, scaleTemplate, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet } from './character';
+import { fitGear, heroTemplate, scaleTemplate, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
 import { readyHero } from './duel';
 import type { Content } from './game';
 import type { MissionData } from './schemas';
 import type { AbilityDef, UnitTemplate } from './types';
 
 /**
- * Callings. A companion who chooses has no race and no class until the player picks them at the start of a game.
- * The pick is stored with the save. From it the game builds the companion's unit: the class's opening abilities
- * at a companion's strength, on the chosen race, with the companion's own name, trait and gift kept.
+ * Callings. A companion who chooses has no race, no class and no specialisation until the player picks them at the
+ * start of a game, along with a name to fight under and two traits if wanted. The pick is stored with the save.
+ * From it the game builds the companion's unit: the class's opening abilities at a companion's strength, on the
+ * chosen race, with the traits picked, under the name picked, with the companion's own title and gift kept.
  */
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(30);
@@ -18,6 +19,17 @@ export const callingSchema = z.object({
   classId: slug,
   /** The painted figure picked, where the pick was made from a picture. */
   look: slug.optional(),
+  /** The specialisation chosen at the start. A companion is not ready to march until one is named. */
+  specId: slug.optional(),
+  /** The name the companion fights under, where it is not their own. Plain text. */
+  name: z
+    .string()
+    .min(1)
+    .max(20)
+    .regex(/^[\p{L}\p{N} .'-]+$/u)
+    .optional(),
+  /** Two traits, each a gain with a cost. */
+  traits: z.array(slug).length(2).optional(),
 });
 export type Calling = z.infer<typeof callingSchema>;
 
@@ -44,21 +56,54 @@ export function strengthOf(data: GameData, classId: string): Strength {
   return { hp: k, damage: k };
 }
 
-/** A level 1 sheet of a race and class, built as the ready heroes are. Undefined when the game has no such race or class. */
-export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'raceId' | 'classId' | 'look'>): Sheet | undefined {
+/** What a trait may change on a companion. A trait that works on the whole company or on the enemy is the commander's alone. */
+const UNIT_MODS = new Set(['hpPct', 'damagePct', 'physPct', 'spellPct', 'healPct', 'defence', 'initiative', 'move', 'vision']);
+
+/** The traits a companion may pick: none of Mark's own, and none that reach beyond the one who carries it. */
+export function companionTraits(data: GameData): Trait[] {
+  return data.traits.filter((t) => !t.personal && [t.benefit, t.cost].every((p) => Object.keys(p.mods ?? {}).every((k) => UNIT_MODS.has(k))));
+}
+
+/** The specialisations a calling's class offers. */
+export function specsOf(data: GameData, classId: string): Spec[] {
+  return (data.classes.find((c) => c.id === classId)?.specs ?? []).filter((s) => s.available);
+}
+
+/** A level 1 sheet of a race and class, built as the ready heroes are. Undefined when the game has no such race or class, or the calling names a specialisation or a trait it may not. */
+export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'raceId' | 'classId' | 'look' | 'specId' | 'traits'>): Sheet | undefined {
   const race = data.races.find((r) => r.id === c.raceId);
   const cls = data.classes.find((x) => x.id === c.classId);
   if (!race || !cls || !cls.available) return undefined;
+  if (c.specId && !specsOf(data, c.classId).some((s) => s.id === c.specId)) return undefined;
   const s: Sheet = { ...readyHero(data, c.classId, 1, name), raceId: c.raceId };
   s.freeLean = s.freeLean.slice(0, race.freeLean);
   fitGear(data, s);
   if (c.look) s.look = c.look;
+  if (c.specId) s.path = c.specId;
+  if (c.traits) {
+    const open = companionTraits(data);
+    if (new Set(c.traits).size !== 2 || !c.traits.every((id) => open.some((t) => t.id === id))) return undefined;
+    s.traits = [...c.traits];
+  }
   return validateSheet(data, s).length === 0 ? s : undefined;
 }
 
-/** True when a calling names a real race and an available class. */
+/** True when a calling names a real race and an available class, and nothing it may not. */
 export function validCalling(data: GameData, c: Calling): boolean {
   return callingSheet(data, 'x', c) !== undefined;
+}
+
+/** True when a calling is ready to march: valid, with a specialisation named where the class offers any. */
+export function readyCalling(data: GameData, c: Calling | undefined): boolean {
+  return !!c && validCalling(data, c) && (!!c.specId || specsOf(data, c.classId).length === 0);
+}
+
+/** "Orc Druid, Guardian": the people, the class and the specialisation of a calling, in words. */
+export function callingTitle(data: GameData, c: Pick<Calling, 'raceId' | 'classId' | 'specId'>): string {
+  const race = data.races.find((r) => r.id === c.raceId)?.name ?? '';
+  const cls = data.classes.find((x) => x.id === c.classId);
+  const spec = cls?.specs?.find((s) => s.id === c.specId)?.name;
+  return `${race} ${cls?.name ?? ''}`.trim() + (spec ? `, ${spec}` : '');
 }
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
@@ -81,14 +126,14 @@ function giftOf(base: UnitTemplate, def: FamilyDef, kit: readonly AbilityDef[]):
  * as it scales every companion. Undefined when the calling is not valid: the ready-made unit then stands.
  */
 export function chosenTemplate(data: GameData, base: UnitTemplate, def: FamilyDef, calling: Calling, strength: Strength = strengthOf(data, calling.classId)): UnitTemplate | undefined {
-  const sheet = callingSheet(data, base.name, calling);
+  const sheet = callingSheet(data, calling.name ?? base.name, calling);
   if (!sheet) return undefined;
   const hero = scaleTemplate(heroTemplate(data, sheet), 1, strength.hp, strength.damage);
   const gift = giftOf(base, def, hero.abilities);
   const passives = [...new Set([...(hero.passives ?? []), ...(base.passives ?? [])])];
   return {
     id: base.id,
-    name: base.name,
+    name: calling.name ?? base.name,
     title: base.title,
     role: hero.role,
     shape: base.shape,
@@ -116,9 +161,9 @@ export function applyCallings(base: Content, data: GameData, callings: Callings 
   return templates ? { ...base, templates } : base;
 }
 
-/** The companions who have yet to choose. A battle may not field them. */
+/** The companions who have yet to choose, or have yet to name a specialisation. A battle may not field them. */
 export function unchosen(data: GameData, callings: Callings | undefined): string[] {
-  return (data.family ?? []).filter((f) => !callings?.[f.id] || !validCalling(data, callings[f.id]!)).map((f) => f.id);
+  return (data.family ?? []).filter((f) => !readyCalling(data, callings?.[f.id])).map((f) => f.id);
 }
 
 /** One set of callings for a game with several seats. Where two seats name the same companion, the earlier seat's word stands. */

@@ -60,8 +60,8 @@ describe('Priest', () => {
 });
 
 describe('party of four', () => {
-  it('offers a roster with one companion for each finished class and the five Matt named', () => {
-    expect(roster.map((c) => c.id)).toEqual(['justine', 'ethan', 'kenny', 'becks', 'izzee', 'basher', 'maren', 'osric', 'brannoc', 'sable', 'tamsin', 'garrow', 'nettle']);
+  it('offers a roster with one companion for each finished class, the family and Matt himself', () => {
+    expect(roster.map((c) => c.id)).toEqual(['justine', 'ethan', 'matt', 'becks', 'izzee', 'kenny', 'basher', 'maren', 'osric', 'brannoc', 'sable', 'tamsin', 'garrow', 'nettle']);
     // Becks fights up close, Izzee heals and, as a dwarf, cannot be knocked back.
     expect(content.templates['becks']!.role).toBe('damage');
     expect(content.templates['izzee']!.role).toBe('healer');

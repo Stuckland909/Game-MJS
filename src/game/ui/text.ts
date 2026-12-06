@@ -289,5 +289,6 @@ export const PASSIVE_TEXT: Record<string, { name: string; text: string }> = {
   dogged: { name: 'Unshakeable Doggedness', text: 'Once per battle, a blow that would fell the unit leaves it on 1 HP.' },
   'stout-brace': { name: 'Stubborn', text: 'Bracing blocks 30% in place of 20%.' },
   'stealth-on-hold': { name: 'Scout', text: 'Holding position for a turn grants stealth.' },
+  yappers: { name: 'Yappers', text: 'Bandit and Sapphire bark at anything hidden. At the end of each turn a hidden enemy within 2 hexes is revealed. Stealth never takes on her.' },
   unaware: { name: 'Blissfully Unaware', text: 'Never loses morale and never surrenders. The danger has gone unnoticed.' },
 };

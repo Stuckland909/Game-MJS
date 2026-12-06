@@ -31,32 +31,49 @@
     {
       "name": "Jus",
       "trait": "Mumma Bear",
-      "about": "Will do anything to support and defend her family. Spots the detail everyone else misses and never forgets a thing."
+      "about": "Will do anything to support and defend her family. Spots the detail everyone else misses and never forgets a thing.",
+      "note": "Often overlooked, and the best judge of character at the table."
     },
     {
       "name": "Ety",
       "trait": "Tabletop General",
-      "about": "A detective and a ranked tabletop wargamer. Once a 'Gunna', now a man who follows through."
+      "about": "A detective and a ranked tabletop wargamer. Once a 'Gunna', now a man who follows through.",
+      "note": "Holds the line, with Izzee at his shoulder."
     },
     {
       "name": "Kenny",
       "trait": "Heart of Gold",
-      "about": "Fun and loveable. The lights are on and nobody is home."
+      "about": "Fun and loveable. The lights are on and nobody is home.",
+      "note": "The lights are on and nobody is home. Everyone adores him."
+    },
+    {
+      "name": "Matt",
+      "trait": "The Ally",
+      "about": "Mark's son."
     },
     {
       "name": "Becks",
       "trait": "Shieldmaiden",
-      "about": "A shieldmaiden and a badass. Matt's partner."
+      "about": "A shieldmaiden and a badass. Matt's partner.",
+      "note": "The Ally raises the ward and Becks goes through the gap."
     },
     {
       "name": "Izzee",
       "trait": "Dwarf Healer",
-      "about": "A dwarf and a healer. Ety's partner."
+      "about": "A dwarf and a healer. Ety's partner.",
+      "note": "The dwarf healer who keeps Ety on his feet.",
+      "noteWhen": {
+        "raceId": "dwarf",
+        "role": "healer"
+      }
     },
     {
       "name": "Basher",
       "trait": "Proper Mad",
-      "about": "A little old cleric with a thick Cornish accent, and a little mad with it. Her two very small dogs follow her everywhere."
+      "about": "A little old gnome cleric with a thick Cornish accent, and a little mad with it. Her two Shih Tzus, Bandit and Sapphire, follow her everywhere.",
+      "note": "Little, old, Cornish and quite mad. Where she goes, the two dogs go."
     }
-  ]
+  ],
+  "playerNote": "Plans ten years ahead and improvises the next ten minutes. It works.",
+  "chroniclerNote": "Has read every campaign and lost a few."
 }

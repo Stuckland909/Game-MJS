@@ -7,7 +7,7 @@ import { createGame, resolveTurn } from '../../../src/game/core/game';
 
 const hero = (raceId: string, over: Partial<Sheet> = {}): Sheet => ({ ...quickStartSheet('Mark'), raceId, freeLean: [], ...over });
 
-describe('Dragonborn, Dark Elf and Orc', () => {
+describe('Dragonborne, Dark Elf and Orc', () => {
   const NEW = ['dragonborn', 'dark-elf', 'orc'];
 
   it('are races a commander can be, each with a trait, a beast and three forms that exist', () => {
@@ -59,7 +59,9 @@ describe('Basher', () => {
     const words = personal.companions.find((c) => c.name === 'Basher');
     expect(words?.trait).toBeTruthy();
     expect(words?.about).toMatch(/Cornish/);
-    expect(words?.about).toMatch(/two very small dogs/);
+    expect(words?.about).toMatch(/gnome cleric/);
+    expect(words?.about).toMatch(/Shih Tzus, Bandit and Sapphire/);
+    expect(roster.find((c) => c.id === 'basher')?.people).toBe('Gnome');
   });
 
   it('heals, shields, and sets her two dogs on an enemy to hold it in place', () => {

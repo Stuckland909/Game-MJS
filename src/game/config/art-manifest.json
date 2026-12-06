@@ -536,7 +536,7 @@
      "kb": 92,
      "tier": "t1",
      "label": "Novice cleric",
-     "alt": "Basher as a novice cleric: a tiny old woman with wild white hair in a patched habit, a cudgel on her shoulder and two small dogs at her feet"
+     "alt": "Basher as a novice cleric: a tiny old gnome woman with wild white hair in a patched habit, a cudgel on her shoulder and her two Shih Tzus, Bandit and Sapphire, at her feet"
     },
     {
      "file": "tiers/basher-t2.webp",
@@ -701,7 +701,7 @@
      "kb": 66,
      "tier": "t1",
      "label": "Squire",
-     "alt": "A Dragonborn squire in a plain breastplate and white tabard, resting both hands on a long sword"
+     "alt": "A Dragonborne squire in a plain breastplate and white tabard, resting both hands on a long sword"
     },
     {
      "file": "tiers/paladin-t2.webp",
@@ -710,7 +710,7 @@
      "kb": 90,
      "tier": "t2",
      "label": "Paladin",
-     "alt": "A Dragonborn paladin in steel plate with a flame-in-hexagon sigil, a crimson cape and a glowing greatsword"
+     "alt": "A Dragonborne paladin in steel plate with a flame-in-hexagon sigil, a crimson cape and a glowing greatsword"
     },
     {
      "file": "tiers/paladin-t3.webp",
@@ -719,7 +719,7 @@
      "kb": 120,
      "tier": "t3",
      "label": "Grand paladin",
-     "alt": "A Dragonborn grand paladin in gilded plate with a burning greatsword and a white and crimson banner"
+     "alt": "A Dragonborne grand paladin in gilded plate with a burning greatsword and a white and crimson banner"
     }
    ]
   },
@@ -809,7 +809,7 @@
    "w": 436,
    "h": 864,
    "kb": 69,
-   "alt": "A tall Dragonborn man with a dragon head, swept-back horns, bronze-gold scales and a long tail in a plain traveller outfit"
+   "alt": "A tall Dragonborne man with a dragon head, swept-back horns, bronze-gold scales and a long tail in a plain traveller outfit"
   },
   "dark-elf": {
    "file": "races/dark-elf.webp",

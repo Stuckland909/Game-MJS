@@ -20,9 +20,11 @@ import {
   type Mods,
   type Sheet,
   type StatKey,
+  declaredSpec,
 } from '../core/character';
 import type { AbilityDef } from '../core/types';
 import { badge, crestGlyph } from './crest';
+import { specChips } from './muster';
 import { DAMAGE_LABEL, esc } from './text';
 
 export const STEP_NAMES = ['Name', 'People', 'Class', 'Stats', 'Traits', 'Background', 'Gear', 'Banner'] as const;
@@ -161,7 +163,9 @@ export function stepProblem(d: Draft): string | undefined {
     case 'People':
       return race && s.freeLean.length < race.freeLean ? `Place ${race.freeLean - s.freeLean.length} more free point${race.freeLean - s.freeLean.length === 1 ? '' : 's'}.` : undefined;
     case 'Class':
-      return classOf(gameData, s).available ? undefined : 'Pick a class that is ready.';
+      if (!classOf(gameData, s).available) return 'Pick a class that is ready.';
+      // The specialisation is declared at the start. A commander who already holds one has nothing to declare.
+      return s.specId || declaredSpec(gameData, s) || !(classOf(gameData, s).specs ?? []).some((x) => x.available) ? undefined : 'Pick a specialisation.';
     case 'Stats':
       return pointsSpent(s.stats) > STAT_POINTS ? 'Too many points spent.' : undefined;
     case 'Traits':
@@ -219,6 +223,7 @@ export function creatorAction(d: Draft, action: string, data: DOMStringMap): boo
       if (cls?.available && cls.id !== s.classId) {
         s.classId = cls.id;
         delete s.specId;
+        delete s.path;
         s.talents = {};
         if (!d.statsTouched) s.stats = suggestedStats(cls.id);
         // Gear starts as the class would carry it: its heaviest armour and its first weapon.
@@ -230,6 +235,9 @@ export function creatorAction(d: Draft, action: string, data: DOMStringMap): boo
       }
       return false;
     }
+    case 'cr-path':
+      if (!s.specId && (classOf(gameData, s).specs ?? []).some((x) => x.id === id && x.available)) s.path = id;
+      return false;
     case 'cr-stat': {
       const k = STAT_KEYS.find((x) => x === id);
       if (!k) return false;
@@ -343,7 +351,8 @@ function stepClass(d: Draft): string {
       return card('cr-class', c.id, on, c.name, esc(c.blurb), { ...(c.available ? {} : { disabled: true, tag: 'Coming in the next expansion' }), art, below });
     })
     .join('');
-  return `<h2>Choose a class</h2><div class="cards">${cards}</div>`;
+  const path = d.sheet.specId ? '' : specChips('cr-path', d.sheet.classId, d.sheet.path);
+  return `<h2>Choose a class</h2><div class="cards">${cards}</div>${path ? `<div class="panel" id="cr-path"><h3>Choose a specialisation</h3><p>You declare it now and take it up at level 10.</p>${path}</div>` : ''}`;
 }
 
 function stepStats(d: Draft): string {

@@ -1,25 +1,10 @@
 {
- "_note": "DRAFTS. Not approved by Matt. Nothing in this file is shown to a player and no game code reads it. The lines came with the art brief of 6 December 2026. When Matt approves a line, move it into chronicler.json or personal.json and delete it here.",
- "status": "draft",
- "cardNotes": {
-  "Mark": "Plans ten years ahead and improvises the next ten minutes. It works.",
-  "Jus": "Often overlooked, and the best judge of character at the table.",
-  "Ety": "Holds the line, with Izzee at his shoulder.",
-  "The Ally": "He asked me to leave his name out. I have left everything else in.",
-  "Becks": "The Ally raises the ward and Becks goes through the gap.",
-  "Izzee": "The dwarf healer who keeps Ety on his feet.",
-  "Kenny": "The lights are on and nobody is home. Everyone adores him.",
-  "Basher": "Little, old, Cornish and quite mad. Where she goes, the two dogs go.",
-  "The Chronicler": "Has read every campaign and lost a few."
- },
- "basher": {
-  "battleStart": "Wasson, my lovers. Blessings first, bashings after.",
-  "afterWin": "Proper job. Told 'ee I'd sort 'un dreckly.",
-  "orderedToHold": "Giss on. I never stood still in me life.",
-  "enemySurrenders": "Leave 'un be, you two. He's had enough."
- },
- "proposedTrait": {
-  "name": "Yappers",
-  "text": "Her dogs bark at hidden enemies, so a stealthed enemy next to her is revealed. Cost: Basher herself gains nothing from stealth."
+ "_note": "Matt approved the draft lines of the art brief on 6 December 2026. They now live in personal.json (the card notes) and companions.json (Basher's own lines), and the Yappers trait is a rule. One line is held back below because it no longer holds. No game code reads this file.",
+ "status": "approved",
+ "heldBack": {
+  "The Ally": {
+   "line": "He asked me to leave his name out. I have left everything else in.",
+   "why": "Matt asked on 6 December to be named. The line would say the opposite of what the card shows."
+  }
  }
 }

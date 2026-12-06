@@ -276,6 +276,8 @@ export const sheetSchema = z.object({
   freeLean: z.array(z.enum(STAT_KEYS)).max(2),
   classId: z.string().max(30),
   specId: z.string().max(30).optional(),
+  /** The specialisation declared at the start of the game. The commander takes it up on reaching level 10. */
+  path: z.string().max(30).optional(),
   stats: statsSchema,
   traits: z.array(z.string().max(40)).length(2),
   backgroundId: z.string().max(30),
@@ -420,6 +422,7 @@ export function validateSheet(data: GameData, sheet: Sheet): string[] {
     else if (!spec.available) errors.push(`${spec.name} is not available yet.`);
     else if (levelOf(sheet) < 10) errors.push('A specialisation needs level 10.');
   }
+  if (sheet.path && !cls.specs?.some((s) => s.id === sheet.path && s.available)) errors.push('Unknown path.');
   for (const k of STAT_KEYS) {
     if (sheet.stats[k] < STAT_MIN || sheet.stats[k] > STAT_MAX) errors.push(`${STAT_NAMES[k]} must be between ${STAT_MIN} and ${STAT_MAX}.`);
   }
@@ -500,6 +503,17 @@ export function pendingTalents(data: GameData, sheet: Sheet): { level: number; o
 
 /** Levels at which a shape-changer gains its first, second and third form. */
 export const FORM_LEVELS = [10, 14, 20] as const;
+
+/** The specialisation declared at the start, while the class still offers it. */
+export function declaredSpec(data: GameData, sheet: Pick<Sheet, 'classId' | 'path'>): Spec | undefined {
+  return sheet.path ? data.classes.find((c) => c.id === sheet.classId)?.specs?.find((s) => s.id === sheet.path && s.available) : undefined;
+}
+
+/** A commander who declared a path at the start takes it up on reaching level 10. Any other sheet comes back as it was. */
+export function followPath(data: GameData, sheet: Sheet): Sheet {
+  const spec = declaredSpec(data, sheet);
+  return spec && !sheet.specId && levelOf(sheet) >= 10 ? takeSpec(data, sheet, spec.id) : sheet;
+}
 
 /** True when the hero has reached level 10 and still has to pick a specialisation that exists. */
 export function needsSpec(data: GameData, sheet: Sheet): boolean {
@@ -788,6 +802,10 @@ export const companionSchema = z.object({
   specId: z.string().max(30).optional(),
   /** This companion's race and class are the player's to choose at the start of a game. Nothing is chosen for them. */
   chooses: z.boolean().optional(),
+  /** The people a ready-made companion belongs to, where it is not one a player may pick. Shown on the card. */
+  people: z.string().max(30).optional(),
+  /** The companion's own words, said once a battle each: at the start, after a win, when left to hold and when an enemy surrenders. */
+  voice: z.object({ battleStart: z.string().max(140), afterWin: z.string().max(140), hold: z.string().max(140), surrender: z.string().max(140) }).partial().optional(),
   /** The ability the companion keeps under any calling. */
   gift: z.object({ ability: z.string().max(40), desc: z.string().max(160).optional(), reach: z.literal('basic').optional() }).optional(),
 });

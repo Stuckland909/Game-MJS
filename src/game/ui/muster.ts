@@ -1,11 +1,13 @@
 import { gameData } from '../config';
+import { companionTraits, specsOf } from '../core/calling';
 import { TIER_IDS } from '../core/portraits';
 import { figures, figureTile, pictureCard } from './portrait';
 import { esc } from './text';
 
 /**
  * Choosing who to be. Nothing is chosen for the commander or for the family before the player picks.
- * Every choice here is a painted figure, so whatever is picked has a picture at level 1, level 10 and level 20.
+ * The commander picks a painted figure and a specialisation, or builds a sheet step by step.
+ * Each of the family picks a people, a class and a specialisation, with a name to fight under and two traits if wanted.
  */
 
 export interface Figure {
@@ -55,9 +57,35 @@ export function figureCards(action: string, selected: string | undefined, who = 
   return `<div class="cards figure-cards">${cards}</div>`;
 }
 
-/** The first screen of a new game: a name and a figure. Nothing is picked until the player picks it. */
-export function viewPick(o: { name: string; look: string | undefined; note: string }): string {
+/** A row of small buttons, one pressed at most unless `many` is set. */
+export function chips(action: string, items: readonly { id: string; label: string; tag?: string | undefined; body?: string | undefined }[], selected: readonly string[], who = '', cls = ''): string {
+  return `<div class="chips ${cls}">${items
+    .map(
+      (i) =>
+        `<button class="chip" data-action="${action}" data-id="${esc(i.id)}" ${who ? `data-who="${esc(who)}"` : ''} aria-pressed="${selected.includes(i.id)}">${esc(i.label)}${i.tag ? ` <span class="pill">${esc(i.tag)}</span>` : ''}${i.body ? `<span class="chip-body">${esc(i.body)}</span>` : ''}</button>`,
+    )
+    .join('')}</div>`;
+}
+
+/**
+ * The specialisations of a class as chips, with the words of the one picked beneath.
+ * A commander's specialisation may change the role, so the chip says which. A companion fights with the opening
+ * kit of the class at every level and keeps the role of the class, so the chips for a companion say no role.
+ */
+export function specChips(action: string, classId: string, specId: string | undefined, who = ''): string {
+  const specs = specsOf(gameData, classId);
+  if (!specs.length) return '';
+  const on = specs.find((x) => x.id === specId);
+  return `${chips(action, specs.map((x) => ({ id: x.id, label: x.name, tag: x.role && !who ? ROLE_WORD[x.role] : undefined })), specId ? [specId] : [], who)}
+    <p class="muted spec-words">${on ? esc(on.blurb) : 'Nothing is chosen yet. Pick one.'}</p>`;
+}
+
+/** The first screen of a new game: a name, a figure and a specialisation. Nothing is picked until the player picks it. */
+export function viewPick(o: { name: string; look: string | undefined; specId: string | undefined; note: string }): string {
   const f = figureOf(o.look);
+  const specs = f ? specsOf(gameData, f.classId) : [];
+  const spec = specs.find((x) => x.id === o.specId);
+  const ready = !!f && !!o.name.trim() && (!!spec || specs.length === 0);
   return `<section class="screen pick-screen">
     <h2>Who will you be?</h2>
     ${o.note}
@@ -65,54 +93,103 @@ export function viewPick(o: { name: string; look: string | undefined; note: stri
     <input id="pick-name" class="text-input" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(o.name)}">
     <p>Choose a figure. Each one is painted three times: as you start, at level 10 and at level 20.</p>
     ${figureCards('pick-look', o.look)}
-    <p class="muted">Want a pairing that is not here, or your own stats and gear? <button class="small" data-action="create">Build a commander step by step</button></p>
+    ${f && specs.length ? `<div class="panel" id="pick-spec"><h3>Choose a specialisation</h3><p>You declare it now and take it up at level 10.</p>${specChips('pick-spec', f.classId, o.specId)}</div>` : ''}
+    <p class="muted">Want a pairing that is not here, or your own stats, traits and gear? <button class="small" data-action="create">Build a commander step by step</button></p>
     <div class="row sticky-row">
-      <button class="primary" data-action="pick-go" ${f && o.name.trim() ? '' : 'disabled'}>${f ? `Begin as a ${esc(f.title)}` : 'Choose a figure'}</button>
+      <button class="primary" data-action="pick-go" ${ready ? '' : 'disabled'}>${f ? (ready || !o.name.trim() ? `Begin as a ${esc(f.title)}` : 'Choose a specialisation') : 'Choose a figure'}</button>
       <button class="ghost" data-action="title">Back</button>
     </div>
   </section>`;
 }
 
+/** What has been picked for one of the family so far. It becomes a calling once it names a people and a class. */
+export interface MusterEdit {
+  raceId?: string | undefined;
+  classId?: string | undefined;
+  specId?: string | undefined;
+  look?: string | undefined;
+  name?: string | undefined;
+  traits?: string[] | undefined;
+}
+
 export interface MusterRow {
   id: string;
+  /** The person's own name, trait and words. */
   name: string;
   trait: string;
   about: string;
-  /** The figure picked, if any. */
-  look: string | undefined;
-  /** The picture card for the row: the figure picked, or a crest card. */
+  /** The Chronicler's note on the card, where one fits what was chosen. */
+  note: string;
+  /** What is picked so far. */
+  edit: MusterEdit;
+  /** True once a people, a class and a specialisation are named. */
+  ready: boolean;
+  /** The picture card for the row: the pairing picked, or a crest card. */
   art: string;
-  /** "Elf Ranger. Damage. Aimed Shot, Hobbling Shot, Slip Away, Stand Behind Me." Empty until chosen. */
+  /** The pairing picked at level 1, level 10 and level 20, for the open row. Empty until a people and a class are named. */
+  strip: string;
+  /** "Fights as Thorna. Orc Druid, Guardian." Empty until a people and a class are named. */
+  title: string;
+  /** "Tank. Aimed Shot, Hobbling Shot, Slip Away, Stand Behind Me." Empty until a people and a class are named. */
   facts: string;
   /** The ability kept under any calling. */
   gift: string;
 }
 
-/** The company chooses. One row per family member, and a figure for each before anyone marches. */
+/** The pickers of an open row: a name, a people, a class, a specialisation and two traits. */
+function editor(r: MusterRow): string {
+  const d = r.edit;
+  const cls = gameData.classes.find((c) => c.id === d.classId);
+  const race = gameData.races.find((x) => x.id === d.raceId);
+  const painted = (classId: string): boolean => !!d.raceId && figures().some((f) => f.raceId === d.raceId && f.classId === classId);
+  const picked = d.traits ?? [];
+  const traits = companionTraits(gameData).map((t) => ({ id: t.id, label: t.name, body: `${t.benefit.text} ${t.cost.text}` }));
+  return `<div class="muster-edit">
+    <label for="muster-name-${esc(r.id)}" class="field-label">The name ${esc(r.name)} fights under</label>
+    <input id="muster-name-${esc(r.id)}" class="text-input muster-name" data-who="${esc(r.id)}" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(d.name ?? r.name)}">
+    <h4>People</h4>
+    ${chips('muster-race', gameData.races.map((x) => ({ id: x.id, label: x.name })), d.raceId ? [d.raceId] : [], r.id)}
+    ${race ? `<p class="muted">${esc(race.trait.name)}: ${esc(race.trait.desc)}</p>` : ''}
+    <h4>Class</h4>
+    ${chips('muster-class', gameData.classes.filter((c) => c.available).map((c) => ({ id: c.id, label: c.name, tag: `${ROLE_WORD[c.role ?? 'damage'] ?? ''}${painted(c.id) ? ', painted' : ''}` })), d.classId ? [d.classId] : [], r.id)}
+    ${cls ? `<p class="muted">${esc(cls.blurb)}</p>` : ''}
+    ${r.strip}
+    ${cls ? `<h4>Specialisation</h4>${specChips('muster-spec', cls.id, d.specId, r.id)}<p class="muted">For a companion the specialisation sets the title. In battle a companion fights with the opening kit of the class at every level.</p>` : ''}
+    <h4>Traits <span class="muted">two, if wanted</span></h4>
+    ${chips('muster-trait', traits, picked, r.id, 'trait-chips')}
+    ${picked.length === 1 ? `<p class="muted" role="status">Pick one more trait, or tap it again to go without.</p>` : ''}
+    ${r.ready ? `<div class="row"><button class="small primary" data-action="muster-next" data-id="${esc(r.id)}">${esc(r.name)} is ready</button></div>` : ''}
+  </div>`;
+}
+
+/** The company chooses. One row per family member, and a calling for each before anyone marches. */
 export function viewMuster(o: { rows: MusterRow[]; open: string | undefined; note: string; locked: boolean; cta: string }): string {
-  const left = o.rows.filter((r) => !r.look).length;
+  const left = o.rows.filter((r) => !r.ready).length;
   const rows = o.rows
     .map((r) => {
       const open = o.open === r.id && !o.locked;
-      const f = figureOf(r.look);
+      const begun = !!r.title;
+      const want = [r.edit.raceId ? '' : 'a people', r.edit.classId ? '' : 'a class', r.edit.specId ? '' : 'a specialisation'].filter(Boolean);
+      const state = r.ready ? `${esc(r.title)} ${esc(r.facts)}` : begun ? `${esc(r.title)} Still to choose: ${esc(want.join(' and '))}.` : r.edit.raceId || r.edit.classId ? `Still to choose: ${esc(want.join(', '))}.` : 'Has not chosen yet.';
       return `<div class="panel muster-row" id="muster-${esc(r.id)}">
         <div class="muster-head">${r.art}
           <div>
             <h3>${esc(r.name)}${r.trait ? `, ${esc(r.trait)}` : ''}</h3>
             ${r.about ? `<p class="muted">${esc(r.about)}</p>` : ''}
-            <p>${f ? esc(r.facts) : 'Has not chosen yet.'}</p>
+            ${r.note ? `<p class="card-note"><em>${esc(r.note)}</em></p>` : ''}
+            <p>${state}</p>
             ${r.gift ? `<p class="muted">Whatever ${esc(r.name)} becomes, ${esc(r.name)} keeps ${esc(r.gift)}.</p>` : ''}
-            ${o.locked ? '' : `<button class="small ${f ? '' : 'primary'}" data-action="muster-open" data-id="${esc(r.id)}" aria-expanded="${open}">${open ? 'Close' : f ? `Change ${esc(r.name)}` : `Choose for ${esc(r.name)}`}</button>`}
+            ${o.locked ? '' : `<button class="small ${r.ready ? '' : 'primary'}" data-action="muster-open" data-id="${esc(r.id)}" aria-expanded="${open}">${open ? 'Close' : r.ready ? `Change ${esc(r.name)}` : `Choose for ${esc(r.name)}`}</button>`}
           </div>
         </div>
-        ${open ? figureCards('muster-pick', r.look, r.id) : ''}
+        ${open ? editor(r) : ''}
       </div>`;
     })
     .join('');
   return `<section class="screen muster-screen">
     <h2>Your company</h2>
     ${o.note}
-    <p>${o.locked ? 'A battle is in hand. Callings can change once it is over.' : 'Nothing is chosen for them. Pick a figure for each, or hand them the device and let them pick.'}</p>
+    <p>${o.locked ? 'A battle is in hand. Callings can change once it is over.' : 'Nothing is chosen for them. Pick a people, a class and a specialisation for each, or hand them the device and let them pick.'}</p>
     ${rows}
     <div class="row sticky-row">
       <button class="primary" data-action="muster-go" ${left ? 'disabled' : ''}>${left ? `${left} still to choose` : esc(o.cta)}</button>

@@ -759,3 +759,19 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
 .sticky-row { flex-wrap: nowrap; }
 .sticky-row .primary { flex: 0 1 auto; min-width: 0; }
 .sticky-row .ghost { flex: none; }
+
+/* Chips: small pickers for a people, a class, a specialisation and traits. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.chip { min-height: 44px; padding: 6px 12px; font-size: 18px; text-align: left; }
+.chip .pill { font-size: 16px; margin-left: 4px; }
+.chip-body { display: block; font-size: 18px; color: var(--muted); margin-top: 2px; }
+.chip[aria-pressed='true'] .chip-body { color: #fff; }
+.trait-chips .chip { flex: 1 1 260px; }
+.muster-edit { margin-top: 14px; border-top: 1px solid var(--brass-dim); padding-top: 12px; }
+.muster-edit h4 { margin: 12px 0 2px; font-size: 20px; }
+.muster-edit .text-input { margin-bottom: 4px; }
+.muster-strip { --h: min(170px, 40vw); margin: 8px 0; }
+.spec-words { margin: 0 0 6px; }
+.card-note { margin: 4px 0; }
+.voice { font-style: italic; color: var(--brass); }
+p.voice { margin: 6px 0; }
