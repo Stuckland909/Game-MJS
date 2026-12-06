@@ -107,7 +107,7 @@ export function fieldArt(terrain: Terrain | undefined): { url: string | undefine
 export type HandStyle = 'sword' | 'staff' | 'fists' | 'daggers' | 'bow' | 'mace';
 
 const CLASS_HANDS: Record<string, HandStyle> = { monk: 'fists', rogue: 'daggers', ranger: 'bow', cleric: 'mace', paladin: 'mace', priest: 'mace', druid: 'staff' };
-const WEAPON_HANDS: Record<string, HandStyle> = { bow: 'bow', crossbow: 'bow', dagger: 'daggers', mace: 'mace', staff: 'staff', wand: 'staff' };
+const WEAPON_HANDS: Record<string, HandStyle> = { bow: 'bow', crossbow: 'bow', fists: 'fists', dagger: 'daggers', mace: 'mace', staff: 'staff', wand: 'staff' };
 
 /** Which hands suit a commander: the class first, then the weapon carried, then whether the first attack is a spell. */
 export function handStyle(h: { classId?: string | undefined; weapon?: string | undefined; caster: boolean }): HandStyle {

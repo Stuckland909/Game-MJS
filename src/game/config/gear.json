@@ -11,6 +11,7 @@
     { "id": "mace", "name": "Mace", "hands": 1, "mods": { "physPct": 6 } },
     { "id": "axe", "name": "Axe", "hands": 1, "mods": { "physPct": 8, "initiative": -1 } },
     { "id": "dagger", "name": "Dagger", "hands": 1, "mods": { "initiative": 1 } },
+    { "id": "fists", "name": "Bare hands", "hands": 1, "mods": { "initiative": 1 } },
     { "id": "wand", "name": "Wand", "hands": 1, "mods": { "initiative": 1, "spellPct": 4 } },
     { "id": "greatsword", "name": "Two-handed sword", "hands": 2, "mods": { "physPct": 16 } },
     { "id": "greataxe", "name": "Two-handed axe", "hands": 2, "mods": { "physPct": 20, "initiative": -1 } },
