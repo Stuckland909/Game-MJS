@@ -1,6 +1,860 @@
 {
  "id": "druid",
  "name": "Druid",
- "available": false,
- "blurb": "A keeper of the wild places who wears the shapes of beasts."
+ "available": true,
+ "role": "damage",
+ "shape": "hexagon",
+ "blurb": "A keeper of the wild places who wears the shapes of beasts.",
+ "hpTier": "low",
+ "move": 3,
+ "initiative": 4,
+ "vision": 3,
+ "armour": [
+  "none",
+  "cloth",
+  "leather"
+ ],
+ "weapons": [
+  "staff",
+  "club",
+  "dagger"
+ ],
+ "offhands": [
+  "none",
+  "tome"
+ ],
+ "abilities": [
+  {
+   "level": 1,
+   "ability": {
+    "id": "thornshot",
+    "name": "Thornshot",
+    "desc": "A barbed seed flicked from the hand. 9 earth damage.",
+    "target": "enemy",
+    "range": 3,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 9,
+      "dtype": "earth"
+     }
+    ],
+    "spell": true
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "dew-balm",
+    "name": "Dew Balm",
+    "desc": "Cool dew and crushed leaves on a wound. Heals an ally for 6.",
+    "target": "ally",
+    "range": 3,
+    "cooldown": 2,
+    "effects": [
+     {
+      "kind": "heal",
+      "amount": 6
+     }
+    ],
+    "spell": true
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "nettle-sting",
+    "name": "Nettle Sting",
+    "desc": "A cloud of stinging hairs. 2 earth damage, then 2 more each turn for 3 turns.",
+    "target": "enemy",
+    "range": 3,
+    "cooldown": 3,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 2,
+      "dtype": "earth"
+     },
+     {
+      "kind": "dot",
+      "amount": 2,
+      "turns": 3,
+      "dtype": "earth"
+     }
+    ],
+    "spell": true
+   }
+  }
+ ],
+ "talents": [
+  {
+   "level": 3,
+   "options": [
+    {
+     "id": "far-thorns",
+     "name": "Far Thorns",
+     "desc": "Thornshot reaches one hex further.",
+     "replaces": [
+      {
+       "id": "thornshot",
+       "name": "Thornshot",
+       "desc": "A barbed seed flicked from the hand, thrown far. 9 earth damage.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 0,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 9,
+         "dtype": "earth"
+        }
+       ],
+       "spell": true
+      }
+     ]
+    },
+    {
+     "id": "green-thumb",
+     "name": "Green Thumb",
+     "desc": "Healing and shields +8%.",
+     "mods": {
+      "healPct": 8
+     }
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "options": [
+    {
+     "id": "festering-sting",
+     "name": "Festering Sting",
+     "desc": "Nettle Sting lasts 4 turns.",
+     "replaces": [
+      {
+       "id": "nettle-sting",
+       "name": "Nettle Sting",
+       "desc": "A cloud of stinging hairs. 2 earth damage, then 2 more each turn for 4 turns.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 2,
+         "dtype": "earth"
+        },
+        {
+         "kind": "dot",
+         "amount": 2,
+         "turns": 4,
+         "dtype": "earth"
+        }
+       ],
+       "spell": true
+      }
+     ]
+    },
+    {
+     "id": "barkskin-gift",
+     "name": "Barkskin",
+     "desc": "Gain a spell that hardens your skin into a shield for 3 turns.",
+     "grants": [
+      {
+       "id": "barkskin",
+       "name": "Barkskin",
+       "desc": "Your skin hardens to bark. A shield of 10 for 3 turns.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "shield",
+         "amount": 10,
+         "turns": 3
+        }
+       ],
+       "spell": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "options": [
+    {
+     "id": "soft-rain-gift",
+     "name": "Soft Rain",
+     "desc": "Gain a gentle shower that heals you and every ally within 2 hexes.",
+     "grants": [
+      {
+       "id": "soft-rain",
+       "name": "Soft Rain",
+       "desc": "A warm shower. Heals you and every ally within 2 hexes for 5.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "heal",
+         "amount": 5
+        }
+       ],
+       "area": 2,
+       "spell": true
+      }
+     ]
+    },
+    {
+     "id": "deep-roots",
+     "name": "Deep Roots",
+     "desc": "HP +10%.",
+     "mods": {
+      "hpPct": 10
+     }
+    }
+   ]
+  }
+ ],
+ "specs": [
+  {
+   "id": "shifter",
+   "name": "Shifter",
+   "available": true,
+   "role": "damage",
+   "hpTier": "medium",
+   "forms": true,
+   "blurb": "Wears the shapes of its own people, one more at levels 10, 14 and 20. Forms have 15% more HP and hit 10% harder. Between shapes it stays a druid, and its shields and haste carry into a form.",
+   "mods": {
+    "formHpPct": 15,
+    "formDamagePct": 10,
+    "damagePct": 8,
+    "hpPct": 8
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "feral-surge",
+      "name": "Feral Surge",
+      "desc": "The wild rises in you. You act sooner for 2 turns and take 20% less damage. It carries into a form.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 5,
+      "effects": [
+       {
+        "kind": "haste",
+        "turns": 2
+       },
+       {
+        "kind": "dr",
+        "percent": 20,
+        "turns": 2
+       }
+      ],
+      "spell": true
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "heartwood-skin",
+      "name": "Heartwood Skin",
+      "desc": "A coat of living wood. A shield of 16 for 3 turns. It carries into a form.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 5,
+      "effects": [
+       {
+        "kind": "shield",
+        "amount": 16,
+        "turns": 3
+       }
+      ],
+      "spell": true
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "call-of-the-herd",
+      "name": "Call of the Herd",
+      "desc": "A cry the whole herd answers. You and every ally within 2 hexes are healed for 8 and act sooner for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 8
+       },
+       {
+        "kind": "haste",
+        "turns": 2
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "long-prowl",
+       "name": "Long Prowl",
+       "desc": "Forms last 1 turn longer and the cooldown on changing shape is 1 turn shorter.",
+       "mods": {
+        "formTurns": 1,
+        "formCooldown": -1
+       }
+      },
+      {
+       "id": "feral-vigour",
+       "name": "Feral Vigour",
+       "desc": "HP +8%. Healing and shields +10%.",
+       "mods": {
+        "hpPct": 8,
+        "healPct": 10
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "rending-instinct",
+       "name": "Rending Instinct",
+       "desc": "Forms deal 14% more damage.",
+       "mods": {
+        "formDamagePct": 14
+       }
+      },
+      {
+       "id": "shed-skin-gift",
+       "name": "Shed Skin",
+       "desc": "Gain a spell that mends you and lifts two poisons, burns or curses.",
+       "grants": [
+        {
+         "id": "shed-skin",
+         "name": "Shed Skin",
+         "desc": "You slough off the old hide. Heals you for 10 and lifts two poisons, burns or curses.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 10
+          },
+          {
+           "kind": "cleanse",
+           "amount": 2
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "apex",
+       "name": "Apex",
+       "desc": "Forms have 10% more HP and deal 8% more damage.",
+       "mods": {
+        "formHpPct": 10,
+        "formDamagePct": 8
+       }
+      },
+      {
+       "id": "second-growth",
+       "name": "Second Growth",
+       "desc": "Heartwood Skin shields for 24 and recovers a turn sooner.",
+       "replaces": [
+        {
+         "id": "heartwood-skin",
+         "name": "Heartwood Skin",
+         "desc": "A coat of living wood. A shield of 24 for 3 turns. It carries into a form.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "shield",
+           "amount": 24,
+           "turns": 3
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grovekeeper",
+   "name": "Grovekeeper",
+   "available": true,
+   "role": "healer",
+   "hpTier": "low",
+   "blurb": "Tends the living line. Healing and shields +12%, damage -8%. Mends with shields that last, tangles the foe in vines and lifts poison. Regains 2 HP each turn.",
+   "passives": [
+    "regen"
+   ],
+   "mods": {
+    "healPct": 12,
+    "damagePct": -8
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "heartvine",
+      "name": "Heartvine",
+      "desc": "A vine of green light at long reach. Heals an ally for 10 and wraps them in a shield of 6 for 3 turns.",
+      "target": "ally",
+      "range": 4,
+      "cooldown": 2,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 10
+       },
+       {
+        "kind": "shield",
+        "amount": 6,
+        "turns": 3
+       }
+      ],
+      "spell": true
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "grove-bloom",
+      "name": "Grove Bloom",
+      "desc": "Flowers burst from the ground. You and every ally within 2 hexes are healed for 6 and one poison, burn or curse is lifted.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 4,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 6
+       },
+       {
+        "kind": "cleanse",
+        "amount": 1
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "briar-ring",
+      "name": "Briar Ring",
+      "desc": "A ring of briars rises round you. Foes within 2 hexes are rooted for 1 turn. You and your allies within 2 hexes gain a shield of 8 for 3 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "root",
+        "turns": 1
+       },
+       {
+        "kind": "shield",
+        "amount": 8,
+        "turns": 3
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "long-tendril",
+       "name": "Long Tendril",
+       "desc": "Heartvine reaches 5 hexes.",
+       "replaces": [
+        {
+         "id": "heartvine",
+         "name": "Heartvine",
+         "desc": "A vine of green light at very long reach. Heals an ally for 10 and wraps them in a shield of 6 for 3 turns.",
+         "target": "ally",
+         "range": 5,
+         "cooldown": 2,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 10
+          },
+          {
+           "kind": "shield",
+           "amount": 6,
+           "turns": 3
+          }
+         ],
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "evergreen",
+       "name": "Evergreen",
+       "desc": "HP +10%. Armour +4%.",
+       "mods": {
+        "hpPct": 10,
+        "defence": 0.04
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "wide-bloom",
+       "name": "Wide Bloom",
+       "desc": "Grove Bloom reaches 3 hexes.",
+       "replaces": [
+        {
+         "id": "grove-bloom",
+         "name": "Grove Bloom",
+         "desc": "Flowers burst from the ground. You and every ally within 3 hexes are healed for 6 and one poison, burn or curse is lifted.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 6
+          },
+          {
+           "kind": "cleanse",
+           "amount": 1
+          }
+         ],
+         "area": 3,
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "snaring-vines-gift",
+       "name": "Snaring Vines",
+       "desc": "Gain a spell that roots an enemy.",
+       "grants": [
+        {
+         "id": "snaring-vines",
+         "name": "Snaring Vines",
+         "desc": "Vines bind the foe. 3 earth damage, and the target is rooted for 1 turn.",
+         "target": "enemy",
+         "range": 3,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 3,
+           "dtype": "earth"
+          },
+          {
+           "kind": "root",
+           "turns": 1
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "lifebloom",
+       "name": "Lifebloom",
+       "desc": "Healing and shields +12%.",
+       "mods": {
+        "healPct": 12
+       }
+      },
+      {
+       "id": "moss-haven-gift",
+       "name": "Moss Haven",
+       "desc": "Gain a spell that makes one ally take 30% less damage for 2 turns.",
+       "grants": [
+        {
+         "id": "moss-haven",
+         "name": "Moss Haven",
+         "desc": "Soft moss over the ally. They take 30% less damage for 2 turns.",
+         "target": "ally",
+         "range": 3,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "dr",
+           "percent": 30,
+           "turns": 2
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tempest",
+   "name": "Tempest",
+   "available": true,
+   "role": "damage",
+   "hpTier": "lowest",
+   "blurb": "Calls down lightning and gale. Wide bolts that hit whole groups, hard shoves and a sky-splitting finish. Fragile: HP -15%, and best at the back.",
+   "mods": {
+    "damagePct": -12,
+    "hpPct": -15
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "forked-lightning",
+      "name": "Forked Lightning",
+      "desc": "A bolt that forks. 3 wind damage to the target and every enemy within 1 hex of it.",
+      "target": "enemy",
+      "range": 3,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 3,
+        "dtype": "wind"
+       }
+      ],
+      "area": 1,
+      "spell": true
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "cyclone-hurl",
+      "name": "Cyclone Hurl",
+      "desc": "A spinning gale. 3 wind damage to the target and every enemy within 1 hex, and each is thrown back 2 hexes.",
+      "target": "enemy",
+      "range": 3,
+      "cooldown": 4,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 3,
+        "dtype": "wind"
+       },
+       {
+        "kind": "knockback",
+        "hexes": 2
+       }
+      ],
+      "area": 1,
+      "spell": true
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "skybreak",
+      "name": "Skybreak",
+      "desc": "The sky splits. 5 wind damage to every enemy within 2 hexes of the target.",
+      "target": "enemy",
+      "range": 3,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 5,
+        "dtype": "wind"
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "long-fork",
+       "name": "Long Fork",
+       "desc": "Forked Lightning reaches one hex further.",
+       "replaces": [
+        {
+         "id": "forked-lightning",
+         "name": "Forked Lightning",
+         "desc": "A bolt that forks, thrown far. 3 wind damage to the target and every enemy within 1 hex of it.",
+         "target": "enemy",
+         "range": 4,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 3,
+           "dtype": "wind"
+          }
+         ],
+         "area": 1,
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "charged-air",
+       "name": "Charged Air",
+       "desc": "Spell damage +10%. HP -6%.",
+       "mods": {
+        "spellPct": 10,
+        "hpPct": -6
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "thunder-tail",
+       "name": "Thunder Tail",
+       "desc": "Cyclone Hurl also slows its targets for 2 turns.",
+       "replaces": [
+        {
+         "id": "cyclone-hurl",
+         "name": "Cyclone Hurl",
+         "desc": "A spinning gale. 3 wind damage to the target and every enemy within 1 hex, and each is thrown back 2 hexes and slowed for 2 turns.",
+         "target": "enemy",
+         "range": 3,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 3,
+           "dtype": "wind"
+          },
+          {
+           "kind": "knockback",
+           "hexes": 2
+          },
+          {
+           "kind": "slow",
+           "turns": 2
+          }
+         ],
+         "area": 1,
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "flash-flood-gift",
+       "name": "Flash Flood",
+       "desc": "Gain a spell that floods an empty hex. Nothing crosses it.",
+       "grants": [
+        {
+         "id": "flash-flood",
+         "name": "Flash Flood",
+         "desc": "Raise a pool of rushing water on an empty hex for 3 turns. Nothing crosses it.",
+         "target": "hex",
+         "range": 3,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "terrain",
+           "terrain": "water",
+           "turns": 3
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "eye-of-the-storm",
+       "name": "Eye of the Storm",
+       "desc": "Spell damage +8% and initiative +1.",
+       "mods": {
+        "spellPct": 8,
+        "initiative": 1
+       }
+      },
+      {
+       "id": "rolling-thunder-gift",
+       "name": "Rolling Thunder",
+       "desc": "Gain a spell that stuns one enemy.",
+       "grants": [
+        {
+         "id": "rolling-thunder",
+         "name": "Rolling Thunder",
+         "desc": "A crack of thunder. 7 wind damage to one enemy, and it is stunned for a turn.",
+         "target": "enemy",
+         "range": 4,
+         "cooldown": 5,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 7,
+           "dtype": "wind"
+          },
+          {
+           "kind": "stun",
+           "turns": 1
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "growth": {
+  "hpPct": 2.5,
+  "damagePct": 1.0,
+  "healPct": 1.0
+ },
+ "party": [
+  "justine",
+  "ethan",
+  "maren"
+ ]
 }
