@@ -20,8 +20,8 @@ export const WARBAND_MIN = 2;
 export const WARBAND_MAX = 4;
 const MAX_TURNS = 60;
 
-/** A first name as the game takes it: letters, with a hyphen, apostrophe or space inside. */
-export const FIRST_NAME = /^\p{L}[\p{L}' -]{0,19}$/u;
+/** A first name as the game takes it: it starts with a letter, then letters, digits, a hyphen, apostrophe or space. The default "Player 1" has a digit. */
+export const FIRST_NAME = /^\p{L}[\p{L}\p{N}' -]{0,19}$/u;
 const nameSchema = z.string().min(1).max(20).regex(FIRST_NAME);
 
 const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1) });

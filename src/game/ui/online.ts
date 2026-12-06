@@ -37,7 +37,7 @@ const boardSchema = z.object({ ok: z.literal(true), mission: z.string().max(64),
 const registerSchema = z.object({ ok: z.literal(true), id: z.string(), name: z.string(), token: z.string(), expires: z.number() });
 const scoreSchema = z.object({ ok: z.literal(true), total: z.number(), best: z.boolean() });
 const errorSchema = z.object({ ok: z.literal(false), error: z.string().max(300) });
-const seatsSchema = z.object({ t: z.literal('seats'), n: z.number().int().min(0).max(2) });
+const seatsSchema = z.object({ t: z.literal('seats'), n: z.number().int().min(0).max(4) });
 
 interface State {
   msg?: string;
@@ -52,7 +52,7 @@ const state: State = { busy: false };
 let socket: WebSocket | undefined;
 let lastSent = '';
 let lastGot = '';
-let hooks: { render: () => void; open: (code: string) => void } = { render: () => undefined, open: () => undefined };
+let hooks: { render: () => void; open: (code: string) => void; joined: () => void } = { render: () => undefined, open: () => undefined, joined: () => undefined };
 
 export function initOnline(h: typeof hooks): void {
   hooks = h;
@@ -118,13 +118,18 @@ function closeRoom(): void {
 
 function openRoom(code: string, me: Account): void {
   closeRoom();
+  // A new room has heard nothing from this device yet.
+  lastSent = '';
+  lastGot = '';
   const s = new WebSocket(`${ONLINE_API.replace(/^http/, 'ws')}/api/room/${code}?t=${encodeURIComponent(me.token)}`);
   socket = s;
   state.room = { code, seats: 0, open: false };
   s.addEventListener('open', () => {
     if (socket !== s || !state.room) return;
     state.room.open = true;
-    say(`Room ${code} is open. Give the code to the other player.`, true);
+    say(`Room ${code} is open. Give the code to the other players.`, true);
+    // A warband game in hand tells the room where it stands, so players who join later receive it.
+    hooks.joined();
   });
   s.addEventListener('message', (e) => {
     if (socket !== s || typeof e.data !== 'string' || e.data.length > 60_000) return;
@@ -162,6 +167,16 @@ export function onlineOffer(code: string | undefined): void {
   const u = unpack(code);
   const kind = u.ok ? kindOf(u.payload) : undefined;
   if (kind !== 'duel' && kind !== 'coop') return;
+  lastSent = code;
+  socket.send(code);
+}
+
+/**
+ * Send a warband code to the room, if one is open. A room only relays, so a seat that joins late
+ * is given the newest code from each seat. With no room, and with the flag off, nothing is sent.
+ */
+export function onlineSend(code: string): void {
+  if (!onlineOn() || !socket || socket.readyState !== WebSocket.OPEN || !state.room || code === lastSent) return;
   lastSent = code;
   socket.send(code);
 }
@@ -271,9 +286,9 @@ export function viewOnline(v: OnlineView): string {
   const live = !me
     ? ''
     : room
-      ? `<p role="status"><strong>Room ${esc(room.code)}.</strong> ${room.open ? `${room.seats} of 2 seats taken.` : 'Opening.'} ${room.seats === 2 ? 'Each sealed turn now goes to the other player by itself.' : 'Give the code to the other player.'}</p>
+      ? `<p role="status"><strong>Room ${esc(room.code)}.</strong> ${room.open ? `${room.seats} of 4 seats taken.` : 'Opening.'} ${room.seats >= 2 ? 'Each sealed turn now goes to the other players by itself.' : 'Give the code to the other players.'}</p>
          <button class="small" data-action="online-room-leave">Leave the room</button>`
-      : `<p>A live room carries each sealed turn of a duel or a shared command to the other player by itself, with no link to send.</p>
+      : `<p>A live room carries each sealed turn of a duel, a shared command or a warband of up to four to the other players by itself, with no link to send.</p>
          <div class="row"><button data-action="online-room-new" ${dis}>Open a room</button><label for="online-room" class="sr-only">Room code</label><input id="online-room" class="text-input" type="text" maxlength="6" size="8" autocapitalize="characters" autocomplete="off" placeholder="Code"><button data-action="online-room-join" ${dis}>Join a room</button></div>`;
   return `<div class="panel online"><h3>Online</h3>
     ${who}${send}${msg}
