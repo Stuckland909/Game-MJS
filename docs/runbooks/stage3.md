@@ -1,6 +1,6 @@
 # Switching on Stage 3 (online board and live rooms)
 
-Do not do this before reading `docs/stage3/DESIGN.md`, section "The one thing that does not fit the free plan". The online board needs the Workers Paid plan, 5 USD a month. Live rooms alone run on the free plan.
+Do not do this before reading `docs/stage3/DESIGN.md`, section "The one thing that does not fit the free plan". The online board needs the Workers Paid plan, 5 USD a month. Live rooms alone run on the free plan, and a room now seats four players for a warband.
 
 Check each step against Cloudflare's current pages. Commands and menus change.
 
@@ -14,7 +14,7 @@ Check each step against Cloudflare's current pages. Commands and menus change.
 6. In `server/wrangler.jsonc`, set `ALLOWED_ORIGINS` to the game's address, for example `https://marks-gambit.pages.dev`. No trailing slash. Several addresses are divided by commas.
 7. On the free plan, delete the `"limits"` line from `server/wrangler.jsonc`. The free plan refuses a CPU setting. On the paid plan, leave it.
 8. Deploy: `npm run deploy`. Note the address it prints, for example `https://marks-gambit-online.<account>.workers.dev`.
-9. Check it from the repository root: `npx vite-node server/smoke.ts https://marks-gambit-online.<account>.workers.dev https://marks-gambit.pages.dev`. All 16 lines should say ok. On the free plan expect "a real win is replayed and stored" to fail.
+9. Check it from the repository root: `npx vite-node server/smoke.ts https://marks-gambit-online.<account>.workers.dev https://marks-gambit.pages.dev`. All 20 lines should say ok. On the free plan expect "a real win is replayed and stored" to fail.
 
 ## Turn the game's side on
 

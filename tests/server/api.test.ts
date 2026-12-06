@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { admitToRoom, countMessage, handleApi, LIMITS, makeToken, readToken, relayable, ROOM_BURST, ROOM_BURST_MS, ROOM_MAX_MESSAGES, type ApiEnv, type Seat } from '../../server/src/api';
+import { admitToRoom, countMessage, handleApi, keptToDrop, LIMITS, makeToken, readToken, relayable, ROOM_BURST, ROOM_BURST_MS, ROOM_MAX_MESSAGES, ROOM_SEATS, type ApiEnv, type Seat } from '../../server/src/api';
 import { MemoryStore } from '../../server/src/memory';
 import { chronicler, content, gameData, missions } from '../../src/game/config';
 import { planOrders } from '../../src/game/core/ai';
@@ -237,13 +237,21 @@ describe('the edges of the server', () => {
     expect(((await ask(`/api/room/ABCDEF?t=${me.token}`, 'https://elsewhere.example')) as Response).status).toBe(403);
   });
 
-  it('a room passes on duel and co-op codes and nothing else', () => {
+  it('a room passes on duel, co-op and warband codes and nothing else', () => {
     expect(relayable(pack({ k: 'd' }))).toBe(true);
     expect(relayable(pack({ k: 'c' }))).toBe(true);
+    expect(relayable(pack({ k: 'w' }))).toBe(true);
     expect(relayable(pack({ k: 's' }))).toBe(false);
     expect(relayable('hello')).toBe(false);
     expect(relayable('MGP1.' + 'x'.repeat(70_000))).toBe(false);
     expect(relayable(42)).toBe(false);
+  });
+
+  it('a room has four seats and keeps the newest code from each, dropping the oldest', () => {
+    expect(ROOM_SEATS).toBe(4);
+    const kept: [string, { at: number }][] = [['code:a', { at: 5 }], ['code:b', { at: 1 }], ['code:c', { at: 9 }], ['code:d', { at: 3 }], ['code:e', { at: 7 }], ['code:f', { at: 2 }]];
+    expect(keptToDrop(kept, ROOM_SEATS)).toEqual(['code:b', 'code:f']);
+    expect(keptToDrop(kept.slice(0, 4), ROOM_SEATS)).toEqual([]);
   });
 
   it('a room seat may send a short burst, then is cut off, and has a ceiling in all', () => {

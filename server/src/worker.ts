@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { chronicler, content, findMission, gameData, missions } from '../../src/game/config';
 import type { PostDeps } from '../../src/game/core/post';
-import { admitToRoom, countMessage, handleApi, relayable, type ApiEnv, type AuditRow, type BoardRow, type Player, type ScoreRow, type Seat, type Store } from './api';
+import { admitToRoom, countMessage, handleApi, keptToDrop, relayable, ROOM_SEATS, type ApiEnv, type AuditRow, type BoardRow, type Player, type ScoreRow, type Seat, type Store } from './api';
 
 /**
  * The Cloudflare side of Stage 3: a Worker in front, a D1 database behind, and one Durable Object
@@ -118,27 +118,43 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 /**
- * A live room: two seats, and play by post codes passed between them the moment they are sealed.
- * The room keeps the newest code, so a player whose phone slept gets it on coming back.
- * It uses the hibernation API, so an idle room costs nothing while both players think.
+ * A live room: up to four seats, and play by post codes passed between them the moment they are sealed.
+ * The room keeps the newest code from each seat, so a player whose phone slept, or who joins late, gets up to
+ * four codes on coming in and merges them. It only relays. It never reads a battle and never replays one.
+ * It uses the hibernation API, so an idle room costs nothing while the players think.
  */
+const KEPT = 'code:';
+
+interface Kept {
+  at: number;
+  text: string;
+}
+
 export class Room extends DurableObject<Env> {
   override async fetch(request: Request): Promise<Response> {
     const id = request.headers.get('X-Player-Id') ?? '';
     if (request.headers.get('Upgrade') !== 'websocket' || !/^[a-f0-9]{32}$/.test(id)) return plain(400, 'Not a room request.');
     const open = this.ctx.getWebSockets();
-    // A player who comes back takes their old seat. A third player is turned away.
+    // A player who comes back takes their old seat. A fifth player is turned away.
     for (const ws of open) if ((ws.deserializeAttachment() as Seat | null)?.id === id) ws.close(1000, 'Joined again from another place.');
     const others = new Set(open.map((ws) => (ws.deserializeAttachment() as Seat | null)?.id).filter((x) => x && x !== id));
-    if (others.size >= 2) return plain(409, 'That room is full.');
+    if (others.size >= ROOM_SEATS) return plain(409, 'That room is full.');
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ id, sent: 0, windowStart: 0, inWindow: 0 } satisfies Seat);
     this.tell();
-    const kept = await this.ctx.storage.get<{ from: string; text: string }>('last');
-    if (kept && kept.from !== id) server.send(kept.text);
+    // Whatever the other seats last sent, oldest first, so a late joiner can merge up to four codes.
+    const kept = await this.ctx.storage.list<Kept>({ prefix: KEPT });
+    for (const [key, v] of [...kept].sort((a, b) => a[1].at - b[1].at)) if (key !== KEPT + id) server.send(v.text);
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** Keep the newest code of at most four senders. Seats that came and went do not pile up. */
+  private async prune(): Promise<void> {
+    const kept = await this.ctx.storage.list<Kept>({ prefix: KEPT });
+    if (kept.size <= ROOM_SEATS) return;
+    await this.ctx.storage.delete(keptToDrop([...kept], ROOM_SEATS));
   }
 
   /** Say how many seats are taken. The game shows whether the other player is there. */
@@ -160,7 +176,8 @@ export class Room extends DurableObject<Env> {
     if (typeof counted === 'string') return ws.close(1008, counted);
     if (!relayable(message)) return ws.close(1008, 'Only play by post codes pass through a room.');
     ws.serializeAttachment(counted);
-    await this.ctx.storage.put('last', { from: seat.id, text: message });
+    await this.ctx.storage.put(KEPT + seat.id, { at: Date.now(), text: message } satisfies Kept);
+    await this.prune();
     for (const peer of this.ctx.getWebSockets()) {
       if (peer === ws || (peer.deserializeAttachment() as Seat | null)?.id === seat.id) continue;
       peer.send(message);
