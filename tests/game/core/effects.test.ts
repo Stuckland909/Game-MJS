@@ -143,9 +143,15 @@ describe('effect engine', () => {
     const t = setup([ab([{ kind: 'decoy', turns: 3 }], { target: 'hex', range: 2 }), hit(5)]);
     const r = turn(t.content, t.state, [{ unitId: 'p0', path: [], abilityId: 'x', targetHex: { q: 1, r: 3 } }]);
     const decoy = r.state.units.find((x) => x.decoy)!;
-    expect(decoy.name).toBe(u(r.state, 'p0').name);
+    expect(decoy.name).toBe(`${u(r.state, 'p0').name}'s double`);
     const r2 = turn(t.content, r.state, [{ unitId: decoy.id, path: [], abilityId: 'hit', targetId: 'e0' }]);
     expect(u(r2.state, 'e0').hp).toBe(40);
+  });
+
+  it('a shield prints a result line with its size', () => {
+    const t = setup([ab([{ kind: 'shield', amount: 11, turns: 2 }], { target: 'self', range: 0 })]);
+    const r = turn(t.content, t.state, [{ unitId: 'p0', path: [], abilityId: 'x' }]);
+    expect(r.events.some((e) => e.t === 'fx' && e.fx === 'shield' && e.n === 11)).toBe(true);
   });
 
   it('transform takes a form, keeps the HP share, and reverts when it ends', () => {

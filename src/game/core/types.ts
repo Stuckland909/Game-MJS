@@ -309,6 +309,8 @@ export type GameEvent =
       targetId: string;
       amount: number;
       absorbed: number;
+      /** Which defence soaked the blow, so the report uses the word the effect was given under. */
+      absorbedBy?: 'ward' | 'shield' | 'both';
       dtype: DamageType;
       flanked: boolean;
     }
@@ -351,6 +353,7 @@ export type FxCode =
   | 'convert'
   | 'ward'
   | 'ward-break'
+  | 'shield'
   | 'stealth'
   | 'revealed'
   | 'morale'
