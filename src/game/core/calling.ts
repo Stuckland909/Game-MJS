@@ -1,0 +1,160 @@
+import { z } from 'zod';
+import { fitGear, heroTemplate, scaleTemplate, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet } from './character';
+import { readyHero } from './duel';
+import type { Content } from './game';
+import type { MissionData } from './schemas';
+import type { AbilityDef, UnitTemplate } from './types';
+
+/**
+ * Callings. A companion who chooses has no race and no class until the player picks them at the start of a game.
+ * The pick is stored with the save. From it the game builds the companion's unit: the class's opening abilities
+ * at a companion's strength, on the chosen race, with the companion's own name, trait and gift kept.
+ */
+
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(30);
+
+export const callingSchema = z.object({
+  raceId: slug,
+  classId: slug,
+  /** The painted figure picked, where the pick was made from a picture. */
+  look: slug.optional(),
+});
+export type Calling = z.infer<typeof callingSchema>;
+
+/** Callings by companion id. Small on purpose: it travels inside save codes and play by post codes. */
+export const callingsSchema = z.record(z.string().max(40), callingSchema).refine((r) => Object.keys(r).length <= 12, 'Too many callings.');
+export type Callings = z.infer<typeof callingsSchema>;
+
+/**
+ * A companion fights below a commander of the same class. How far below is set per class in config/callings.json,
+ * tuned by scripts/callings.ts so that a chosen companion is worth what the ready-made companion in the same role was worth.
+ * One number scales both the hit points and the amounts of the class's abilities. A class the table does not name takes this one.
+ */
+export const COMPANION_STRENGTH = 0.85;
+
+/** The strength to build a companion at. The game reads the table. The balance script tries others. */
+export interface Strength {
+  hp: number;
+  damage: number;
+}
+
+/** The stored strength of a companion of a class. */
+export function strengthOf(data: GameData, classId: string): Strength {
+  const k = data.companionStrength?.[classId] ?? COMPANION_STRENGTH;
+  return { hp: k, damage: k };
+}
+
+/** A level 1 sheet of a race and class, built as the ready heroes are. Undefined when the game has no such race or class. */
+export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'raceId' | 'classId' | 'look'>): Sheet | undefined {
+  const race = data.races.find((r) => r.id === c.raceId);
+  const cls = data.classes.find((x) => x.id === c.classId);
+  if (!race || !cls || !cls.available) return undefined;
+  const s: Sheet = { ...readyHero(data, c.classId, 1, name), raceId: c.raceId };
+  s.freeLean = s.freeLean.slice(0, race.freeLean);
+  fitGear(data, s);
+  if (c.look) s.look = c.look;
+  return validateSheet(data, s).length === 0 ? s : undefined;
+}
+
+/** True when a calling names a real race and an available class. */
+export function validCalling(data: GameData, c: Calling): boolean {
+  return callingSheet(data, 'x', c) !== undefined;
+}
+
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+
+/** The gift: the one ability of the ready-made unit that the companion keeps. Its id is set apart from the class's own. */
+function giftOf(base: UnitTemplate, def: FamilyDef, kit: readonly AbilityDef[]): AbilityDef | undefined {
+  const own = def.gift ? base.abilities.find((a) => a.id === def.gift!.ability) : undefined;
+  if (!own || !def.gift) return undefined;
+  const basic = kit[0];
+  return {
+    ...own,
+    id: `${base.id}-${own.id}`,
+    ...(def.gift.desc ? { desc: def.gift.desc } : {}),
+    ...(def.gift.reach === 'basic' && basic ? { range: basic.range } : {}),
+  };
+}
+
+/**
+ * The unit a companion fields under a calling, at level 1. A battle scales it to the commander's level
+ * as it scales every companion. Undefined when the calling is not valid: the ready-made unit then stands.
+ */
+export function chosenTemplate(data: GameData, base: UnitTemplate, def: FamilyDef, calling: Calling, strength: Strength = strengthOf(data, calling.classId)): UnitTemplate | undefined {
+  const sheet = callingSheet(data, base.name, calling);
+  if (!sheet) return undefined;
+  const hero = scaleTemplate(heroTemplate(data, sheet), 1, strength.hp, strength.damage);
+  const gift = giftOf(base, def, hero.abilities);
+  const passives = [...new Set([...(hero.passives ?? []), ...(base.passives ?? [])])];
+  return {
+    id: base.id,
+    name: base.name,
+    title: base.title,
+    role: hero.role,
+    shape: base.shape,
+    maxHp: hero.maxHp,
+    move: hero.move,
+    initiative: hero.initiative,
+    defence: round2(hero.defence),
+    vision: hero.vision,
+    abilities: gift ? [...hero.abilities, gift] : hero.abilities,
+    ...(passives.length ? { passives } : {}),
+  };
+}
+
+/** The ready-made units with every chosen companion rebuilt from its calling. The same content comes back when nothing is chosen. */
+export function applyCallings(base: Content, data: GameData, callings: Callings | undefined, strength?: Strength): Content {
+  if (!callings || !data.family?.length) return base;
+  let templates: Record<string, UnitTemplate> | undefined;
+  for (const def of data.family) {
+    const calling = callings[def.id];
+    const unit = base.templates[def.id];
+    if (!calling || !unit) continue;
+    const built = chosenTemplate(data, unit, def, calling, strength);
+    if (built) (templates ??= { ...base.templates })[def.id] = built;
+  }
+  return templates ? { ...base, templates } : base;
+}
+
+/** The companions who have yet to choose. A battle may not field them. */
+export function unchosen(data: GameData, callings: Callings | undefined): string[] {
+  return (data.family ?? []).filter((f) => !callings?.[f.id] || !validCalling(data, callings[f.id]!)).map((f) => f.id);
+}
+
+/** One set of callings for a game with several seats. Where two seats name the same companion, the earlier seat's word stands. */
+export function mergeCallings(seats: readonly (Callings | undefined)[]): Callings | undefined {
+  let out: Callings | undefined;
+  for (const k of [...seats].reverse()) if (k) out = { ...(out ?? {}), ...k };
+  return out;
+}
+
+/** Only the callings of the companions named, to keep codes short. */
+export function callingsFor(callings: Callings | undefined, ids: readonly string[]): Callings | undefined {
+  if (!callings) return undefined;
+  const out: Callings = {};
+  for (const id of ids) if (callings[id]) out[id] = callings[id]!;
+  return Object.keys(out).length ? out : undefined;
+}
+
+/**
+ * The party offered to a company that chose its own callings. The names the mission or the class suggests were written
+ * for the ready-made units, where Jus held the front and Kenny mended. Under callings anyone may be anything, so the
+ * suggestion is mended: where the party lacks a healer or a tank and the pool holds one, that one takes the last place
+ * whose role the party holds twice. The player may still change every place.
+ */
+export function soundParty(base: Content, data: GameData, mission: MissionData, sheet: Sheet, pool: readonly string[]): string[] {
+  const party = [...suggestedParty(base, data, mission, sheet)];
+  if (mission.practice) return party;
+  const heroRole = heroTemplate(data, sheet).role;
+  const role = (id: string): string => base.templates[id]?.role ?? 'damage';
+  for (const need of ['healer', 'tank']) {
+    const roles = [heroRole, ...party.map(role)];
+    if (roles.includes(need)) continue;
+    const spare = pool.find((id) => !party.includes(id) && !!base.templates[id] && role(id) === need);
+    if (!spare) continue;
+    let at = -1;
+    for (let i = party.length - 1; i >= 0 && at < 0; i--) if (roles.filter((r) => r === role(party[i]!)).length > 1) at = i;
+    if (at >= 0) party[at] = spare;
+  }
+  return party;
+}

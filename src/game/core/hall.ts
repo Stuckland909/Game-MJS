@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { callingsSchema } from './calling';
 
 /** One recorded win, as the Hall of Commanders stores it. It carries what a replay needs to confirm it. */
 export const scoreSchema = z.object({
@@ -15,6 +16,8 @@ export const scoreSchema = z.object({
   level: z.number().int().min(1).max(20),
   sheet: z.unknown().optional(),
   party: z.array(z.string().max(40)).max(6).optional(),
+  /** The race and class the player chose for each companion who chooses. A replay needs them. */
+  callings: callingsSchema.optional(),
   /** The Chronicler's choice taken and the wager accepted. A replay needs both. */
   choice: z.string().max(40).optional(),
   gambit: z.string().max(40).optional(),

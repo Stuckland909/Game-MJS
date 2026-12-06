@@ -1,0 +1,19 @@
+{
+ "_note": "How strong a companion of each class is when a player picks that class for one of the family. 1 is a commander's own strength at the same level. One number scales the hit points and the amounts of the class's opening abilities. Tuned by scripts/callings.ts (npm run callings): at these numbers the bot wins as often with the chosen companion as with the ready-made companion in the same role. A class not named here takes 0.85.",
+ "strength": {
+  "wizard": 0.78,
+  "spellcaster": 0.94,
+  "warrior": 1.25,
+  "priest": 0.82,
+  "witch-doctor": 1.19,
+  "warlock": 0.94,
+  "titan": 0.69,
+  "warden": 0.6,
+  "ranger": 0.85,
+  "druid": 1.19,
+  "rogue": 0.85,
+  "cleric": 0.82,
+  "paladin": 0.88,
+  "monk": 0.97
+ }
+}

@@ -110,6 +110,11 @@
    "file": "sheets/witchdoctor.jpg",
    "w": 1536,
    "h": 1024
+  },
+  "cleric": {
+   "file": "sheets/cleric.jpg",
+   "w": 1536,
+   "h": 1024
   }
  },
  "subjects": {
@@ -550,6 +555,47 @@
      "tier": "t3",
      "label": "High cleric",
      "alt": "Basher as a high cleric with a glowing star mace held high, a ring of star-lights and two small dogs in silver armour"
+    }
+   ],
+   "reserved": true
+  },
+  "cleric": {
+   "character": null,
+   "race": "human",
+   "class": "cleric",
+   "spec": null,
+   "sheet": "sheets/cleric.jpg",
+   "cuts": [
+    420,
+    925
+   ],
+   "tiers": [
+    {
+     "file": "tiers/cleric-t1.webp",
+     "w": 420,
+     "h": 1024,
+     "kb": 35,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "A novice cleric: a bearded man in a wool robe and a leather jerkin with a wooden cudgel, a round shield on his back and a satchel of bandages"
+    },
+    {
+     "file": "tiers/cleric-t2.webp",
+     "w": 505,
+     "h": 1024,
+     "kb": 44,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "A cleric in a padded leather coat and a white and cobalt tabard with a silver star, a flanged mace, a star shield and a brass censer"
+    },
+    {
+     "file": "tiers/cleric-t3.webp",
+     "w": 611,
+     "h": 1024,
+     "kb": 75,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "A high cleric in white and cobalt vestments with a glowing mace held high, a kite shield with a silver star and a ring of star-lights"
     }
    ]
   },

@@ -1,15 +1,19 @@
 import { artManifest, flags, gameData } from '../config';
+import type { Calling } from '../core/calling';
 import { levelOf, type Companion, type Sheet } from '../core/character';
 import {
   chroniclerPicture,
   classPicture,
   companionPortrait,
+  figurePicture,
   heroPortrait,
+  paintedChoices,
   racePicture,
   shippedFiles,
   tierForLevel,
   TIER_IDS,
   type ChroniclerPose,
+  type PaintedChoice,
   type Portrait,
   type TierId,
 } from '../core/portraits';
@@ -156,18 +160,26 @@ export function installPictureFallback(root: HTMLElement): void {
   );
 }
 
-type HeroLike = Pick<Sheet, 'name' | 'raceId' | 'classId' | 'specId' | 'xp'>;
-const who = (s: HeroLike) => ({ name: s.name, raceId: s.raceId, classId: s.classId, specId: s.specId });
+type HeroLike = Pick<Sheet, 'name' | 'raceId' | 'classId' | 'specId' | 'xp' | 'look'>;
+const who = (s: HeroLike) => ({ name: s.name, raceId: s.raceId, classId: s.classId, specId: s.specId, look: s.look });
 
 /** The hero's picture at the tier their level has earned, or at a named tier. */
 export function heroPicture(sheet: HeroLike, tier: TierId = tierForLevel(levelOf(sheet))): Portrait {
   return heroPortrait(artManifest, gameData.classes, who(sheet), tier);
 }
 
-/** A companion's picture at the tier that matches the party's level. */
-export function companionPicture(c: Companion, name: string, level: number): Portrait {
-  return companionPortrait(artManifest, gameData.classes, { name, raceId: c.raceId, classId: c.classId, specId: c.specId }, tierForLevel(level));
+/**
+ * A companion's picture at the tier that matches the party's level.
+ * A companion who chooses shows the figure picked for them. Before that there is nothing to show but a crest card.
+ */
+export function companionPicture(c: Companion, name: string, level: number, calling?: Calling): Portrait {
+  const who = c.chooses ? { name, raceId: calling?.raceId, classId: calling?.classId, look: calling?.look } : { name, raceId: c.raceId, classId: c.classId, specId: c.specId };
+  return companionPortrait(artManifest, gameData.classes, who, tierForLevel(level));
 }
+
+/** Every painted figure a player may pick to be, and one of them at a tier. */
+export const figures = (): PaintedChoice[] => paintedChoices(artManifest).filter((f) => gameData.classes.some((c) => c.id === f.classId && c.available) && gameData.races.some((r) => r.id === f.raceId));
+export const figureTile = (look: string, tier: TierId = 't1'): Portrait => figurePicture(artManifest, look, tier);
 
 export const classTile = (classId: string, tier: TierId = 't2'): Portrait => classPicture(artManifest, gameData.classes, classId, tier);
 export const raceTile = (raceId: string): Portrait => racePicture(artManifest, raceId);
@@ -183,10 +195,10 @@ export function chroniclerImg(pose: ChroniclerPose, cls = ''): string {
 
 /**
  * Warms the offline cache after the first paint: the hero's three tiles, the companions' tiles,
- * the Chronicler files and the race tiles. The service worker keeps each as it loads.
+ * the Chronicler files and the race tiles, and the figures on offer while anyone has yet to choose. The service worker keeps each as it loads.
  * Does nothing on a connection that asks to save data, and never holds up play.
  */
-export function warmCast(hero: HeroLike | undefined, companions: { c: Companion; name: string }[]): void {
+export function warmCast(hero: HeroLike | undefined, companions: { c: Companion; name: string; calling?: Calling | undefined }[]): void {
   if (!paintedOn() || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (conn?.saveData) return;
@@ -196,8 +208,10 @@ export function warmCast(hero: HeroLike | undefined, companions: { c: Companion;
   };
   if (hero) {
     for (const t of TIER_IDS) add(heroPicture(hero, t));
-    for (const { c, name } of companions) add(companionPicture(c, name, levelOf(hero)));
+    for (const { c, name, calling } of companions) add(companionPicture(c, name, levelOf(hero), calling));
   }
+  // Someone has yet to choose: the first look of every figure on offer, so the choosing screens work with the network off.
+  if (!hero || companions.some(({ c, calling }) => c.chooses && !calling)) for (const f of figures()) add(figureTile(f.look, 't1'));
   for (const pose of ['figure', 'head-wry', 'head-stern', 'props'] as const) files.add(chroniclerPicture(artManifest, pose).file);
   for (const id of Object.keys(artManifest.races)) add(raceTile(id));
   const urls = [...files].map(castUrl).filter((u): u is string => u !== undefined);

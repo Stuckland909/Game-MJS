@@ -20,6 +20,7 @@ import rogueRaw from './classes/rogue.json';
 import clericRaw from './classes/cleric.json';
 import paladinRaw from './classes/paladin.json';
 import monkRaw from './classes/monk.json';
+import callingsRaw from './callings.json';
 import companionsRaw from './companions.json';
 import gearRaw from './gear.json';
 import itemsRaw from './items.json';
@@ -60,7 +61,15 @@ export const gameData: GameData = {
   backgrounds: z.array(backgroundSchema).parse(backgroundsRaw),
   gear: gearSchema.parse(gearRaw),
   loot: lootSchema.parse(rewardsRaw),
+  // The companions who choose their race and class at the start of a game, each with the ability they keep.
+  family: z
+    .array(companionSchema)
+    .parse(companionsRaw.roster)
+    .filter((c) => c.chooses)
+    .map((c) => ({ id: c.templateId, gift: c.gift })),
+  companionStrength: z.object({ _note: z.string().optional(), strength: z.record(z.string().max(30), z.number().min(0.3).max(2)) }).parse(callingsRaw).strength,
 };
+for (const id of Object.keys(gameData.companionStrength ?? {})) if (!gameData.classes.some((c) => c.id === id)) throw new Error(`callings.json sets a strength for an unknown class: ${id}`);
 
 for (const r of gameData.loot.items) if (gameData.loot.items.filter((x) => x.id === r.id).length > 1) throw new Error(`Gear ${r.id} is listed twice`);
 

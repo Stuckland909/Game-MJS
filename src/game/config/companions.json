@@ -1,42 +1,57 @@
 {
- "_note": "The companion roster. One ready-made companion per finished class (Ety stands for the Ranger), plus the companions Matt named. Traits and words for Jus, Ety, Kenny, Becks, Izzee and Basher come from personal.json by name. raceId, classId and specId repeat what the World Bible says of a companion, where it says anything. Kenny has none: the Bible calls him a healer and names no class or race.",
+ "_note": "The companion roster. Jus, Ety, Kenny, Becks and Izzee choose: the player picks a race and class for each at the start of a game, and nothing is chosen for them before that. Each keeps a name, a trait and one gift, an ability of their own, under any calling. Basher is a cleric by Matt's word and does not choose. The rest are ready-made companions, one per finished class. Traits and words for the six named companions come from personal.json by name. raceId, classId and specId repeat what the World Bible says of a ready-made companion.",
  "roster": [
   {
    "id": "justine",
    "templateId": "justine",
-   "calling": "Warrior, Tank",
+   "calling": "Chosen at the start of the game",
    "personal": true,
-   "classId": "warrior",
-   "specId": "tank"
+   "chooses": true,
+   "gift": {
+    "ability": "stand-behind-me"
+   }
   },
   {
    "id": "ethan",
    "templateId": "ethan",
-   "calling": "Ranger, Marksman",
+   "calling": "Chosen at the start of the game",
    "personal": true,
-   "classId": "ranger",
-   "specId": "marksman"
+   "chooses": true,
+   "gift": {
+    "ability": "aimed-shot",
+    "desc": "No more \"gunna\". He lines it up and follows through.",
+    "reach": "basic"
+   }
   },
   {
    "id": "kenny",
    "templateId": "kenny",
-   "calling": "Healer",
-   "personal": true
+   "calling": "Chosen at the start of the game",
+   "personal": true,
+   "chooses": true,
+   "gift": {
+    "ability": "mend"
+   }
   },
   {
    "id": "becks",
    "templateId": "becks",
-   "calling": "Shieldmaiden, Berserker",
+   "calling": "Chosen at the start of the game",
    "personal": true,
-   "classId": "warrior",
-   "specId": "berserker"
+   "chooses": true,
+   "gift": {
+    "ability": "shield-charge"
+   }
   },
   {
    "id": "izzee",
    "templateId": "izzee",
-   "calling": "Dwarf, Healer",
+   "calling": "Chosen at the start of the game",
    "personal": true,
-   "raceId": "dwarf"
+   "chooses": true,
+   "gift": {
+    "ability": "field-dressing"
+   }
   },
   {
    "id": "basher",

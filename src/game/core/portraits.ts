@@ -34,6 +34,8 @@ const subjectSchema = z.object({
   class: slug,
   spec: slug.nullable(),
   sheet: sheetFile,
+  /** The painting belongs to the character named and stands for no one else. */
+  reserved: z.boolean().optional(),
   cuts: z.array(z.union([z.number(), z.record(z.string(), z.number())])).max(8).optional(),
   tiers: z.tuple([tileSchema, tileSchema, tileSchema]),
 });
@@ -110,6 +112,25 @@ export interface Who {
   raceId?: string | undefined;
   classId?: string | undefined;
   specId?: string | undefined;
+  /** The painted figure the player picked for this character. */
+  look?: string | undefined;
+}
+
+/** A painted figure a player may pick: its key in the manifest, and the race and class it paints. */
+export interface PaintedChoice {
+  look: string;
+  raceId: string;
+  classId: string;
+}
+
+/**
+ * Every figure a player may pick to be. Each has a painting at all three tiers, so whatever is picked has a picture.
+ * A painting kept for one character alone is left out.
+ */
+export function paintedChoices(m: ArtManifest): PaintedChoice[] {
+  return Object.entries(m.subjects)
+    .filter(([, s]) => !s.reserved)
+    .map(([look, s]) => ({ look, raceId: s.race, classId: s.class }));
 }
 
 /**
@@ -171,7 +192,7 @@ function paintsClass(s: ArtSubject, classes: readonly ClassRef[]): boolean {
 /** Art painted with no specialisation counts for every specialisation of its class. A hero below level 10 has none yet. */
 const specFits = (s: ArtSubject, specId: string | undefined): boolean => s.spec === null || specId === undefined || s.spec === specId;
 
-function byClass(m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: TierId): Portrait {
+function byClass(_m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: TierId): Portrait | undefined {
   const ofClass = pool.filter(([, s]) => s.class === who.classId);
   const exact = ofClass.find(([, s]) => who.raceId !== undefined && s.race === who.raceId && specFits(s, who.specId));
   if (exact) return fromSubject(exact[0], exact[1], tier, 1, who.name);
@@ -179,7 +200,7 @@ function byClass(m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: T
   if (otherRace) return fromSubject(otherRace[0], otherRace[1], tier, 2, who.name);
   const anySpec = ofClass[0];
   if (anySpec) return fromSubject(anySpec[0], anySpec[1], tier, 3, who.name);
-  return fromRace(m, who.raceId);
+  return undefined;
 }
 
 /**
@@ -188,17 +209,31 @@ function byClass(m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: T
  * Anything past the first step is a stand-in and comes back marked as a sketch.
  */
 export function heroPortrait(m: ArtManifest, classes: readonly ClassRef[], who: Who, tier: TierId): Portrait {
-  const pool = Object.entries(m.subjects).filter(([, s]) => paintsClass(s, classes));
-  return byClass(m, pool, who, tier);
+  const picked = pickedLook(m, classes, who, tier);
+  if (picked) return picked;
+  const pool = Object.entries(m.subjects).filter(([, s]) => !s.reserved && paintsClass(s, classes));
+  return byClass(m, pool, who, tier) ?? fromRace(m, who.raceId);
 }
 
 /**
- * A companion's picture at a tier. A companion painted by name wears that painting: in full colour where
- * the painting agrees with what the game says of them, as a sketch where it does not. A companion with no
- * painting borrows the class art of an unnamed figure, as a sketch, and never the face of another named character.
+ * The figure the player picked, while it still paints the character's race and class.
+ * It shows in full colour until a specialisation the figure does not show is taken. Then it shows as a sketch.
+ */
+function pickedLook(m: ArtManifest, classes: readonly ClassRef[], who: Who, tier: TierId): Portrait | undefined {
+  const s = who.look ? m.subjects[who.look] : undefined;
+  if (!s || !who.look || s.reserved || s.class !== who.classId || s.race !== who.raceId) return undefined;
+  const fits = !paintsClass(s, classes) || specFits(s, who.specId);
+  return fromSubject(who.look, s, tier, fits ? 1 : 3, who.name);
+}
+
+/**
+ * A companion's picture at a tier.
+ * A painting kept for one character shows for that character alone. A companion who chose wears the figure picked,
+ * in full colour. A ready-made companion borrows the painting of its class as a ledger sketch.
+ * A companion with no class yet, one who has still to choose, gets a crest card.
  */
 export function companionPortrait(m: ArtManifest, classes: readonly ClassRef[], who: Who, tier: TierId): Portrait {
-  const own = Object.entries(m.subjects).find(([, s]) => s.character === who.name);
+  const own = Object.entries(m.subjects).find(([, s]) => s.reserved && s.character === who.name);
   if (own) {
     const [id, s] = own;
     const differs =
@@ -207,18 +242,26 @@ export function companionPortrait(m: ArtManifest, classes: readonly ClassRef[], 
       (who.specId !== undefined && s.spec !== null && paintsClass(s, classes) && who.specId !== s.spec);
     return fromSubject(id, s, tier, differs ? 3 : 1, who.name);
   }
+  const picked = who.look ? m.subjects[who.look] : undefined;
+  if (picked && who.look && !picked.reserved && picked.class === who.classId && picked.race === who.raceId) return fromSubject(who.look, picked, tier, 1, who.name);
   if (!who.classId) return fromRace(m, who.raceId);
-  const pool = Object.entries(m.subjects).filter(([, s]) => s.character === null && paintsClass(s, classes));
-  return byClass(m, pool, who, tier);
+  const pool = Object.entries(m.subjects).filter(([, s]) => !s.reserved && paintsClass(s, classes));
+  return byClass(m, pool, who, tier) ?? fromRace(m, who.raceId);
 }
 
 /** A class as painted, for a picker: the figure the class was painted on, at a tier. Not a stand-in for anyone. */
 export function classPicture(m: ArtManifest, classes: readonly ClassRef[], classId: string, tier: TierId): Portrait {
-  const hit = Object.entries(m.subjects).find(([, s]) => s.class === classId && paintsClass(s, classes));
+  const hit = Object.entries(m.subjects).find(([, s]) => !s.reserved && s.class === classId && paintsClass(s, classes));
   if (!hit) return CREST;
-  const [id, s] = hit;
+  return figurePicture(m, hit[0], tier);
+}
+
+/** One painted figure at a tier, as itself: for the screens where a player picks who to be. */
+export function figurePicture(m: ArtManifest, look: string, tier: TierId): Portrait {
+  const s = m.subjects[look];
+  if (!s) return CREST;
   const t = s.tiers[TIER_IDS.indexOf(tier)]!;
-  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, ''), label: t.label, sketch: false, step: 1, subject: id };
+  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, ''), label: t.label, sketch: false, step: 1, subject: look };
 }
 
 /** A race as painted, for a picker. */

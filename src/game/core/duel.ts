@@ -1,4 +1,5 @@
 import { buildBattle, classOf, derive, fitGear, takeSpec, heroTemplate, HERO_TEMPLATE_ID, levelOf, openOptions, quickStartSheet, scaleTemplate, talentTiers, XP_PER_LEVEL, type GameData, type Sheet } from './character';
+import type { Callings } from './calling';
 import type { Content, GameOptions, PartyMember } from './game';
 import { isActive } from './board';
 import type { MissionData } from './schemas';
@@ -17,6 +18,8 @@ export interface Duellist {
   sheet: Sheet;
   /** Companion templates, three of them. */
   party: string[];
+  /** The callings this player chose for the companions who choose. */
+  callings?: Callings | undefined;
 }
 
 const STURDY: Partial<Sheet> = { stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, freeLean: ['str', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'soldier' };

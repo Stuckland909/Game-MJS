@@ -249,6 +249,21 @@ export interface GameData {
   backgrounds: Background[];
   gear: Gear;
   loot: Loot;
+  /** The companions who choose their own race and class at the start of a game. Absent in tests that need none. */
+  family?: readonly FamilyDef[];
+  /** How strong a companion of each class is when a player picks that class for one of the family: 1 is a commander's own strength. */
+  companionStrength?: Readonly<Record<string, number>>;
+}
+
+/**
+ * A companion who chooses. The unit keeps its name, its trait and one ability of its own, the gift,
+ * whatever calling it takes.
+ */
+export interface FamilyDef {
+  /** The companion's unit template. */
+  id: string;
+  /** The ability of the ready-made unit that the companion keeps under any calling. */
+  gift?: { ability: string; desc?: string | undefined; reach?: 'basic' | undefined } | undefined;
 }
 
 /* ---------- the character sheet ---------- */
@@ -274,6 +289,8 @@ export const sheetSchema = z.object({
   /** Rewards in use: one mount, one charm and one relic at most. */
   /** The companion kept at the commander's side, where the specialisation offers a choice. */
   bond: z.string().max(40).optional(),
+  /** The painted figure the player chose to look like. It shows only while it paints the sheet's race and class. */
+  look: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(30).optional(),
   kit: z.partialRecord(z.enum(KIT_SLOTS), z.object({ id: z.string().max(40), tier: z.number().int().min(0).max(2) })).optional(),
 });
 export type Sheet = z.infer<typeof sheetSchema>;
@@ -769,6 +786,10 @@ export const companionSchema = z.object({
   raceId: z.string().max(30).optional(),
   classId: z.string().max(30).optional(),
   specId: z.string().max(30).optional(),
+  /** This companion's race and class are the player's to choose at the start of a game. Nothing is chosen for them. */
+  chooses: z.boolean().optional(),
+  /** The ability the companion keeps under any calling. */
+  gift: z.object({ ability: z.string().max(40), desc: z.string().max(160).optional(), reach: z.literal('basic').optional() }).optional(),
 });
 export type Companion = z.infer<typeof companionSchema>;
 

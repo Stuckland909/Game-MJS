@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { artManifest, roster as companions, content, gameData } from '../../../src/game/config';
 import manifestRaw from '../../../src/game/config/art-manifest.json';
 import { artManifestSchema, classPicture, companionPortrait, heroPortrait, racePicture, shippedFiles, tierForLevel, TIER_IDS, type Portrait } from '../../../src/game/core/portraits';
-import { castFiles, castUrl, chroniclerImg, companionPicture, crestCard, heroPicture, missingCastFiles, pictureCard, setPainted } from '../../../src/game/ui/portrait';
+import { castFiles, castUrl, chroniclerImg, companionPicture, crestCard, figures, figureTile, heroPicture, missingCastFiles, pictureCard, setPainted } from '../../../src/game/ui/portrait';
 import { quickStartSheet } from '../../../src/game/core/character';
 
 const classes = gameData.classes;
@@ -37,7 +37,7 @@ describe('the art manifest and the files', () => {
   it('names only files the build holds, and the build holds only files it names', () => {
     expect(missingCastFiles()).toEqual([]);
     expect(castFiles()).toEqual([...shippedFiles(artManifest)].sort());
-    expect(castFiles().length).toBe(57);
+    expect(castFiles().length).toBe(60);
   });
 
   it('names no file twice', () => {
@@ -137,34 +137,46 @@ describe('finding a hero a picture', () => {
 });
 
 describe('finding a companion a picture', () => {
-  const pic = (id: string, level = 1) => {
+  const pic = (id: string, level = 1, calling?: { raceId: string; classId: string; look?: string }) => {
     const c = companions.find((x) => x.id === id)!;
-    return companionPicture(c, content.templates[c.templateId]!.name, level);
+    return companionPicture(c, content.templates[c.templateId]!.name, level, calling);
   };
 
-  it('shows a companion painted as the game describes them in full colour', () => {
-    expect(art(pic('kenny'))).toMatchObject({ file: 'tiers/kenny-t1.webp', sketch: false });
-    expect(art(pic('becks', 12))).toMatchObject({ file: 'tiers/becks-t2.webp', sketch: false });
-    expect(art(pic('izzee', 20))).toMatchObject({ file: 'tiers/izzee-t3.webp', sketch: false });
+  it('gives a companion who has yet to choose a crest card and no painting', () => {
+    for (const id of ['justine', 'ethan', 'kenny', 'becks', 'izzee']) expect(pic(id), id).toEqual({ kind: 'crest', step: 5 });
+  });
+
+  it('shows a companion who chose as the figure picked, in full colour, at every tier', () => {
+    expect(art(pic('justine', 1, { raceId: 'orc', classId: 'druid', look: 'druid' }))).toMatchObject({ file: 'tiers/druid-t1.webp', sketch: false });
+    expect(art(pic('ethan', 12, { raceId: 'elf', classId: 'ranger', look: 'jus' }))).toMatchObject({ file: 'tiers/jus-t2.webp', sketch: false });
+    expect(art(pic('kenny', 20, { raceId: 'human', classId: 'cleric', look: 'cleric' }))).toMatchObject({ file: 'tiers/cleric-t3.webp', sketch: false });
+  });
+
+  it('offers a painted figure for every class a player can pick', () => {
+    const offered = figures();
+    for (const c of classes.filter((x) => x.available)) expect(offered.some((f) => f.classId === c.id), c.id).toBe(true);
+    for (const f of offered) for (const t of TIER_IDS) expect(castUrl(art(figureTile(f.look, t)).file), `${f.look} ${t}`).toBeTruthy();
+  });
+
+  it('keeps the painting of Basher and her dogs for Basher alone', () => {
     expect(art(pic('basher'))).toMatchObject({ file: 'tiers/basher-t1.webp', sketch: false });
+    expect(figures().some((f) => f.look === 'basher')).toBe(false);
+    // A cleric of any name wears the plain cleric, and a calling that names her painting is not shown as her.
+    expect(art(pic('kenny', 1, { raceId: 'human', classId: 'cleric', look: 'basher' })).file).toBe('tiers/cleric-t1.webp');
+    expect(art(classPicture(artManifest, classes, 'cleric', 't1')).file).toBe('tiers/cleric-t1.webp');
   });
 
-  it('shows a companion painted as another class as a sketch of their own painting', () => {
-    // The World Bible has Jus as a Warrior and Ety as a Ranger. The pack painted them the other way round.
-    expect(art(pic('justine'))).toMatchObject({ file: 'tiers/jus-t1.webp', sketch: true });
-    expect(art(pic('ethan', 10))).toMatchObject({ file: 'tiers/ety-t2.webp', sketch: true });
-  });
-
-  it('lends an unpainted companion the class art of an unnamed figure, as a sketch', () => {
+  it('lends a ready-made companion the art of its class as a sketch', () => {
     expect(art(pic('tamsin'))).toMatchObject({ file: 'tiers/spellcaster-t1.webp', sketch: true, step: 2 });
     expect(art(pic('nettle'))).toMatchObject({ file: 'tiers/witchdoctor-t1.webp', sketch: true, step: 2 });
     expect(art(pic('sable'))).toMatchObject({ file: 'tiers/warlock-t1.webp', sketch: true, step: 3 });
+    for (const id of ['maren', 'osric', 'brannoc', 'garrow']) expect(art(pic(id)).sketch, id).toBe(true);
   });
 
-  it('never lends one named character the face of another', () => {
-    for (const id of ['maren', 'osric', 'brannoc', 'garrow']) expect(pic(id), id).toEqual({ kind: 'crest', step: 5 });
-    // Where the race is known, the race tile stands in before the crest card does.
-    expect(companionPortrait(artManifest, classes, { name: 'Maren', classId: 'wizard', specId: 'arcane', raceId: 'human' }, 't1')).toMatchObject({ file: 'races/human.webp', sketch: true, step: 4 });
+  it('shows a picked figure whose race or class no longer matches the calling as a stand-in, never in colour', () => {
+    const p = pic('justine', 1, { raceId: 'elf', classId: 'wizard', look: 'druid' });
+    expect(art(p).file).toBe('tiers/mark-t1.webp');
+    expect(art(p).sketch).toBe(true);
   });
 
   it('gives every companion on the roster a picture or a crest card', () => {

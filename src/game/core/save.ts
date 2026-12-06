@@ -1,5 +1,6 @@
 import LZString from 'lz-string';
 import { z } from 'zod';
+import { callingsSchema, validCalling, type Callings } from './calling';
 import { LEVEL_CAP, TIER_COUNT, XP_PER_LEVEL, levelOf, sheetSchema, validateSheet, type GameData, type Sheet } from './character';
 import { cleanKit, gearOf, takeGear } from './loot';
 import { battleSaveSchema } from './schemas';
@@ -31,6 +32,8 @@ export const profileSchema = z.object({
   title: z.string().max(40).optional(),
   /** How many wins each play style has earned, for the Chronicler's memory. */
   styles: z.partialRecord(z.enum(STYLES), z.number().int().min(0).max(9999)).optional(),
+  /** The race and class the player chose for each companion who chooses. A companion with no entry has not chosen yet. */
+  callings: callingsSchema.optional(),
   /** Companions chosen for the last battle. */
   party: z.array(z.string().max(40)).max(6).optional(),
   /** Story beats already shown. */
@@ -63,6 +66,14 @@ export function emptySlots(): Slots {
   return { v: SAVE_VERSION, active: 0, slots: Array.from({ length: SLOT_COUNT }, () => null) };
 }
 
+/** Drop any calling the game does not know. The companion then chooses again. */
+export function tidyCallings(data: GameData, p: Profile): Profile {
+  if (!p.callings) return p;
+  const kept: Callings = {};
+  for (const [id, c] of Object.entries(p.callings)) if (data.family?.some((f) => f.id === id) && validCalling(data, c)) kept[id] = c;
+  return { ...p, callings: kept };
+}
+
 export function newProfile(sheet: Sheet, now: number): Profile {
   return { v: SAVE_VERSION, sheet, wins: {}, titles: [], letterSeen: false, updated: Math.floor(now) };
 }
@@ -75,7 +86,7 @@ export function parseSlots(data: GameData, raw: unknown): Slots {
   if (Array.isArray(r.slots)) {
     r.slots.slice(0, SLOT_COUNT).forEach((s, i) => {
       const p = profileSchema.safeParse(s);
-      if (p.success && validateSheet(data, p.data.sheet).length === 0) out.slots[i] = tidyGear(data, p.data);
+      if (p.success && validateSheet(data, p.data.sheet).length === 0) out.slots[i] = tidyCallings(data, tidyGear(data, p.data));
     });
   }
   if (typeof r.active === 'number' && Number.isInteger(r.active) && r.active >= 0 && r.active < SLOT_COUNT) out.active = r.active;
@@ -183,5 +194,5 @@ export function decodeProfile(data: GameData, missionIds: string[], code: string
   if (problems.length) return { ok: false, error: `The character in that code breaks the rules: ${problems[0]}` };
   if (profile.battle && !missionIds.includes(profile.battle.missionId)) delete profile.battle;
   if (profile.title && !profile.titles.includes(profile.title)) delete profile.title;
-  return { ok: true, profile: tidyGear(data, profile) };
+  return { ok: true, profile: tidyCallings(data, tidyGear(data, profile)) };
 }

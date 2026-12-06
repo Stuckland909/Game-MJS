@@ -3,7 +3,8 @@ import { planOrders } from './ai';
 import { isActive } from './board';
 import { buildBattle, derive, FORM_PREFIX, HERO_TEMPLATE_ID, heroTemplate, sheetSchema, validateSheet } from './character';
 import { RULES_VERSION, createGame, resolveTurn, type Content, type GameOptions, type PartyMember } from './game';
-import { pack, packOrders, packedTurn, unpackOrders, type PackedOrder, type PostDeps } from './post';
+import { applyCallings, callingsSchema, mergeCallings } from './calling';
+import { callingsOk, pack, packOrders, packedTurn, unpackOrders, type PackedOrder, type PostDeps } from './post';
 import type { MissionData } from './schemas';
 import type { Difficulty, GameEvent, GameState, Order, Unit } from './types';
 
@@ -24,7 +25,7 @@ const MAX_TURNS = 60;
 export const FIRST_NAME = /^\p{L}[\p{L}\p{N}' -]{0,19}$/u;
 const nameSchema = z.string().min(1).max(20).regex(FIRST_NAME);
 
-const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1) });
+const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1), y: callingsSchema.optional() });
 export type WarbandSeat = z.infer<typeof seatSchema>;
 
 const seatKey = z.string().regex(/^[0-3]$/);
@@ -100,6 +101,7 @@ export function readWarband(deps: PostDeps, payload: unknown): WarbandCheck {
     const known = seat.p.every((id) => !!deps.base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
     const size = warbandMates(g.n, i);
     if (seat.p.length !== size || new Set(seat.p).size !== size || !known) return { ok: false, error: 'A party in that code does not fit the game.' };
+    if (!callingsOk(deps, seat.y)) return { ok: false, error: 'A companion in that code has a calling this game does not know.' };
     for (const id of seat.p) {
       if (mates.has(id)) return { ok: false, error: 'Two seats in that code chose the same companion.' };
       mates.add(id);
@@ -173,7 +175,9 @@ export function warbandBattle(deps: PostDeps, g: WarbandGame): WarbandBattle | u
   const mission = deps.missions.find((m) => m.id === g.m);
   if (!mission || g.pl.length !== g.n || g.pl.some((p) => !p)) return undefined;
   const seats = g.pl.map((p) => p!);
-  const built = buildBattle(deps.base, deps.data, mission, seats[0]!.sh);
+  // Every device builds the same units: the callings travel with each seat.
+  const base = applyCallings(deps.base, deps.data, mergeCallings(seats.map((s) => s.y)));
+  const built = buildBattle(base, deps.data, mission, seats[0]!.sh);
   const templates = { ...built.content.templates };
   const members: { member: PartyMember; seat: number }[] = [];
   for (const [i, d] of seats.entries()) {
@@ -190,7 +194,7 @@ export function warbandBattle(deps: PostDeps, g: WarbandGame): WarbandBattle | u
   return {
     mission,
     difficulty: g.d,
-    content: { ...deps.base, templates },
+    content: { ...base, templates },
     opts: { ...built.opts, party: placed.map((p) => p.member), enemyHpPct: (built.opts.enemyHpPct ?? 0) + (WARBAND_ENEMY_HP_PCT[g.n] ?? 15) },
     n: g.n,
     owners: placed.map((p) => p.seat),

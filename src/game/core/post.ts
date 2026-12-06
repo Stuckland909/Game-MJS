@@ -1,6 +1,7 @@
 import LZString from 'lz-string';
 import { z } from 'zod';
 import { planOrders } from './ai';
+import { applyCallings, callingsSchema, mergeCallings, validCalling, type Callings } from './calling';
 import { buildBattle, levelOf, sheetSchema, validateSheet, validParty, type GameData, type Sheet } from './character';
 import { dispatchFor } from './dispatch';
 import { buildCoop, buildDuel, COOP_PARTY_SIZE, DUEL_PARTY_SIZE, type Duellist } from './duel';
@@ -59,6 +60,8 @@ const scoreCodeSchema = z.object({
   n: z.number().int().min(0).max(4000),
   sh: sheetSchema,
   p: z.array(z.string().max(40)).max(6),
+  /** The callings the commander's companions fought under. */
+  y: callingsSchema.optional(),
   c: z.string().max(40).optional(),
   g: z.string().max(40).optional(),
   sim: z.boolean().optional(),
@@ -121,6 +124,7 @@ export function encodeScore(entry: ScoreEntry): string | undefined {
     n: entry.total,
     sh: sheet.data,
     p: entry.party ?? [],
+    ...(entry.callings ? { y: entry.callings } : {}),
     ...(entry.choice ? { c: entry.choice } : {}),
     ...(entry.gambit ? { g: entry.gambit } : {}),
     ...(entry.simulated ? { sim: true } : {}),
@@ -132,8 +136,8 @@ export function encodeScore(entry: ScoreEntry): string | undefined {
 }
 
 /** Fight a recorded battle again from the commander's orders. The enemy's orders are worked out afresh, never taken on trust. */
-export function refight(deps: PostDeps, mission: MissionData, sheet: Sheet, c: Pick<ScoreCode, 'd' | 's' | 'p' | 'c' | 'g' | 'sim' | 'w' | 'l'>): GameState {
-  const built = buildBattle(deps.base, deps.data, mission, sheet, c.p, c.w ? levelOf(sheet) : undefined);
+export function refight(deps: PostDeps, mission: MissionData, sheet: Sheet, c: Pick<ScoreCode, 'd' | 's' | 'p' | 'y' | 'c' | 'g' | 'sim' | 'w' | 'l'>): GameState {
+  const built = buildBattle(applyCallings(deps.base, deps.data, c.y), deps.data, mission, sheet, c.p, c.w ? levelOf(sheet) : undefined);
   const gambit = deps.gambits.find((g) => g.id === c.g);
   const opts = shapeBattle(mission, built.opts, c.c, gambit);
   let state = createGame(mission, built.content, c.d, c.s, opts);
@@ -164,6 +168,7 @@ export function confirmScore(deps: PostDeps, payload: unknown): ScoreCheck {
   }
   if (!mission) return { ok: false, error: 'That score is for a battle this game does not know.' };
   if (!validParty(deps.base, mission, c.p)) return { ok: false, error: 'The party in that code does not fit the mission.' };
+  if (!callingsOk(deps, c.y)) return { ok: false, error: 'A companion in that code has a calling this game does not know.' };
   if (c.c && !mission.choice?.options.some((o) => o.id === c.c)) return { ok: false, error: 'The code does not hold a valid score.' };
   if (c.g && !deps.gambits.some((g) => g.id === c.g)) return { ok: false, error: 'The code does not hold a valid score.' };
   let state: GameState;
@@ -192,6 +197,7 @@ export function confirmScore(deps: PostDeps, payload: unknown): ScoreCheck {
       level: levelOf(c.sh),
       sheet: c.sh,
       party: c.p,
+      ...(c.y ? { callings: c.y } : {}),
       ...(c.c ? { choice: c.c } : {}),
       ...(c.g ? { gambit: c.g } : {}),
       ...(c.sim ? { simulated: true } : {}),
@@ -204,7 +210,7 @@ export function confirmScore(deps: PostDeps, payload: unknown): ScoreCheck {
 
 /* ---------- duel and co-op by post ---------- */
 
-const seatSchema = z.object({ n: z.string().min(1).max(20), sh: sheetSchema, p: z.array(z.string().max(40)).max(DUEL_PARTY_SIZE) });
+const seatSchema = z.object({ n: z.string().min(1).max(20), sh: sheetSchema, p: z.array(z.string().max(40)).max(DUEL_PARTY_SIZE), y: callingsSchema.optional() });
 
 /**
  * A game in the post. It carries both parties, the seed and every sealed turn so far,
@@ -226,8 +232,13 @@ const postGameSchema = z.object({
 });
 export type PostGame = z.infer<typeof postGameSchema>;
 
-export const toSeat = (d: Duellist): PostGame['pl'][number] => ({ n: d.name, sh: d.sheet, p: d.party });
-export const fromSeat = (p: PostGame['pl'][number]): Duellist => ({ name: p.n, sheet: p.sh, party: p.p });
+export const toSeat = (d: Duellist): PostGame['pl'][number] => ({ n: d.name, sh: d.sheet, p: d.party, ...(d.callings ? { y: d.callings } : {}) });
+export const fromSeat = (p: PostGame['pl'][number]): Duellist => ({ name: p.n, sheet: p.sh, party: p.p, ...(p.y ? { callings: p.y } : {}) });
+
+/** Every calling in a code must name a real race and an available class. */
+export function callingsOk(deps: Pick<PostDeps, 'data'>, k: Callings | undefined): boolean {
+  return !k || Object.values(k).every((c) => validCalling(deps.data, c));
+}
 
 export type PostCheck = { ok: true; game: PostGame } | { ok: false; error: string };
 
@@ -243,6 +254,7 @@ export function readPostGame(deps: PostDeps, payload: unknown): PostCheck {
     if (problems.length) return { ok: false, error: `A commander in that code breaks the rules: ${problems[0]}` };
     const known = seat.p.every((id) => !!deps.base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
     if (seat.p.length !== size || new Set(seat.p).size !== size || !known) return { ok: false, error: 'A party in that code does not fit the game.' };
+    if (!callingsOk(deps, seat.y)) return { ok: false, error: 'A companion in that code has a calling this game does not know.' };
   }
   if (g.k === 'c' && (!g.d || !deps.missions.some((m) => m.id === g.m))) return { ok: false, error: 'That game is for a mission this game does not know.' };
   if (g.pl.length < 2 && (g.l.length > 0 || g.q)) return { ok: false, error: 'The code does not hold a valid game.' };
@@ -261,10 +273,12 @@ export interface PostBattle {
 export function postBattle(deps: PostDeps, duelMission: MissionData, g: PostGame): PostBattle | undefined {
   const [a, b] = g.pl;
   if (!a || !b) return undefined;
-  if (g.k === 'd') return { kind: 'duel', mission: duelMission, difficulty: 'easy', ...buildDuel(deps.base, deps.data, duelMission, fromSeat(a), fromSeat(b)) };
+  // Both devices build the same units: the callings travel in the code, and the challenger's word stands where two differ.
+  const base = applyCallings(deps.base, deps.data, mergeCallings([a.y, b.y]));
+  if (g.k === 'd') return { kind: 'duel', mission: duelMission, difficulty: 'easy', ...buildDuel(base, deps.data, duelMission, fromSeat(a), fromSeat(b)) };
   const mission = deps.missions.find((m) => m.id === g.m);
   if (!mission || !g.d) return undefined;
-  return { kind: 'coop', mission, difficulty: g.d, ...buildCoop(deps.base, deps.data, mission, fromSeat(a), fromSeat(b)) };
+  return { kind: 'coop', mission, difficulty: g.d, ...buildCoop(base, deps.data, mission, fromSeat(a), fromSeat(b)) };
 }
 
 /** In co-op, which player commands a unit: the first two of the party are the first player's, the next two the second's. A summoned unit follows its summoner. */
