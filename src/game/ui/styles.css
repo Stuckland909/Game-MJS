@@ -692,7 +692,7 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
 .picture.crop .crest-card { width: 100%; min-width: 0; font-size: 0; gap: 0; }
 .picture.crop .crest-card svg { width: 80%; }
 .hero-art { display: flex; justify-content: center; margin: 8px 0 12px; }
-.title-cast { display: flex; justify-content: center; gap: 10px; margin: 0 0 12px; }
+.title-cast { display: flex; justify-content: center; gap: 10px; margin: 14px 0 12px; }
 @media (min-width: 700px) {
   .sheet-top { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
   .sheet-top .hero-art { margin: 0; }

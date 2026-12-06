@@ -542,4 +542,4 @@ Matt sent `ART-BRIEF.md` (version 2) and an art pack: 57 shipped pictures, 19 re
 - No broken image: a blocked file gives way to the crest card, in the browser test.
 - Offline with the current save's art: browser test, network off.
 - Main plays with the switch off: browser test.
-- First load: see the measurement in the status to Matt.
+- First load, measured 6 December on a 390 by 844 screen with the processor slowed four times and text files compressed as a host serves them: the title is usable in 1.0 seconds on fast 4G and 2.7 seconds on slow 4G (1.6 megabits). 368 KB arrives before first use. No cast picture is fetched before first paint. The target is under three seconds.
