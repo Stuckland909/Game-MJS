@@ -151,6 +151,25 @@ button[aria-pressed='true'] { background: var(--teal); border-color: var(--teal-
   .battle > .stack { grid-column: 2; grid-row: 1 / span 2; }
   .battle > .legend { grid-column: 1; grid-row: 2; margin-top: 0; }
 }
+/* The map stays in view while the long right column scrolls, so a hero with nine ability cards can still see the field. */
+@media (min-width: 900px) {
+  .battle > .battle-map { position: sticky; top: 8px; align-self: start; z-index: 2; }
+  .battle-map .board-wrap { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }
+  .battle-map .board { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
+}
+/* A phone on its side: the map on the left, as tall as the screen, and the panels on the right, which scroll.
+   The whole map has to fit, so here the hexes may be smaller than 44px. The tap targets in the panels keep their size. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .battle { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; margin-top: 4px !important; }
+  .battle > .battle-map { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 4px; align-self: start; z-index: 2; }
+  .battle > .stack { grid-column: 2; grid-row: 1; }
+  .battle > .legend { grid-column: 2; grid-row: 2; margin-top: 0; }
+  .battle-map .board-wrap { padding: 3px; overflow: hidden; }
+  /* The heading row above takes about 64px, so the map is sized to leave it room and the whole map shows from the first view. */
+  .battle .board { min-width: 0 !important; width: 100% !important; max-width: none !important; height: calc(100vh - 80px); height: calc(100dvh - 80px); max-height: none; }
+  .battle-head { margin-bottom: 0; }
+  .battle-head h2 { font-size: 22px; line-height: 1.2; }
+}
 .battle-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .battle-head .turn { font-family: var(--mono); color: var(--brass); font-size: 18px; }
 .board-wrap {

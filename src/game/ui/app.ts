@@ -3263,7 +3263,7 @@ function viewBattle(): string {
       <div class="row"><button class="small" data-action="toggle-threat" aria-pressed="${app.settings.showThreat}">Enemy reach</button>${app.duel?.band ? `<button class="small" data-action="band-share">Share the latest</button>` : ''}<button class="small ghost" data-action="menu">Menu</button></div>
     </div>
     <div class="battle" style="margin-top:8px">
-      <div>
+      <div class="battle-map">
         <div class="board-wrap field-${fieldFor(Object.values(game.map.terrain))}">${board}</div>
       </div>
       <div class="stack">
