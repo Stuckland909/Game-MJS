@@ -1,6 +1,911 @@
 {
  "id": "cleric",
  "name": "Cleric",
- "available": false,
- "blurb": "A field chaplain who mends the line and steadies its nerve."
+ "available": true,
+ "role": "healer",
+ "shape": "circle",
+ "blurb": "A field chaplain who mends the line and steadies its nerve.",
+ "hpTier": "medium",
+ "move": 3,
+ "initiative": 4,
+ "vision": 3,
+ "armour": [
+  "none",
+  "leather"
+ ],
+ "weapons": [
+  "mace",
+  "sword"
+ ],
+ "offhands": [
+  "small-shield",
+  "tome"
+ ],
+ "abilities": [
+  {
+   "level": 1,
+   "ability": {
+    "id": "mace-flare",
+    "name": "Mace Flare",
+    "desc": "A flare of light leaps from the mace to an enemy within 2 hexes. It takes 8 holy damage.",
+    "target": "enemy",
+    "range": 2,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 8,
+      "dtype": "holy"
+     }
+    ]
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "salve",
+    "name": "Salve",
+    "desc": "Bind and bless the wounds of an ally within 2 hexes. Heals 8.",
+    "target": "ally",
+    "range": 2,
+    "cooldown": 1,
+    "effects": [
+     {
+      "kind": "heal",
+      "amount": 8
+     }
+    ],
+    "spell": true
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "absolve",
+    "name": "Absolve",
+    "desc": "Lift up to two poisons, burns or curses from an ally within 3 hexes and heal 3.",
+    "target": "ally",
+    "range": 3,
+    "cooldown": 3,
+    "effects": [
+     {
+      "kind": "cleanse",
+      "amount": 2
+     },
+     {
+      "kind": "heal",
+      "amount": 3
+     }
+    ],
+    "spell": true
+   }
+  }
+ ],
+ "talents": [
+  {
+   "level": 3,
+   "options": [
+    {
+     "id": "long-reach",
+     "name": "Long Reach",
+     "desc": "Salve reaches one hex further.",
+     "replaces": [
+      {
+       "id": "salve",
+       "name": "Salve",
+       "desc": "Bind and bless the wounds of an ally within 3 hexes. Heals 8.",
+       "target": "ally",
+       "range": 3,
+       "cooldown": 1,
+       "effects": [
+        {
+         "kind": "heal",
+         "amount": 8
+        }
+       ],
+       "spell": true
+      }
+     ]
+    },
+    {
+     "id": "warm-hands",
+     "name": "Warm Hands",
+     "desc": "Healing and shields +8%.",
+     "mods": {
+      "healPct": 8
+     }
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "options": [
+    {
+     "id": "deep-absolution",
+     "name": "Deep Absolution",
+     "desc": "Absolve lifts three afflictions and heals more.",
+     "replaces": [
+      {
+       "id": "absolve",
+       "name": "Absolve",
+       "desc": "Lift up to three poisons, burns or curses from an ally within 3 hexes and heal 6.",
+       "target": "ally",
+       "range": 3,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "cleanse",
+         "amount": 3
+        },
+        {
+         "kind": "heal",
+         "amount": 6
+        }
+       ],
+       "spell": true
+      }
+     ]
+    },
+    {
+     "id": "sober-talk",
+     "name": "Sober Talk",
+     "desc": "Gain a quiet warning that does light holy damage and shakes an enemy's nerve.",
+     "grants": [
+      {
+       "id": "sober-warning",
+       "name": "Sober Warning",
+       "desc": "A hard truth, quietly said. An enemy within 3 hexes takes 4 holy damage and loses 3 morale.",
+       "target": "enemy",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "damage",
+         "amount": 4,
+         "dtype": "holy"
+        },
+        {
+         "kind": "morale",
+         "amount": 3
+        }
+       ],
+       "spell": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "options": [
+    {
+     "id": "unflinching",
+     "name": "Unflinching",
+     "desc": "HP +10%.",
+     "mods": {
+      "hpPct": 10
+     }
+    },
+    {
+     "id": "soft-song",
+     "name": "Soft Song",
+     "desc": "Gain a hymn that heals you and every ally within 2 hexes.",
+     "grants": [
+      {
+       "id": "soft-hymn",
+       "name": "Soft Hymn",
+       "desc": "Heal yourself and every ally within 2 hexes for 5.",
+       "target": "self",
+       "range": 0,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "heal",
+         "amount": 5
+        }
+       ],
+       "area": 2,
+       "spell": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "specs": [
+  {
+   "id": "mender",
+   "name": "Mender",
+   "available": true,
+   "role": "healer",
+   "hpTier": "medium",
+   "blurb": "The strongest healing in the game. Big single heals, a rain that mends a whole knot of allies, and a late call that brings the fallen back.",
+   "armour": [
+    "none",
+    "cloth",
+    "leather"
+   ],
+   "weapons": [
+    "mace",
+    "staff"
+   ],
+   "offhands": [
+    "tome",
+    "none"
+   ],
+   "mods": {
+    "healPct": 22,
+    "damagePct": -20
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "deep-mending",
+      "name": "Deep Mending",
+      "desc": "A deep, steady mending of an ally within 3 hexes. Heals 16, the strongest single heal there is.",
+      "target": "ally",
+      "range": 3,
+      "cooldown": 2,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 16
+       }
+      ],
+      "spell": true
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "mercy-rain",
+      "name": "Mercy Rain",
+      "desc": "Rain falls on an ally within 4 hexes. They and every ally within 1 hex of them heal 9.",
+      "target": "ally",
+      "range": 4,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 9
+       }
+      ],
+      "area": 1,
+      "spell": true
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "second-dawn",
+      "name": "Second Dawn",
+      "desc": "Pay a quarter of your current HP for the rest of the battle. A fallen ally rises with half their maximum HP.",
+      "target": "fallen-ally",
+      "range": 2,
+      "cooldown": 8,
+      "effects": [
+       {
+        "kind": "resurrect",
+        "fraction": 0.5,
+        "hpCostFraction": 0.25
+       }
+      ],
+      "spell": true
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "quick-draught",
+       "name": "Quick Draught",
+       "desc": "Deep Mending returns after 1 turn.",
+       "replaces": [
+        {
+         "id": "deep-mending",
+         "name": "Deep Mending",
+         "desc": "A deep, steady mending of an ally within 3 hexes. Heals 16, and it returns after 1 turn.",
+         "target": "ally",
+         "range": 3,
+         "cooldown": 1,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 16
+          }
+         ],
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "pure-hands",
+       "name": "Pure Hands",
+       "desc": "Healing and shields +10%.",
+       "mods": {
+        "healPct": 10
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "wide-rain",
+       "name": "Wide Rain",
+       "desc": "Mercy Rain reaches every ally within 2 hexes of its target.",
+       "replaces": [
+        {
+         "id": "mercy-rain",
+         "name": "Mercy Rain",
+         "desc": "Rain falls on an ally within 4 hexes. They and every ally within 2 hexes of them heal 9.",
+         "target": "ally",
+         "range": 4,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 9
+          }
+         ],
+         "area": 2,
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "mercy-shield",
+       "name": "Mercy Shield",
+       "desc": "Gain a strong shield to place on an ally.",
+       "grants": [
+        {
+         "id": "kind-bulwark",
+         "name": "Kind Bulwark",
+         "desc": "A shield of mercy on one ally within 3 hexes for 3 turns. It soaks 14 damage.",
+         "target": "ally",
+         "range": 3,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "shield",
+           "amount": 14,
+           "turns": 3
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "bottomless-cup",
+       "name": "Bottomless Cup",
+       "desc": "Second Dawn returns after 6 turns.",
+       "replaces": [
+        {
+         "id": "second-dawn",
+         "name": "Second Dawn",
+         "desc": "Pay a quarter of your current HP for the rest of the battle. A fallen ally rises with half their maximum HP. Returns after 6 turns.",
+         "target": "fallen-ally",
+         "range": 2,
+         "cooldown": 6,
+         "effects": [
+          {
+           "kind": "resurrect",
+           "fraction": 0.5,
+           "hpCostFraction": 0.25
+          }
+         ],
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "cleansing-tide",
+       "name": "Cleansing Tide",
+       "desc": "Gain a wash that clears afflictions from a knot of allies and heals them.",
+       "grants": [
+        {
+         "id": "wash-clean",
+         "name": "Wash Clean",
+         "desc": "Lift two poisons, burns or curses from an ally within 4 hexes and every ally within 1 hex of them, and heal each for 4.",
+         "target": "ally",
+         "range": 4,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "cleanse",
+           "amount": 2
+          },
+          {
+           "kind": "heal",
+           "amount": 4
+          }
+         ],
+         "area": 1,
+         "spell": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "war-chaplain",
+   "name": "War Chaplain",
+   "available": true,
+   "role": "healer",
+   "hpTier": "low",
+   "blurb": "Mail, mace and a shield. Its light mends the allies around it and burns the enemies beside it in the same breath.",
+   "armour": [
+    "mail"
+   ],
+   "weapons": [
+    "mace",
+    "sword"
+   ],
+   "offhands": [
+    "small-shield",
+    "shield"
+   ],
+   "mods": {
+    "damagePct": -15,
+    "healPct": -15
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "sunburst",
+      "name": "Sunburst",
+      "desc": "A burst of light around you. Every ally within 1 hex heals 4. Every enemy within 1 hex takes 5 holy damage.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 4,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 4
+       },
+       {
+        "kind": "damage",
+        "amount": 5,
+        "dtype": "holy"
+       }
+      ],
+      "area": 1,
+      "spell": true
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "iron-psalm",
+      "name": "Iron Psalm",
+      "desc": "You and every ally within 2 hexes gain a stone ward for 3 turns. Each soaks 5 damage. Stone blunts physical and wind hits. Every enemy within 2 hexes loses 1 morale.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "ward",
+        "substance": "stone",
+        "amount": 5,
+        "turns": 3
+       },
+       {
+        "kind": "morale",
+        "amount": 1
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "tolling-light",
+      "name": "Tolling Light",
+      "desc": "A great bell of light. Every ally within 2 hexes heals 5. Every enemy within 2 hexes takes 6 holy damage and loses 1 morale.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 7,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 5
+       },
+       {
+        "kind": "damage",
+        "amount": 6,
+        "dtype": "holy"
+       },
+       {
+        "kind": "morale",
+        "amount": 1
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "iron-hand",
+       "name": "Iron Hand",
+       "desc": "Physical damage +8%.",
+       "mods": {
+        "physPct": 8
+       }
+      },
+      {
+       "id": "lasting-mail",
+       "name": "Lasting Mail",
+       "desc": "Armour +6%.",
+       "mods": {
+        "defence": 0.06
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "mending-grip",
+       "name": "Mending Grip",
+       "desc": "Gain a mace blow that feeds you half the damage it deals.",
+       "grants": [
+        {
+         "id": "mending-blow",
+         "name": "Mending Blow",
+         "desc": "A mace blow for 8 damage. You heal for half of the damage it deals.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 8,
+           "dtype": "physical"
+          },
+          {
+           "kind": "drain",
+           "fraction": 0.5
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "wide-sunburst",
+       "name": "Wide Sunburst",
+       "desc": "Sunburst reaches 2 hexes.",
+       "replaces": [
+        {
+         "id": "sunburst",
+         "name": "Sunburst",
+         "desc": "A burst of light around you. Every ally within 2 hexes heals 4. Every enemy within 2 hexes takes 5 holy damage.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 4
+          },
+          {
+           "kind": "damage",
+           "amount": 5,
+           "dtype": "holy"
+          }
+         ],
+         "area": 2,
+         "spell": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "rousing-song",
+       "name": "Rousing Song",
+       "desc": "Gain a verse that clears an affliction and hardens you and your allies.",
+       "grants": [
+        {
+         "id": "rousing-verse",
+         "name": "Rousing Verse",
+         "desc": "You and every ally within 2 hexes shake off one poison, burn or curse and take 25% less damage for 2 turns.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 5,
+         "effects": [
+          {
+           "kind": "cleanse",
+           "amount": 1
+          },
+          {
+           "kind": "dr",
+           "percent": 25,
+           "turns": 2
+          }
+         ],
+         "area": 2,
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "hard-faith",
+       "name": "Hard Faith",
+       "desc": "HP +12%.",
+       "mods": {
+        "hpPct": 12
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "seer",
+   "name": "Seer",
+   "available": true,
+   "role": "healer",
+   "hpTier": "low",
+   "blurb": "Reads the enemy's intent. Strips its blessings, silences its casters, and calms its rage. Heals well, though not like a Mender.",
+   "armour": [
+    "cloth",
+    "leather"
+   ],
+   "weapons": [
+    "mace",
+    "staff",
+    "wand"
+   ],
+   "offhands": [
+    "tome",
+    "small-shield",
+    "none"
+   ],
+   "mods": {
+    "healPct": 12
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "lay-bare",
+      "name": "Lay Bare",
+      "desc": "Strip 2 beneficial effects from an enemy within 4 hexes and burn it for 9 holy damage.",
+      "target": "enemy",
+      "range": 4,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "dispel",
+        "amount": 2
+       },
+       {
+        "kind": "damage",
+        "amount": 9,
+        "dtype": "holy"
+       }
+      ],
+      "spell": true
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "stilled-tongues",
+      "name": "Stilled Tongues",
+      "desc": "Silence every enemy within 1 hex of the target for 2 turns. They cast no spells.",
+      "target": "enemy",
+      "range": 3,
+      "cooldown": 4,
+      "effects": [
+       {
+        "kind": "silence",
+        "turns": 2
+       }
+      ],
+      "area": 1,
+      "spell": true
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "field-of-peace",
+      "name": "Field of Peace",
+      "desc": "Every enemy forgets its grudge: all threat falls to nothing. You and every ally within 2 hexes heal 8 and take 20% less damage for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "calm"
+       },
+       {
+        "kind": "heal",
+        "amount": 8
+       },
+       {
+        "kind": "dr",
+        "percent": 20,
+        "turns": 2
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "watchers-eye",
+       "name": "Watcher's Eye",
+       "desc": "Sight +1 and initiative +1.",
+       "mods": {
+        "vision": 1,
+        "initiative": 1
+       }
+      },
+      {
+       "id": "long-unveiling",
+       "name": "Long Unveiling",
+       "desc": "Lay Bare strips 3 beneficial effects.",
+       "replaces": [
+        {
+         "id": "lay-bare",
+         "name": "Lay Bare",
+         "desc": "Strip 3 beneficial effects from an enemy within 4 hexes and burn it for 9 holy damage.",
+         "target": "enemy",
+         "range": 4,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "dispel",
+           "amount": 3
+          },
+          {
+           "kind": "damage",
+           "amount": 9,
+           "dtype": "holy"
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "deep-hush",
+       "name": "Deep Hush",
+       "desc": "Stilled Tongues lasts 3 turns.",
+       "replaces": [
+        {
+         "id": "stilled-tongues",
+         "name": "Stilled Tongues",
+         "desc": "Silence every enemy within 1 hex of the target for 3 turns. They cast no spells.",
+         "target": "enemy",
+         "range": 3,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "silence",
+           "turns": 3
+          }
+         ],
+         "area": 1,
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "fore-sight",
+       "name": "Fore-sight",
+       "desc": "Gain a warning that hastens an ally and shields them.",
+       "grants": [
+        {
+         "id": "forewarning",
+         "name": "Forewarning",
+         "desc": "A warning in the ear. One ally within 4 hexes acts sooner for 1 turn and gains a shield of 8 for 2 turns.",
+         "target": "ally",
+         "range": 4,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "haste",
+           "turns": 1
+          },
+          {
+           "kind": "shield",
+           "amount": 8,
+           "turns": 2
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "mind-at-rest",
+       "name": "Mind at Rest",
+       "desc": "Healing and shields +10%.",
+       "mods": {
+        "healPct": 10
+       }
+      },
+      {
+       "id": "sharp-tongue",
+       "name": "Sharp Tongue",
+       "desc": "Gain a truth that strips an enemy and breaks its nerve.",
+       "grants": [
+        {
+         "id": "hard-truth",
+         "name": "Hard Truth",
+         "desc": "Say what the enemy fears. It loses 2 beneficial effects and 3 morale.",
+         "target": "enemy",
+         "range": 4,
+         "cooldown": 5,
+         "effects": [
+          {
+           "kind": "dispel",
+           "amount": 2
+          },
+          {
+           "kind": "morale",
+           "amount": 3
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "growth": {
+  "hpPct": 1.0,
+  "damagePct": 1.5,
+  "healPct": 0.5
+ },
+ "party": [
+  "justine",
+  "ethan",
+  "maren"
+ ]
 }
