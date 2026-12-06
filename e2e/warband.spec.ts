@@ -50,6 +50,8 @@ test('a warband of three plays one battle on three devices by passing links', as
   await expect(a.locator('.band-seats li', { hasText: 'Jus' })).toContainText('Not here yet');
   const invite = await a.locator('#post-link').inputValue();
   expect(invite).toContain('#p=MGP1.');
+  // Before turn 1 the box is an invite, not "the latest".
+  await expect(a.getByRole('heading', { name: 'Invite the others' })).toBeVisible();
   expect(await noSideScroll(a)).toBe(true);
 
   // Kenny opens the invite and picks his seat from the open names.
@@ -89,6 +91,12 @@ test('a warband of three plays one battle on three devices by passing links', as
   }
   await expect(a.locator('.orders-list li', { hasText: 'command' })).toHaveCount(2);
   await expect(b.locator('.orders-list li', { hasText: 'command' })).toHaveCount(3);
+  // A link with nothing new is told so on the battle screen too.
+  await a.goto(e2e(fromJus));
+  await expect(a.locator('.orders-list li')).toHaveCount(4);
+  await expect(a.getByText('That link holds nothing new. This device is already up to date.')).toBeVisible();
+  // The objective says what the warband rule is.
+  await expect(a.getByText('Keep at least one commander standing.')).toBeVisible();
 
   // Mark seals first and sees the waiting panel: his seat sealed, the others waiting.
   await sealWithBot(a);
@@ -140,8 +148,20 @@ test('a warband of three plays one battle on three devices by passing links', as
   expect(new Set(heads).size).toBe(1);
   expect(await noSideScroll(a)).toBe(true);
 
-  // A damaged code is refused with a sentence, and a code for another game is named as such.
+  // A finished game is not offered for resuming on the title screen.
   await b.locator('button[data-action="menu"]').click();
+  await expect(b.getByRole('button', { name: /^Resume the warband game/ })).toHaveCount(0);
+
+  // A fifth device opening the link of a full game is told the game is full and given a next step.
+  const late = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  watch(late, errors);
+  await late.goto(e2e(fromJus));
+  await expect(late.getByText('That game is full.')).toBeVisible();
+  await expect(late.getByRole('button', { name: 'Main menu' })).toBeVisible();
+  await late.getByRole('button', { name: 'Start a new warband game' }).first().click();
+  await expect(late.getByRole('heading', { name: 'Co-op for two to four' })).toBeVisible();
+
+  // A damaged code is refused with a sentence, and a code for another game is named as such.
   await b.getByRole('button', { name: /^Play by post/ }).click();
   await b.locator('#post-in').fill('MGP1.not-a-code');
   await b.getByRole('button', { name: 'Open', exact: true }).click();

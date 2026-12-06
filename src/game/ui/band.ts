@@ -17,6 +17,12 @@ export function bandName(raw: string): string {
 }
 export const goodBandName = (s: string): boolean => FIRST_NAME.test(s);
 
+/**
+ * The Chronicler's line for a won field where commanders fell, with {fallen} as their names.
+ * It lives here and not in chronicler.json because that file's schema has no place for it yet.
+ */
+export const WON_WITH_LOSSES = 'The field is won, and {fallen} fell to win it. Their orders were part of the plan, so the victory is theirs too. I have written down every name.';
+
 export interface BandRec {
   game: WarbandGame;
   /** The seat this device holds. */
@@ -179,12 +185,13 @@ export function viewBandMuster(v: { mission: string; difficulty: string; seats: 
 }
 
 /** After sealing: each seat as sealed or waiting, and the link to post. */
-export function viewBandWait(v: { mission: string; turn: number; maxTurns: number; seats: SeatLine[]; share: string; mineSealed: boolean; fallen?: boolean; note?: string | undefined }): string {
+export function viewBandWait(v: { mission: string; turn: number; maxTurns: number; seats: SeatLine[]; share: string; mineSealed: boolean; fallen?: boolean; note?: string | undefined; watch?: string | undefined }): string {
   const waiting = v.seats.filter((s) => s.state === 'waiting').map((s) => s.name);
   return `<section class="screen narrow"><h2>${v.mineSealed ? 'Your orders are sealed' : v.fallen ? 'Your commander has fallen' : 'The warband waits'}</h2>
     ${noteLine(v.note)}
     <p><strong>${esc(v.mission)}</strong>, turn ${v.turn} of ${v.maxTurns}. ${waiting.length ? `Waiting for ${esc(nameList(waiting))}.` : 'Everyone has sealed.'}</p>
-    <p>${v.fallen ? 'You have no orders to give, and the battle goes on without you. Open each new link from the group to watch the turns.' : v.mineSealed ? 'Post the link below to the group now. Then open the next link that arrives. The turn resolves on your screen once it holds the last orders.' : 'Open the newest link from the group to carry on.'} ${waiting.length ? 'A player who has sealed already only needs to post their newest link.' : ''}</p>
+    <p>${v.fallen ? 'You have no orders to give, and the battle goes on without you. Open each new link from the group to watch the turns on the map below.' : v.mineSealed ? 'Post the link below to the group now. Then open the next link that arrives. The turn resolves on your screen once it holds the last orders.' : 'Open the newest link from the group to carry on.'} ${waiting.length ? 'A player who has sealed already only needs to post their newest link.' : ''}</p>
+    ${v.fallen && v.watch ? v.watch : ''}
     <div class="panel"><h3>The players this turn</h3>${seatList(v.seats)}</div>
     ${v.share}
     <div class="row" style="margin-top:14px"><button data-action="post">Open a link or a code</button><button data-action="menu">Leave for now</button></div>
@@ -195,15 +202,17 @@ export function viewBandWait(v: { mission: string; turn: number; maxTurns: numbe
  * A link this device must post before the others can go on: it took the last seat, or its seal resolved the turn.
  * The same screen serves a player who asked to share the latest from the field.
  */
-export function viewBandPost(v: { step: 'joined' | 'resolved' | 'share'; mission: string; turn: number; others: string[]; share: string; mine: boolean }): string {
+export function viewBandPost(v: { step: 'joined' | 'resolved' | 'caught' | 'share'; mission: string; turn: number; others: string[]; share: string; mine: boolean }): string {
   const who = nameList(v.others);
-  const head = v.step === 'joined' ? 'Everyone is here' : v.step === 'resolved' ? `Turn ${v.turn - 1} is fought` : 'Share the latest';
+  const head = v.step === 'joined' ? 'Everyone is here' : (v.step === 'resolved' || v.step === 'caught') ? `Turn ${v.turn - 1} is fought` : 'Share the latest';
   const why =
     v.step === 'joined'
       ? `You took the last seat, so the battle can begin. ${who} cannot start until they open your link. Post it to the group now.`
       : v.step === 'resolved'
         ? `Your orders were the last, so the turn resolved on this device first. ${who} will not see it until they open your link. Post it to the group now.`
-        : 'This link carries the whole game so far. A player who was away catches up from this one link.';
+        : v.step === 'caught'
+          ? `The link you opened held the last orders, so the turn resolved on this device. The sender may not have it yet. Post your link to the group now so everyone is level.`
+          : 'This link carries the whole game so far. A player who was away catches up from this one link.';
   return `<section class="screen narrow"><h2>${esc(head)}</h2>
     <p><strong>${esc(v.mission)}</strong>. ${esc(why)}</p>
     ${v.share}
@@ -212,9 +221,9 @@ export function viewBandPost(v: { step: 'joined' | 'resolved' | 'share'; mission
 }
 
 /** Games this device remembers, for the play by post screen. */
-export function viewBandList(games: { id: string; title: string; about: string }[], active: string | undefined): string {
+export function viewBandList(games: { id: string; title: string; about: string; done?: boolean }[], active: string | undefined): string {
   if (!games.length) return '';
   return `<div class="panel"><h3>Your warband games</h3>
     <p>This device remembers the games below. A new link for the same game joins what is here. It does not start again.</p>
-    <ul class="band-games">${games.map((g) => `<li><span><strong>${esc(g.title)}</strong><br><span class="muted">${esc(g.about)}</span></span><button class="${g.id === active ? 'primary' : ''}" data-action="band-resume" data-id="${esc(g.id)}">Resume</button></li>`).join('')}</ul></div>`;
+    <ul class="band-games">${games.map((g) => `<li><span><strong>${esc(g.title)}</strong><br><span class="muted">${esc(g.about)}</span></span><button class="${g.id === active ? 'primary' : ''}" data-action="band-resume" data-id="${esc(g.id)}">${g.done ? "See the ending" : "Resume"}</button></li>`).join('')}</ul></div>`;
 }
