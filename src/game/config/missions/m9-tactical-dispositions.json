@@ -308,6 +308,10 @@
     "druid": {
       "normal": 1.11,
       "hard": 1.0
+    },
+    "paladin": {
+      "normal": 1.12,
+      "hard": 1.0
     }
   }
 }
