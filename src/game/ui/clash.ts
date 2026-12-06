@@ -192,6 +192,7 @@ export function viewClash(s: ClashScene): string {
     <div class="clash-body">
       <div class="clash-view">${scenePicture(s)}</div>
       <div class="stack">
+        <p class="clash-turn muted">${esc(s.missionTitle)} · Turn ${s.turn} of ${s.maxTurns}</p>
         <dl class="clash-stats">
           <div><dt>${esc(s.hero.name)}</dt><dd>${s.hero.down ? 'down' : `${s.hero.hp} of ${s.hero.maxHp} HP`}${heroState ? `, ${esc(heroState)}` : ''}</dd></div>
           <div><dt>${esc(s.foe.name)}, ${esc(s.foe.title)}</dt><dd>${s.foe.down ? 'down' : `${s.foe.hp} of ${s.foe.maxHp} HP`}${foeState ? `, ${esc(foeState)}` : ''}</dd></div>

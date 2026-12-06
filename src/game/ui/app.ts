@@ -2443,9 +2443,33 @@ function missionOpen(p: Profile | undefined, m: MissionData): boolean {
 
 /* ---------- views ---------- */
 
+/** What was drawn last: the screen, and whether it was the clash. A redraw of the same view keeps the scroll. */
+let drawnView = '';
+
+/**
+ * Scroll after a draw. A new screen opens at its top. A pick in the clash puts the scene and the
+ * result of the exchange in view together. A redraw of the same view leaves the page alone.
+ */
+function settleScroll(changed: boolean, picked: boolean): void {
+  if (changed) {
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (!picked) return;
+  const scene = root.querySelector<HTMLElement>('.clash-scene');
+  const log = root.querySelector<HTMLElement>('.clash-log');
+  if (!scene) return;
+  const top = scene.getBoundingClientRect().top + window.scrollY;
+  const bottom = (log ?? scene).getBoundingClientRect().bottom + window.scrollY;
+  // Show the log's foot if it will fit, but never push the top of the scene out of view.
+  const want = Math.min(Math.max(0, bottom + 8 - window.innerHeight), Math.max(0, top - 6));
+  window.scrollTo(0, want);
+}
+
 function render(): void {
   document.documentElement.classList.toggle('reduce-motion', app.settings.reducedMotion);
   if (app.screen !== 'battle') app.clash = undefined;
+  const picked = app.clash?.fresh === true;
   let html = '';
   switch (app.screen) {
     case 'dedication':
@@ -2523,6 +2547,9 @@ function render(): void {
       break;
   }
   root.innerHTML = html;
+  const view = app.clash ? `${app.screen}:clash` : app.screen;
+  settleScroll(view !== drawnView, picked);
+  drawnView = view;
   // A duel or co-op turn sealed while a live room is open goes to the other player now.
   onlineOffer(app.post?.out?.code);
 }
