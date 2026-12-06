@@ -1,4 +1,5 @@
 import type { Profile } from '../core/save';
+import { chroniclerImg } from './portrait';
 import type { MissionData } from '../core/schemas';
 import type { Place, Route, Travel } from '../core/travel';
 import { bookOne, bookTwo } from '../config';
@@ -101,7 +102,7 @@ export function viewMarch(route: Route, line: string, canPortal: boolean): strin
   return `<section class="screen narrow"><h2>The march</h2>
     <p>From <strong>${esc(route.from.name)}</strong> to <strong>${esc(route.to.name)}</strong>: ${route.leagues} leagues.</p>
     <div class="campaign-map march-map">${svg}${same ? camp(route.from) : ''}${label(route.to, 'to')}</div>
-    <div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(line)}</p></div>
+    <div class="chronicler" role="note">${chroniclerImg('head-wry')}<div class="who">The Chronicler</div><p>${esc(line)}</p></div>
     ${m ? mountPicture(m.id, 'wide') : ''}
     <ul class="march-facts">${facts.map((f) => `<li>${f}</li>`).join('')}</ul>
     <div class="row" style="margin-top:14px">

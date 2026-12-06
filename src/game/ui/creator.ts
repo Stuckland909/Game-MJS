@@ -1,4 +1,6 @@
 import { gameData } from '../config';
+import { classTile, heroPicture, pictureCard, raceTile } from './portrait';
+import { TIER_IDS } from '../core/portraits';
 import {
   allowedGear,
   classOf, specOf,
@@ -276,10 +278,11 @@ export function creatorAction(d: Draft, action: string, data: DOMStringMap): boo
 
 /* ---------- views ---------- */
 
-function card(action: string, id: string, pressed: boolean, title: string, body: string, opts: { disabled?: boolean; tag?: string } = {}): string {
-  return `<button class="card" data-action="${action}" data-id="${esc(id)}" aria-pressed="${pressed}" ${opts.disabled ? 'disabled' : ''}>
-    <span class="card-title">${esc(title)}${opts.tag ? ` <span class="pill">${esc(opts.tag)}</span>` : ''}</span>
-    <span class="card-body">${body}</span>
+function card(action: string, id: string, pressed: boolean, title: string, body: string, opts: { disabled?: boolean; tag?: string; art?: string; below?: string } = {}): string {
+  const words = `<span class="card-title">${esc(title)}${opts.tag ? ` <span class="pill">${esc(opts.tag)}</span>` : ''}</span>
+    <span class="card-body">${body}</span>`;
+  return `<button class="card ${opts.art ? 'with-art' : ''}" data-action="${action}" data-id="${esc(id)}" aria-pressed="${pressed}" ${opts.disabled ? 'disabled' : ''}>
+    ${opts.art ? `${opts.art}<span class="card-text">${words}</span>${opts.below ?? ''}` : words}
   </button>`;
 }
 
@@ -308,6 +311,7 @@ function stepRace(d: Draft): string {
         r.id === s.raceId,
         r.name,
         `${esc(r.blurb)}<br><strong>${esc(leanText(r.lean, r.freeLean))}.</strong><br><strong>${esc(r.trait.name)}:</strong> ${esc(r.trait.desc)}<br><span class="muted">Starting beast: ${esc(r.beast)}. Forms: ${esc(r.forms.join(', '))}.</span>`,
+        { art: pictureCard(raceTile(r.id), { name: r.name, cls: 'sm', caption: '', inline: true }) },
       ),
     )
     .join('');
@@ -321,8 +325,21 @@ function stepRace(d: Draft): string {
 }
 
 function stepClass(d: Draft): string {
+  const race = gameData.races.find((r) => r.id === d.sheet.raceId);
   const cards = gameData.classes
-    .map((c) => card('cr-class', c.id, c.id === d.sheet.classId, c.name, esc(c.blurb), c.available ? {} : { disabled: true, tag: 'Coming in the next expansion' }))
+    .map((c) => {
+      const on = c.id === d.sheet.classId;
+      // Each class shows as it was painted. The chosen class also shows what this hero becomes, tier by tier.
+      const art = pictureCard(classTile(c.id), { name: c.name, classId: c.id, cls: 'sm', caption: '', inline: true });
+      let below = '';
+      if (on && art) {
+        const looks = TIER_IDS.map((t) => heroPicture({ ...d.sheet, name: d.sheet.name || 'Your commander' }, t));
+        const sketch = looks.some((p) => p.kind === 'art' && p.sketch);
+        below = `<span class="tier-strip">${looks.map((p) => pictureCard(p, { name: c.name, classId: c.id, inline: true, note: false })).join('')}</span>
+          <span class="tier-note">Levels 1, 10 and 20.${sketch ? ` Ledger sketches: no ${esc(race?.name ?? '')} ${esc(c.name)} is painted yet.` : ''}</span>`;
+      }
+      return card('cr-class', c.id, on, c.name, esc(c.blurb), { ...(c.available ? {} : { disabled: true, tag: 'Coming in the next expansion' }), art, below });
+    })
     .join('');
   return `<h2>Choose a class</h2><div class="cards">${cards}</div>`;
 }

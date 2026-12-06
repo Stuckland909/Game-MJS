@@ -99,7 +99,7 @@ const NO_GLYPH = '<polygon points="12,2 14.6,9 22,9.2 16.2,13.8 18.2,21 12,16.8 
 export function crestCard(name: string, classId: string | undefined, hidden = false): string {
   const t = (classId ? TINT[classId] : undefined) ?? PLAIN;
   const g = (classId ? GLYPH[classId] : undefined) ?? NO_GLYPH;
-  return `<div class="crest-card"${hidden ? ' hidden' : ''} style="--crest-ground:${t.ground};--crest-ink:${t.ink}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${g}</svg><span>${esc(name)}</span></div>`;
+  return `<span class="crest-card"${hidden ? ' hidden' : ''} style="--crest-ground:${t.ground};--crest-ink:${t.ink}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${g}</svg><span>${esc(name)}</span></span>`;
 }
 
 export interface CardOptions {
@@ -112,6 +112,10 @@ export interface CardOptions {
   caption?: string;
   /** Load at once. Everything else loads lazily, after the screen has painted. */
   eager?: boolean;
+  /** Build the card from spans, for use inside a button. */
+  inline?: boolean;
+  /** Pass false to leave out the "Ledger sketch" line where the screen explains the sketch itself. */
+  note?: boolean;
 }
 
 /**
@@ -120,15 +124,17 @@ export interface CardOptions {
  */
 export function pictureCard(p: Portrait, o: CardOptions): string {
   if (!paintedOn()) return '';
+  // Inside a button only phrasing content is allowed, so the card is built from spans there.
+  const [fig, cap] = o.inline ? ['span', 'span'] : ['figure', 'figcaption'];
   const url = p.kind === 'art' ? castUrl(p.file) : undefined;
-  if (p.kind !== 'art' || !url) return `<figure class="picture bare ${o.cls ?? ''}">${crestCard(o.name, o.classId)}</figure>`;
+  if (p.kind !== 'art' || !url) return `<${fig} class="picture bare ${o.cls ?? ''}">${crestCard(o.name, o.classId)}</${fig}>`;
   const caption = o.caption ?? p.label;
-  const note = p.sketch ? '<span class="ledger">Ledger sketch</span>' : '';
-  return `<figure class="picture ${p.sketch ? 'sketch' : ''} ${o.cls ?? ''}">
+  const note = p.sketch && o.note !== false ? '<span class="ledger">Sketch</span>' : '';
+  return `<${fig} class="picture ${p.sketch ? 'sketch' : ''} ${o.cls ?? ''}">
     <img src="${url}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" ${o.eager ? 'fetchpriority="low"' : 'loading="lazy"'} decoding="async">
     ${crestCard(o.name, o.classId, true)}
-    ${caption || note ? `<figcaption>${caption ? `<b>${esc(caption)}</b>` : ''}${note}</figcaption>` : ''}
-  </figure>`;
+    ${caption || note ? `<${cap} class="cap">${caption ? `<b>${esc(caption)}</b>` : ''}${note}</${cap}>` : ''}
+  </${fig}>`;
 }
 
 /** A picture that failed to load gives way to the crest card beside it. Call once on the app root. */
@@ -144,7 +150,7 @@ export function installPictureFallback(root: HTMLElement): void {
       fig.classList.add('bare');
       fig.classList.remove('sketch');
       fig.querySelector('.crest-card')?.removeAttribute('hidden');
-      fig.querySelector('figcaption')?.remove();
+      fig.querySelector('.cap')?.remove();
     },
     true,
   );

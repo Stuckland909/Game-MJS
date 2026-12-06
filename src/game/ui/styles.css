@@ -635,8 +635,9 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
   vertical-align: top;
   max-width: 100%;
 }
-.picture img { display: block; height: var(--h); width: auto; max-width: 100%; object-fit: contain; }
-.picture figcaption {
+.picture { width: min-content; }
+.picture img { display: block; flex: none; height: var(--h); width: auto; max-width: none; }
+.picture .cap {
   width: 100%;
   padding: 4px 8px 6px;
   text-align: center;
@@ -647,15 +648,14 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
   background: var(--parchment);
   border-top: 1px solid var(--brass-dim);
 }
-.picture figcaption b { display: block; font-weight: 600; }
+.picture .cap b { display: block; font-weight: 600; }
 .picture .ledger { display: block; font-family: var(--mono); font-size: 18px; color: #6b5330; letter-spacing: 0.04em; }
 /* A stand-in is a sketch from the Chronicler's ledger: greyscale with a light sepia tint. Full colour means the art matches. */
 .picture.sketch img { filter: grayscale(1) sepia(0.38) contrast(0.95); }
 .picture.sketch { border-style: dashed; }
-.picture.sm { --h: 132px; }
+.picture.sm { --h: 140px; }
 .picture.md { --h: 200px; }
 .picture.lg { --h: 340px; }
-.picture.sm figcaption, .picture.sm .ledger { font-size: 18px; }
 /* The crest card: the last fallback, and what shows if a picture fails to load. */
 .crest-card {
   display: flex;
@@ -664,15 +664,15 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
   justify-content: center;
   gap: 8px;
   height: var(--h);
-  aspect-ratio: 1 / 2;
-  max-width: 100%;
-  padding: 10px 6px;
+  width: calc(var(--h) * 0.5);
+  min-width: 84px;
+  padding: 10px 3px;
   background: var(--parchment);
   color: var(--ink);
   font-family: var(--serif);
   font-size: 18px;
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .crest-card[hidden] { display: none; }
 .crest-card svg {
@@ -688,11 +688,47 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
 /* A small crop of a tile: head and shoulders, beside a name or a score. */
 .picture.crop { --h: 96px; width: 76px; border-radius: 6px; }
 .picture.crop img { width: 100%; height: var(--h); object-fit: cover; object-position: 50% 4%; }
-.picture.crop .crest-card { aspect-ratio: auto; width: 100%; font-size: 0; gap: 0; }
+.picture.crop .crest-card { width: 100%; min-width: 0; font-size: 0; gap: 0; }
 .picture.crop .crest-card svg { width: 80%; }
 .hero-art { display: flex; justify-content: center; margin: 8px 0 12px; }
 .title-cast { display: flex; justify-content: center; gap: 10px; margin: 0 0 12px; }
 @media (min-width: 700px) {
   .sheet-top { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
   .sheet-top .hero-art { margin: 0; }
+}
+
+/* The Chronicler's picture beside his words. */
+.chronicler, .dispatch .panel { display: flow-root; }
+.chron-art { float: left; margin: 2px 12px 6px 0; border: 2px solid var(--brass-dim); border-radius: 8px; background: #e9d6b1; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+.chron-head-wry, .chron-head-stern { width: 76px; height: auto; }
+.chron-figure { width: auto; height: 190px; }
+.chron-props { float: right; width: 96px; height: auto; margin: 2px 0 6px 12px; }
+.dispatch .score-table, .dispatch .row { clear: both; }
+/* Pictures inside a creator or party card: the picture on the left, the words beside it. */
+.card.with-art { flex-direction: row; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.card.with-art > .picture { flex: 0 0 auto; }
+.card.with-art > .card-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 0; }
+.card .picture { cursor: inherit; }
+.tier-strip { --h: min(200px, 46vw); display: flex; flex: 0 0 100%; gap: 6px; justify-content: center; align-items: flex-end; margin: 4px 0 0; }
+.tier-strip .picture, .tier-pair .picture { --h: inherit; }
+.tier-note { display: block; flex: 0 0 100%; text-align: center; color: var(--muted); }
+.card[aria-pressed='true'] .tier-note { color: #fff; }
+.party-line { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin: 6px 0 10px; }
+
+/* The new look at level 10 and level 20, presented once on the debrief. */
+.tier-card { display: flow-root; margin: 10px 0 14px; padding: 12px; border: 2px solid var(--brass-dim); border-radius: 8px; background: rgba(255, 255, 255, 0.35); }
+.tier-pair { clear: both; display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; --h: min(200px, 44vw); }
+.tier-pair .was { opacity: 0.8; }
+.tier-arrow { font-size: 28px; color: #5a3e12; }
+@keyframes tier-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+.tier-pair .now { animation: tier-in 0.9s ease-out both; animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) { .tier-pair .now { animation: none; } }
+.score-row { clear: both; display: flex; gap: 12px; align-items: flex-start; }
+.score-row .score-table { flex: 1 1 auto; margin-top: 0; }
+.score-row .picture { flex: none; }
+.hall-face { float: left; margin: 0 10px 4px 0; --h: 72px; width: 56px; }
+/* Inside a card the three tiers size to the card, so they fit a narrow column as well as a phone. */
+@supports (width: 1cqw) {
+  .cards > .card.with-art { container-type: inline-size; }
+  .cards > .card.with-art .tier-strip { --h: min(200px, calc(60cqw - 22px)); }
 }

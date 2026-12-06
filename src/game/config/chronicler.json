@@ -76,6 +76,16 @@
    "any": [
     "That is the whole craft in small, {name}. The rest is the same four lessons with more at stake."
    ]
+  },
+  "newLookT2": {
+   "any": [
+    "Level 10, {name}. A commander who has come this far should look the part, so I have redrawn your page in the ledger."
+   ]
+  },
+  "newLookT3": {
+   "any": [
+    "Level 20, {name}. I drew this page long ago and kept it at the back of the ledger. It is good to turn to it at last."
+   ]
   }
  },
  "wins": {
@@ -288,40 +298,40 @@
   "A battle read is worth half a battle fought, {name}. Here is how the runners say it went.",
   "Your captains fought this one without you, {name}. I have their reports here, mud and all."
  ],
-  "travel": {
-    "foot": [
-      "{leagues} leagues to {place}, and every one of them on your own boots. Call it {days} days. A mount would shorten the road and carry the potions.",
-      "The road to {place} is {leagues} leagues. On foot that is {days} days, and the enemy will use each of them."
-    ],
-    "mounted": [
-      "{leagues} leagues to {place}. The {mount} makes it {days} days where boots would take {foot}, and it carries the saddlebags without complaint.",
-      "With the {mount} under you, {place} is {days} days off. On foot I would have written {foot}."
-    ],
-    "portal": [
-      "You have stood at {place} before, so the Arcane road is open. One step, no days, and the company arrives with dry boots.",
-      "A wizard who has seen {place} once can return at will. Open the portal and the march is over before the tea is cold."
-    ]
-  },
-  "rareMount": [
-    "I have written many things in this book. I did not expect to write that the {mount} chose to follow you. Find a rider of level {level} and see what it does to a battle line.",
-    "Word travels, and so do beasts. The {mount} was waiting at the edge of camp this morning, and it would not go to anyone else."
+ "travel": {
+  "foot": [
+   "{leagues} leagues to {place}, and every one of them on your own boots. Call it {days} days. A mount would shorten the road and carry the potions.",
+   "The road to {place} is {leagues} leagues. On foot that is {days} days, and the enemy will use each of them."
   ],
-  "dungeon": {
-    "enter": [
-      "Four rooms, {name}, and no rest between them. What you lose in the first you will miss in the last.",
-      "A dungeon is one long battle with three doors in it. Spend your company slowly."
-    ],
-    "deeper": [
-      "Room {room} is behind you. Nobody mends on the stair, so count who is still standing before you open the next door.",
-      "That is {room} of four. The wounds come with you, and so does whatever is left in the packs."
-    ],
-    "cleared": [
-      "{dungeon} is cleared, and I have the whole of it written down. You went in with four and you chose well how to spend them.",
-      "The last door is open and nothing behind it is moving. {dungeon} goes in the book under your name."
-    ],
-    "lost": [
-      "The delve ends here. {dungeon} will be the same tomorrow, and you will be wiser by one attempt.",
-      "Not every door opens the first time. Rest, mend, and go down again when you are whole."
-    ]
-  }
+  "mounted": [
+   "{leagues} leagues to {place}. The {mount} makes it {days} days where boots would take {foot}, and it carries the saddlebags without complaint.",
+   "With the {mount} under you, {place} is {days} days off. On foot I would have written {foot}."
+  ],
+  "portal": [
+   "You have stood at {place} before, so the Arcane road is open. One step, no days, and the company arrives with dry boots.",
+   "A wizard who has seen {place} once can return at will. Open the portal and the march is over before the tea is cold."
+  ]
+ },
+ "rareMount": [
+  "I have written many things in this book. I did not expect to write that the {mount} chose to follow you. Find a rider of level {level} and see what it does to a battle line.",
+  "Word travels, and so do beasts. The {mount} was waiting at the edge of camp this morning, and it would not go to anyone else."
+ ],
+ "dungeon": {
+  "enter": [
+   "Four rooms, {name}, and no rest between them. What you lose in the first you will miss in the last.",
+   "A dungeon is one long battle with three doors in it. Spend your company slowly."
+  ],
+  "deeper": [
+   "Room {room} is behind you. Nobody mends on the stair, so count who is still standing before you open the next door.",
+   "That is {room} of four. The wounds come with you, and so does whatever is left in the packs."
+  ],
+  "cleared": [
+   "{dungeon} is cleared, and I have the whole of it written down. You went in with four and you chose well how to spend them.",
+   "The last door is open and nothing behind it is moving. {dungeon} goes in the book under your name."
+  ],
+  "lost": [
+   "The delve ends here. {dungeon} will be the same tomorrow, and you will be wiser by one attempt.",
+   "Not every door opens the first time. Rest, mend, and go down again when you are whole."
+  ]
+ }
 }

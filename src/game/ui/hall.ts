@@ -1,5 +1,7 @@
 import { campaignBoard, classesOnBoard, missionBoard, type ScoreEntry } from '../core/hall';
-import { gameData, missions } from '../config';
+import { artManifest, gameData, missions } from '../config';
+import { heroPortrait, tierForLevel } from '../core/portraits';
+import { pictureCard } from './portrait';
 import { esc } from './text';
 
 const className = (id: string): string => gameData.classes.find((c) => c.id === id)?.name ?? id;
@@ -13,7 +15,7 @@ export function viewHall(scores: readonly ScoreEntry[], filter: string, rulesVer
     .map((id) => `<button class="small" data-action="hall-filter" data-id="${esc(id)}" aria-pressed="${filter === id}">${esc(id === 'all' ? 'All classes' : className(id))}</button>`)
     .join('');
   const row = (i: number, s: ScoreEntry): string =>
-    `<tr><td>${i + 1}</td><td><strong>${esc(s.name)}</strong><br><span class="muted">${esc(raceName(s.race))} ${esc(specName(s.className, s.specialisation))} ${esc(className(s.className))}, level ${s.level}. ${esc(s.difficulty)}.${s.simulated ? ' Simulated.' : ''}${s.shared ? ' By score code.' : ''}${s.rulesVersion !== rulesVersion ? ' <span class="pill">legacy</span>' : ''}</span></td><td class="num">${s.total}</td><td>${
+    `<tr><td>${i + 1}</td><td>${pictureCard(heroPortrait(artManifest, gameData.classes, { name: s.name, raceId: s.race, classId: s.className, specId: s.specialisation ?? undefined }, tierForLevel(s.level)), { name: s.name, classId: s.className, cls: 'crop hall-face', caption: '' })}<strong>${esc(s.name)}</strong><br><span class="muted">${esc(raceName(s.race))} ${esc(specName(s.className, s.specialisation))} ${esc(className(s.className))}, level ${s.level}. ${esc(s.difficulty)}.${s.simulated ? ' Simulated.' : ''}${s.shared ? ' By score code.' : ''}${s.rulesVersion !== rulesVersion ? ' <span class="pill">legacy</span>' : ''}</span></td><td class="num">${s.total}</td><td>${
       s.shared || s.rulesVersion !== rulesVersion ? '' : `<button class="small" data-action="hall-share" data-id="${s.seed}|${s.total}|${esc(s.missionId)}" data-name="${esc(s.name)}">Share</button>`
     }</td></tr>`;
   const perMission = missions

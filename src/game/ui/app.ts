@@ -26,6 +26,7 @@ import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
 import { artUrl, fieldFor, handStyle, mountPicture, titleArt } from './art';
 import { chroniclerImg, companionPicture, heroPicture, installPictureFallback, pictureCard, warmCast } from './portrait';
+import { tierForLevel, type ChroniclerPose, type TierId } from '../core/portraits';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
@@ -58,6 +59,8 @@ interface Report {
 }
 
 interface App {
+  /** The tier whose new look the Chronicler has already presented on this debrief. */
+  tierSeen?: TierId;
   screen: Screen;
   difficulty: Difficulty;
   mission?: MissionData;
@@ -211,6 +214,16 @@ function say(beat: string, n = 0): string {
   const styles = activeProfile()?.styles ?? {};
   const top = Object.entries(styles).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0]?.[0];
   return fill(beatLine(chronicler, beat, { classId: sheet.classId, raceId: sheet.raceId, ...(top ? { style: top } : {}) }, n), chroniclerVars());
+}
+
+/** A note from the Chronicler, with his picture beside it where painted art is on. */
+function chronNote(body: string, pose: ChroniclerPose = 'head-wry', cls = ''): string {
+  return `<div class="chronicler ${cls}" role="note">${chroniclerImg(pose)}<div class="who">The Chronicler</div>${body}</div>`;
+}
+
+/** The Chronicler's name over his words on a dispatch. Wry for most lines, stern for a costly win or a defeat. */
+function speaker(pose: ChroniclerPose = 'head-wry', words = 'The Chronicler:'): string {
+  return `<p class="speaker">${chroniclerImg(pose)}${esc(words)}</p>`;
 }
 
 function seenBeat(id: string): boolean {
@@ -1508,6 +1521,7 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   const style = styleOf(state);
   const result = recordResult(profile, { missionId: isSkirmish(mission.id) ? 'skirmish' : mission.id, honour: mission.honour, won, total: score.total, difficulty: state.difficulty, turns: state.turn - 1, ...(style ? { style } : {}) }, Date.now());
   app.xp = result.xp;
+  delete app.tierSeen;
   // Gear: what the defeated dropped is kept at once. The choice of three waits for the commander.
   let next = result.profile;
   app.loot = rollDrops(gameData.loot, content, mission, state).map((d) => {
@@ -1568,6 +1582,7 @@ function recordRoom(profile: Profile, mission: MissionData, state: GameState, sc
     Date.now(),
   );
   app.xp = result.xp;
+  delete app.tierSeen;
   app.rare = [];
   app.tamed = [];
   let next = result.profile;
@@ -2464,6 +2479,9 @@ function handleAction(action: string, data: DOMStringMap): void {
       app.screen = 'battle';
       break;
     }
+    case 'tier-seen':
+      if (app.xp) app.tierSeen = tierForLevel(app.xp.after);
+      break;
     case 'dismiss-hint':
       app.hintTurnDismissed = app.game?.turn ?? 0;
       break;
@@ -2840,7 +2858,7 @@ function viewSheet(): string {
     <div class="panel"><h3>Stats</h3><div class="stat-grid">${stats}</div></div>
     </div></div>
     ${sheetSummary(sheet)}
-    ${choosing ? `<div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(say('specChoice'))}</p></div>` : ''}
+    ${choosing ? chronNote(`<p>${esc(say('specChoice'))}</p>`, 'figure') : ''}
     <div class="panel"><h3>Specialisation${spec ? '' : ' at level 10'}</h3><ul class="plain">${specs}</ul>
       ${spec ? `<div class="row"><button class="small" data-action="reset-talents" ${locked ? 'disabled' : ''}>Change specialisation (free)</button></div>` : ''}</div>
     ${p.spoils ? `<div class="dispatch">${viewSpoils(p)}</div>` : ''}
@@ -2930,8 +2948,8 @@ function viewDelveEnd(): string {
   if (!d || !def) return '';
   const run = activeProfile()?.dungeon;
   const n = (app.game?.seed ?? 0) + d.room;
-  const say2 = (pool: readonly string[]): string => `<div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(fill(pick(pool, n), { ...chroniclerVars(), dungeon: def.name, room: String(d.room + 1) }))}</p></div>`;
-  if (d.lost) return `${say2(chronicler.dungeon.lost)}<p><strong>The delve is over.</strong> ${esc(def.name)} is lost at room ${d.room + 1} of ${ROOM_COUNT}. A new delve starts at the first door.</p>`;
+  const say2 = (pool: readonly string[], pose: ChroniclerPose = 'head-wry'): string => chronNote(`<p>${esc(fill(pick(pool, n), { ...chroniclerVars(), dungeon: def.name, room: String(d.room + 1) }))}</p>`, pose);
+  if (d.lost) return `${say2(chronicler.dungeon.lost, 'head-stern')}<p><strong>The delve is over.</strong> ${esc(def.name)} is lost at room ${d.room + 1} of ${ROOM_COUNT}. A new delve starts at the first door.</p>`;
   if (d.cleared !== undefined) return `${say2(chronicler.dungeon.cleared)}<p><strong>${esc(def.name)} is cleared.</strong> Score for the four rooms: ${d.cleared}.</p>`;
   if (!run) return '';
   return `${say2(chronicler.dungeon.deeper)}<p><strong>Room ${d.room + 1} of ${ROOM_COUNT} is cleared.</strong> The company goes on as it stands.</p>
@@ -2971,7 +2989,7 @@ function viewDungeons(): string {
     .join('');
   return `<section class="screen narrow"><h2>Dungeons</h2>
     <p>A dungeon is three linked battles and then a boss. Nothing heals between rooms. You take the usual party of four and command all of it.</p>
-    <div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(fill(pick(chronicler.dungeon.enter, level), chroniclerVars()))}</p></div>
+    ${chronNote(`<p>${esc(fill(pick(chronicler.dungeon.enter, level), chroniclerVars()))}</p>`)}
     <p class="muted">A boss strikes whoever holds the most threat. Damage builds threat and a taunt builds more. Each boss wipes all threat from time to time, and the tank must take its eye back.</p>
     ${!run && busy ? `<p class="notice" role="status">A battle is in progress. Finish it, or continue it from the main menu.</p>` : ''}
     ${progress}
@@ -2990,7 +3008,7 @@ function viewRareEarned(): string {
       if (!item) return '';
       const line = fill(pick(chronicler.rareMount, (app.game?.seed ?? 0) + i), { ...chroniclerVars(), mount: item.name, level: String(item.minLevel ?? 1) });
       return `<div class="rare-mount">${mountPicture(id, 'wide')}<h3>A rare mount joins you: ${esc(item.name)}</h3>
-        <div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(line)}</p></div>
+        ${chronNote(`<p>${esc(line)}</p>`)}
         <p>${gearLine(id, RARE_TIER)}</p></div>`;
     })
     .join('');
@@ -3139,7 +3157,7 @@ function viewBriefing(): string {
   // The opening beat: once per commander, before the first dispatch.
   const second = !app.practice && p && m.book === 2 && !seenBeat('secondBook');
   const first = !app.practice && p && !second && !seenBeat('opening');
-  const opening = first || second ? `<div class="chronicler beat" role="note"><div class="who">The Chronicler</div><p>${esc(say(first ? 'opening' : 'secondBook'))}</p></div>` : '';
+  const opening = first || second ? chronNote(`<p>${esc(say(first ? 'opening' : 'secondBook'))}</p>`, 'figure', 'beat') : '';
   const ready = validParty(baseContent, m, app.party);
   const decided = app.practice || !m.choice || !!app.choice;
   const field = artUrl(`field-${fieldFor(m.map.flatMap((line) => [...line].map((ch) => TERRAIN_CODES[ch])))}`);
@@ -3150,7 +3168,7 @@ function viewBriefing(): string {
     <h1>${esc(m.title)}</h1>
     <p class="principle">${esc(m.principle)}</p>
     ${quoteFor(m)}
-    <p class="speaker">The Chronicler writes:</p>
+    ${speaker('head-wry', 'The Chronicler writes:')}
     ${m.briefing.map((l) => `<p>${esc(fill(l, vars))}</p>`).join('')}
     ${app.practice ? '' : `<p>${esc(say('missionStart', plays))}</p>`}
     <h3>Orders</h3>
@@ -3217,7 +3235,14 @@ function viewParty(m: MissionData): string {
         : '';
   const voice = chosen[m.order % Math.max(1, chosen.length)];
   const word = voice && !app.practice ? `<p><em>${esc(fill(pick(chronicler.companions[voice.id], m.order), chroniclerVars()))}</em></p>` : '';
-  const head = `<h3>Your party</h3><p>${esc(heroName())} (${esc(heroRole)})${names.length ? `, ${esc(names.join(', '))}` : ''}.</p>`;
+  const hero = listenerSheet();
+  const level = levelOf(hero);
+  const face = (c: (typeof roster)[number]): string => {
+    const name = baseContent.templates[c.templateId]?.name ?? c.id;
+    return pictureCard(companionPicture(c, name, level), { name, classId: c.classId, cls: 'sm', caption: name, inline: true });
+  };
+  const line = [pictureCard(heroPicture(hero), { name: hero.name, classId: hero.classId, cls: 'sm', caption: hero.name }), ...chosen.map((c) => face(c).replaceAll('<span class="picture', '<span role="figure" class="picture'))].join('');
+  const head = `<h3>Your party</h3>${line ? `<div class="party-line">${line}</div>` : ''}<p>${esc(heroName())} (${esc(heroRole)})${names.length ? `, ${esc(names.join(', '))}` : ''}.</p>`;
   if (app.practice) return head;
   if (!app.partyOpen) return `${head}${word}${warn}<div class="row"><button class="small" data-action="party-open">Change party</button></div>`;
   const cards = roster
@@ -3226,9 +3251,11 @@ function viewParty(m: MissionData): string {
       const w = companionWords(c);
       const on = app.party.includes(c.templateId);
       const full = !on && app.party.length >= size;
-      return `<button class="card party-card" data-action="party-toggle" data-id="${esc(c.id)}" aria-pressed="${on}" ${full ? 'disabled' : ''}>
-        <span class="card-title">${esc(w.name)}${w.trait ? `, ${esc(w.trait)}` : ''}</span>
-        <span class="card-body">${esc(c.calling)}. Role: ${esc(t?.role ?? '')}.${w.about ? ` ${esc(w.about)}` : ''}<br><span class="muted">${esc((t?.abilities ?? []).map((a) => a.name).join(', '))}</span></span>
+      const art = face(c);
+      const words = `<span class="card-title">${esc(w.name)}${w.trait ? `, ${esc(w.trait)}` : ''}</span>
+        <span class="card-body">${esc(c.calling)}. Role: ${esc(t?.role ?? '')}.${w.about ? ` ${esc(w.about)}` : ''}<br><span class="muted">${esc((t?.abilities ?? []).map((a) => a.name).join(', '))}</span></span>`;
+      return `<button class="card party-card ${art ? 'with-art' : ''}" data-action="party-toggle" data-id="${esc(c.id)}" aria-pressed="${on}" ${full ? 'disabled' : ''}>
+        ${art ? `${art}<span class="card-text">${words}</span>` : words}
       </button>`;
     })
     .join('');
@@ -3314,7 +3341,7 @@ function viewBattle(): string {
   const hintLines = !app.duel && (app.settings.hints || app.practice) && m.tutorial ? m.tutorial[String(game.turn)] : undefined;
   const hint =
     hintLines && app.hintTurnDismissed !== game.turn
-      ? `<div class="chronicler" role="note"><div class="who">The Chronicler</div>${hintLines.map((l) => `<p>${esc(fill(l, { name: heroName() }))}</p>`).join('')}<button class="small" data-action="dismiss-hint">Understood</button></div>`
+      ? chronNote(`${hintLines.map((l) => `<p>${esc(fill(l, { name: heroName() }))}</p>`).join('')}<button class="small" data-action="dismiss-hint">Understood</button>`)
       : '';
 
   const inspect = app.inspectId ? getUnit(game, app.inspectId) : undefined;
@@ -3577,7 +3604,7 @@ function viewBandEnd(d: NonNullable<App['duel']>): string {
     ${postmark()}
     <p class="chapter">Co-op by post, ${b.game.n} players. ${esc(app.mission?.title ?? '')}</p>
     <h1>${won ? 'The field is won' : 'The field is lost'}</h1>
-    <p class="speaker">The Chronicler:</p>
+    ${speaker(won && !fell.length ? 'head-wry' : 'head-stern')}
     <p>${esc(line)}</p>
     <table class="score-table">
       <tr><td>Turns fought</td><td>${d.state.turn - 1}</td></tr>
@@ -3610,7 +3637,7 @@ function viewDuelEnd(): string {
     ${postmark()}
     <p class="chapter">${post ? (coop ? 'Co-op by post' : 'A duel by post') : 'Pass and play'}. ${esc(app.mission?.title ?? duelMission.title)}</p>
     <h1>${esc(headline)}</h1>
-    <p class="speaker">The Chronicler:</p>
+    ${speaker(coop && !won ? 'head-stern' : 'head-wry')}
     <p>${esc(line)}</p>
     <table class="score-table">
       <tr><td>Turns fought</td><td>${d.state.turn - 1}</td></tr>
@@ -3687,7 +3714,7 @@ function viewDispatch(): string {
   const busy = !!loadBattle();
   return `<section class="screen narrow"><h2>The Weekly Dispatch</h2>
     <p class="muted">${esc(`Week ${n} of ${d.week.slice(0, 4)}`)}. A new battle arrives each Monday.</p>
-    <div class="panel"><p class="speaker">The Chronicler:</p>
+    <div class="panel">${speaker()}
       <p>${esc(fill(pick(chronicler.dispatch.announce, n), vars))}</p>
       <p>${esc(fill(pick(top ? chronicler.dispatch.leader : chronicler.dispatch.empty, n), vars))}</p>
     </div>
@@ -3714,7 +3741,7 @@ function viewSimulated(): string {
     ${postmark()}
     <p class="chapter">Simulated battle. ${esc(chapterLine(m))}</p>
     <h1>${esc(m.title)}</h1>
-    <p class="speaker">The Chronicler:</p>
+    ${speaker(won ? 'head-wry' : 'head-stern')}
     <p>${esc(fill(pick(chronicler.simulated, game.seed), chroniclerVars()))}</p>
     <p><strong>${won ? 'Victory' : 'Defeat'} in ${game.turn - 1} turn${game.turn - 1 === 1 ? '' : 's'}.</strong> Open a turn to read its report.</p>
     ${reports
@@ -3747,7 +3774,7 @@ function viewDebrief(): string {
       <p class="chapter">Tutorial</p>
       <h1>${won ? 'Lesson complete' : 'Run it again'}</h1>
       <p>${esc(won ? m.debrief.win : m.debrief.loss)}</p>
-      <p class="speaker">The Chronicler:</p>
+      ${speaker(won ? 'head-wry' : 'head-stern')}
       <p>${esc(won ? say('tutorialEnd') : fill(pick(chronicler.loss), chroniclerVars()))}</p>
       <p class="muted" style="color:#6b5330">Practice battles give no experience and no score.</p>
       <div class="row"><button class="${won ? '' : 'primary'}" data-action="retry">Run the drill again</button><button class="${won ? 'primary' : ''}" data-action="title">Main menu</button></div>
@@ -3758,13 +3785,25 @@ function viewDebrief(): string {
   const xp = app.xp;
   const profile = activeProfile();
   const pending = profile ? pendingTalents(gameData, profile.sheet) : [];
+  // At level 10 and at level 20 the hero's look changes. The Chronicler presents the new page once. One tap puts it away.
+  const newTier = xp && profile && tierForLevel(xp.after) !== tierForLevel(xp.before) ? tierForLevel(xp.after) : undefined;
+  const face = profile ? pictureCard(heroPicture(profile.sheet), { name: profile.sheet.name, classId: profile.sheet.classId, cls: 'crop', caption: '' }) : '';
+  const tierCard =
+    xp && profile && newTier && newTier !== 't1' && app.tierSeen !== newTier && face
+      ? `<div class="tier-card">${chroniclerImg('figure')}
+          <p class="speaker">The Chronicler:</p><p>${esc(say(newTier === 't3' ? 'newLookT3' : 'newLookT2'))}</p>
+          <div class="tier-pair">${pictureCard(heroPicture(profile.sheet, tierForLevel(xp.before)), { name: profile.sheet.name, classId: profile.sheet.classId, cls: 'md was', note: false })}<span class="tier-arrow" aria-hidden="true">&rarr;</span>${pictureCard(heroPicture(profile.sheet, newTier), { name: profile.sheet.name, classId: profile.sheet.classId, cls: 'md now' })}</div>
+          <div class="row"><button class="small" data-action="tier-seen">Carry on</button></div>
+        </div>`
+      : '';
   const xpLine = xp
     ? `<p><strong>Experience:</strong> +${xp.gained}.${xp.after > xp.before ? ` ${esc(heroName())} rises from level ${xp.before} to level ${xp.after}.` : ` Level ${xp.after}.`}${profile && needsSpec(gameData, profile.sheet) ? ` ${esc(heroName())} has reached level 10. It is time to choose a specialisation.` : pending.length ? ' A new talent is ready to choose.' : ''}</p>`
     : '';
   // The Chronicler's memory: the line follows how the battle was won.
   const turn = game.seed + game.turn;
   const wager = gambitById(app.gambit);
-  const line = !won ? pick(chronicler.loss, turn) : pick(chronicler.wins[xp?.style ?? (game.stats.playerLosses > 0 ? 'costly' : 'clean')], turn);
+  const lineStyle = xp?.style ?? (game.stats.playerLosses > 0 ? 'costly' : 'clean');
+  const line = !won ? pick(chronicler.loss, turn) : pick(chronicler.wins[lineStyle], turn);
   const count = xp?.style ? (profile?.styles?.[xp.style] ?? 0) : 0;
   const memory =
     won && xp?.style
@@ -3777,13 +3816,15 @@ function viewDebrief(): string {
     <p class="chapter">Debrief. ${esc(chapterLine(m))}</p>
     <h1>${won ? 'Victory' : 'Defeat'}</h1>
     <p>${esc(won ? m.debrief.win : m.debrief.loss)}</p>
-    <p class="speaker">The Chronicler:</p>
+    ${speaker(!won || lineStyle === 'costly' ? 'head-stern' : 'head-wry')}
     <p>${esc(fill(line, vars))}</p>
     ${app.dispatch ? `<p><strong>The Weekly Dispatch, ${esc(weekWords(app.dispatch))}.</strong> ${won ? 'The score stands on the week\'s board.' : 'Only a win goes on the board. The same field waits for another try.'}</p>` : won && (!isDungeon(m.id) || app.delve?.cleared !== undefined) ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
     ${viewDelveEnd()}
     ${memory}
     ${wager ? `<p><strong>The wager:</strong> ${esc(fill(pick(s.gambit > 0 ? chronicler.gambitWon : chronicler.gambitLost, turn), vars))}</p>` : ''}
     ${xpLine}
+    ${tierCard}
+    <div class="score-row">${face}
     <table class="score-table">
       <tr><td>Outcome</td><td>${s.outcome} / 400</td></tr>
       <tr><td>Economy</td><td>${s.economy} / 300</td></tr>
@@ -3792,14 +3833,14 @@ function viewDebrief(): string {
       ${s.simulated ? `<tr><td>Simulated battle</td><td>x 0.5</td></tr>` : ''}
       ${wager ? `<tr><td>Wager (${esc(wager.name)})</td><td>${s.gambit > 0 ? `+ ${s.gambit}` : 'lost'}</td></tr>` : ''}
       <tr><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
-    </table>
+    </table></div>
     <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
     ${won && !app.dispatch ? viewRareEarned() : ''}
     ${won && !app.dispatch ? viewTamed() : ''}
     ${won && !app.dispatch ? viewDrops() : ''}
     ${won && !app.dispatch ? viewSpoils(profile) : ''}
-    ${won && !app.dispatch && m.id === missions[missions.length - 1]?.id && !isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('secondFinale'))}</p>` : ''}
-    ${won && !app.dispatch && isLastMission(m) ? `<p class="speaker">The Chronicler:</p><p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
+    ${won && !app.dispatch && m.id === missions[missions.length - 1]?.id && !isLastMission(m) ? `${speaker()}<p>${esc(say('secondFinale'))}</p>` : ''}
+    ${won && !app.dispatch && isLastMission(m) ? `${speaker('figure')}<p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
     <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="${isDungeon(m.id) ? 'dungeons' : 'retry'}">${isDungeon(m.id) ? 'The dungeons' : 'Fight it again'}</button>${isSkirmish(m.id) ? `<button data-action="skirmish">A new skirmish</button>` : ''}${won && app.lastScore ? `<button data-action="score-share">Share this score</button>` : ''}${app.dispatch ? `<button data-action="dispatch">The week's board</button>` : ''}<button data-action="title">Main menu</button></div>
   </div></section>`;
 }
@@ -3813,7 +3854,7 @@ function viewLetter(): string {
   return `<section class="screen"><div class="dispatch">
     ${postmark()}${envelope()}
     <p class="chapter">A letter, delivered by the Chronicler</p>
-    <p class="speaker">${esc(fill(chronicler.letterIntro, { name: heroName(), from: personal.from }))}</p>
+    ${speaker('figure', fill(chronicler.letterIntro, { name: heroName(), from: personal.from }))}
     ${typeof text === 'string' && text.trim() ? text.split('\n').map((p) => `<p style="font-size:20px">${esc(p)}</p>`).join('') : missingMarker('the birthday letter')}
     <div class="row"><button class="primary" data-action="title">Main menu</button></div>
   </div></section>`;

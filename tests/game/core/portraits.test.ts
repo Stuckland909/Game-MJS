@@ -192,7 +192,7 @@ describe('the picture card', () => {
     expect(own).toContain('Novice wizard');
     const standIn = pictureCard(heroPicture({ ...quickStartSheet('Mark'), raceId: 'elf' }), { name: 'Mark', classId: 'wizard' });
     expect(standIn).toContain('class="picture sketch');
-    expect(standIn).toContain('Ledger sketch');
+    expect(standIn).toContain('>Sketch<');
     setPainted(undefined);
   });
 
