@@ -1269,7 +1269,7 @@ function viewBandScreen(): string {
     missionTitle: mission?.title ?? '',
     pickers: {
       missions: missions.filter((m) => m.order === 1 || missionOpen(open, m)).map((m) => ({ id: m.id, label: `${m.order}. ${m.title}`, on: s.missionId === m.id })),
-      difficultyRow: difficultyRow(),
+      difficultyRow: difficultyRow(true),
     },
     heroes: [...saved, ...ready].map((h) => ({ id: h.id, label: h.label, on: s.hero === h.id })),
     mates,
@@ -2247,6 +2247,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       else if (app.duel) duelSeal();
       else seal();
       break;
+    case 'close-report-top':
     case 'close-report': {
       app.report = undefined;
       const d = app.duel;
@@ -2574,9 +2575,9 @@ function viewDedication(): string {
   </div></section>`;
 }
 
-function difficultyRow(): string {
+function difficultyRow(left = false): string {
   const diffBtn = (d: Difficulty, label: string): string => `<button class="small" data-action="difficulty" data-value="${d}" aria-pressed="${app.difficulty === d}">${label}</button>`;
-  return `<div><p class="muted" style="margin:6px 0">Difficulty</p><div class="row" style="justify-content:center">${diffBtn('easy', 'Easy')}${diffBtn('normal', 'Normal')}${diffBtn('hard', 'Hard')}</div></div>`;
+  return `<div><p class="muted" style="margin:6px 0">Difficulty</p><div class="row"${left ? '' : ' style="justify-content:center"'}>${diffBtn('easy', 'Easy')}${diffBtn('normal', 'Normal')}${diffBtn('hard', 'Hard')}</div></div>`;
 }
 
 function viewTitle(): string {
@@ -2630,7 +2631,7 @@ function viewSlots(): string {
       const won = Object.keys(p.wins).length;
       const confirm = app.confirmDelete === i;
       return `<div class="panel slot ${i === s.active ? 'active' : ''}">
-        <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h3>Slot ${i + 1}: ${esc(styled(p))}</h3><p class="muted" style="margin:0">${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}. Missions won: ${won} of ${missions.length}.${p.battle ? ' Battle in progress.' : ''}</p></div></div>
+        <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h3>Slot ${i + 1}: ${esc(styled(p))}</h3><p class="muted" style="margin:0">${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}. Missions won across both books: ${won} of ${missions.length}.${p.battle ? ' Battle in progress.' : ''}</p></div></div>
         ${
           confirm
             ? `<p class="warn-line" role="alert">Delete ${esc(p.sheet.name)} for good? This cannot be undone.</p><div class="row"><button class="small danger" data-action="slot-delete-yes" data-slot="${i}">Yes, delete</button><button class="small" data-action="slot-delete-no">Keep</button></div>`
@@ -3344,6 +3345,7 @@ function viewReport(game: GameState, r: Report): string {
   const done = game.outcome !== 'ongoing';
   return `<div class="overlay" role="dialog" aria-modal="true" aria-label="Turn report"><div class="dispatch report">
     <div class="head"><span>TURN REPORT No. ${r.turn}</span><span>${esc(app.mission?.title ?? '')}</span></div>
+    <div class="row report-top"><button class="small" data-action="close-report-top">Close the report</button></div>
     <div>Commander: ${esc(app.practice ? heroName() : styled(activeProfile()))}, ${esc(calling(listenerSheet()))}</div>
     <div class="rule"></div>
     <p><em>${esc(r.opener)}</em></p>
@@ -3403,7 +3405,7 @@ function viewDuelSetup(): string {
             : `<div class="row wrap" role="group" aria-label="Mission">${missions
                 .filter((m) => m.order === 1 || missionOpen(open, m))
                 .map((m) => `<button class="small" data-action="post-mission" data-id="${esc(m.id)}" aria-pressed="${setup.missionId === m.id}">${m.order}. ${esc(m.title)}</button>`)
-                .join('')}</div>${difficultyRow()}`
+                .join('')}</div>${difficultyRow(true)}`
         }<p class="muted">A ready commander arrives at the mission's level. The enemy musters a little stronger for two commanders.</p></div>`
       : `<div class="panel"><h3>Ready commanders fight at level</h3><div class="row" role="group" aria-label="Level for ready commanders">${[1, 10, 20]
           .map((l) => `<button class="small" data-action="duel-level" data-value="${l}" aria-pressed="${setup.level === l}">Level ${l}</button>`)

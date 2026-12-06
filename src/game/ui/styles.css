@@ -122,6 +122,7 @@ button[aria-pressed='true'] { background: var(--teal); border-color: var(--teal-
 }
 .report ol { padding-left: 1.6em; margin: 0.4em 0; }
 .report li { margin: 2px 0; }
+.report .report-top { margin: 6px 0 4px; }
 .report .rule { border-top: 2px dashed #8a7350; margin: 10px 0; }
 .report .head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 700; }
 .report .kill { color: #8b1d12; font-weight: 700; }
@@ -196,7 +197,7 @@ button[aria-pressed='true'] { background: var(--teal); border-color: var(--teal-
 
 .score-table { width: 100%; border-collapse: collapse; font-family: var(--mono); }
 .score-table td { padding: 4px 0; border-bottom: 1px dotted #8a7350; }
-.score-table td:last-child { text-align: right; }
+.score-table td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
 
 .legend { font-size: 18px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
 
@@ -231,6 +232,10 @@ button[aria-pressed='true'] .pill { color: #fff; border-color: #fff; }
 .card[aria-pressed='true'] .card-title { color: #fff; }
 .card.primary .card-title { color: var(--navy); }
 .card-body { font-size: 18px; line-height: 1.4; }
+/* A locked card keeps its dim, dashed look, but its words stay easy to read. */
+.card[disabled] { opacity: 1; cursor: not-allowed; border-style: dashed; border-color: #6b7f90; background: linear-gradient(180deg, #1c2a38, #14202c); }
+.card[disabled] .card-title { color: #d9c88f; }
+.card[disabled] .card-body { color: #dbe6ee; }
 .card .plus { color: #9be8b0; }
 .card .minus { color: #ffb4ab; }
 .card[aria-pressed='true'] .plus, .card[aria-pressed='true'] .minus, .card[aria-pressed='true'] .muted { color: #fff; }

@@ -60,6 +60,7 @@ export function cueForAction(action: string): Cue | undefined {
   switch (action) {
     case 'seal':
     case 'close-report':
+    case 'close-report-top':
     case 'toggle-setting':
       // Sealing plays the turn's own cues. Closing a report is silent. The sound toggle speaks for itself.
       return undefined;
