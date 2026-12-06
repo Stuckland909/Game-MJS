@@ -200,8 +200,14 @@ button[aria-pressed='true'] { background: var(--teal); border-color: var(--teal-
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+  /* No strike is drawn, and a number fades out in place instead of rising. */
+  .clash-strike { display: none !important; }
+  .clash-num { animation: clash-fade 3.5s ease-in both !important; }
 }
 .reduce-motion * { animation: none !important; transition: none !important; }
+.reduce-motion .clash-strike { display: none !important; }
+.reduce-motion .clash-num { animation: clash-fade 3.5s ease-in both !important; }
+@keyframes clash-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 
 /* Creator, sheet and save slots */
 .narrow { max-width: 760px; margin: 0 auto; }
@@ -445,6 +451,8 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 .clash-strike.spell circle + circle { stroke: #e8fffb; animation-delay: 0.2s; }
 .clash-num { position: absolute; z-index: 6; font-family: var(--serif); font-weight: 700; font-size: clamp(30px, 7vw, 54px); line-height: 1; text-shadow: 0 2px 0 #1a0d05, 0 0 14px rgba(0, 0, 0, 0.9); animation: clash-rise 1.5s ease-out both; pointer-events: none; }
 .clash-num.hit { left: 58%; top: 22%; color: #ffd98a; }
+.clash-num small { display: block; margin-top: 4px; font: 400 18px/1.2 var(--sans); color: #fff6d8; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.clash-num.pulled { left: auto; right: 5%; max-width: 62%; text-align: right; }
 .clash-num.hit::before { content: '\2212'; }
 .clash-num.hurt { left: 22%; bottom: 20%; color: #ff8f80; animation-delay: 0.35s; }
 .clash-num.hurt::before { content: '\2212'; }

@@ -3290,6 +3290,7 @@ function viewClashScreen(): string {
     over,
     stunned: hero.statuses.some((x) => x.kind === 'stun'),
     ...(c.last ? { last: c.last } : {}),
+    ...(c.last?.pulledTo && getUnit(game, c.last.pulledTo) ? { pulledName: getUnit(game, c.last.pulledTo)!.name } : {}),
     ...(c.fresh ? { fresh: true } : {}),
     ...(c.lines ? { reportLines: c.lines } : {}),
     ...(next ? { next: { id: next.id, name: next.name } } : {}),
