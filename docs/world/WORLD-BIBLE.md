@@ -880,6 +880,26 @@ A decoy copies its maker's look and name, has 1 HP and cannot use abilities. The
 - **Ward.** A protective bubble made of one substance.
 - **Weekly Dispatch.** A shared weekly battle.
 
+## 12a. How the cast looks: the painted art of 6 December 2026
+
+**In the game now.** Matt brought a pack of painted character art on 6 December 2026. It is the current art. Matt has not signed off each sheet, and every face is invented. None is a likeness of a real person. The full descriptions are in `docs/ART-BRIEF.md`. This section records what the author can rely on and what is still open.
+
+A character's look changes with level: one look below level 10, a second from level 10 to 19, a third at level 20. The Chronicler presents the new look when it is earned.
+
+Where the art pack and this document disagree on a character's race, class or specialisation, this document wins on the rules and the game shows the painting as a sketch from the Chronicler's ledger until Matt decides.
+
+- **Mark.** Painted as a Human Wizard of the Arcane school. A man in his early sixties with short silver-grey hair and a trimmed grey beard. A plain navy robe and a wooden staff at first. Navy and teal robes with a brass armillary staff and a hexagonal ward over his palm at level 10. Star-chart regalia with rings orbiting the staff at level 20. Agrees with the game.
+- **Jus.** Painted as an Elf Ranger, a Scout, with grey-green eyes and dark hair streaked with silver in a long braid, a green cloak, a bow and, later, a hawk. **This differs from the game**, where Jus is a Warrior and the party's tank. Open for Matt.
+- **Ety.** Painted as a Human Warrior, a Soldier: broad-shouldered, late twenties, short brown hair, light stubble and an easy grin, with sword and shield under a teal tabard that carries the party crest, a brass hexagon and star. **This differs from the game**, where Ety is a Ranger and a Marksman. Open for Matt.
+- **Kenny.** Painted as a Forgeborn Titan with a lantern for a head, a small door hanging open and nothing inside but warm light. He carries a club and always a wildflower. He grows larger and better made with each look. The game calls him a healer and names no race or class, so the painting adds to the game and contradicts nothing. Whether he is a Forgeborn in the story is open for Matt.
+- **Becks.** Painted as a Human shieldmaiden in a berserker's look: honey-blonde braids, a stripe of teal war paint across the eyes, an axe and a round shield at every tier. Agrees with the game.
+- **Izzee.** Painted as a Dwarf Priest of the Angelic school: short, stout and cheerful, with thick ginger braids, cloth only and a staff only. Agrees with the game, which says dwarf and healer.
+- **Basher.** Painted as a Human Cleric: a tiny, wiry old woman with a wild cloud of white hair and a huge grin, a blunt weapon far too big for her, and two tiny scruffy dogs at her heels, one sandy and one black and white. The dogs still have no names.
+- **The Ally.** Painted as a Starborn Warden of the Aegis school whose visor never opens. The art brief says he carries no name by Matt's choice, that he is Mark's closest ally, and that Becks is paired with him. **He is not in the game yet.** Who he is, and what the game calls him, is open for Matt.
+- **The Chronicler.** Now painted, which settles his look: a lean man in his seventies with a bald crown, wild white hair at the sides, a large white moustache and round brass spectacles. A long oxblood travelling coat over a navy waistcoat, a teal scarf, a quill behind his ear, a satchel of sealed dispatches and a campaign ledger under one arm. Section 3 calls the Chronicler "they". The painting shows a man.
+
+The other roster companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Nettle) have no painting of their own. The eight peoples each have one painted figure in plain traveller's clothes, and each of the fourteen classes has one painted progression.
+
 ## 13. Open threads for the author
 
 ### Gaps the game has not filled
@@ -899,6 +919,10 @@ A decoy copies its maker's look and name, has 1 HP and cannot use abilities. The
 - What do Olophant, Momma Bear, Draco and Basilisk look like?
 - What do the fourteen classes call their orders, schools or guilds?
 - What are the enemy factions, if any?
+- Who is the Ally, the Starborn Warden whose visor never opens, and what is he to Mark and to Becks?
+- Is Jus the Ranger and Ety the Warrior, as painted, or the other way round, as the game has them?
+- Is Kenny a Forgeborn with a lantern for a head in the story, as painted?
+- What are the names and breeds of Basher's two dogs?
 
 ### Optional ideas (suggestions, not canon)
 - The Chronicler could be a figure whose own lost campaigns appear as short interludes between chapters.
