@@ -335,8 +335,10 @@ function stepClass(d: Draft): string {
       if (on && art) {
         const looks = TIER_IDS.map((t) => heroPicture({ ...d.sheet, name: d.sheet.name || 'Your commander' }, t));
         const sketch = looks.some((p) => p.kind === 'art' && p.sketch);
-        below = `<span class="tier-strip">${looks.map((p) => pictureCard(p, { name: c.name, classId: c.id, inline: true, note: false })).join('')}</span>
-          <span class="tier-note">Levels 1, 10 and 20.${sketch ? ` Ledger sketches: no ${esc(race?.name ?? '')} ${esc(c.name)} is painted yet.` : ''}</span>`;
+        // The names go under the strip as words: a caption wider than its picture would push the strip out of a narrow card.
+        const names = looks.map((p, i) => (p.kind === 'art' && p.label ? `${p.label} at level ${[1, 10, 20][i]}` : '')).filter(Boolean);
+        below = `<span class="tier-strip">${looks.map((p) => pictureCard(p, { name: c.name, classId: c.id, inline: true, note: false, caption: '' })).join('')}</span>
+          <span class="tier-note">${esc(names.join(', '))}.${sketch ? ` Ledger sketches: no ${esc(race?.name ?? '')} ${esc(c.name)} is painted yet.` : ''}</span>`;
       }
       return card('cr-class', c.id, on, c.name, esc(c.blurb), { ...(c.available ? {} : { disabled: true, tag: 'Coming in the next expansion' }), art, below });
     })

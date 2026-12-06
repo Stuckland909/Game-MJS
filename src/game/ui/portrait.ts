@@ -201,9 +201,14 @@ export function warmCast(hero: HeroLike | undefined, companions: { c: Companion;
   for (const pose of ['figure', 'head-wry', 'head-stern', 'props'] as const) files.add(chroniclerPicture(artManifest, pose).file);
   for (const id of Object.keys(artManifest.races)) add(raceTile(id));
   const urls = [...files].map(castUrl).filter((u): u is string => u !== undefined);
+  const go = (): void => {
+    for (const u of urls) void fetch(u).catch(() => undefined);
+  };
+  // On a first visit the worker is ready a moment before it takes control of the page. A fetch made in between would miss it.
   void navigator.serviceWorker.ready
     .then(() => {
-      for (const u of urls) void fetch(u).catch(() => undefined);
+      if (navigator.serviceWorker.controller) go();
+      else navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
     })
     .catch(() => undefined);
 }

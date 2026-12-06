@@ -636,6 +636,7 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
   max-width: 100%;
 }
 .picture { width: min-content; }
+.picture img[hidden] { display: none; }
 .picture img { display: block; flex: none; height: var(--h); width: auto; max-width: none; }
 .picture .cap {
   width: 100%;

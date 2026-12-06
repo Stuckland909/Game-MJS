@@ -274,7 +274,7 @@ export function startApp(el: HTMLElement): void {
   root.addEventListener('click', onClick);
   installPictureFallback(root);
   // Painted art never holds up the first paint. Once the shell is up, the pictures this save needs are fetched for offline play.
-  const warm = (): void => warmCast(activeProfile()?.sheet, roster.filter((c) => c.personal || app.party.includes(c.templateId)).map((c) => ({ c, name: baseContent.templates[c.templateId]?.name ?? c.id })));
+  const warm = (): void => warmCast(activeProfile()?.sheet ?? quickStartSheet(DEFAULT_NAME), roster.filter((c) => c.personal || app.party.includes(c.templateId)).map((c) => ({ c, name: baseContent.templates[c.templateId]?.name ?? c.id })));
   if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, { timeout: 4000 });
   else setTimeout(warm, 2500);
   openLink();
