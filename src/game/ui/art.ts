@@ -103,7 +103,18 @@ export function fieldArt(terrain: Terrain | undefined): { url: string | undefine
   return { url: artUrl(`field-${key}`), key };
 }
 
-export const handsArt = (caster: boolean): string | undefined => artUrl(caster ? 'hands-staff' : 'hands-sword');
+/** The commander's own hands, as painted for each way of fighting. */
+export type HandStyle = 'sword' | 'staff' | 'fists' | 'daggers' | 'bow' | 'mace';
+
+const CLASS_HANDS: Record<string, HandStyle> = { monk: 'fists', rogue: 'daggers', ranger: 'bow', cleric: 'mace', paladin: 'mace', priest: 'mace', druid: 'staff' };
+const WEAPON_HANDS: Record<string, HandStyle> = { bow: 'bow', crossbow: 'bow', dagger: 'daggers', mace: 'mace', staff: 'staff', wand: 'staff' };
+
+/** Which hands suit a commander: the class first, then the weapon carried, then whether the first attack is a spell. */
+export function handStyle(h: { classId?: string | undefined; weapon?: string | undefined; caster: boolean }): HandStyle {
+  return (h.classId ? CLASS_HANDS[h.classId] : undefined) ?? (h.weapon ? WEAPON_HANDS[h.weapon] : undefined) ?? (h.caster ? 'staff' : 'sword');
+}
+
+export const handsArt = (style: boolean | HandStyle): string | undefined => artUrl(`hands-${style === true ? 'staff' : style === false ? 'sword' : style}`);
 export const titleArt = (): string | undefined => artUrl('title');
 
 /** The field that suits a whole map: its commonest ground other than open plain, when there is enough of it. */

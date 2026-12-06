@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content, dungeons, gameData, makeRoom, makeSkirmish, missions, tutorialMission } from '../../../src/game/config';
 import { stance } from '../../../src/game/ui/clash';
-import { artUrl, fieldArt, fieldFor, foeArt, handsArt, hasMountArt, mountPicture, titleArt } from '../../../src/game/ui/art';
+import { artUrl, fieldArt, fieldFor, foeArt, handsArt, handStyle, hasMountArt, mountPicture, titleArt } from '../../../src/game/ui/art';
 
 describe('the painted art', () => {
   it('holds a painting for every mount in the game', () => {
@@ -67,5 +67,19 @@ describe('the painted art', () => {
         expect(down.feet, `${kind} down at ${d}`).toBe(stance(d, fig.size, 0, true).feet);
       }
     }
+  });
+  it('paints the commander\'s hands for each way of fighting', () => {
+    for (const style of ['sword', 'staff', 'fists', 'daggers', 'bow', 'mace'] as const) expect(handsArt(style), style).toBeTruthy();
+    expect(handStyle({ classId: 'monk', weapon: 'none', caster: false })).toBe('fists');
+    expect(handStyle({ classId: 'rogue', weapon: 'sword', caster: false })).toBe('daggers');
+    expect(handStyle({ classId: 'ranger', weapon: 'bow', caster: false })).toBe('bow');
+    expect(handStyle({ classId: 'paladin', weapon: 'sword', caster: false })).toBe('mace');
+    expect(handStyle({ classId: 'warrior', weapon: 'mace', caster: false })).toBe('mace');
+    expect(handStyle({ classId: 'warrior', weapon: 'sword', caster: false })).toBe('sword');
+    expect(handStyle({ classId: 'wizard', weapon: 'staff', caster: true })).toBe('staff');
+    expect(handStyle({ caster: true })).toBe('staff');
+    expect(handStyle({ caster: false })).toBe('sword');
+    // Every class in the game ends on a painting that exists.
+    for (const c of gameData.classes) expect(handsArt(handStyle({ classId: c.id, caster: false })), c.id).toBeTruthy();
   });
 });
