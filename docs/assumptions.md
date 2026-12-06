@@ -543,3 +543,77 @@ Matt sent `ART-BRIEF.md` (version 2) and an art pack: 57 shipped pictures, 19 re
 - Offline with the current save's art: browser test, network off.
 - Main plays with the switch off: browser test.
 - First load, measured 6 December on a 390 by 844 screen with the processor slowed four times and text files compressed as a host serves them: the title is usable in 1.0 seconds on fast 4G and 2.7 seconds on slow 4G (1.6 megabits). 368 KB arrives before first use. No cast picture is fetched before first paint. The target is under three seconds.
+
+## Choosing at the start: the commander and the family, 6 December 2026
+
+Matt wrote: "Let them choose when they start the game, if possible! Same with Mark. Don't choose their character until they have selected. Ensure that you have drawings for each character and class available depending on the character selection at the start."
+
+**How this was read.** Nothing is chosen for anyone before the player picks. The commander has no race or class until the player picks one. Jus, Ety, Kenny, Becks and Izzee have no race or class until the player picks one for each. Every pick on offer must have a painting.
+
+**What was built.**
+
+- The title with no save names no commander and shows no portrait. Its main button is "Begin: choose who you will be".
+- **The pick screen.** A name, which defaults to Mark, and fifteen painted figures. No figure is selected until one is tapped, and the game will not begin without one. The picked card opens to show its three looks. The commander is that figure's race and class at level 1, built as the ready commanders are built.
+- **The company screen.** One row for each of the five. Each row says "Has not chosen yet." and shows a crest card until a figure is picked. The march button counts how many are left and stays locked until all five have chosen. Each pick is saved as it is made.
+- **The gate.** No battle, dungeon or dispatch starts while any of the five has yet to choose. A save from before this change sees the company screen before its next battle.
+- A calling can change between battles from "Your company" on the title. It cannot change while a battle or a delve is saved.
+- "Build a commander step by step" keeps the eight-step creator for a pairing that is not painted. It leads to the company screen too.
+
+**What a companion keeps under any calling.** The name, the trait and its title, Matt's words about them, the token shape, and one gift: Jus keeps Stand Behind Me, Ety keeps Follow Through, Kenny keeps Share a Sandwich, Becks keeps Shield Charge, Izzee keeps Field Dressing. Kenny still never loses morale. Ety's shot takes the reach of his new weapon. Everything else comes from the class: role, hit points, defence and the three opening abilities.
+
+**What differs from MASTER-BRIEF.** The brief asks for a "Quick start" button that builds a ready Wizard named Mark in one tap, and for Quick start to reach the first battle in under one minute. Matt's message outranks it: a ready Wizard named Mark is a character chosen for him. The new path is ten taps from the title to the first sealed order: Begin, a figure, Begin as, five figures, March, Take command. The browser test walks it in under two seconds, and a person reading each card will take longer than a minute. The ready Wizard remains in the rules as the hero of the drill yard and of the unit tests.
+
+**Decisions taken without asking.**
+
+- **The paintings are now figures, not people.** The art pack painted Mark, Jus, Ety, Kenny, Becks, Izzee and the Ally by name. Under Matt's instruction no one may be given a look before they choose, so each of those sheets is offered to everyone as a race and class: Human Wizard, Elf Ranger, Human Warrior with sword, Forgeborn Titan, Human Warrior with axe, Dwarf Priest, Starborn Warden. Alt text names the player's own companion only where the figure was painted for that name.
+- **Basher does not choose.** Matt named her a cleric. Her painting shows her two dogs, so it is hers alone and is not offered.
+- **One new painting.** With Basher's sheet reserved, the Cleric class had no figure anyone could pick. One progression sheet was generated on Matt's Figma account with the brief's prompt wording: a plain Human Cleric, a bearded field chaplain in white and cobalt with a silver eight-pointed star. No name and no personal detail went into the prompt. It was viewed, cut into three tiles and added to the manifest. That is 38 images made on the account in all.
+- **A pairing must be painted to be picked for the family.** The family choose from the fifteen figures only. An Orc Wizard Jus is not possible until one is painted.
+- **The tutorial stays a drill with fixed parts.** Its lessons are written around a wizard, Jus's Challenge and Kenny's sandwich. It needs no save and no choosing. The Chronicler says so on its party screen: "This is a drill, so I have handed out parts."
+- **Trait titles stay.** Becks is still "Shieldmaiden" as a Monk, and Izzee is still "Dwarf Healer" as a Human Wizard. Changing a title would be inventing one. Open for Matt.
+- **Three Chronicler lines were reworded** so that they hold under any calling: Jus's, Ety's and Izzee's. Becks's and Kenny's lines lean on their gifts and stand. All five remain drafts for Matt.
+- **Shared play.** A score code, a duel by post, co-op by post and the warband each carry the callings of the companions fielded, checked against the game's own races and classes. Where two seats name the same companion differently, the earlier seat's word stands. A code without callings replays with the ready-made units, so codes made before this change still confirm. The rules version did not change.
+- **A device with no save cannot field the family** in pass and play, play by post or the warband, because no one has chosen for them there. The ready-made companions and Basher fill the places, and the screen says why. Once a save on the device has chosen, the family can be picked.
+- **The suggested party is mended for roles.** The class parties name Jus, Ety and Kenny for the roles the ready-made units held. Under callings the game keeps those names where it can, then brings in a healer and a tank from the company where the suggestion lacks one, and turns to a ready-made companion where the family has none. The player may still change every place.
+- **Old saves.** A save from before this change keeps its commander. A battle saved mid-fight resumes with the ready-made units it started with. The next new battle asks the company to choose.
+
+**Set aside.** Hiding a companion who shares the commander's name, a companion version of Mark for other players, and Matt as a sixth chooser. Matt's trait name and line must be his own words, so he is not on the roster yet.
+
+**Balance.** A companion who chooses fields the opening kit of a class, scaled by one number per class in `src/game/config/callings.json`. `npm run callings` sets each number by search: the strength at which the bot wins as often with that companion as with the ready-made companion in the same role (Jus for a tank, Ety for damage, Kenny for a healer), over missions 1, 2, 4 and 7 with a Wizard and a Warrior commander on normal, 400 battles a step. The ready-made party wins 62.8% of those.
+
+| Class | Strength | Class | Strength |
+|---|---|---|---|
+| Warden | 0.60 | Rogue | 0.85 |
+| Titan | 0.69 | Paladin | 0.88 |
+| Wizard | 0.78 | Spellcaster | 0.94 |
+| Priest | 0.82 | Warlock | 0.94 |
+| Cleric | 0.82 | Monk | 0.97 |
+| Ranger | 0.85 | Witch Doctor | 1.19 |
+| | | Druid | 1.19 |
+| | | Warrior | 1.25 |
+
+The Warrior's search ran to the top of its range and still won 54%, so it is capped at 1.25. A melee fighter in the place of an archer is worth less to the bot at any strength.
+
+**The check, and what it shows.** Five whole companies were then played against the ready-made party on missions 1, 2, 3, 4, 7, 10 and 12, with Wizard, Warrior, Priest and Titan commanders: 28 cells a company, 50 battles a cell on normal and 40 on easy and hard. The companies: "close" (Warden, Ranger, Priest, Warrior, Priest), "painted" (as the art pack painted them), "newfolk" (Druid, Rogue, Cleric, Paladin, Monk), "casters" (Wizard, Warlock, Spellcaster, Witch Doctor, Warden) and "nohealer" (Rogue, Ranger, Monk, Warrior, Warlock).
+
+| | Ready-made | close | painted | newfolk | casters | nohealer |
+|---|---|---|---|---|---|---|
+| Normal, mean win rate | 61% | 64% | 57% | 71% | 53% | 61% |
+| Easy, lowest single cell | 93% | 85% | 85% | 93% | 93% | 88% |
+
+- **Easy holds its target, 80% or more, in every cell for every company.**
+- **Normal holds the 55 to 70 target on average** for four of the five companies. One is a point above and one is two below.
+- **Single missions swing widely on normal and hard.** The brief's targets were set for one party. With a free choice of five callings a single mission can sit far outside them: a Priest commander on mission 12 won between 0% and 26% with every chosen company, against 70% with the ready-made party, and the company with no healer won all of mission 4. Hard averaged 21% to 57% by company, against 41% ready-made.
+- So the bot targets are **met as averages and missed cell by cell**. Tuning every mission for every company is not possible before the 9th. A player who meets a wall can change a calling, change the party or drop to easy. This is the largest open risk in the change and it is in the status to Matt.
+- An earlier single setting for all classes (three quarters of the hit points, seven tenths of the damage) won mission 1 only 31% of the time on average and was dropped.
+
+**The checks, and the test for each.**
+
+- No race or class is stored for the family before a pick, and the roster states none: `tests/game/core/calling.test.ts`.
+- Every painted figure makes a legal commander and a legal companion for each of the five, with the gift kept: the same file.
+- Every class a player can pick has a painted figure with all three tiles in the build: `tests/game/core/portraits.test.ts`.
+- Callings are schema-checked wherever they arrive: save slots, save codes, score codes and seats. An unknown class, a calling for a companion who does not choose, and markup in an id are each refused or dropped: both files.
+- A score code with callings confirms on another device, and the same orders with the callings changed are refused: `calling.test.ts`.
+- The start flow, the lock during a battle, a change between battles and an old save: `e2e/muster.spec.ts`.
+- The pick screen offline, and every figure in full colour: `e2e/cast.spec.ts`.
+- 405 unit tests and 40 browser tests pass.

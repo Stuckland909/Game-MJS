@@ -8,14 +8,19 @@ Kept by hand after each art pack. The numbers below come from the lookup in `src
 
 - **Painted and exact.** 14 of the 112 race and class pairs. 24 of the 336 race, class and specialisation combinations.
 - **Stand-ins for a hero.** The other 312 combinations show a ledger sketch: 168 borrow the right class and specialisation from another race, 144 borrow the class in another specialisation. No hero falls through to a race tile or a crest card.
-- **Roster of thirteen.** Four in full colour (Kenny, Becks, Izzee, Basher). Five as sketches (Jus, Ety, Sable, Tamsin, Nettle). Four on a crest card (Maren, Osric, Brannoc, Garrow).
-- **Mark's own path.** Human Wizard is exact at every tier while he is Arcane. If he chooses Elemental or Transfiguration at level 10, his portrait turns to a sketch. That is request 1.
+- **Choosing at the start, from 6 December.** The player picks the commander and a calling for each of Jus, Ety, Kenny, Becks and Izzee from fifteen painted figures. Every pick is in full colour at level 1, level 10 and level 20. Every one of the fourteen classes has at least one figure. Warrior has two.
+- **Roster of thirteen.** The five who choose wear the figure picked, in full colour, and a crest card before they have chosen. Basher is in full colour in her own painting, which no one else may wear. The seven ready-made companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) are stand-ins: each borrows the art of its class as a ledger sketch. **Stand-ins in use on the roster: 7.**
+- **The commander's path.** A picked figure stays in colour while the commander's specialisation is the one painted. Ten figures are painted in one specialisation each. If the commander takes one of the other two at level 10, the portrait turns to a sketch. The five newest classes (Cleric, Druid, Rogue, Paladin, Monk) are painted without a specialisation and stay in colour whatever is taken. That is request 1.
+- **One figure per class.** A player who wants an Orc Wizard or a Dwarf Paladin must use "Build a commander step by step", and gets a sketch. The family cannot be given a pairing that is not painted.
+- **Painted on 6 December to fill a gap.** A plain Human Cleric (`sheets/cleric.jpg`), so that the Cleric class has a figure anyone may pick. Basher's painting shows her two dogs and is hers alone. It was made with the brief's prompt wording on Matt's Figma account, one image.
 
 Every request below gives the race, class and specialisation, what stays constant, then the three tiers in a sentence each. Each was checked against the gear limits in the class files.
 
-## 1. Mark's path
+## 1. The commander's path
 
 Where the player sees it: title screen, hero sheet, save slots, party line, debrief, Hall of Commanders, the level 10 and level 20 cards.
+
+Since 6 December the player picks any of the fifteen figures, so this request now covers every figure painted in one specialisation: the t2 and t3 looks for the two specialisations each one lacks. The Human Wizard comes first, because the default name is Mark. Section 4 lists the rest in build order.
 
 **1a. Human Wizard, Elemental.** Gear limit: cloth or no armour, staff or wand, tome or nothing in the off hand.
 Constant: Mark as painted, a man in his early sixties with short silver-grey hair and a trimmed grey beard.
@@ -35,7 +40,9 @@ Constant: as above.
 
 Where the player sees it: the party line on every briefing, the party cards, and the roster.
 
-**Repaints where the World Bible differs from the art pack.**
+**2a and 2b are withdrawn.** Since 6 December Jus and Ety have no fixed class. Each wears the figure the player picks, in full colour, so nothing needs repainting. The two requests are kept below as a record.
+
+**Repaints where the World Bible differed from the art pack (withdrawn).**
 
 **2a. Jus, Warrior, Tank.** The pack painted Jus as an Elf Ranger, Scout. The game has her as the party's tank, "Mumma Bear". Gear limit: mail or plate, a sword, mace or axe, and a shield or large shield. Race: the World Bible does not state one. Elf as painted unless Matt says otherwise.
 Constant: the woman already painted, with grey-green eyes and dark hair streaked with silver in a long braid.
@@ -53,10 +60,10 @@ The faster fix is the other way round: make Jus the Ranger and Ety the Warrior i
 
 **Companions with no sheet.** Each is an original character, not one of Matt's family. The line in quotes is the game's own.
 
-**2c. Maren, Wizard, Elemental.** "A weather-witch from the salt marshes." Cloth, staff or wand. Shows a crest card today.
-**2d. Osric, Priest, Crusader.** "A road-chaplain who has kept every promise he ever made." Mail, plate from level 15, a sword or mace and a large shield. Crest card today.
-**2e. Brannoc, Warden, Controller.** "Kept the gate of a river town for twenty years." Cloth or leather, a staff, wand, dagger or sword. Crest card today.
-**2f. Garrow, Titan, Groundbreaker.** "A quarryman from the high valleys who carries a club the size of a gatepost." Leather or mail, a club, hammer or great mace, no shield. Crest card today. The painted Groundbreaker is Kenny, and the game does not lend one named character's face to another.
+**2c. Maren, Wizard, Elemental.** "A weather-witch from the salt marshes." Cloth, staff or wand. Sketch of the Human Wizard today.
+**2d. Osric, Priest, Crusader.** "A road-chaplain who has kept every promise he ever made." Mail, plate from level 15, a sword or mace and a large shield. Sketch of the Dwarf Priest today.
+**2e. Brannoc, Warden, Controller.** "Kept the gate of a river town for twenty years." Cloth or leather, a staff, wand, dagger or sword. Sketch of the Starborn Warden today.
+**2f. Garrow, Titan, Groundbreaker.** "A quarryman from the high valleys who carries a club the size of a gatepost." Leather or mail, a club, hammer or great mace, no shield. Sketch of the Forgeborn Titan today. Until 6 December these four showed a crest card, because the paintings of their classes belonged to named family members. Those paintings are now figures anyone may pick, so they may stand in as sketches.
 **2g. Sable, Warlock, Malice.** "Signed a bargain young and has read every line of it since." Cloth, a staff, wand or dagger, with a spite hound at heel. Sketch of the Desolation warlock today.
 **2h. Tamsin, Spellcaster, Chronomancer.** "Mends clocks for a living and is never late." Cloth, a dagger, staff or wand. Sketch of the Starborn chronomancer today.
 **2i. Nettle, Witch Doctor, Hexer.** "Sells cures at the front door and curses at the back." Cloth or leather, a staff or dagger. Sketch of the dwarf hexer today.

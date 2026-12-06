@@ -151,7 +151,7 @@ The creator screen runs before mission 1. The brief gives these steps.
 7. **Armour and weapon type,** within the limits of the class.
 8. **Banner.** A colour and a crest, shown on every unit in the party.
 
-A "Quick start" builds a ready Wizard named Mark in one tap. That Mark is a Human Wizard with a Scholar background. His two traits are "Mind over Matter" and "Unshakeable Doggedness". He wears cloth, carries a staff and flies a brass banner with a star crest. His highest stat is Intellect and his lowest is Strength.
+**Changed on 6 December 2026, by Matt's word: nothing is chosen for the player.** The title names no commander. "Begin: choose who you will be" opens a screen of fifteen painted figures, at least one for each of the fourteen classes. The player types a name and picks a figure, and that figure is the commander at level 1, painted at level 1, level 10 and level 20. The eight creator steps above remain behind "Build a commander step by step". The old "Quick start" is gone from the title. Its ready Wizard still exists in the rules as the hero of the drill yard and of the tests. That Mark is a Human Wizard with a Scholar background. His two traits are "Mind over Matter" and "Unshakeable Doggedness". He wears cloth, carries a staff and flies a brass banner with a star crest. His highest stat is Intellect and his lowest is Strength.
 
 ### The hero as played in mission 1
 **In the game now.** In the first mission the Quick start hero is a Wizard, drawn on the map as a star, with 32 HP, a move of 3, initiative 6 and vision of 4 hexes. A hero made in the creator has different numbers, set by the choices above. The hero's three spells are:
@@ -203,6 +203,20 @@ In the world these read as the habits of a commander. He is stubborn past the po
 
 ## 5. The companions and the roster
 
+### The family choose their own callings
+**In the game now, from 6 December 2026, by Matt's word.** Jus, Ety, Kenny, Becks and Izzee have no race and no class until the player picks one for each. The pick is made on the "Your company" screen, straight after the commander is chosen and before the first battle. Each pick is one of the fifteen painted figures, so each has a picture at every tier. A calling can change between battles and never during one.
+
+What stays fixed for each of the five, whatever is picked:
+
+- The name, the trait and its title: Jus "Mumma Bear", Ety "Tabletop General", Kenny "Heart of Gold", Becks "Shieldmaiden", Izzee "Dwarf Healer". The titles "Shieldmaiden" and "Dwarf Healer" stand even where the calling picked is neither. Whether they should change with the calling is open for Matt.
+- The words Matt gave about each of them.
+- One gift, an ability of their own that they keep under any calling: Jus keeps "Stand Behind Me", Ety keeps "Follow Through", Kenny keeps "Share a Sandwich", Becks keeps "Shield Charge" and Izzee keeps "Field Dressing".
+- Kenny never loses morale under any calling.
+
+Everything else comes from the calling: the race, the role, the hit points and the three opening abilities of the class, at a companion's strength.
+
+**The author should not write Jus as a tank, Ety as an archer, Kenny as a healer, Becks as a berserker or Izzee as a dwarf.** Each of those was the ready-made unit. The entries below describe those ready-made units. They now fight only in the drill yard, where the Chronicler says he has "handed out parts", and in a shared game where no one has chosen. Basher does not choose: Matt named her a cleric.
+
 ### Jus, "Mumma Bear"
 **In the game now.** Jus is a tank. Her title is "Mumma Bear", which is also her trait. The file says she "will do anything to support and defend her family. Spots the detail everyone else misses and never forgets a thing."
 
@@ -253,7 +267,7 @@ The Chronicler says: "Becks carries a shield and has never once hidden behind it
 - "Stone Ward": dwarf craft shields an ally from 12 damage for 2 turns. Range 2. Cooldown of 3 turns.
 - "Hammer Tap": "A short swing from a short reach." 6 physical damage at range 1.
 
-The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a partner march alone." Izzee's history is open for the author.
+The Chronicler says: "Where Ety goes, Izzee goes. Izzee does not let a partner march alone." The line named a dwarf healer until 6 December 2026. Izzee's history is open for the author.
 
 ### Basher, "Proper Mad"
 **In the game now.** Matt added Basher on 6 December 2026. Basher is a little old cleric with a thick Cornish accent, and a little mad with it. Her two very small dogs follow her everywhere. The game says exactly that, and no more. Basher is a healer with 24 HP, initiative 4 and 5% defence. Her nerve never breaks when others fall. Basher carries:
@@ -299,7 +313,7 @@ The Chronicler says: "Basher has blessed the whole column twice, and the baggage
 **In the game now.** The roster holds thirteen companions, in this order: Jus, Ety, Kenny, Becks, Izzee, Basher, Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Nettle. It holds one ready-made companion for each of the first nine classes, with Ety standing for the Ranger, plus the companions Matt named. Before each mission the player picks three. The game suggests a party by class. Warrior, Priest, Spellcaster, Witch Doctor, Titan and Warden heroes are suggested Jus, Ety and Maren. A Warlock hero is suggested Jus, Ety and Kenny. Druid, Cleric, Paladin and Monk heroes are suggested Jus, Ety and Maren. A Rogue hero is suggested Jus, Kenny and Maren. A Wizard or Ranger hero gets the mission's own party, which in mission 1 is Jus, Ety and Kenny. The player may change any of these. The game warns when the party lacks a tank, a healer or damage, and lets the player march anyway.
 
 ### What the Chronicler says of the family companions
-**In the game now.** Of Jus: "Jus has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her." Of Ety: "Ety has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does." Of Kenny: "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt." 
+**In the game now.** Of Jus: "Jus has already counted the enemy twice and noticed the one you missed. Whoever comes for this company must get past her first." Of Ety: "Ety has studied this ground as if it were a table with a ruler on it. He says he will follow through, and these days he does." These two lines were reworded on 6 December 2026 so that they hold under any calling. Of Kenny: "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt." 
 
 ## 6. The eight peoples
 
@@ -888,6 +902,8 @@ A character's look changes with level: one look below level 10, a second from le
 
 Where the art pack and this document disagree on a character's race, class or specialisation, this document wins on the rules and the game shows the painting as a sketch from the Chronicler's ledger until Matt decides.
 
+**Changed on 6 December 2026.** The paintings of Mark, Jus, Ety, Kenny, Becks, Izzee and the Ally are no longer tied to those names. Each is now a figure any player may pick, for the commander or for any of the five family companions: a Human Wizard, an Elf Ranger, a Human Warrior with sword and shield, a Forgeborn Titan, a Human Warrior with axe and shield, a Dwarf Priest and a Starborn Warden. The bullets below record who each sheet was painted for. They no longer say who wears it. The one exception is Basher: her painting, with the two dogs, shows for Basher alone. A plain Human Cleric was painted on 6 December so that the Cleric class has a figure anyone may pick: a bearded field chaplain in white and cobalt with a silver eight-pointed star.
+
 - **Mark.** Painted as a Human Wizard of the Arcane school. A man in his early sixties with short silver-grey hair and a trimmed grey beard. A plain navy robe and a wooden staff at first. Navy and teal robes with a brass armillary staff and a hexagonal ward over his palm at level 10. Star-chart regalia with rings orbiting the staff at level 20. Agrees with the game.
 - **Jus.** Painted as an Elf Ranger, a Scout, with grey-green eyes and dark hair streaked with silver in a long braid, a green cloak, a bow and, later, a hawk. **This differs from the game**, where Jus is a Warrior and the party's tank. Open for Matt.
 - **Ety.** Painted as a Human Warrior, a Soldier: broad-shouldered, late twenties, short brown hair, light stubble and an easy grin, with sword and shield under a teal tabard that carries the party crest, a brass hexagon and star. **This differs from the game**, where Ety is a Ranger and a Marksman. Open for Matt.
@@ -920,8 +936,8 @@ The other roster companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Ne
 - What do the fourteen classes call their orders, schools or guilds?
 - What are the enemy factions, if any?
 - Who is the Ally, the Starborn Warden whose visor never opens, and what is he to Mark and to Becks?
-- Is Jus the Ranger and Ety the Warrior, as painted, or the other way round, as the game has them?
-- Is Kenny a Forgeborn with a lantern for a head in the story, as painted?
+- The family's callings are the player's to choose, so the story must not fix them. Does Matt want the book to name a calling for any of them, or to leave each one open?
+- Do the trait titles "Shieldmaiden" and "Dwarf Healer" stay when Becks or Izzee is picked as something else?
 - What are the names and breeds of Basher's two dogs?
 
 ### Optional ideas (suggestions, not canon)
