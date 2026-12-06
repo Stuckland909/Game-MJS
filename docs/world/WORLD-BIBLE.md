@@ -255,6 +255,16 @@ The Chronicler says: "Becks carries a shield and has never once hidden behind it
 
 The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a partner march alone." Izzee's history is open for the author.
 
+### Basher, "Proper Mad"
+**In the game now.** Matt added Basher on 6 December 2026. Basher is a little old cleric with a thick Cornish accent, and a little mad with it. Her two very small dogs follow her everywhere. The game says exactly that, and no more. Basher is a healer with 24 HP, initiative 4 and 5% defence. Her nerve never breaks when others fall. Basher carries:
+
+- "Proper Job": a blessing and a thump on the back. "There. Proper job, my lover." Heals an ally for 10. Range 2.
+- "Set the Dogs On 'Em": her two very small dogs go for the ankles. 4 damage, and the target is rooted for a turn. Range 3. Cooldown of 3 turns. "Geddon, my beauties!"
+- "Bless 'Ee Dreckly": "I'll bless 'ee dreckly." Then she does it at once. A shield soaks 10 damage for 2 turns. Range 2. Cooldown of 3 turns.
+- "Clout": "A mace swung with more joy than aim." 5 physical damage at range 1.
+
+The Chronicler says: "Basher has blessed the whole column twice, and the baggage mule once. Mind your ankles. Her two small dogs go where she goes, and they have opinions." The dogs have no names in the game. Basher's history, and the dogs' names, are open for the author.
+
 ### The Medic
 **In the game now.** A stock healer named "Medic", title "Field Medic", exists in the data. Kenny is built on it. It carries "Mend", "Ward" and "Staff Strike". It is not in the mission 1 party.
 
@@ -291,7 +301,7 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
 ### What the Chronicler says of the family companions
 **In the game now.** Of Jus: "Jus has already counted the enemy twice and noticed the one you missed. Put her in front and they will have to get past her." Of Ety: "Ety has studied this ground as if it were a table with a ruler on it. He says he will take the shot, and these days he does." Of Kenny: "Kenny has brought sandwiches and asked which side we are on. Keep him near whoever is hurt." 
 
-## 6. The five peoples
+## 6. The eight peoples
 
 **In the game now.** Each race gives a small stat lean, one racial trait, a starting beast and a set of three shape-change forms. The forms are used by the Wizard's Transfiguration specialisation. The pairing of race and class decides the playstyle. Each race has three built forms. The first comes at level 10, the second at level 14 and the third at level 20. Each form is a body of its own, with its own speed, strength and abilities, and each can be left at once with "Own Shape".
 
@@ -344,6 +354,38 @@ The Chronicler says: "Where Ety goes, Izzee goes. A dwarf healer does not let a 
   - Scout Drone (level 10): a quick machine that sees 6 hexes. Its Dart fires from range, and Jolt stuns the target for a turn.
   - Siege Walker (level 14): a slow gun platform. Bolt Thrower fires a heavy bolt from long range, and Mortar burns every enemy within 1 hex of the target.
   - Titan Frame (level 20): "a steel fist on a driving rod". Shockwave throws the target back a hex and stuns it, and Plating cuts the damage it takes by 40% for 2 turns.
+
+### Dragonborn
+"A proud people with drake blood in them. Scaled, broad in the shoulder, and slow to forget a slight." Added on 6 December 2026 at Matt's request.
+- Lean: Strength and Spirit, one point each.
+- Trait **Scaled Hide**: armour +5%. Scales turn a blade that skin would not.
+- Starting beast: Ember Drakeling, "small, warm and short of temper".
+- Forms: Drakeling, Wyvern, Elder Drake.
+  - Drakeling (level 10): its Snap bites with fire, and Cinder Spit sets a target up to 3 hexes away burning for 2 turns.
+  - Wyvern (level 14): a flyer. Swoop falls on an enemy up to 5 hexes away and slows it for 2 turns. Climb flies for 2 turns over rough ground and water.
+  - Elder Drake (level 20): Furnace Breath burns the target and every enemy within 1 hex of it, and Molten Scales cut the damage it takes by 30% for 2 turns.
+
+### Dark Elf
+"Elves who left the forests for the halls under the mountains. Quiet, patient, and at home where no lamp is lit." Added on 6 December 2026 at Matt's request.
+- Lean: Agility and Presence, one point each.
+- Trait **Light Step**: initiative +1. A Dark Elf has moved before the enemy has decided to.
+- Starting beast: Dusk Bat, which "hears what the dark is hiding".
+- Forms: Dusk Bat, Shadow Panther, Loom Spider.
+  - Dusk Bat (level 10): the fastest form in the game. Half the damage of its Needle Bite returns as health, and Shriek silences the target for a turn.
+  - Shadow Panther (level 14): Pounce leaps on an enemy up to 3 hexes away and stuns it for a turn. Melt Away steps out of sight for 2 turns.
+  - Loom Spider (level 20): its Fang leaves venom behind. Web roots the target and every enemy within 1 hex of it for 2 turns, and Cocoon shields it for 14 damage.
+
+### Orc
+"Hill clans who settle arguments by wrestling and wars by charging. Loud, loyal, and stronger than they look, which is saying something." Added on 6 December 2026 at Matt's request.
+- Lean: Strength and Vigour, one point each.
+- Trait **Battle Fury**: physical damage +5%. An Orc hits as if it were personal.
+- Starting beast: Ridge Wolf, which "runs with the clan and eats with it".
+- Forms: Ridge Wolf, Aurochs, Hill Troll.
+  - Ridge Wolf (level 10): Clan Howl shakes the nerve of every enemy within 2 hexes.
+  - Aurochs (level 14): Trample runs down an enemy up to 3 hexes away and knocks it back a hex.
+  - Hill Troll (level 20): the slowest form, and it mends itself each turn. Boulder stuns a target up to 4 hexes away, and Thick Hide cuts the damage it takes by 30% for 2 turns.
+
+The histories of the three new peoples are open for the author. The game gives each one a single line and no more.
 
 The Naturalist's beasts (section 7) have racial affinities. The brief says only that each race has its own starting beast with its own affinities. The affinities themselves are not described. In the game now, a Naturalist of level 10 or more may keep the beast of their race at their side.
 
