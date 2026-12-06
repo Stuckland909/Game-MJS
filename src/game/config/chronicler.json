@@ -256,6 +256,12 @@
   ],
   "lost": [
    "Two commanders and still the field went the other way. Compare notes, then send fresh orders."
+  ],
+  "wonMany": [
+   "{count} commanders, one plan, and nobody argued about whose it was. I have written it down before that changes."
+  ],
+  "lostMany": [
+   "{count} commanders and still the field went the other way. Compare notes, then send fresh orders."
   ]
  },
  "dispatch": {

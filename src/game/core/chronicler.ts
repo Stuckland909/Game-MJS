@@ -31,7 +31,8 @@ export const chroniclerSchema = z.object({
   simulated: lines,
   /** Said when a duel ends, and when a shared command wins or loses. */
   duel: z.object({ won: lines, drawn: lines }),
-  coop: z.object({ won: lines, lost: lines }),
+  /** `wonMany` and `lostMany` are for three or four commanders, with {count} as a word. */
+  coop: z.object({ won: lines, lost: lines, wonMany: lines, lostMany: lines }),
   /** The Weekly Dispatch: the announcement, the word on who leads, and the word when no one has scored. */
   dispatch: z.object({ announce: lines, leader: lines, empty: lines }),
   /** A dungeon: at the door, between rooms, at the boss's fall and when the delve fails. */

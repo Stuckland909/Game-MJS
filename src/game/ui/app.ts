@@ -3328,7 +3328,8 @@ function viewBandEnd(d: NonNullable<App['duel']>): string {
   const battle = d.band?.battle;
   if (!b || !battle) return viewTitle();
   const won = d.state.outcome === 'victory';
-  const line = pick(won ? chronicler.coop.won : chronicler.coop.lost, d.state.seed);
+  const many = b.game.n > 2;
+  const line = fill(pick(won ? (many ? chronicler.coop.wonMany : chronicler.coop.won) : many ? chronicler.coop.lostMany : chronicler.coop.lost, d.state.seed), { count: b.game.n === 3 ? 'Three' : 'Four' });
   const standing = (side: 'player' | 'enemy'): number => d.state.units.filter((u) => u.side === side && u.state === 'active' && !u.decoy).length;
   const rows = b.game.nm.map((name, i) => `<tr><td>${esc(name)}: still standing</td><td>${d.state.units.filter((u) => u.side === 'player' && u.state === 'active' && !u.decoy && warbandSeat(battle, d.state, u) === i).length}</td></tr>`).join('');
   return `<section class="screen"><div class="dispatch">
