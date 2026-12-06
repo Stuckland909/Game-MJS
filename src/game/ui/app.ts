@@ -14,7 +14,7 @@ import { STYLE_NAMES, styleOf } from '../core/style';
 import { buildDuel, COOP_PARTY_SIZE, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
 import { compare, gearOf, rollDrops, rollSpoils, takeGear, tierOdds, wear, type Drop } from '../core/loot';
 import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
-import type { Difficulty, Effect, GameEvent, GameState, Order, Unit } from '../core/types';
+import { TERRAIN_CODES, type Difficulty, type Effect, type GameEvent, type GameState, type Order, type Unit } from '../core/types';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
 import { bookOne, chronicler, content as baseContent, duelMission, dungeons, findMission, gameData, missions, roster, tutorialMission } from '../config';
@@ -24,6 +24,7 @@ import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, re
 import { badge } from './crest';
 import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
+import { artUrl, fieldFor, mountPicture, titleArt } from './art';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
@@ -67,7 +68,7 @@ interface App {
   aiming: boolean;
   report?: Report;
   /** The first-person clash, while the player fights one. It is a view of the battle, so it is never saved. */
-  clash?: { foeId: string; last?: Exchange; lines?: string[] };
+  clash?: { foeId: string; last?: Exchange; lines?: string[]; fresh?: boolean };
   hintTurnDismissed: number;
   score?: ScoreBreakdown;
   xp?: XpAward;
@@ -1818,6 +1819,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       app.orders = new Map(clashOrders(content, game, clashOrder(hero, foe, choice), [...app.orders.values()]).map((o) => [o.unitId, o]));
       seal();
       c.last = exchangeOf(lastEvents, hero.id, foe.id);
+      c.fresh = true;
       if (app.report) c.lines = app.report.lines;
       // While the battle goes on, the report is read inside the clash. The last report is read in full when the player steps out.
       if (app.game?.outcome === 'ongoing') app.report = undefined;
@@ -2062,7 +2064,8 @@ function difficultyRow(): string {
 
 function viewTitle(): string {
   const p = activeProfile();
-  const head = `${crest()}<h1>Mark's Gambit</h1><p class="muted">Seal your orders. Read the report. Outthink the field.</p>`;
+  const art = titleArt();
+  const head = `<div class="title-hero">${art ? `<img src="${art}" alt="" width="1440" height="960" decoding="async">` : ''}<div class="title-lockup">${crest()}<h1>Mark's Gambit</h1><p class="tagline">Seal your orders. Read the report. Outthink the field.</p></div></div>`;
   const foot = `<p class="muted menu-label">More ways to play</p>${p ? `<button data-action="skirmish" ${loadBattle() ? 'disabled' : ''}>Skirmish: a new field every time</button><button data-action="dungeons">Dungeons: three rooms and a boss</button>` : ''}<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><p class="muted menu-label">The record</p><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
   const soon = `<p class="muted" style="margin-top:28px">More missions and modes are coming in the next expansion.</p>`;
   if (!p) {
@@ -2352,7 +2355,7 @@ function viewRareEarned(): string {
       const item = gearOf(gameData, id);
       if (!item) return '';
       const line = fill(pick(chronicler.rareMount, (app.game?.seed ?? 0) + i), { ...chroniclerVars(), mount: item.name, level: String(item.minLevel ?? 1) });
-      return `<div class="rare-mount"><h3>A rare mount joins you: ${esc(item.name)}</h3>
+      return `<div class="rare-mount">${mountPicture(id, 'wide')}<h3>A rare mount joins you: ${esc(item.name)}</h3>
         <div class="chronicler" role="note"><div class="who">The Chronicler</div><p>${esc(line)}</p></div>
         <p>${gearLine(id, RARE_TIER)}</p></div>`;
     })
@@ -2412,12 +2415,13 @@ function viewStable(p: Profile): string {
       const held = owned[r.id] !== undefined;
       const progress = featProgress(r.id, p.feats);
       const status = held ? (level >= (r.minLevel ?? 1) ? 'In your stable.' : `In your stable. It waits for a rider of level ${r.minLevel}.`) : `Not yet earned.${progress ? ` Progress: ${progress}.` : ''}`;
-      return `<li><strong>${esc(r.name)}.</strong> ${esc(r.desc)}<br><span class="gear-kind">${esc(r.feat ?? '')} ${esc(status)}</span>${r.abilities?.length ? `<br><span class="gear-kind">In battle: ${r.abilities.map((a) => `${esc(a.name)}. ${esc(a.desc)}`).join(' ')}</span>` : ''}</li>`;
+      return `<li class="mount-card${held ? ' held' : ''}">${mountPicture(r.id)}<div class="mount-words"><h4>${esc(r.name)}</h4><p>${esc(r.desc)}</p>
+        <p class="gear-kind">${esc(r.feat ?? '')} ${esc(status)}</p>${r.abilities?.length ? `<p class="gear-kind">In battle: ${r.abilities.map((a) => `${esc(a.name)}. ${esc(a.desc)}`).join(' ')}</p>` : ''}</div></li>`;
     })
     .join('');
   return `<div class="panel kit stable"><h3>The rare stable</h3>
     <p class="muted">Four combat mounts that no enemy drops. Each is earned by a feat on hard and needs a rider of high level. A simulated battle earns none.</p>
-    <ul class="plain">${rows}</ul></div>`;
+    <ul class="plain mount-cards">${rows}</ul></div>`;
 }
 
 /** What the defeated dropped in the battle just won. */
@@ -2427,7 +2431,7 @@ function viewDrops(): string {
   if (!app.loot.length && !app.mission?.rewards?.length) return '';
   if (!app.loot.length) return `<p><strong>Dropped gear:</strong> none this time. Every defeated enemy has a chance to drop a piece, and a boss always does.</p>`;
   return `<h3>Dropped gear</h3><ul class="plain drops">${app.loot
-    .map((d) => `<li>${gearLine(d.id, d.tier)}<br><span class="gear-kind">Dropped by ${esc(d.from)}${d.boss ? ', a boss' : ''}. ${esc(COMPARE_WORDS[d.status])}${d.status === 'new' || d.status === 'better' ? ' Kept.' : ''}</span></li>`)
+    .map((d) => `<li>${mountPicture(d.id, 'thumb')}${gearLine(d.id, d.tier)}<br><span class="gear-kind">Dropped by ${esc(d.from)}${d.boss ? ', a boss' : ''}. ${esc(COMPARE_WORDS[d.status])}${d.status === 'new' || d.status === 'better' ? ' Kept.' : ''}</span></li>`)
     .join('')}</ul>`;
 }
 
@@ -2440,7 +2444,7 @@ function viewKit(p: Profile, locked: boolean): string {
     return `<li><strong>${esc(KIT_NAMES[slot])}.</strong> ${held.length ? '' : '<span class="muted">Nothing yet.</span>'}<div class="choice-options">${held
       .map(
         (r) =>
-          `<button class="choice-option" data-action="kit-wear" data-slot="${slot}" data-id="${esc(r.id)}" aria-pressed="${worn === r.id}" ${locked ? 'disabled' : ''}><span>${gearLine(r.id, owned[r.id] ?? 0)}</span><span>${worn === r.id ? 'In use. Tap to set aside.' : 'Tap to use.'}</span></button>`,
+          `<button class="choice-option${slot === 'mount' ? ' with-art' : ''}" data-action="kit-wear" data-slot="${slot}" data-id="${esc(r.id)}" aria-pressed="${worn === r.id}" ${locked ? 'disabled' : ''}>${slot === 'mount' ? mountPicture(r.id, 'thumb') : ''}<span>${gearLine(r.id, owned[r.id] ?? 0)}</span><span>${worn === r.id ? 'In use. Tap to set aside.' : 'Tap to use.'}</span></button>`,
       )
       .join('')}</div></li>`;
   };
@@ -2504,7 +2508,9 @@ function viewBriefing(): string {
   const opening = first || second ? `<div class="chronicler beat" role="note"><div class="who">The Chronicler</div><p>${esc(say(first ? 'opening' : 'secondBook'))}</p></div>` : '';
   const ready = validParty(baseContent, m, app.party);
   const decided = app.practice || !m.choice || !!app.choice;
+  const field = artUrl(`field-${fieldFor(m.map.flatMap((line) => [...line].map((ch) => TERRAIN_CODES[ch])))}`);
   return `<section class="screen">${opening}<div class="dispatch">
+    ${field ? `<img class="dispatch-art" src="${field}" alt="" width="1200" height="800" decoding="async">` : ''}
     ${postmark()}${envelope()}
     <p class="chapter">${app.practice ? 'Tutorial' : `Dispatch. ${esc(chapterLine(m))}`}</p>
     <h1>${esc(m.title)}</h1>
@@ -2696,7 +2702,7 @@ function viewBattle(): string {
     </div>
     <div class="battle" style="margin-top:8px">
       <div>
-        <div class="board-wrap">${board}</div>
+        <div class="board-wrap field-${fieldFor(Object.values(game.map.terrain))}">${board}</div>
         <div class="legend"><span>Your units: banner colour, solid edge</span><span>Enemy: red, dashed edge</span><span>Blue: move</span><span>Red shade: enemy reach</span></div>
       </div>
       <div class="stack">
@@ -2755,7 +2761,7 @@ function viewClashScreen(): string {
     turn: game.turn,
     maxTurns: game.maxTurns,
     hero: { name: hero.name, hp: hero.hp, maxHp: hero.maxHp, down: !isActive(hero), statuses: hero.statuses.map((x) => x.kind), caster: abilitiesOf(content, hero).find((a) => a.target === 'enemy')?.spell === true },
-    foe: { name: foe.name, title: t.title, hp: foe.hp, maxHp: foe.maxHp, role: t.role, shape: t.shape, boss: t.boss === true, down: !isActive(foe), distance: distance(hero.pos, foe.pos), statuses: foe.statuses.map((x) => x.kind) },
+    foe: { name: foe.name, title: t.title, kind: foe.templateId, hp: foe.hp, maxHp: foe.maxHp, role: t.role, shape: t.shape, boss: t.boss === true, down: !isActive(foe), distance: distance(hero.pos, foe.pos), statuses: foe.statuses.map((x) => x.kind) },
     banner: banner().colour,
     terrain: terrainAt(game, foe.pos),
     others: activeUnits(game, 'enemy').filter((u) => u.id !== foe.id && seesUnit(game, 'player', seen, u)).length,
@@ -2764,10 +2770,13 @@ function viewClashScreen(): string {
     over,
     stunned: hero.statuses.some((x) => x.kind === 'stun'),
     ...(c.last ? { last: c.last } : {}),
+    ...(c.fresh ? { fresh: true } : {}),
     ...(c.lines ? { reportLines: c.lines } : {}),
     ...(next ? { next: { id: next.id, name: next.name } } : {}),
     ...(pull && pull.id !== foe.id && facing ? { tauntedBy: pull.name } : {}),
   };
+  // The strike plays once, on the render that follows the choice.
+  c.fresh = false;
   return viewClash(scene);
 }
 

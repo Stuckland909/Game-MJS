@@ -28,7 +28,7 @@ test('a clash can be fought through the commander\'s eyes, one choice a turn, an
   // The scene: the enemy in front, its HP, and the commander's choices. No clock runs.
   await offer.click();
   await expect(page.getByRole('heading', { name: "Through the commander's eyes" })).toBeVisible();
-  await expect(page.locator('svg.clash-scene')).toHaveAttribute('aria-label', /Enemy .+ HP\./);
+  await expect(page.locator('.clash-scene')).toHaveAttribute('aria-label', /Enemy .+ HP\./);
   await expect(page.getByRole('heading', { name: 'Your move' })).toBeVisible();
   await expect(page.getByText('Each choice is one turn. Take as long as you like.')).toBeVisible();
   const choices = page.locator('button.clash-choice:not([disabled])');

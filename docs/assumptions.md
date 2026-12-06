@@ -398,3 +398,17 @@ Whole delves fought by the bot at each dungeon's entry level, on seeds the tunin
 - The Kit panel on the character sheet now has a "Drop chances" section. It gives the chance that an enemy drops a piece, says a boss always drops one, and lists each tier with its rating, its multiplier and its odds from an enemy, from a boss and in the spoils. The figures follow the difficulty chosen.
 - Measured over 910 bot wins on missions 1, 7 and 13: enemies dropped on 10.0% of kills on easy, 15.4% on normal and 17.8% on hard. Every boss killed dropped a piece and none was Common.
 - There are still three tiers, as the brief asks. If Matt wants more tiers, or different odds for different kinds of enemy, both are small changes to `rewards.json` and the schema.
+
+## Painted art for the mounts, the clash and the screens, 6 December 2026
+
+Matt asked for the clash screen and the game's visuals to be massively improved, to a high fantasy standard, and for images of the mounts.
+
+- **The art is painted, not drawn in SVG.** A hand-built SVG test of Momma Bear looked like a storybook, which fell short of what was asked. The paintings were made with the image generator in Matt's own Figma account. Each call spends Figma AI credits. 31 pictures were made: 7 mounts, 6 battlefields, 16 enemy figures, 2 pairs of hands and the title painting.
+- **This changes one rule of the brief on purpose.** The brief says SVG and no external images. The board, tokens, crests and maps are still SVG. The paintings are files in the repository under `src/game/art/`, built into the game and cached by the service worker for offline play. Nothing is fetched from another site, and a browser test checks that.
+- **No personal details went into any prompt.** The prompts hold no names of people and no franchise names. Each one asks for an original world. The figures and beasts are generic fantasy types described from the game's own text.
+- **Size.** The art adds about 3.7 MB. Each picture loads only on the screen that shows it. The first visit caches all of it so the game still runs offline.
+- **Mounts.** Each of the seven mounts has a painting. It shows in the rare stable, in the Kit panel, on the march, in the drop list and when a rare mount is earned. A rare mount not yet earned shows in grey shadow. The saddle cloth is crimson and gold in every painting, so it no longer follows the banner colour. Full size copies are in `docs/art/mounts/`.
+- **The clash is now painted layers.** The field is chosen by the ground the enemy stands on. The enemy figure is chosen by its kind: a wolf is a wolf and a shaman is a shaman. A kind with no painting of its own falls back by role. Distance sets the size of the figure. The hands are a sword and shield, or a staff for a caster. A strike plays once after each choice: the hands swing, the enemy recoils and the number rises. Reduced motion turns all of it off, and the words beside the scene still tell every exchange.
+- **The rest of the look.** The title screen opens on the title painting. Each briefing carries the painting of its field. The board sits on that painting like a war table, and the hexes are lit tiles. Buttons and panels are restyled in navy and brass. Text sizes and touch targets are unchanged.
+- **Olophant.** The name was approved earlier. The painting is an original design with four tusks and a timber war tower.
+- **Not done.** Companions and player classes have no portraits. The campaign map is unchanged.

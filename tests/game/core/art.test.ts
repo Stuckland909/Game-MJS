@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { content, dungeons, gameData, makeRoom, makeSkirmish, missions, tutorialMission } from '../../../src/game/config';
+import { artUrl, fieldArt, fieldFor, foeArt, handsArt, hasMountArt, mountPicture, titleArt } from '../../../src/game/ui/art';
+
+describe('the painted art', () => {
+  it('holds a painting for every mount in the game', () => {
+    const mounts = gameData.loot.items.filter((r) => r.kind === 'mount');
+    expect(mounts.length).toBe(7);
+    for (const m of mounts) {
+      expect(hasMountArt(m.id), m.id).toBe(true);
+      const tag = mountPicture(m.id);
+      expect(tag).toContain('<img');
+      expect(tag).toMatch(/alt="[^"]{20,}"/);
+    }
+    expect(mountPicture('no-such-mount')).toBe('');
+  });
+
+  it('holds a figure of its own kind for every enemy a battle can field', () => {
+    const fields = [...missions, tutorialMission, makeSkirmish(11, 1), makeSkirmish(12, 10), makeSkirmish(13, 20)];
+    for (const d of dungeons) for (let room = 0; room < 4; room++) {
+      const m = makeRoom(d.id, 7, 12, room);
+      if (m) fields.push(m);
+    }
+    const kinds = new Set(fields.flatMap((m) => m.enemies.map((e) => e.templateId)));
+    expect(kinds.size).toBeGreaterThan(10);
+    for (const kind of kinds) {
+      const t = content.templates[kind]!;
+      const own = foeArt(kind, t.role, t.boss === true);
+      expect(own?.url, kind).toBeTruthy();
+      // A beast must never be drawn as a soldier: its figure differs from the fallback for its role.
+      const fallback = foeArt('no-such-kind', t.role, false);
+      if (!['guard', 'shieldman', 'marauder', 'brigand', 'outrider', 'war-shaman', 'medic', 'sparring-partner', 'risen-soldier', 'wizard-apprentice'].includes(kind)) expect(own?.url, kind).not.toBe(fallback?.url);
+    }
+  });
+
+  it('falls back by role for a kind it has never seen', () => {
+    expect(foeArt('unknown', 'tank', false)?.url).toBe(artUrl('foe-shieldman'));
+    expect(foeArt('unknown', 'healer', false)?.url).toBe(artUrl('foe-shaman'));
+    expect(foeArt('unknown', 'damage', false)?.url).toBe(artUrl('foe-marauder'));
+    expect(foeArt('unknown', 'damage', true)?.url).toBe(artUrl('foe-warlord'));
+  });
+
+  it('paints a field for every kind of ground and picks one for a whole map', () => {
+    for (const t of ['plain', 'forest', 'brush', 'hill', 'water', 'rock'] as const) expect(fieldArt(t).url, t).toBeTruthy();
+    expect(fieldArt(undefined).key).toBe('plain');
+    expect(fieldFor(['plain', 'plain', 'plain', 'plain', 'plain', 'plain', 'plain', 'forest'])).toBe('plain');
+    expect(fieldFor(['plain', 'forest', 'forest', 'water', 'plain'])).toBe('forest');
+    expect(fieldFor([])).toBe('plain');
+  });
+
+  it('holds both pairs of hands and the title painting', () => {
+    expect(handsArt(false)).toBeTruthy();
+    expect(handsArt(true)).toBeTruthy();
+    expect(handsArt(true)).not.toBe(handsArt(false));
+    expect(titleArt()).toBeTruthy();
+  });
+});

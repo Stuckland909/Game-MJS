@@ -1,0 +1,112 @@
+import type { Role, Terrain } from '../core/types';
+
+/**
+ * The painted art: mounts, battlefields, enemies and the commander's own hands.
+ * Every picture is a file in this repository, built into the game and cached for offline play.
+ * Nothing is fetched from anywhere else.
+ */
+const FILES = import.meta.glob('../art/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+/** The address of a picture by its short name, such as `mount-draco`. */
+export function artUrl(name: string): string | undefined {
+  return FILES[`../art/${name}.webp`];
+}
+
+export const hasMountArt = (id: string): boolean => artUrl(`mount-${id}`) !== undefined;
+
+const MOUNT_ALT: Record<string, string> = {
+  'saltmarsh-pony': 'A shaggy pony standing in a salt marsh at sunrise, one saddlebag at its side.',
+  'hill-mule': 'A laden mule climbing a mountain trail in evening light.',
+  'courier-strider': 'A long-legged running bird at full sprint on a road, a pennant streaming from its saddle.',
+  olophant: 'A tusked war beast as tall as the gatehouse beside it, a war tower on its back, under a red sunset.',
+  'momma-bear': 'A great she-bear, saddled, on a rock in a moonlit pine forest.',
+  draco: 'A young fire drake on a black crag, wings half spread, above rivers of lava.',
+  basilisk: 'An eight-legged basilisk among ruined columns and stone statues, its eyes glowing pale teal.',
+};
+
+/** A mount's painting as an image tag, or nothing when the mount has none. `alt` text is fixed here, never taken from data. */
+export function mountPicture(id: string, cls = ''): string {
+  const url = artUrl(`mount-${id}`);
+  if (!url) return '';
+  return `<img class="mount-art ${cls}" src="${url}" alt="${MOUNT_ALT[id] ?? ''}" width="1200" height="800" loading="lazy" decoding="async">`;
+}
+
+export interface FoeArt {
+  url: string;
+  /** Height as a share of the standard figure. A crouched wolf stands lower than a soldier. */
+  size: number;
+  /** How far above the ground the figure sits, as a share of the scene height. A diving hawk is off the ground. */
+  lift: number;
+}
+
+const FIGURES: Record<string, { file: string; size?: number; lift?: number }> = {
+  shieldman: { file: 'shieldman' },
+  guard: { file: 'shieldman' },
+  marauder: { file: 'marauder', size: 0.95 },
+  brigand: { file: 'marauder', size: 0.95 },
+  outrider: { file: 'marauder', size: 0.95 },
+  'sparring-partner': { file: 'marauder', size: 0.95 },
+  'risen-soldier': { file: 'marauder', size: 0.95 },
+  crossbowman: { file: 'crossbowman' },
+  archer: { file: 'crossbowman' },
+  slinger: { file: 'crossbowman' },
+  'sparring-slinger': { file: 'crossbowman' },
+  'war-shaman': { file: 'shaman' },
+  medic: { file: 'shaman' },
+  'wizard-apprentice': { file: 'shaman' },
+  warlord: { file: 'warlord', size: 1.12 },
+  'raider-captain': { file: 'warlord', size: 1.08 },
+  'grey-wolf': { file: 'wolf', size: 0.56 },
+  'dire-wolf': { file: 'wolf', size: 0.68 },
+  'spite-hound': { file: 'wolf', size: 0.5 },
+  warhound: { file: 'wolf', size: 0.52 },
+  'gloom-hound': { file: 'wolf', size: 0.58 },
+  'brand-hound': { file: 'wolf', size: 0.54 },
+  'clockwork-hound': { file: 'wolf', size: 0.52 },
+  'forest-bear': { file: 'bear', size: 1.15 },
+  'tusked-boar': { file: 'boar', size: 0.7 },
+  'great-elk': { file: 'elk', size: 1.05 },
+  'sky-hawk': { file: 'hawk', size: 0.5, lift: 0.22 },
+  'storm-eagle': { file: 'hawk', size: 0.6, lift: 0.2 },
+  'sabre-cat': { file: 'cat', size: 0.6 },
+  'star-lynx': { file: 'cat', size: 0.5 },
+  'young-drake': { file: 'drake', size: 0.8 },
+  'ember-imp': { file: 'imp', size: 0.7, lift: 0.08 },
+  'cinder-imp': { file: 'imp', size: 0.7, lift: 0.08 },
+  'ash-fiend': { file: 'imp', size: 0.85, lift: 0.06 },
+  'leech-wraith': { file: 'wraith', size: 0.95, lift: 0.05 },
+  'whisper-shade': { file: 'wraith', size: 0.95, lift: 0.05 },
+  'hollow-warden': { file: 'warden', size: 1.08 },
+  'pit-warden': { file: 'warden', size: 1.08 },
+  'vault-warden': { file: 'warden', size: 1.18 },
+  'cellar-king': { file: 'king', size: 1.16 },
+  'hollow-king': { file: 'king', size: 1.2 },
+};
+
+const BY_ROLE: Record<Role, string> = { tank: 'shieldman', healer: 'shaman', damage: 'marauder' };
+
+/** The painted figure for an enemy: by its kind where one is painted, else by its role. */
+export function foeArt(kind: string, role: Role, boss: boolean): FoeArt | undefined {
+  const fig = FIGURES[kind] ?? (boss ? { file: 'warlord', size: 1.12 } : { file: BY_ROLE[role] });
+  const url = artUrl(`foe-${fig.file}`);
+  return url ? { url, size: fig.size ?? 1, lift: fig.lift ?? 0 } : undefined;
+}
+
+const FIELDS: Record<string, string> = { plain: 'plain', forest: 'forest', brush: 'brush', hill: 'hill', water: 'water', rock: 'rock' };
+
+/** The painted field for the ground an enemy stands on. */
+export function fieldArt(terrain: Terrain | undefined): { url: string | undefined; key: string } {
+  const key = FIELDS[terrain ?? 'plain'] ?? 'plain';
+  return { url: artUrl(`field-${key}`), key };
+}
+
+export const handsArt = (caster: boolean): string | undefined => artUrl(caster ? 'hands-staff' : 'hands-sword');
+export const titleArt = (): string | undefined => artUrl('title');
+
+/** The field that suits a whole map: its commonest ground other than open plain, when there is enough of it. */
+export function fieldFor(terrains: readonly (Terrain | undefined)[]): string {
+  const counts = new Map<string, number>();
+  for (const t of terrains) if (t && t !== 'plain') counts.set(t, (counts.get(t) ?? 0) + 1);
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  return top && terrains.length > 0 && top[1] / terrains.length >= 0.14 ? (FIELDS[top[0]] ?? 'plain') : 'plain';
+}

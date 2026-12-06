@@ -7,14 +7,18 @@ import { esc, grid } from './text';
 
 export const HEX_SIZE = 26; // centre to corner; width = 45 px at scale 1
 
-const TERRAIN_FILL: Record<Terrain, string> = {
-  plain: '#20425a',
-  forest: '#1d4a3a',
-  hill: '#4a4a3a',
-  brush: '#2f5245',
-  water: '#163a66',
-  rock: '#3a3f47',
+/** Each ground as a lit tile: a lighter top edge falling to a darker foot. */
+const TERRAIN_TONES: Record<Terrain, [string, string]> = {
+  plain: ['#2f5f6e', '#1b3d52'],
+  forest: ['#2a6a4c', '#143a2c'],
+  hill: ['#7a6a44', '#453c2a'],
+  brush: ['#4c7450', '#28463a'],
+  water: ['#2a5f9e', '#12305a'],
+  rock: ['#5a606b', '#30343c'],
 };
+const TERRAIN_DEFS = (Object.entries(TERRAIN_TONES) as [Terrain, [string, string]][])
+  .map(([t, [top, foot]]) => `<linearGradient id="hx-${t}" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${foot}"/></linearGradient>`)
+  .join('');
 
 export interface BoardView {
   visible: Set<string>;
@@ -131,7 +135,7 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
     if (view.reach?.has(k)) overlay = `<polygon points="${corners(x, y, HEX_SIZE - 3)}" fill="rgba(95,212,196,0.28)" stroke="#5fd4c4" stroke-width="1.5" pointer-events="none"/>`;
     else if (view.showThreat && view.threat?.has(k) && seen) overlay = `<polygon points="${corners(x, y, HEX_SIZE - 2)}" fill="rgba(220,60,50,0.28)" pointer-events="none"/>`;
     hexes.push(
-      `<g data-hex="${k}" class="hex" role="button" aria-label="${esc(`${grid(hex)} ${t}${wildAt.has(k) ? `, wild ${wildAt.get(k)}` : ''}`)}"><polygon points="${corners(x, y, HEX_SIZE - 0.5)}" fill="${TERRAIN_FILL[t]}" stroke="#0d1b2a" stroke-width="1.5"/>${terrainMark(t, x, y)}${seen ? '' : `<polygon points="${corners(x, y, HEX_SIZE - 0.5)}" fill="rgba(5,10,18,0.55)" pointer-events="none"/>`}${overlay}</g>`,
+      `<g data-hex="${k}" class="hex" role="button" aria-label="${esc(`${grid(hex)} ${t}${wildAt.has(k) ? `, wild ${wildAt.get(k)}` : ''}`)}"><polygon points="${corners(x, y, HEX_SIZE - 0.5)}" fill="url(#hx-${t})" stroke="#0a1420" stroke-width="1.5"/><polygon points="${corners(x, y, HEX_SIZE - 3)}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1" pointer-events="none"/>${terrainMark(t, x, y)}${seen ? '' : `<polygon points="${corners(x, y, HEX_SIZE - 0.5)}" fill="rgba(5,10,18,0.55)" pointer-events="none"/>`}${overlay}</g>`,
     );
   }
   for (const s of state.supply) {
@@ -207,6 +211,7 @@ export function renderBoard(content: Content, state: GameState, view: BoardView)
 
   return `<svg class="board" viewBox="${minX.toFixed(0)} ${minY.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" width="${w.toFixed(0)}" style="width:100%;min-width:${w.toFixed(0)}px;max-width:${(w * 1.9).toFixed(0)}px" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Battle map">
     <defs>
+      ${TERRAIN_DEFS}
       <marker id="arrow-foe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7a6b"/></marker>
       <marker id="arrow-ally" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5fd4c4"/></marker>
     </defs>
