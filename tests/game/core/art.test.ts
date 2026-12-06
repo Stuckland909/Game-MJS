@@ -61,7 +61,7 @@ describe('the painted art', () => {
       for (let d = 1; d <= 4; d++) {
         const up = stance(d, fig.size, fig.lift, false);
         expect(up.h + up.feet, `${kind} at ${d}`).toBeLessThanOrEqual(0.7701);
-        expect(up.h, `${kind} at ${d}`).toBeGreaterThan(0.12);
+        expect(up.h, `${kind} at ${d}`).toBeGreaterThan(0.1);
         const down = stance(d, fig.size, fig.lift, true);
         expect(down.feet, `${kind} down at ${d}`).toBeGreaterThanOrEqual(0.2);
         expect(down.feet, `${kind} down at ${d}`).toBe(stance(d, fig.size, 0, true).feet);

@@ -133,5 +133,95 @@
    "form-siege-walker",
    "form-titan-frame"
   ]
+ },
+ {
+  "id": "dragonborn",
+  "name": "Dragonborn",
+  "blurb": "A proud people with drake blood in them. Scaled, broad in the shoulder, and slow to forget a slight.",
+  "lean": {
+   "str": 1,
+   "spi": 1
+  },
+  "freeLean": 0,
+  "trait": {
+   "id": "scaled-hide",
+   "name": "Scaled Hide",
+   "desc": "Armour +5%. Scales turn a blade that skin would not.",
+   "mods": {
+    "defence": 0.05
+   }
+  },
+  "beast": "Ember Drakeling",
+  "beastId": "ember-drakeling",
+  "forms": [
+   "Drakeling",
+   "Wyvern",
+   "Elder Drake"
+  ],
+  "formIds": [
+   "form-drakeling",
+   "form-wyvern",
+   "form-elder-drake"
+  ]
+ },
+ {
+  "id": "dark-elf",
+  "name": "Dark Elf",
+  "blurb": "Elves who left the forests for the halls under the mountains. Quiet, patient, and at home where no lamp is lit.",
+  "lean": {
+   "agi": 1,
+   "pre": 1
+  },
+  "freeLean": 0,
+  "trait": {
+   "id": "light-step",
+   "name": "Light Step",
+   "desc": "Initiative +1. A Dark Elf has moved before the enemy has decided to.",
+   "mods": {
+    "initiative": 1
+   }
+  },
+  "beast": "Dusk Bat",
+  "beastId": "dusk-bat",
+  "forms": [
+   "Dusk Bat",
+   "Shadow Panther",
+   "Loom Spider"
+  ],
+  "formIds": [
+   "form-dusk-bat",
+   "form-shadow-panther",
+   "form-loom-spider"
+  ]
+ },
+ {
+  "id": "orc",
+  "name": "Orc",
+  "blurb": "Hill clans who settle arguments by wrestling and wars by charging. Loud, loyal, and stronger than they look, which is saying something.",
+  "lean": {
+   "str": 1,
+   "vig": 1
+  },
+  "freeLean": 0,
+  "trait": {
+   "id": "battle-fury",
+   "name": "Battle Fury",
+   "desc": "Physical damage +5%. An Orc hits as if it were personal.",
+   "mods": {
+    "physPct": 5
+   }
+  },
+  "beast": "Ridge Wolf",
+  "beastId": "ridge-wolf",
+  "forms": [
+   "Ridge Wolf",
+   "Aurochs",
+   "Hill Troll"
+  ],
+  "formIds": [
+   "form-ridge-wolf",
+   "form-aurochs",
+   "form-hill-troll"
+  ]
  }
 ]

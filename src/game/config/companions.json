@@ -1,5 +1,5 @@
 {
- "_note": "The companion roster. One ready-made companion per finished class (Ety stands for the Ranger), plus the companions Matt named. Traits and words for Jus, Ety, Kenny, Becks and Izzee come from personal.json by name.",
+ "_note": "The companion roster. One ready-made companion per finished class (Ety stands for the Ranger), plus the companions Matt named. Traits and words for Jus, Ety, Kenny, Becks, Izzee and Basher come from personal.json by name.",
  "roster": [
   {
    "id": "justine",
@@ -29,6 +29,12 @@
    "id": "izzee",
    "templateId": "izzee",
    "calling": "Dwarf, Healer",
+   "personal": true
+  },
+  {
+   "id": "basher",
+   "templateId": "basher",
+   "calling": "Cleric, Healer",
    "personal": true
   },
   {

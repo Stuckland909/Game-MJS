@@ -52,6 +52,11 @@
       "name": "Izzee",
       "trait": "Dwarf Healer",
       "about": "A dwarf and a healer. Ety's partner."
+    },
+    {
+      "name": "Basher",
+      "trait": "Proper Mad",
+      "about": "A little old cleric with a thick Cornish accent, and a little mad with it. Her two very small dogs follow her everywhere."
     }
   ]
 }

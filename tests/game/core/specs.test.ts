@@ -97,6 +97,9 @@ describe('specialisations', () => {
       dwarf: ['Boar', 'Cave Bear', 'Stone Golem'],
       starborn: ['Star Lynx', 'Void Ray', 'Nebula Wyrm'],
       forgeborn: ['Scout Drone', 'Siege Walker', 'Titan Frame'],
+      dragonborn: ['Drakeling', 'Wyvern', 'Elder Drake'],
+      'dark-elf': ['Dusk Bat', 'Shadow Panther', 'Loom Spider'],
+      orc: ['Ridge Wolf', 'Aurochs', 'Hill Troll'],
     };
     const seen = new Set<string>();
     for (const race of gameData.races) {
@@ -119,7 +122,7 @@ describe('specialisations', () => {
         seen.add(form!.id);
       }
     }
-    expect(seen.size).toBe(15);
+    expect(seen.size).toBe(24);
     expect(ids(wizard({ xp: 800 }))).not.toContain('shift-0');
   });
 

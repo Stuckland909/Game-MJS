@@ -441,3 +441,15 @@ Matt asked for the clash screen and the game's visuals to be massively improved,
 - The first-person clash and the tutorial hints are not offered in a warband, as in the other posted games.
 - Tested: unit tests for merging, clashes, stale orders, tampered codes, four devices replaying to the same field, and a fallen seat. One Playwright test plays a three-seat game in three browser contexts, passing links. A four-seat game was also played through the real server on Cloudflare's local runtime, with no pasting after the invite. That check is not in the repository's suite because it needs the server running. `server/smoke.ts` now covers a four-seat room, and the run needs registration slots, so run it once an hour at most.
 
+
+## New races, new classes and Basher, 6 December 2026
+
+Matt asked for three races (Dragonborn, Dark Elf, Orc), five classes (Druid, Rogue, Cleric, Paladin, Monk), a companion called Basher, and himself as a character.
+
+- **The three races are data only.** Each has a lean, a trait made from rules the game already has, a starting beast and three beast forms. Dragonborn: +1 Strength, +1 Spirit, Armour +5%. Dark Elf: +1 Agility, +1 Presence, Initiative +1. Orc: +1 Strength, +1 Vigour, physical damage +5%. No new rule was added to the engine for them.
+- **"Dragonborn", "Dark Elf" and "Orc" are common fantasy words.** Matt asked for them by name. The blurbs, traits, beasts and forms are this game's own, and nothing is taken from another game's lore.
+- **Beasts and forms follow the strength of the ones already in the game**, tier for tier, so no race is the clear best pick for a shape-changer or a beast keeper.
+- **Basher uses only what Matt said**: a little old cleric, a thick Cornish accent, a little mad, two very small dogs that follow her everywhere. Her words sit in `personal.json` so Matt can change them. The dogs have no names until Matt gives them. They appear as her "Set the Dogs On 'Em" order, which holds an enemy in place for a turn.
+- **Basher's nerve never breaks.** She carries the same rule as Kenny for morale, as the plainest way to make "a little mad" matter in play.
+- **Each new class has a file of its own** under `src/game/config/classes/`. A class shows as "Coming in the next expansion" until its file is finished.
+- **Matt's own character waits for Matt.** He was offered a list of race and class pairs. His trait and the line about him will be his own words.
