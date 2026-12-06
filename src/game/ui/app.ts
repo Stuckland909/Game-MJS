@@ -1080,7 +1080,7 @@ function withHeld(g: WarbandGame): WarbandGame {
 }
 
 /** What a device is told when a game has no seat left for it. */
-const BAND_FULL = 'That game is full. The players in it can carry on without this device. You can start a new warband game of your own, or go back to the main menu.';
+const BAND_FULL = 'The players in it can carry on without this device. You can start a new warband game of your own, or go back to the main menu.';
 
 /**
  * A warband code arrives, by link, by paste or through a live room. A game this device knows is merged.
@@ -1118,7 +1118,7 @@ function bandReceive(incoming: WarbandGame, fromRoom: boolean): void {
       openBandJoin(game);
       if (app.bandSetup) app.bandSetup.msg = `Someone else took ${name}'s seat on another device, and the game keeps theirs. Pick a seat that is still open.`;
     } else {
-      app.post = { msg: `Someone else took ${name}'s seat on another device, and the game keeps theirs. ${BAND_FULL}`, ok: false, full: true };
+      app.post = { msg: `Someone else took ${name}'s seat on another device, and the game keeps theirs. That game is now full. ${BAND_FULL}`, ok: false, full: true };
       app.screen = 'post';
     }
     return;
@@ -1160,7 +1160,7 @@ function openBandSetup(): void {
 function openBandJoin(invite: WarbandGame): void {
   const game = withHeld(invite);
   if (!openSeats(game).length) {
-    app.post = { msg: `Every seat in that game is taken, and this device holds none of them. ${BAND_FULL}`, ok: false, full: true };
+    app.post = { msg: `That game is full. Every seat is taken, and this device holds none of them. ${BAND_FULL}`, ok: false, full: true };
     app.screen = 'post';
     return;
   }
@@ -3589,7 +3589,7 @@ function viewPost(): string {
       <p>Paste what you were sent: a score, a challenge or a sealed turn. A score is fought again here before the board accepts it.</p>
       <textarea id="post-in" class="code-box" rows="4" aria-label="Link or code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MGP1."></textarea>
       ${msg}
-      ${post.full ? `<div class="row"><button class="primary" data-action="band-new">Start a new warband game</button><button data-action="menu">Main menu</button></div>` : ''}
+      ${post.full ? `<div class="row" style="margin-bottom:12px"><button class="primary" data-action="band-new">Start a new warband game</button><button data-action="menu">Main menu</button></div>` : ''}
       <div class="row"><button class="${out ? '' : 'primary'}" data-action="post-open">Open</button>${post.ok ? `<button data-action="hall">Hall of Commanders</button><button data-action="dispatch">The Weekly Dispatch</button>` : ''}</div>
     </div>
     ${viewOnline(onlineView())}
