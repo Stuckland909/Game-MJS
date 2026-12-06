@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { content, dungeons, gameData, makeRoom, makeSkirmish, missions, tutorialMission } from '../../../src/game/config';
+import { stance } from '../../../src/game/ui/clash';
 import { artUrl, fieldArt, fieldFor, foeArt, handsArt, hasMountArt, mountPicture, titleArt } from '../../../src/game/ui/art';
 
 describe('the painted art', () => {
@@ -53,5 +54,18 @@ describe('the painted art', () => {
     expect(handsArt(true)).toBeTruthy();
     expect(handsArt(true)).not.toBe(handsArt(false));
     expect(titleArt()).toBeTruthy();
+  });
+  it('keeps every figure\'s head below the name plaque and lays the fallen on the ground', () => {
+    for (const [kind, t] of Object.entries(content.templates)) {
+      const fig = foeArt(kind, t.role, t.boss === true)!;
+      for (let d = 1; d <= 4; d++) {
+        const up = stance(d, fig.size, fig.lift, false);
+        expect(up.h + up.feet, `${kind} at ${d}`).toBeLessThanOrEqual(0.7701);
+        expect(up.h, `${kind} at ${d}`).toBeGreaterThan(0.12);
+        const down = stance(d, fig.size, fig.lift, true);
+        expect(down.feet, `${kind} down at ${d}`).toBeGreaterThanOrEqual(0.2);
+        expect(down.feet, `${kind} down at ${d}`).toBe(stance(d, fig.size, 0, true).feet);
+      }
+    }
   });
 });

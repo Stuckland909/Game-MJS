@@ -71,7 +71,18 @@ const words = (kinds: readonly StatusKind[]): string =>
   [...new Set(kinds.map((k) => STATUS_WORD[k]).filter((w): w is string => !!w))].join(', ');
 
 /** How tall the figure stands, and where its feet are, by distance. Shares of the scene's height. */
-const STAND: Record<number, { h: number; feet: number }> = { 1: { h: 0.66, feet: 0.1 }, 2: { h: 0.5, feet: 0.22 }, 3: { h: 0.4, feet: 0.29 }, 4: { h: 0.32, feet: 0.34 } };
+const STAND: Record<number, { h: number; feet: number }> = { 1: { h: 0.6, feet: 0.1 }, 2: { h: 0.47, feet: 0.22 }, 3: { h: 0.4, feet: 0.29 }, 4: { h: 0.32, feet: 0.34 } };
+/** The name plaque covers the top of the scene. No figure's head may rise past this share of the scene height. */
+const HEADROOM = 0.77;
+/** A fallen enemy lies at least this high in the scene, clear of the commander's own hands. */
+const FALLEN_FEET = 0.2;
+
+/** Where an enemy figure stands: its height and the height of its feet, both as shares of the scene. */
+export function stance(distance: number, size: number, lift: number, down: boolean): { h: number; feet: number } {
+  const stand = STAND[Math.max(1, Math.min(4, distance))]!;
+  const feet = down ? Math.max(stand.feet, FALLEN_FEET) : stand.feet + lift * (stand.h / 0.6);
+  return { h: Math.min(stand.h * size, HEADROOM - feet), feet };
+}
 
 const pct = (x: number): string => `${(x * 100).toFixed(1)}%`;
 
@@ -89,9 +100,7 @@ function scenePicture(s: ClashScene): string {
   const field = fieldArt(s.terrain);
   const art = foeArt(s.foe.kind, s.foe.role, s.foe.boss);
   const hands = handsArt(s.hero.caster);
-  const stand = STAND[Math.max(1, Math.min(4, s.foe.distance))]!;
-  const h = stand.h * (art?.size ?? 1);
-  const feet = stand.feet + (art?.lift ?? 0) * (stand.h / 0.66);
+  const { h, feet } = stance(s.foe.distance, art?.size ?? 1, art?.lift ?? 0, s.foe.down);
   const x = s.fresh ? s.last : undefined;
   const dealt = x && x.dealt > 0 ? x.dealt : 0;
   const hurt = x ? x.taken + x.takenElsewhere : 0;

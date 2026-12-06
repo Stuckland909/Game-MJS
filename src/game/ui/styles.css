@@ -418,8 +418,9 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 .clash-foe::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: -3%; height: 9%; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6), transparent 70%); z-index: -1; }
 .clash-foe img { height: 100%; width: auto; max-width: none; transform-origin: 50% 100%; animation: clash-breathe 4.5s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
 .far-3 .clash-foe img, .far-4 .clash-foe img { filter: saturate(0.82) brightness(0.92) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4)); }
-.clash-foe.boss img { filter: drop-shadow(0 0 14px rgba(255, 110, 60, 0.45)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
-.clash-foe.down img { animation: none; filter: grayscale(1) brightness(0.4); transform: translateY(20%) rotate(-10deg); opacity: 0.55; }
+.clash-foe.boss img { filter: drop-shadow(0 0 2px rgba(255, 232, 196, 0.6)) drop-shadow(0 0 14px rgba(255, 110, 60, 0.45)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
+.clash-foe.down img { animation: none; filter: grayscale(0.8) brightness(0.74) drop-shadow(0 0 2px rgba(255, 232, 196, 0.35)); transform: rotate(-84deg) translate(41%, 40%) scale(0.82); opacity: 0.9; }
+.clash-foe.down::after { left: -30%; right: -30%; }
 .felled .clash-foe.down img { animation: clash-fall 0.9s ease-in both; }
 .clash-hands { position: absolute; left: 0; bottom: -7%; width: 100%; height: auto; z-index: 3; transform-origin: 50% 100%; animation: clash-bob 5.5s ease-in-out infinite; filter: drop-shadow(0 -2px 12px rgba(0, 0, 0, 0.5)); }
 .clash-scene::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.6) 100%); }
@@ -460,7 +461,7 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 @keyframes clash-mote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translate(40px, -340px); opacity: 0; } }
 @keyframes clash-swing { 0% { transform: translateY(0) rotate(0) scale(1); } 28% { transform: translateY(5%) rotate(2.5deg) scale(1.02); } 55% { transform: translateY(-9%) rotate(-3deg) scale(1.08); } 100% { transform: translateY(0) rotate(0) scale(1); } }
 @keyframes clash-recoil { 0% { transform: translate(0, 0) scale(1); filter: brightness(1); } 25% { transform: translate(2%, -1%) scale(0.965); filter: brightness(2.4) saturate(0.4); } 100% { transform: translate(0, 0) scale(1); filter: brightness(1); } }
-@keyframes clash-fall { from { transform: translateY(0) rotate(0); opacity: 1; filter: grayscale(0) brightness(1.6); } to { transform: translateY(20%) rotate(-10deg); opacity: 0.55; filter: grayscale(1) brightness(0.4); } }
+@keyframes clash-fall { from { transform: translateY(0) rotate(0); opacity: 1; filter: grayscale(0) brightness(1.6); } 55% { transform: rotate(-30deg) translate(12%, 10%) scale(0.95); opacity: 1; filter: grayscale(0.3) brightness(1); } to { transform: rotate(-84deg) translate(41%, 40%) scale(0.82); opacity: 0.9; filter: grayscale(0.8) brightness(0.74) drop-shadow(0 0 2px rgba(255, 232, 196, 0.35)); } }
 @keyframes clash-cut { 0% { stroke-dashoffset: 130; opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes clash-burst { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
 @keyframes clash-hurt { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
