@@ -1,6 +1,861 @@
 {
  "id": "paladin",
  "name": "Paladin",
- "available": false,
- "blurb": "An oath in plate. Shields the weak and smites what threatens them."
+ "available": true,
+ "role": "tank",
+ "shape": "hexagon",
+ "blurb": "An oath in plate. Shields the weak and smites what threatens them.",
+ "hpTier": "high",
+ "move": 3,
+ "initiative": 4,
+ "vision": 3,
+ "armour": [
+  "leather",
+  "mail"
+ ],
+ "weapons": [
+  "sword",
+  "mace",
+  "axe",
+  "greatsword",
+  "great-mace",
+  "hammer"
+ ],
+ "offhands": [
+  "none",
+  "small-shield",
+  "shield"
+ ],
+ "abilities": [
+  {
+   "level": 1,
+   "ability": {
+    "id": "vowed-blow",
+    "name": "Vowed Blow",
+    "desc": "A sworn blow with the weapon in hand.",
+    "target": "enemy",
+    "range": 1,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 10,
+      "dtype": "physical"
+     }
+    ]
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "sworn-shield",
+    "name": "Sworn Shield",
+    "desc": "A shield of oath on one ally within 3 hexes. It soaks 9 damage for 2 turns.",
+    "target": "ally",
+    "range": 3,
+    "cooldown": 3,
+    "effects": [
+     {
+      "kind": "shield",
+      "amount": 9,
+      "turns": 2
+     }
+    ],
+    "spell": true
+   }
+  },
+  {
+   "level": 1,
+   "ability": {
+    "id": "sunbrand",
+    "name": "Sunbrand",
+    "desc": "Burn an enemy within 2 hexes with radiant light for 12 holy damage.",
+    "target": "enemy",
+    "range": 2,
+    "cooldown": 2,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 12,
+      "dtype": "holy"
+     }
+    ],
+    "spell": true
+   }
+  }
+ ],
+ "talents": [
+  {
+   "level": 3,
+   "options": [
+    {
+     "id": "oath-of-steel",
+     "name": "Oath of Steel",
+     "desc": "Armour +5%.",
+     "mods": {
+      "defence": 0.05
+     }
+    },
+    {
+     "id": "gentle-vow",
+     "name": "Gentle Vow",
+     "desc": "Gain a small heal for an ally next to you.",
+     "grants": [
+      {
+       "id": "kind-hand",
+       "name": "Kind Hand",
+       "desc": "Close the wounds of an ally next to you with a steady hand. Heals 8.",
+       "target": "ally",
+       "range": 1,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "heal",
+         "amount": 8
+        }
+       ],
+       "spell": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "options": [
+    {
+     "id": "wide-vow",
+     "name": "Wide Vow",
+     "desc": "Sworn Shield also covers every ally within 1 hex of its target.",
+     "replaces": [
+      {
+       "id": "sworn-shield",
+       "name": "Sworn Shield",
+       "desc": "A shield of oath on one ally within 3 hexes and every ally within 1 hex of them. Each soaks 9 damage for 2 turns.",
+       "target": "ally",
+       "range": 3,
+       "cooldown": 4,
+       "effects": [
+        {
+         "kind": "shield",
+         "amount": 9,
+         "turns": 2
+        }
+       ],
+       "area": 1,
+       "spell": true
+      }
+     ]
+    },
+    {
+     "id": "call-out",
+     "name": "Call Out",
+     "desc": "Gain a challenge that makes one enemy attack you.",
+     "grants": [
+      {
+       "id": "defiant-word",
+       "name": "Defiant Word",
+       "desc": "Single out an enemy within 4 hexes. It must attack you if it can reach you, for 2 turns.",
+       "target": "enemy",
+       "range": 4,
+       "cooldown": 3,
+       "effects": [
+        {
+         "kind": "taunt",
+         "turns": 2
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "options": [
+    {
+     "id": "oathbound",
+     "name": "Oathbound",
+     "desc": "HP +10%.",
+     "mods": {
+      "hpPct": 10
+     }
+    },
+    {
+     "id": "morning-light",
+     "name": "Morning Light",
+     "desc": "Gain a ward of radiant light to place on an ally.",
+     "grants": [
+      {
+       "id": "dawn-veil",
+       "name": "Dawn Veil",
+       "desc": "Wrap an ally within 3 hexes in light for 3 turns. It soaks 14 damage. Light blunts shadow and arcane hits. Physical blows wear it at double speed.",
+       "target": "ally",
+       "range": 3,
+       "cooldown": 5,
+       "effects": [
+        {
+         "kind": "ward",
+         "substance": "radiant",
+         "amount": 14,
+         "turns": 3
+        }
+       ],
+       "spell": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "specs": [
+  {
+   "id": "protector",
+   "name": "Protector",
+   "available": true,
+   "role": "tank",
+   "hpTier": "high",
+   "blurb": "Stands in front and puts the oath on others. Draws the enemy onto itself, then shields and guards the allies behind it. Plate from level 15.",
+   "armour": [
+    "mail",
+    "plate"
+   ],
+   "armourFromLevel": {
+    "plate": 15
+   },
+   "weapons": [
+    "sword",
+    "mace"
+   ],
+   "offhands": [
+    "shield",
+    "large-shield"
+   ],
+   "mods": {
+    "damagePct": -20
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "stand-forth",
+      "name": "Stand Forth",
+      "desc": "Every enemy within 2 hexes must attack you for 2 turns if it can reach you. You and every ally within 2 hexes gain a shield of 6 for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "taunt",
+        "turns": 2
+       },
+       {
+        "kind": "shield",
+        "amount": 6,
+        "turns": 2
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "shield-the-weak",
+      "name": "Shield the Weak",
+      "desc": "A strong shield on one ally within 4 hexes. It soaks 14 damage for 3 turns.",
+      "target": "ally",
+      "range": 4,
+      "cooldown": 2,
+      "effects": [
+       {
+        "kind": "shield",
+        "amount": 14,
+        "turns": 3
+       }
+      ],
+      "spell": true
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "oath-unbroken",
+      "name": "Oath Unbroken",
+      "desc": "Every enemy within 2 hexes must attack you for 2 turns. You and every ally within 2 hexes take 35% less damage for 3 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "taunt",
+        "turns": 2
+       },
+       {
+        "kind": "dr",
+        "percent": 35,
+        "turns": 3
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "long-stand",
+       "name": "Long Stand",
+       "desc": "Stand Forth holds the enemy for 3 turns.",
+       "replaces": [
+        {
+         "id": "stand-forth",
+         "name": "Stand Forth",
+         "desc": "Every enemy within 2 hexes must attack you for 3 turns if it can reach you. You and every ally within 2 hexes gain a shield of 6 for 2 turns.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "taunt",
+           "turns": 3
+          },
+          {
+           "kind": "shield",
+           "amount": 6,
+           "turns": 2
+          }
+         ],
+         "area": 2,
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "oath-plate",
+       "name": "Oath Plate",
+       "desc": "Armour +6%.",
+       "mods": {
+        "defence": 0.06
+       }
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "guard-oath",
+       "name": "Guard Oath",
+       "desc": "Gain a guard that makes one ally take 40% less damage for 2 turns.",
+       "grants": [
+        {
+         "id": "sworn-guard",
+         "name": "Sworn Guard",
+         "desc": "Stand guard over an ally within 4 hexes. They take 40% less damage for 2 turns.",
+         "target": "ally",
+         "range": 4,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "dr",
+           "percent": 40,
+           "turns": 2
+          }
+         ],
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "broad-vow",
+       "name": "Broad Vow",
+       "desc": "HP +12%.",
+       "mods": {
+        "hpPct": 12
+       }
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "steadfast-prayer",
+       "name": "Steadfast Prayer",
+       "desc": "Gain a prayer that heals you and hardens you.",
+       "grants": [
+        {
+         "id": "bulwark-prayer",
+         "name": "Bulwark Prayer",
+         "desc": "Heal yourself for 10 and take 25% less damage for 2 turns.",
+         "target": "self",
+         "range": 0,
+         "cooldown": 5,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 10
+          },
+          {
+           "kind": "dr",
+           "percent": 25,
+           "turns": 2
+          }
+         ],
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "unmoved",
+       "name": "Unmoved",
+       "desc": "HP +8% and armour +4%.",
+       "mods": {
+        "hpPct": 8,
+        "defence": 0.04
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lightbringer",
+   "name": "Lightbringer",
+   "available": true,
+   "role": "healer",
+   "hpTier": "medium",
+   "blurb": "A healer in armour. Wards and mends its allies with radiant light and stays standing to do it. Mail, mace and shield.",
+   "armour": [
+    "leather",
+    "mail"
+   ],
+   "weapons": [
+    "mace",
+    "sword"
+   ],
+   "offhands": [
+    "shield",
+    "small-shield",
+    "tome"
+   ],
+   "mods": {
+    "healPct": 15,
+    "damagePct": -5
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "healing-gleam",
+      "name": "Healing Gleam",
+      "desc": "A warm light on an ally within 3 hexes. It heals 12.",
+      "target": "ally",
+      "range": 3,
+      "cooldown": 2,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 12
+       }
+      ],
+      "spell": true
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "lantern-ward",
+      "name": "Lantern Ward",
+      "desc": "Wrap an ally within 4 hexes in light for 3 turns. It soaks 14 damage and the ally heals 4. Light blunts shadow and arcane hits. Physical blows wear it at double speed.",
+      "target": "ally",
+      "range": 4,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "ward",
+        "substance": "radiant",
+        "amount": 14,
+        "turns": 3
+       },
+       {
+        "kind": "heal",
+        "amount": 4
+       }
+      ],
+      "spell": true
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "break-of-day",
+      "name": "Break of Day",
+      "desc": "You and every ally within 2 hexes heal 9, shake off one poison, burn or curse, and take 20% less damage for 2 turns.",
+      "target": "self",
+      "range": 0,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "heal",
+        "amount": 9
+       },
+       {
+        "kind": "cleanse",
+        "amount": 1
+       },
+       {
+        "kind": "dr",
+        "percent": 20,
+        "turns": 2
+       }
+      ],
+      "area": 2,
+      "spell": true
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "steady-light",
+       "name": "Steady Light",
+       "desc": "Armour +5%.",
+       "mods": {
+        "defence": 0.05
+       }
+      },
+      {
+       "id": "long-gleam",
+       "name": "Long Gleam",
+       "desc": "Healing Gleam reaches 4 hexes.",
+       "replaces": [
+        {
+         "id": "healing-gleam",
+         "name": "Healing Gleam",
+         "desc": "A warm light on an ally within 4 hexes. It heals 12.",
+         "target": "ally",
+         "range": 4,
+         "cooldown": 2,
+         "effects": [
+          {
+           "kind": "heal",
+           "amount": 12
+          }
+         ],
+         "spell": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "sharp-light",
+       "name": "Sharp Light",
+       "desc": "Gain a spell of holy damage that slows its target.",
+       "grants": [
+        {
+         "id": "searing-rebuke",
+         "name": "Searing Rebuke",
+         "desc": "A word of light. An enemy within 2 hexes takes 8 holy damage and is slowed for 2 turns.",
+         "target": "enemy",
+         "range": 2,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 8,
+           "dtype": "holy"
+          },
+          {
+           "kind": "slow",
+           "turns": 2
+          }
+         ],
+         "spell": true
+        }
+       ]
+      },
+      {
+       "id": "warm-light",
+       "name": "Warm Light",
+       "desc": "Healing and shields +8%.",
+       "mods": {
+        "healPct": 8
+       }
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "pure-heart",
+       "name": "Pure Heart",
+       "desc": "Healing and shields +10%.",
+       "mods": {
+        "healPct": 10
+       }
+      },
+      {
+       "id": "lamp-bearer",
+       "name": "Lamp-bearer",
+       "desc": "Gain a shield that covers a knot of allies.",
+       "grants": [
+        {
+         "id": "lamplight",
+         "name": "Lamplight",
+         "desc": "A shield of light on one ally and every ally within 1 hex of them. Each soaks 8 damage for 2 turns.",
+         "target": "ally",
+         "range": 3,
+         "cooldown": 4,
+         "effects": [
+          {
+           "kind": "shield",
+           "amount": 8,
+           "turns": 2
+          }
+         ],
+         "area": 1,
+         "spell": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "avenger",
+   "name": "Avenger",
+   "available": true,
+   "role": "damage",
+   "hpTier": "low",
+   "blurb": "A two-handed weapon and the light behind it. Charges the wicked and strikes with heavy radiant blows. Leather only, and the frailest body of the three.",
+   "armour": [
+    "leather"
+   ],
+   "weapons": [
+    "greatsword",
+    "great-mace",
+    "hammer",
+    "sword",
+    "mace"
+   ],
+   "offhands": [
+    "none",
+    "small-shield"
+   ],
+   "mods": {
+    "spellPct": 15
+   },
+   "abilities": [
+    {
+     "level": 10,
+     "ability": {
+      "id": "avenging-rush",
+      "name": "Avenging Rush",
+      "desc": "Run at an enemy up to 4 hexes away and strike on arrival with radiant light for 10 holy damage.",
+      "target": "enemy",
+      "range": 4,
+      "cooldown": 3,
+      "effects": [
+       {
+        "kind": "movement",
+        "mode": "charge",
+        "turns": 0
+       },
+       {
+        "kind": "damage",
+        "amount": 10,
+        "dtype": "holy"
+       }
+      ]
+     }
+    },
+    {
+     "level": 14,
+     "ability": {
+      "id": "searing-verdict",
+      "name": "Searing Verdict",
+      "desc": "A heavy radiant blow for 15 holy damage. The target also loses 1 morale.",
+      "target": "enemy",
+      "range": 1,
+      "cooldown": 2,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 15,
+        "dtype": "holy"
+       },
+       {
+        "kind": "morale",
+        "amount": 1
+       }
+      ]
+     }
+    },
+    {
+     "level": 20,
+     "ability": {
+      "id": "sunfall",
+      "name": "Sunfall",
+      "desc": "Light crashes down on a target within 4 hexes. Every enemy within 1 hex of it takes 12 holy damage and loses 2 morale.",
+      "target": "enemy",
+      "range": 4,
+      "cooldown": 6,
+      "effects": [
+       {
+        "kind": "damage",
+        "amount": 12,
+        "dtype": "holy"
+       },
+       {
+        "kind": "morale",
+        "amount": 2
+       }
+      ],
+      "area": 1,
+      "spell": true
+     }
+    }
+   ],
+   "talents": [
+    {
+     "level": 12,
+     "options": [
+      {
+       "id": "sharpened-oath",
+       "name": "Sharpened Oath",
+       "desc": "Spell damage +8%.",
+       "mods": {
+        "spellPct": 8
+       }
+      },
+      {
+       "id": "hasty-vow",
+       "name": "Hasty Vow",
+       "desc": "Avenging Rush returns after 2 turns.",
+       "replaces": [
+        {
+         "id": "avenging-rush",
+         "name": "Avenging Rush",
+         "desc": "Run at an enemy up to 4 hexes away and strike on arrival with radiant light for 10 holy damage.",
+         "target": "enemy",
+         "range": 4,
+         "cooldown": 2,
+         "effects": [
+          {
+           "kind": "movement",
+           "mode": "charge",
+           "turns": 0
+          },
+          {
+           "kind": "damage",
+           "amount": 10,
+           "dtype": "holy"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "level": 15,
+     "options": [
+      {
+       "id": "tithe-taker",
+       "name": "Tithe-taker",
+       "desc": "Gain a radiant blow that heals you for half the damage it deals.",
+       "grants": [
+        {
+         "id": "dawns-tithe",
+         "name": "Dawn's Tithe",
+         "desc": "A radiant blow for 8 holy damage. You heal for half of the damage it deals.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 3,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 8,
+           "dtype": "holy"
+          },
+          {
+           "kind": "drain",
+           "fraction": 0.5
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "hardened-zeal",
+       "name": "Hardened Zeal",
+       "desc": "HP +10%.",
+       "mods": {
+        "hpPct": 10
+       }
+      }
+     ]
+    },
+    {
+     "level": 18,
+     "options": [
+      {
+       "id": "last-reckoning",
+       "name": "Last Reckoning",
+       "desc": "Gain one enormous radiant blow on a long cooldown.",
+       "grants": [
+        {
+         "id": "final-reckoning",
+         "name": "Final Reckoning",
+         "desc": "Everything the oath holds, behind one blow of 20 holy damage.",
+         "target": "enemy",
+         "range": 1,
+         "cooldown": 5,
+         "effects": [
+          {
+           "kind": "damage",
+           "amount": 20,
+           "dtype": "holy"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "unbowed",
+       "name": "Unbowed",
+       "desc": "HP +12%.",
+       "mods": {
+        "hpPct": 12
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "growth": {
+  "hpPct": 1.0,
+  "damagePct": 2.0,
+  "healPct": 1
+ },
+ "party": [
+  "justine",
+  "ethan",
+  "maren"
+ ]
 }
