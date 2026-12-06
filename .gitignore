@@ -53,3 +53,6 @@ dist/
 test-results/
 playwright-report/
 screenshots/
+
+# Scratch worktrees of helper sessions
+.claude/worktrees/
