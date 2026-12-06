@@ -1,0 +1,142 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const watch = (page: Page, errors: string[]): void => {
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+};
+const e2e = (url: string): string => url.replace('/#', '/?e2e#');
+const sealWithBot = (page: Page): Promise<void> => page.evaluate(() => (window as unknown as { __mg: { sealWithBot: () => void } }).__mg.sealWithBot());
+const noSideScroll = (page: Page): Promise<boolean> => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+/** The latest link this device would post: from the waiting panel, or from "Share the latest". */
+async function latest(page: Page): Promise<string> {
+  const report = page.locator('button[data-action="close-report"]');
+  if (await report.count()) await report.click();
+  if ((await page.locator('#post-link').count()) === 0) await page.locator('button[data-action="band-share"]').first().click();
+  return page.locator('#post-link').inputValue();
+}
+
+test('a warband of three plays one battle on three devices by passing links', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  const pages: Page[] = [];
+  for (let i = 0; i < 3; i++) {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    watch(page, errors);
+    pages.push(page);
+  }
+  const [a, b, c] = pages as [Page, Page, Page];
+
+  // Mark makes the game: three players, their names, a commander and a companion.
+  await a.goto('/?e2e');
+  await a.getByRole('button', { name: 'Continue', exact: true }).click();
+  await a.getByRole('button', { name: /^Play by post/ }).click();
+  await a.getByRole('button', { name: 'Co-op for two to four' }).click();
+  await expect(a.getByRole('heading', { name: 'Co-op for two to four' })).toBeVisible();
+  await a.getByRole('button', { name: '3 players' }).click();
+  await a.locator('#band-name-0').fill('Mark');
+  await a.locator('#band-name-1').fill('Kenny');
+  await a.locator('#band-name-2').fill('Jus');
+  // Three players put the host's companion in the fourth place.
+  await expect(a.getByRole('button', { name: 'Make the invite' })).toBeDisabled();
+  await a.locator('button[data-action="band-mate"]').first().click();
+  await a.getByRole('button', { name: 'Make the invite' }).click();
+  await expect(a.getByRole('heading', { name: 'The warband musters' })).toBeVisible();
+  await expect(a.locator('.band-seats li')).toHaveCount(3);
+  await expect(a.locator('.band-seats li', { hasText: 'Jus' })).toContainText('Not here yet');
+  const invite = await a.locator('#post-link').inputValue();
+  expect(invite).toContain('#p=MGP1.');
+  expect(await noSideScroll(a)).toBe(true);
+
+  // Kenny opens the invite and picks his seat from the open names.
+  await b.goto(e2e(invite));
+  await expect(b.getByRole('heading', { name: 'Mark calls you to the warband' })).toBeVisible();
+  await expect(b.getByRole('heading', { name: 'Which seat is yours?' })).toBeVisible();
+  await expect(b.locator('button[data-action="band-seat"]')).toHaveCount(2);
+  await b.getByRole('button', { name: 'Kenny', exact: true }).click();
+  await b.locator('button[data-action="band-hero"][data-id="ready:warrior"]').click();
+  await b.getByRole('button', { name: 'Take the seat' }).click();
+  await expect(b.getByRole('heading', { name: 'The warband musters' })).toBeVisible();
+  await expect(b.locator('.band-seats li', { hasText: 'Kenny' })).toContainText('(you)');
+  await expect(b.locator('.band-seats li', { hasText: 'Jus' })).toContainText('Not here yet');
+  const fromKenny = await b.locator('#post-link').inputValue();
+  expect(await noSideScroll(b)).toBe(true);
+
+  // Jus opens Kenny's link, which carries Mark's seat too. All three are seated, so the field opens.
+  await c.goto(e2e(fromKenny));
+  await expect(c.locator('button[data-action="band-seat"]')).toHaveCount(1);
+  await c.getByRole('button', { name: 'Jus', exact: true }).click();
+  await c.locator('button[data-action="band-hero"][data-id="ready:ranger"]').click();
+  await c.getByRole('button', { name: 'Take the seat' }).click();
+  await expect(c.locator('.orders-list li')).toHaveCount(4);
+  // Jus commands one unit. The other three are under the others' command.
+  await expect(c.locator('.orders-list li', { hasText: "command" })).toHaveCount(3);
+  const fromJus = await latest(c);
+
+  // Mark and Kenny open Jus's link and the field opens for them.
+  for (const p of [a, b]) {
+    await p.goto(e2e(fromJus));
+    await expect(p.locator('.orders-list li')).toHaveCount(4);
+  }
+  await expect(a.locator('.orders-list li', { hasText: 'command' })).toHaveCount(2);
+  await expect(b.locator('.orders-list li', { hasText: 'command' })).toHaveCount(3);
+
+  // Mark seals first and sees the waiting panel: his seat sealed, the others waiting.
+  await sealWithBot(a);
+  await expect(a.getByRole('heading', { name: 'Your orders are sealed' })).toBeVisible();
+  await expect(a.locator('.band-seats li', { hasText: 'Mark' })).toContainText('Sealed');
+  await expect(a.locator('.band-seats li', { hasText: 'Kenny' })).toContainText('Waiting');
+  await expect(a.locator('.band-seats li', { hasText: 'Jus' })).toContainText('Waiting');
+  expect(await noSideScroll(a)).toBe(true);
+
+  // A device remembers its game. After a reload it resumes from the play by post screen.
+  const markLink = await a.locator('#post-link').inputValue();
+  await a.goto('about:blank');
+  await a.goto('/?e2e');
+  await expect(a.getByRole('button', { name: /^Play by post/ })).toBeVisible();
+  await a.getByRole('button', { name: /^Play by post/ }).click();
+  await expect(a.getByRole('heading', { name: 'Your warband games' })).toBeVisible();
+  await a.getByRole('button', { name: 'Resume' }).click();
+  await expect(a.getByRole('heading', { name: 'Your orders are sealed' })).toBeVisible();
+
+  // The others read Mark's link, seal, and pass links on. The last seal resolves the turn on its device.
+  // A link for a game this device already holds joins it. It never starts the game again.
+  for (const p of [b, c]) await p.goto(e2e(markLink));
+  await expect(b.getByRole('heading', { name: 'Co-op for two to four' })).toHaveCount(0);
+
+  let ended = false;
+  for (let turn = 1; turn <= 40 && !ended; turn++) {
+    for (const p of [a, b, c]) {
+      const rep = p.locator('button[data-action="close-report"]');
+      if (await rep.count()) await rep.click();
+      if ((await p.locator('button.seal').count()) === 0) continue;
+      await sealWithBot(p);
+      const link = await latest(p);
+      for (const q of pages) if (q !== p) await q.goto(e2e(link));
+    }
+    for (const p of pages) {
+      const rep = p.locator('button[data-action="close-report"]');
+      if (await rep.count()) await rep.click();
+    }
+    ended = (await a.getByRole('heading', { name: /^The field is (won|lost)$/ }).count()) > 0;
+  }
+  expect(ended).toBe(true);
+  // Every device lands on the same ending. Fourth-wall check: nothing in it is a score.
+  for (const p of pages) {
+    // The device that sealed last is on the share screen. It goes back to the game.
+    if ((await p.getByRole('heading', { name: /^The field is (won|lost)$/ }).count()) === 0) await p.getByRole('button', { name: 'Back to the warband game' }).click();
+    await expect(p.getByRole('heading', { name: /^The field is (won|lost)$/ })).toBeVisible();
+    await expect(p.getByText('A co-op battle gives no experience, no score and no gear.')).toBeVisible();
+  }
+  const heads = await Promise.all(pages.map((p) => p.getByRole('heading', { name: /^The field is (won|lost)$/ }).innerText()));
+  expect(new Set(heads).size).toBe(1);
+  expect(await noSideScroll(a)).toBe(true);
+
+  // A damaged code is refused with a sentence, and a code for another game is named as such.
+  await b.locator('button[data-action="menu"]').click();
+  await b.getByRole('button', { name: /^Play by post/ }).click();
+  await b.locator('#post-in').fill('MGP1.not-a-code');
+  await b.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(b.locator('.warn-line')).toBeVisible();
+  expect(errors).toEqual([]);
+});

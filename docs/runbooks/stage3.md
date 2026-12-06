@@ -14,7 +14,7 @@ Check each step against Cloudflare's current pages. Commands and menus change.
 6. In `server/wrangler.jsonc`, set `ALLOWED_ORIGINS` to the game's address, for example `https://marks-gambit.pages.dev`. No trailing slash. Several addresses are divided by commas.
 7. On the free plan, delete the `"limits"` line from `server/wrangler.jsonc`. The free plan refuses a CPU setting. On the paid plan, leave it.
 8. Deploy: `npm run deploy`. Note the address it prints, for example `https://marks-gambit-online.<account>.workers.dev`.
-9. Check it from the repository root: `npx vite-node server/smoke.ts https://marks-gambit-online.<account>.workers.dev https://marks-gambit.pages.dev`. All 20 lines should say ok. On the free plan expect "a real win is replayed and stored" to fail.
+9. Check it from the repository root: `npx vite-node server/smoke.ts https://marks-gambit-online.<account>.workers.dev https://marks-gambit.pages.dev`. All 20 lines should say ok. The script registers four players, and registration is limited to 5 an hour for one address, so run it once an hour at most. On the free plan expect "a real win is replayed and stored" to fail.
 
 ## Turn the game's side on
 

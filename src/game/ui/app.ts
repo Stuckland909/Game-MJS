@@ -30,7 +30,7 @@ import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, t
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
 import { initOnline, onlineAction, onlineOffer, onlineSend, viewOnline, type OnlineView } from './online';
-import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sameWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
+import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
 import { bandName, goodBandName, loadBands, saveBands, shareBox, viewBandList, viewBandMuster, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
@@ -1034,6 +1034,28 @@ function bandSeal(): void {
 }
 
 /**
+ * Codes a live room sent for games this device has not joined yet. A player who opens the invite
+ * afterwards would otherwise miss the seats taken before they came, so these are merged in at that point.
+ */
+const roomHeld = new Map<string, WarbandGame[]>();
+
+function holdFromRoom(g: WarbandGame): void {
+  const list = [...(roomHeld.get(g.id) ?? []), g].slice(-8);
+  roomHeld.delete(g.id);
+  roomHeld.set(g.id, list);
+  for (const old of [...roomHeld.keys()].slice(0, Math.max(0, roomHeld.size - 4))) roomHeld.delete(old);
+}
+
+function withHeld(g: WarbandGame): WarbandGame {
+  let out = g;
+  for (const h of roomHeld.get(g.id) ?? []) {
+    const m = mergeWarband(out, h);
+    if (m.ok) out = m.game;
+  }
+  return out;
+}
+
+/**
  * A warband code arrives, by link, by paste or through a live room. A game this device knows is merged.
  * A game it does not know is offered as an invite, unless it came through a room, which never starts anything.
  */
@@ -1041,7 +1063,8 @@ function bandReceive(incoming: WarbandGame, fromRoom: boolean): void {
   const active = app.band?.game.id === incoming.id;
   const known = active ? app.band : bandRecs()[incoming.id];
   if (!known) {
-    if (!fromRoom) openBandJoin(incoming);
+    if (fromRoom) holdFromRoom(incoming);
+    else openBandJoin(incoming);
     return;
   }
   const merged = mergeWarband(known.game, incoming);
@@ -1065,8 +1088,7 @@ function bandReceive(incoming: WarbandGame, fromRoom: boolean): void {
     app.band = known;
   }
   bandPersist();
-  // If this device knows more than the sender did, the others are sent the whole of it.
-  if (!sameWarband(game, incoming)) onlineSend(bandCode());
+  // Nothing is sent back. A room sends each seat's code to every other seat, and a merge is a union, so every device reaches the same game from what it hears.
   const here = app.screen;
   if (!fromRoom || here === 'band-muster' || here === 'band-wait' || (here === 'battle' && !!app.duel?.band && grew)) bandRoute();
 }
@@ -1085,7 +1107,8 @@ function openBandSetup(): void {
 }
 
 /** A player who opens an invite: pick a seat, then a commander. */
-function openBandJoin(game: WarbandGame): void {
+function openBandJoin(invite: WarbandGame): void {
+  const game = withHeld(invite);
   if (!openSeats(game).length) {
     app.post = { msg: 'Every seat in that game is taken, and this device holds none of them.', ok: false };
     app.screen = 'post';
@@ -1129,6 +1152,12 @@ function bandGo(): void {
   const need = warbandMates(n, seat);
   if ((s.mate ? 1 : 0) !== need) return fail(need ? 'Pick a companion.' : 'This seat brings no companion.');
   if (s.join) {
+    // Seats taken since the invite was opened may have come through the room.
+    s.join.game = withHeld(s.join.game);
+    if (s.join.game.pl[seat]) {
+      s.join.seat = undefined;
+      return fail('That seat has just been taken. Pick another.');
+    }
     const mine = bandSeatFor(s.join.game.nm[seat]!);
     if (!mine) return fail('Pick a commander.');
     const game = claimWarband(s.join.game, seat, mine);
@@ -3304,7 +3333,7 @@ function viewBandEnd(d: NonNullable<App['duel']>): string {
       ${rows}
       <tr><td>The enemy: still standing</td><td>${standing('enemy')}</td></tr>
     </table>
-    <p class="muted">A co-op battle gives no experience, no score and no gear.</p>
+    <p class="muted" style="color:#6b5330">A co-op battle gives no experience, no score and no gear.</p>
     <div class="row" style="margin-top:10px"><button class="primary" data-action="band-share">Send the result to the others</button><button data-action="menu">Main menu</button></div>
   </div></section>`;
 }

@@ -106,7 +106,7 @@ The choices, for Matt:
 
 A room only relays. It never opens a battle, never replays one and never plans a move, so each message costs a few milliseconds of CPU, far under the 10 ms for one request. A room keeps the newest code from each seat, at most four rows, and deletes older ones. A late joiner receives up to four codes on coming in and merges them in the game.
 
-The sums for one battle with four players: about twelve turns, one message for each seal, a few more for joins and catch-up. Call it 80 incoming messages. They count 20 to 1 against the 100,000 requests a day, so about 4 requests. Messages sent out to the other seats are not counted. Each incoming message also writes one storage row. The burst limit stays at 6 messages in 10 seconds for each seat, which a seal a minute never reaches. A fifth player gets a refusal and the room is unchanged.
+The sums for one battle with four players: about twelve turns, one message from each seat for each seal, one for each seat taken and one when a room opens. Call it 60 incoming messages. They count 20 to 1 against the 100,000 requests a day, so about 3 requests. Messages sent out to the other seats are not counted. Each incoming message also writes one storage row. The burst limit stays at 6 messages in 10 seconds for each seat, which a seal a minute never reaches. A fifth player gets a refusal and the room is unchanged.
 
 Everything else fits the free plan with room to spare. A family of ten playing every day is some hundreds of requests and rows.
 
