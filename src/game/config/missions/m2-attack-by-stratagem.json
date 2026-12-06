@@ -240,6 +240,14 @@
     "ranger": {
       "normal": 1.09,
       "hard": 0.69
+    },
+    "rogue": {
+      "normal": 1.19,
+      "hard": 1.15
+    },
+    "monk": {
+      "normal": 1.43,
+      "hard": 0.93
     }
   },
   "enemyDamageByClass": {

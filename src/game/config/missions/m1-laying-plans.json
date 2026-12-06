@@ -216,6 +216,14 @@
     "ranger": {
       "normal": 1.1,
       "hard": 0.96
+    },
+    "rogue": {
+      "normal": 1.04,
+      "hard": 1.08
+    },
+    "monk": {
+      "normal": 0.95,
+      "hard": 0.99
     }
   }
 }
