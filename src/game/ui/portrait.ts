@@ -211,7 +211,11 @@ export function warmCast(hero: HeroLike | undefined, companions: { c: Companion;
     for (const { c, name, calling } of companions) add(companionPicture(c, name, levelOf(hero), calling));
   }
   // Someone has yet to choose: the first look of every figure on offer, so the choosing screens work with the network off.
-  if (!hero || companions.some(({ c, calling }) => c.chooses && !calling)) for (const f of figures()) add(figureTile(f.look, 't1'));
+  if (!hero || companions.some(({ c, calling }) => c.chooses && !calling)) {
+    // One figure a class is shown there: the first painted.
+    const seen = new Set<string>();
+    for (const f of figures()) if (!seen.has(f.classId) && seen.add(f.classId)) add(figureTile(f.look, 't1'));
+  }
   for (const pose of ['figure', 'head-wry', 'head-stern', 'props'] as const) files.add(chroniclerPicture(artManifest, pose).file);
   for (const id of Object.keys(artManifest.races)) add(raceTile(id));
   const urls = [...files].map(castUrl).filter((u): u is string => u !== undefined);

@@ -196,10 +196,12 @@ function byClass(_m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: 
   const ofClass = pool.filter(([, s]) => s.class === who.classId);
   const exact = ofClass.find(([, s]) => who.raceId !== undefined && s.race === who.raceId && specFits(s, who.specId));
   if (exact) return fromSubject(exact[0], exact[1], tier, 1, who.name);
-  const otherRace = ofClass.find(([, s]) => specFits(s, who.specId));
-  if (otherRace) return fromSubject(otherRace[0], otherRace[1], tier, 2, who.name);
-  const anySpec = ofClass[0];
-  if (anySpec) return fromSubject(anySpec[0], anySpec[1], tier, 3, who.name);
+  // The same people in another specialisation is nearer than another people.
+  const sameRace = ofClass.find(([, s]) => who.raceId !== undefined && s.race === who.raceId);
+  if (sameRace) return fromSubject(sameRace[0], sameRace[1], tier, 3, who.name);
+  // On another people the class's own figure stands in: the one painted in the specialisation, or else the first painted.
+  const standIn = ofClass.find(([, s]) => s.spec !== null && s.spec === who.specId) ?? ofClass[0];
+  if (standIn) return fromSubject(standIn[0], standIn[1], tier, specFits(standIn[1], who.specId) ? 2 : 3, who.name);
   return undefined;
 }
 

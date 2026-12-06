@@ -37,7 +37,7 @@ describe('the art manifest and the files', () => {
   it('names only files the build holds, and the build holds only files it names', () => {
     expect(missingCastFiles()).toEqual([]);
     expect(castFiles()).toEqual([...shippedFiles(artManifest)].sort());
-    expect(castFiles().length).toBe(60);
+    expect(castFiles().length).toBe(114);
   });
 
   it('names no file twice', () => {
@@ -49,7 +49,8 @@ describe('the art manifest and the files', () => {
     for (const s of Object.values(artManifest.subjects)) for (const t of s.tiers) {
       expect(t.alt.length).toBeGreaterThan(10);
       expect(t.w).toBeGreaterThan(0);
-      expect(t.h).toBe(1024);
+      // The first cast was cut 1024 tall. The pairings painted since are 512 tall, to keep the art within its budget.
+      expect([512, 1024]).toContain(t.h);
     }
     // Race tiles share one height so the creator can lay them out side by side.
     expect(new Set(Object.values(artManifest.races).map((r) => r.h)).size).toBe(1);
@@ -102,6 +103,14 @@ describe('finding a hero a picture', () => {
   it('counts art painted with no specialisation as exact for every specialisation on the painted race', () => {
     for (const s of ['shifter', 'grovekeeper', 'tempest']) expect(art(look('orc', 'druid', s))).toMatchObject({ file: 'tiers/druid-t2.webp', sketch: false, step: 1 });
     expect(art(look('human', 'druid', 'shifter'))).toMatchObject({ file: 'tiers/druid-t2.webp', sketch: true, step: 2 });
+  });
+
+  it('paints a pairing of its own in full colour, whatever the specialisation, and lends it to no other people', () => {
+    for (const s of [undefined, 'tank', 'berserker']) expect(art(look('dwarf', 'warrior', s))).toMatchObject({ file: 'tiers/dwarf-warrior-t2.webp', sketch: false, step: 1 });
+    expect(art(look('orc', 'warlock'))).toMatchObject({ file: 'tiers/orc-warlock-t2.webp', sketch: false });
+    // An Elf Warrior is not painted: the class's first figure stands in, never the Dwarf.
+    expect(art(look('elf', 'warrior')).subject).toBe('ety');
+    expect(art(look('elf', 'warrior')).sketch).toBe(true);
   });
 
   it('never paints a class with a look made for one character alone', () => {
