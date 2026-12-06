@@ -1,14 +1,16 @@
 /**
  * Bot-versus-bot win rates. A competent bot takes the player's seat.
  * Targets: easy 80%+, normal 55-70%, hard 35-50%.
- * Usage: npm run bot [-- runs] [m3] [--class=ranger,titan] [--diff=normal,hard] [--specs] [--parties] [--offset=1000]
+ * Usage: npm run bot [-- runs] [m3] [--class=ranger,titan] [--diff=normal,hard] [--specs] [--parties] [--offset=1000] [--company=close]
+ * --company fields the family under a set of callings, as a player would choose them at the start. Without it the ready-made units fight.
  */
 import { planOrders } from '../src/game/core/ai';
 import { readyHero } from '../src/game/core/duel';
 import { createGame, resolveTurn } from '../src/game/core/game';
 import type { Difficulty } from '../src/game/core/types';
 import { buildBattle, fitGear, suggestedParty, openOptions, quickStartSheet, talentTiers, validateSheet, type Sheet } from '../src/game/core/character';
-import { content as baseContent, gameData, missions } from '../src/game/config';
+import { applyCallings, soundParty, type Calling, type Callings } from '../src/game/core/calling';
+import { artManifest, content as readyContent, gameData, missions, roster } from '../src/game/config';
 
 const runs = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a)) ?? 200);
 const TARGET: Record<Difficulty, [number, number]> = { easy: [80, 100], normal: [55, 70], hard: [35, 50] };
@@ -24,6 +26,27 @@ const sheetFor = (classId: string): Sheet => {
   return s;
 };
 const args = process.argv.slice(2);
+// Companies a player might choose, each named by the painted figures picked for Jus, Ety, Kenny, Becks and Izzee.
+const COMPANIES: Record<string, [string, string, string, string, string]> = {
+  close: ['ally', 'jus', 'izzee', 'becks', 'izzee'],
+  painted: ['jus', 'ety', 'kenny', 'becks', 'izzee'],
+  newfolk: ['druid', 'rogue', 'cleric', 'paladin', 'monk'],
+  casters: ['mark', 'warlock', 'spellcaster', 'witchdoctor', 'ally'],
+  nohealer: ['rogue', 'jus', 'monk', 'ety', 'warlock'],
+};
+const figure = (look: string): Calling => {
+  const f = artManifest.subjects[look];
+  if (!f) throw new Error(`No painted figure is called ${look}`);
+  return { raceId: f.race, classId: f.class, look };
+};
+const companyName = args.find((a) => a.startsWith('--company='))?.split('=')[1];
+const picks = companyName ? COMPANIES[companyName] : undefined;
+if (companyName && !picks) throw new Error(`Unknown company: ${companyName}. Try one of ${Object.keys(COMPANIES).join(', ')}.`);
+const callings: Callings | undefined = picks ? Object.fromEntries(['justine', 'ethan', 'kenny', 'becks', 'izzee'].map((id, i) => [id, figure(picks[i]!)])) : undefined;
+const baseContent = applyCallings(readyContent, gameData, callings);
+// A chosen company is offered a party mended for its roles, as the game offers it. The ready-made units keep the party as written.
+const pool = roster.map((c) => c.templateId);
+const partyFor = (mission: (typeof missions)[number], hero: Sheet): string[] => (callings ? soundParty(baseContent, gameData, mission, hero, pool) : suggestedParty(baseContent, gameData, mission, hero));
 const all = args.includes('--parties');
 const everySpec = args.includes('--specs');
 const flag = (name: string): string | undefined => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
@@ -66,7 +89,7 @@ for (const mission of missions.filter((m) => !only || m.id.startsWith(only))) {
       let wins = 0;
       let turns = 0;
       const hero = heroAt(sheet, mission.level, specId);
-      const { content, opts } = buildBattle(baseContent, gameData, mission, hero, party ?? suggestedParty(baseContent, gameData, mission, hero));
+      const { content, opts } = buildBattle(baseContent, gameData, mission, hero, party ?? partyFor(mission, hero));
       for (let seed = 1; seed <= runs; seed++) {
         let s = createGame(mission, content, diff, (seed + offset) * 7919, opts);
         while (s.outcome === 'ongoing') {

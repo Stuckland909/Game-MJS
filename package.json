@@ -10,6 +10,7 @@
     "test": "vitest run",
     "e2e": "playwright test --trace off",
     "bot": "vite-node scripts/bot.ts",
+    "callings": "vite-node scripts/callings.ts",
     "tune": "vite-node scripts/tune.ts",
     "typecheck": "tsc --noEmit"
   },
