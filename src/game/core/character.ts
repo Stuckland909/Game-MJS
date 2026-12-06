@@ -56,7 +56,8 @@ export const raceSchema = z.object({
   blurb: z.string(),
   lean: statsSchema.partial(),
   freeLean: z.number().int().min(0),
-  trait: z.object({ id: z.string(), name: z.string(), desc: z.string(), passive: z.string().optional(), mods: modsSchema.optional() }),
+  /** A trait may also grant one ability that every member of the race carries, whatever the class. */
+  trait: z.object({ id: z.string(), name: z.string(), desc: z.string(), passive: z.string().optional(), mods: modsSchema.optional(), grants: abilitySchema.optional() }),
   beast: z.string(),
   /** The unit a Naturalist of this race may keep from the start, once it is built. */
   beastId: z.string().optional(),
@@ -639,6 +640,9 @@ export function derive(data: GameData, sheet: Sheet): Derived {
     for (const r of choice.replaces ?? []) abilities = abilities.map((a) => (a.id === r.id ? r : a));
     abilities = [...abilities, ...(choice.grants ?? [])];
   }
+
+  // What the race itself grants: the Dragonborne breathe fire once a battle.
+  if (race.trait.grants) abilities = [...abilities, race.trait.grants];
 
   // Shape-changers gain one form of their race at each form level. Only forms that are built appear.
   const shifts: AbilityDef[] = [];

@@ -146,10 +146,11 @@
   "trait": {
    "id": "scaled-hide",
    "name": "Scaled Hide",
-   "desc": "Armour +5%. Scales turn a blade that skin would not.",
+   "desc": "Armour +5%, for scales turn a blade that skin would not. Once a battle, a breath of fire burns an enemy within 2 hexes and every enemy next to it.",
    "mods": {
     "defence": 0.05
-   }
+   },
+      "grants": {"id": "dragon-breath", "name": "Dragon Breath", "desc": "Once a battle. A breath of fire: 7 fire damage to an enemy within 2 hexes and to every enemy next to it.", "target": "enemy", "range": 2, "cooldown": 0, "effects": [{"kind": "damage", "amount": 7, "dtype": "fire"}], "area": 1, "charges": 1}
   },
   "beast": "Ember Drakeling",
   "beastId": "ember-drakeling",

@@ -32,6 +32,11 @@ describe('Dragonborne, Dark Elf and Orc', () => {
     const even = { str: 4, agi: 4, vig: 4, int: 4, spi: 4, pre: 4 };
     const plain = derive(gameData, hero('human', { stats: even, freeLean: ['int', 'vig'] }));
     expect(derive(gameData, hero('dragonborn')).defence).toBeCloseTo(human.defence + 0.05, 5);
+    // Best of both: the scales the game was balanced on, and the breath the art brief proposed, once a battle.
+    const breath = derive(gameData, hero('dragonborn')).abilities.find((a) => a.id === 'dragon-breath')!;
+    expect(breath).toMatchObject({ charges: 1, range: 2, area: 1, target: 'enemy' });
+    expect(breath.effects).toMatchObject([{ kind: 'damage', dtype: 'fire' }]);
+    expect(human.abilities.some((a) => a.id === 'dragon-breath')).toBe(false);
     // One point of the Dark Elf's lean is Agility, and the trait adds one more step of initiative.
     expect(derive(gameData, hero('dark-elf', { stats: even })).initiative).toBeGreaterThan(plain.initiative);
     const orc = hero('orc', { classId: 'warrior', stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, traits: ['hardy', 'fighting-fit'], backgroundId: 'soldier', armour: 'leather', weapon: 'sword', offhand: 'none' });
