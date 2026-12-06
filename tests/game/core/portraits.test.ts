@@ -221,3 +221,22 @@ describe('the picture card', () => {
     setPainted(undefined);
   });
 });
+
+describe('the draft lines from the art brief', () => {
+  it('are held as drafts and reach no player', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const root = path.resolve(__dirname, '../../../src/game');
+    const drafts = JSON.parse(fs.readFileSync(path.join(root, 'config/drafts/art-brief-lines.json'), 'utf8')) as { status: string; cardNotes: Record<string, string>; basher: Record<string, string> };
+    expect(drafts.status).toBe('draft');
+    const lines = [...Object.values(drafts.cardNotes), ...Object.values(drafts.basher)];
+    expect(lines.length).toBe(13);
+    // No content file the game loads, and no source file, holds a draft line or reads the drafts folder.
+    const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'drafts' || e.name === 'art' ? [] : walk(path.join(dir, e.name))) : [path.join(dir, e.name)]));
+    for (const file of walk(root)) {
+      const text = fs.readFileSync(file, 'utf8');
+      expect(text.includes('drafts/'), file).toBe(false);
+      for (const line of lines) expect(text.includes(line), `${file}: ${line}`).toBe(false);
+    }
+  });
+});

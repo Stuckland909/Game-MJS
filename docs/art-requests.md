@@ -1,0 +1,103 @@
+# Art requests
+
+The list of painted art the game still lacks, in the order set by `docs/ART-BRIEF.md`. Matt works down it in his art chat and brings the files here. Each image spends credits on his Figma account, so the order matters.
+
+Kept by hand after each art pack. The numbers below come from the lookup in `src/game/core/portraits.ts` on 6 December 2026, manifest version 2.
+
+## Where the game stands
+
+- **Painted and exact.** 14 of the 112 race and class pairs. 24 of the 336 race, class and specialisation combinations.
+- **Stand-ins for a hero.** The other 312 combinations show a ledger sketch: 168 borrow the right class and specialisation from another race, 144 borrow the class in another specialisation. No hero falls through to a race tile or a crest card.
+- **Roster of thirteen.** Four in full colour (Kenny, Becks, Izzee, Basher). Five as sketches (Jus, Ety, Sable, Tamsin, Nettle). Four on a crest card (Maren, Osric, Brannoc, Garrow).
+- **Mark's own path.** Human Wizard is exact at every tier while he is Arcane. If he chooses Elemental or Transfiguration at level 10, his portrait turns to a sketch. That is request 1.
+
+Every request below gives the race, class and specialisation, what stays constant, then the three tiers in a sentence each. Each was checked against the gear limits in the class files.
+
+## 1. Mark's path
+
+Where the player sees it: title screen, hero sheet, save slots, party line, debrief, Hall of Commanders, the level 10 and level 20 cards.
+
+**1a. Human Wizard, Elemental.** Gear limit: cloth or no armour, staff or wand, tome or nothing in the off hand.
+Constant: Mark as painted, a man in his early sixties with short silver-grey hair and a trimmed grey beard.
+- t1: the Novice wizard already painted serves. No new image.
+- t2 Elemental wizard: layered navy robes with brass trim, a staff whose head holds four small stones for earth, wind, water and fire, and a small flame and a curl of water turning over his open palm.
+- t3 Master of elements: floor-length navy regalia with brass filigree, the four elements circling his staff as rock, gale, wave and fire, and scorched and frosted ground at his feet.
+
+**1b. Human Wizard, Transfiguration.** Same gear limit.
+Constant: as above.
+- t1: the Novice wizard already painted serves.
+- t2 Transfigurer: navy and teal robes with brass trim, a staff carved with beast heads, and the ghost outline of a warhound at his side.
+- t3 Master of shapes: navy regalia with brass filigree, a staff crowned with a griffin, and one arm caught mid-change into a wing of feathers.
+
+**1c. Wizard, Arcane, on the other seven races.** Elf, Dwarf, Starborn, Forgeborn, Dragonborn, Dark Elf, Orc. One sheet each, built as Mark's sheet is built: the plain navy robe and wooden staff at t1, the navy and teal robes with the armillary staff and hex ward at t2, the star-chart regalia with orbiting rings at t3. The body and face follow the race tile already painted. These matter only if a player builds a Wizard who is not Human.
+
+## 2. Companions
+
+Where the player sees it: the party line on every briefing, the party cards, and the roster.
+
+**Repaints where the World Bible differs from the art pack.**
+
+**2a. Jus, Warrior, Tank.** The pack painted Jus as an Elf Ranger, Scout. The game has her as the party's tank, "Mumma Bear". Gear limit: mail or plate, a sword, mace or axe, and a shield or large shield. Race: the World Bible does not state one. Elf as painted unless Matt says otherwise.
+Constant: the woman already painted, with grey-green eyes and dark hair streaked with silver in a long braid.
+- t1 Shieldbearer: a mail shirt over a green gambeson, a plain arming sword and a round iron-rimmed shield.
+- t2 Tank: mail and steel pauldrons under a moss-green tabard with a brass leaf clasp, a mace and a tall shield.
+- t3 Bulwark: brass-trimmed plate with a green cloak, a glowing mace and a large shield with a glowing rim.
+
+**2b. Ety, Ranger, Marksman.** The pack painted Ety as a Human Warrior, Soldier. The game has him as the party's ranged damage, "Tabletop General". Gear limit: leather, cloth or no armour, a bow or crossbow, nothing in the off hand.
+Constant: the man already painted, broad-shouldered, late twenties, short brown hair, light stubble and an easy grin.
+- t1 Bowman: a quilted jerkin, a plain short bow and a small quiver.
+- t2 Marksman: fitted leather with a teal scarf and the brass hexagon-and-star crest on a bracer, a longbow and a full quiver.
+- t3 Master marksman: dark tooled leather with brass trim, a teal and navy half cloak, and a great bow with a glowing string.
+
+The faster fix is the other way round: make Jus the Ranger and Ety the Warrior in the game. That changes the rules and the mission 1 party, so it is Matt's call. See `docs/assumptions.md`.
+
+**Companions with no sheet.** Each is an original character, not one of Matt's family. The line in quotes is the game's own.
+
+**2c. Maren, Wizard, Elemental.** "A weather-witch from the salt marshes." Cloth, staff or wand. Shows a crest card today.
+**2d. Osric, Priest, Crusader.** "A road-chaplain who has kept every promise he ever made." Mail, plate from level 15, a sword or mace and a large shield. Crest card today.
+**2e. Brannoc, Warden, Controller.** "Kept the gate of a river town for twenty years." Cloth or leather, a staff, wand, dagger or sword. Crest card today.
+**2f. Garrow, Titan, Groundbreaker.** "A quarryman from the high valleys who carries a club the size of a gatepost." Leather or mail, a club, hammer or great mace, no shield. Crest card today. The painted Groundbreaker is Kenny, and the game does not lend one named character's face to another.
+**2g. Sable, Warlock, Malice.** "Signed a bargain young and has read every line of it since." Cloth, a staff, wand or dagger, with a spite hound at heel. Sketch of the Desolation warlock today.
+**2h. Tamsin, Spellcaster, Chronomancer.** "Mends clocks for a living and is never late." Cloth, a dagger, staff or wand. Sketch of the Starborn chronomancer today.
+**2i. Nettle, Witch Doctor, Hexer.** "Sells cures at the front door and curses at the back." Cloth or leather, a staff or dagger. Sketch of the dwarf hexer today.
+
+For 2c to 2i the race is not stated anywhere. Matt chooses it, or the painter does and the World Bible follows.
+
+**2j. The Ally.** Painted as a Starborn Warden, Aegis, visor closed. He is not in the game yet. No image is needed. A decision is: see the questions for Matt.
+
+## 3. Enemy units for missions 1 and 2
+
+Where the player sees it: nowhere as a portrait today. The first-person clash already shows painted enemy figures from the art of 6 December (raider, shieldman, crossbowman, shaman, warlord, wolf and others). Tier tiles in the pack's style would replace them. Units in missions 1 and 2: Raider, Raider Captain, Slinger, Shieldman, Crossbowman, War Shaman.
+
+## 4. The remaining specialisations
+
+In build queue order. Each needs t2 and t3 only: the class's painted t1 serves.
+
+- Warrior: Tank, Berserker. Berserker: two-handed weapon, no shield, leather or mail.
+- Priest: Unholy, Crusader.
+- Ranger: Marksman, Naturalist.
+- Warden: Controller, Defender.
+- Warlock: Suffering, Malice.
+- Spellcaster: Illusionist, Spellbreaker.
+- Titan: Bones, Earthshaper.
+- Witch Doctor: Necromancer, Demonbinder.
+- The five new classes, once Matt approves their specialisations. The game has Druid (Shifter, Grovekeeper, Tempest), Rogue (Assassin, Trickster, Poisoner), Cleric (Mender, War Chaplain, Seer), Paladin (Protector, Lightbringer, Avenger) and Monk (Striker, Stone Body, Serene). The brief proposed other names. See `docs/assumptions.md`.
+
+## 5. Minions, beasts, demons and forms
+
+Not painted as tier tiles. The clash shows painted beasts and fiends already. Still to do in the pack's style: the Warlock minions, the Demonbinder's demons, the Naturalist's beasts, and the forms of all eight races.
+
+## 6. Mounts
+
+The seven mounts have paintings of their own from 6 December. Nothing is owed here unless Matt wants them redone in the pack's style.
+
+## Art against the gear limits
+
+No art may break an armour or weapon limit without a note. These do, against the classes as built. Each is also listed in `docs/assumptions.md`.
+
+- **Becks.** Carries a shield in a berserker look. Already in the brief's known issues.
+- **The Rogue at t2.** A hand crossbow at the hip, as decoration. Already in the brief's known issues.
+- **Ety at t3.** Part plate. A Soldier wears leather or mail.
+- **The Ally at t2 and t3.** Plate. An Aegis wears cloth, leather or mail.
+- **Basher at t2 and t3, and so any Cleric.** Mail and a breastplate. The Cleric as built wears leather or no armour. The brief proposed mail or lighter.
+- **The Paladin at every tier.** Plate. The Paladin as built wears leather or mail, and only the Protector reaches plate, at level 15. The brief proposed plate or lighter.

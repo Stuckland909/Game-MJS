@@ -3171,7 +3171,7 @@ function viewBriefing(): string {
     ${speaker('head-wry', 'The Chronicler writes:')}
     ${m.briefing.map((l) => `<p>${esc(fill(l, vars))}</p>`).join('')}
     ${app.practice ? '' : `<p>${esc(say('missionStart', plays))}</p>`}
-    <h3>Orders</h3>
+    ${chroniclerImg('props')}<h3>Orders</h3>
     <ul>${m.objectives.map((o) => `<li>${esc(o.text)}${o.optional ? ' <em>(optional)</em>' : ''}</li>`).join('')}</ul>
     ${delveOf(m.id) && delveOf(m.id)!.room > 0 ? viewCarried(delveOf(m.id)!) : viewParty(m)}
     ${isDungeon(m.id) ? `<p class="muted" style="color:#6b5330">Nothing heals between rooms. Wounds, losses and spent potions go with you to the next door.</p>` : ''}
@@ -3714,7 +3714,7 @@ function viewDispatch(): string {
   const busy = !!loadBattle();
   return `<section class="screen narrow"><h2>The Weekly Dispatch</h2>
     <p class="muted">${esc(`Week ${n} of ${d.week.slice(0, 4)}`)}. A new battle arrives each Monday.</p>
-    <div class="panel">${speaker()}
+    <div class="panel">${chroniclerImg('props')}${speaker()}
       <p>${esc(fill(pick(chronicler.dispatch.announce, n), vars))}</p>
       <p>${esc(fill(pick(top ? chronicler.dispatch.leader : chronicler.dispatch.empty, n), vars))}</p>
     </div>

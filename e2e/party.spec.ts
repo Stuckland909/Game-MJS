@@ -67,5 +67,8 @@ test('the Hall of Commanders lists a recorded win and filters by class', async (
   await page.getByRole('button', { name: 'Wizard', exact: true }).click();
   await expect(page.locator('.hall-table').first()).toContainText('Mark');
   await expect(page.locator('.hall-table').first()).not.toContainText('Brak');
-  await expect(page.locator('img')).toHaveCount(0);
+  // The junk entry injected no image. The only picture is the small crop of Mark's own portrait beside his score.
+  await expect(page.locator('img:not(.picture img)')).toHaveCount(0);
+  await expect(page.locator('.hall-table .picture.hall-face img')).toHaveCount(1);
+  await expect(page.locator('.hall-table .picture.hall-face img')).toHaveAttribute('alt', /novice wizard/);
 });

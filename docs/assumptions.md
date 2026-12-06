@@ -467,3 +467,79 @@ Two rounds, each with several helpers driving the built game in a browser as a p
 - **Round two** looked at the three new races, the five new classes, Basher, the painted hands and the warband again. No crash, no console error and no warband desync was found. Every device in a four-player game showed the same board, hit points and report after every turn, including when two players sealed from the same older link.
 - **Fixed after round two:** stats and gear in the creator now start out suited to the class chosen. A three-hit ability reads "3 times". Talent cards name the ability they grant. Ability cards in battle mark the live numbers "In this battle". The report no longer prints an ability id, a raw status word, or a line for a heal or cleanse that did nothing. A shield prints its size. A double is named "<Name>'s double". A commander in beast shape shows no painted hands. The map stays in view on a wide screen and fits beside the panels on a phone on its side. In the warband: a link with nothing new says so on the battle screen, a full game says what to do next, a fallen player sees the map, the end screen names the fallen, a finished game is no longer offered for resume, and a device that settles a turn by opening a link is told to post its own.
 - **Left as they are:** the words on an ability card still carry the level-1 numbers, as they do for the first nine classes. A move order followed by a charge prints two movement lines, both true. Painted hands do not follow race. The Mender's raise reaches 2 hexes, the same as the Witch Doctor's.
+
+## The painted cast and the art brief, 6 December 2026
+
+Matt sent `ART-BRIEF.md` (version 2) and an art pack: 57 shipped pictures, 19 reference sheets and a manifest. The brief is saved as `docs/ART-BRIEF.md` and adds to MASTER-BRIEF.
+
+**The eight changes to MASTER-BRIEF, as applied.**
+
+1. Characters now use painted image files in the repo. The map, the tokens, the interface, the dispatches and the turn reports stay SVG and CSS.
+2. No external images, fonts or CDNs. Every art file is served from the same site. A browser test fails if any request leaves the site.
+3. Painted art never shows at token size. Map tokens still differ by shape as well as colour.
+4. The art checks in the brief are part of the definition of done. Each has a test, listed below.
+5. The no-franchise rule covers art. I looked at all 76 images before any went into the repo and found no likeness to a franchise character.
+6. Eight races and fourteen classes, forty-two specialisations. All were already in the creator, the gear limits, the balance band and the bot script from Matt's request earlier the same day.
+7. None of the five new classes reuses a kit. That was tested when they were built.
+8. A new race or class stays locked until it passes its checks. All eight races and fourteen classes had passed before the brief arrived, so none is locked and no locked card needs art.
+
+**Where things live.**
+
+- Shipped art: `src/game/art/cast/tiers`, `races` and `chronicler`. Reference sheets: `docs/art/sheets`, outside the deployed site.
+- Manifest: `src/game/config/art-manifest.json`, checked by a schema in `src/game/core/portraits.ts` like every other content file. The schema refuses a path outside the three art folders, a file of 200 KB or more, a missing alt text and tiers out of order.
+- Lookup rules: `src/game/core/portraits.ts`, pure and tested. Pictures on screen: `src/game/ui/portrait.ts`. No screen holds a file path.
+- The switch: `paintedCast` in `src/game/config/flags.json`. `?art=off` and `?art=on` in the address override it for one visit. It is on, because the checks pass.
+- A new image file with the same name drops in with no code change.
+
+**Decisions I made.**
+
+- **The brief's rules for the three races, five classes and Basher are not applied.** The brief says they "exist nowhere else yet, so this file is their source". They did exist: Matt asked for them in this build earlier on 6 December, and they are built, balanced and in the World Bible. The brief calls its own rules proposals written "so the build does not wait". The build did not wait. I kept what is built. The differences are listed below for Matt to choose from.
+- **Tiers.** t1 below level 10, t2 from 10 to 19, t3 at 20. `tierForLevel` in core, tested against the manifest.
+- **A hero with no specialisation yet** counts as a match on race and class. So Mark, a Human Wizard, is in full colour from level 1, and at level 10 before he chooses.
+- **The fallback order is the brief's.** Same race, class and specialisation. Then the class and specialisation on another race. Then the class. Then the race tile. Then a crest card. Anything past the first step is drawn as a sketch: greyscale with a light sepia tint, a dashed border and the word "Sketch".
+- **Cast paintings double as class art for a hero**, as the brief's coverage list says. A Human Cleric hero shows Basher's painting. A Forgeborn Titan shows Kenny's. The alt text drops the name when the hero is someone else.
+- **Becks's painting is hers alone.** Its specialisation, "berserker-style", is not a real one, so it never paints a Warrior hero. Ety's sheet paints the Warrior class.
+- **A companion painted by name wears that painting.** It shows in colour where it agrees with what the World Bible says of them, and as a sketch where it does not. The roster now records what the Bible says: `raceId`, `classId` and `specId` in `companions.json`.
+- **Jus and Ety show as sketches.** The Bible has Jus as a Warrior, Tank and Ety as a Ranger, Marksman. The pack painted Jus as a Ranger and Ety as a Warrior. Repaints are on the request list.
+- **Kenny shows in colour.** The Bible calls him a healer and names no class or race. The pack painted him as a Forgeborn Titan. Nothing the Bible says is contradicted, and the lantern head is Matt's own idea. His role and the painted class do differ, and Matt is told.
+- **One named character never wears another's face.** Maren is a Wizard, and the only painted Wizard is Mark. She shows a crest card, not Mark in sepia. The same holds for Osric, Brannoc and Garrow.
+- **The creator's class cards show each class as painted, in full colour.** They illustrate the class, not the player's hero. The chosen class then shows the hero's own three tiers, as sketches where that race is not painted, with a line that says so.
+- **The crest card** uses the class colours and glyphs the brief sets for map tokens.
+- **The Chronicler.** Wry for most lines. Stern for a defeat, a costly win, a lost delve and a lost co-op field. The full figure for the opening, the level 10 choice, the finale and the letter. The props sit on the mission dispatch and the Weekly Dispatch.
+- **The tier card.** On the debrief where the hero reaches level 10 or 20, the Chronicler shows the old look and the new. "Carry on" puts it away. The new look fades in, and stays still under reduced motion. Two new Chronicler lines, `newLookT2` and `newLookT3`, are in `chronicler.json`. I wrote them. They are one or two sentences each.
+- **Loading.** Every picture is lazy and decodes off the main thread. The offline worker no longer fetches art up front. It keeps each picture as it loads. After first paint the game fetches the hero's three tiles, the family companions at the hero's tier, the Chronicler files and the race tiles. On a first visit with no save it warms Mark's.
+- **"Current companions" for the warm-up** means the six family companions plus anyone in the party being chosen.
+- **Budget.** Shipped art is 9.6 MB: 4.3 MB from before and 5.3 MB from the pack. Every pack file is under 200 KB. Under the 12 MB line.
+- **Map tokens are unchanged.** The game has a token scheme, and the brief says to keep it. Basher's token has no dots for the dogs yet.
+- **The title screen is unchanged** apart from one portrait above the buttons: Mark at t1 before a save exists, the commander after.
+- **The draft lines** are in `src/game/config/drafts/art-brief-lines.json`, marked as drafts. No code reads the file. A test proves that no draft line is in any file the game loads.
+- **"Dragonborn" stays a working name behind one string** in `races.json`.
+- **Credits.** The game shows none. If it ever does, the art must be named as AI-generated, as the brief says.
+
+**Where the brief's proposals differ from what is built.** Built stays until Matt chooses.
+
+| | Brief proposes | Built and balanced |
+|---|---|---|
+| Dragonborn | Strength and Presence. Dragon breath once a battle. Fire lizard. Salamander, Horned Drake, Great Wyrm. | Strength and Spirit. Scaled Hide, armour +5%. Ember Drakeling. Drakeling, Wyvern, Elder Drake. |
+| Dark Elf | Agility and Spirit. Night-eyed. Cave bat. Night Bat, Cave Panther, Moon Wraith. | Agility and Presence. Light Step, initiative +1. Dusk Bat. Dusk Bat, Shadow Panther, Loom Spider. |
+| Orc | Strength and Spirit. Unbroken, survives the first killing blow. Ram. Ram, Aurochs, Mammoth. | Strength and Vigour. Battle Fury, physical damage +5%. Ridge Wolf. Ridge Wolf, Aurochs, Hill Troll. |
+| Druid | Grove, Bramble, Tempest. Leather or lighter, staff or club. | Shifter, Grovekeeper, Tempest. Cloth or leather. Staff, club or dagger. |
+| Rogue | Assassin, Saboteur, Duellist. | Assassin, Trickster, Poisoner. |
+| Cleric | Chaplain, Exorcist, Hospitaller. Mail or lighter, mace, no blades. | Mender, War Chaplain, Seer. Leather or none. Mace or sword. |
+| Paladin | Justicar, Standard-bearer, Avenger. Plate or lighter, two-handed, no shield. | Protector, Lightbringer, Avenger. Leather or mail. One-handed or two-handed, shield allowed. |
+| Monk | Windstep, Stillwater, Turning Hand. Cloth only, staff or bare hands. | Striker, Stone Body, Serene. No armour. Bare hands, staff or dagger. |
+| Basher | Exorcist. Trait "Yappers". | A healer on the roster with her own four abilities. Trait "Proper Mad". |
+
+**Art against the gear limits.** Ety at t3 wears part plate and a Soldier may not. The Ally at t2 and t3 wears plate and an Aegis may not. Basher at t2 and t3 wears mail and a breastplate, and the Cleric as built wears leather. The Paladin wears plate at every tier, and as built only the Protector reaches plate, at level 15. Becks's shield and the Rogue's hand crossbow are in the brief's own list. The gear tests are unchanged. `docs/art-requests.md` carries the same list.
+
+**The checks, and the test for each.**
+
+- Every manifest file exists and every shipped file is in the manifest: `tests/game/core/portraits.test.ts`.
+- Every race, class, specialisation and companion resolves to a picture or a stated fallback: the same file, across all 336 combinations and thirteen companions.
+- The portrait changes at level 10 and 20: unit test and `e2e/cast.spec.ts`.
+- Stand-ins are sketches and exact matches are colour: unit test, and the browser test reads the greyscale filter.
+- Every image carries width, height and alt text: browser test.
+- No broken image: a blocked file gives way to the crest card, in the browser test.
+- Offline with the current save's art: browser test, network off.
+- Main plays with the switch off: browser test.
+- First load: see the measurement in the status to Matt.
