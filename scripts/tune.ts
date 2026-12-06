@@ -119,10 +119,22 @@ for (const mission of missions.filter((m) => !only || m.id.startsWith(only))) {
     const hard = (polish ? settle : search)(mission, classId, 'hard');
     // A second block of seeds, so the number printed is an honest check and not the search's own luck.
     const check = { easy: rate({ ...mission }, classId, 'easy', undefined, runs, 5000), normal: rate(mission, classId, 'normal', normal.hp, runs, 5000), hard: rate(mission, classId, 'hard', hard.hp, runs, 5000) };
-    console.log(`${mission.id.padEnd(30)} ${classId.padEnd(8)} ${leverOf(mission) === 'enemyHpByClass' ? 'hp ' : 'dmg'} normal x${normal.hp.toFixed(2)} -> ${check.normal.toFixed(0)}%   hard x${hard.hp.toFixed(2)} -> ${check.hard.toFixed(0)}%   easy ${check.easy.toFixed(0)}%`);
+    // Easy should be won at least four times in five. Where it is not, the enemy is thinned until it is.
+    let easy: number | undefined;
+    if (check.easy < 85) {
+      for (const x of [0.9, 0.8, 0.7, 0.6, 0.5]) {
+        const r = rate(mission, classId, 'easy', x, runs, 5000);
+        if (r >= 88 || x === 0.5) {
+          easy = x;
+          check.easy = r;
+          break;
+        }
+      }
+    }
+    console.log(`${mission.id.padEnd(30)} ${classId.padEnd(8)} ${leverOf(mission) === 'enemyHpByClass' ? 'hp ' : 'dmg'} normal x${normal.hp.toFixed(2)} -> ${check.normal.toFixed(0)}%   hard x${hard.hp.toFixed(2)} -> ${check.hard.toFixed(0)}%   easy ${easy === undefined ? '' : `x${easy.toFixed(2)} -> `}${check.easy.toFixed(0)}%`);
     if (write && file) {
       const raw = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Partial<Record<Lever, Record<string, Record<string, number>>>>;
-      raw[leverOf(mission)] = { ...(raw[leverOf(mission)] ?? {}), [classId]: { normal: normal.hp, hard: hard.hp } };
+      raw[leverOf(mission)] = { ...(raw[leverOf(mission)] ?? {}), [classId]: { normal: normal.hp, hard: hard.hp, ...(easy === undefined ? {} : { easy }) } };
       writeFileSync(new URL(file, dir), `${JSON.stringify(raw, null, 2)}\n`);
     }
   }
