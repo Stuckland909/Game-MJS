@@ -1,17 +1,21 @@
 {
- "_note": "The companion roster. One ready-made companion per finished class (Ety stands for the Ranger), plus the companions Matt named. Traits and words for Jus, Ety, Kenny, Becks, Izzee and Basher come from personal.json by name.",
+ "_note": "The companion roster. One ready-made companion per finished class (Ety stands for the Ranger), plus the companions Matt named. Traits and words for Jus, Ety, Kenny, Becks, Izzee and Basher come from personal.json by name. raceId, classId and specId repeat what the World Bible says of a companion, where it says anything. Kenny has none: the Bible calls him a healer and names no class or race.",
  "roster": [
   {
    "id": "justine",
    "templateId": "justine",
    "calling": "Warrior, Tank",
-   "personal": true
+   "personal": true,
+   "classId": "warrior",
+   "specId": "tank"
   },
   {
    "id": "ethan",
    "templateId": "ethan",
    "calling": "Ranger, Marksman",
-   "personal": true
+   "personal": true,
+   "classId": "ranger",
+   "specId": "marksman"
   },
   {
    "id": "kenny",
@@ -23,68 +27,86 @@
    "id": "becks",
    "templateId": "becks",
    "calling": "Shieldmaiden, Berserker",
-   "personal": true
+   "personal": true,
+   "classId": "warrior",
+   "specId": "berserker"
   },
   {
    "id": "izzee",
    "templateId": "izzee",
    "calling": "Dwarf, Healer",
-   "personal": true
+   "personal": true,
+   "raceId": "dwarf"
   },
   {
    "id": "basher",
    "templateId": "basher",
    "calling": "Cleric, Healer",
-   "personal": true
+   "personal": true,
+   "classId": "cleric"
   },
   {
    "id": "maren",
    "templateId": "maren",
    "calling": "Wizard, Elemental",
    "trait": "Storm-reader",
-   "about": "A weather-witch from the salt marshes. Counts the seconds between flash and thunder out of habit."
+   "about": "A weather-witch from the salt marshes. Counts the seconds between flash and thunder out of habit.",
+   "classId": "wizard",
+   "specId": "elemental"
   },
   {
    "id": "osric",
    "templateId": "osric",
    "calling": "Priest, Crusader",
    "trait": "Oathkeeper",
-   "about": "A road-chaplain who has kept every promise he ever made, including the foolish ones."
+   "about": "A road-chaplain who has kept every promise he ever made, including the foolish ones.",
+   "classId": "priest",
+   "specId": "crusader"
   },
   {
    "id": "brannoc",
    "templateId": "brannoc",
    "calling": "Warden, Controller",
    "trait": "Gatekeeper",
-   "about": "Kept the gate of a river town for twenty years and let nobody through who had not earned it."
+   "about": "Kept the gate of a river town for twenty years and let nobody through who had not earned it.",
+   "classId": "warden",
+   "specId": "controller"
   },
   {
    "id": "sable",
    "templateId": "sable",
    "calling": "Warlock, Malice",
    "trait": "Pact-bound",
-   "about": "Signed a bargain young and has read every line of it since. Will not say what it cost."
+   "about": "Signed a bargain young and has read every line of it since. Will not say what it cost.",
+   "classId": "warlock",
+   "specId": "malice"
   },
   {
    "id": "tamsin",
    "templateId": "tamsin",
    "calling": "Spellcaster, Chronomancer",
    "trait": "Clock-watcher",
-   "about": "Mends clocks for a living and is never late. Finds everyone else slightly slow."
+   "about": "Mends clocks for a living and is never late. Finds everyone else slightly slow.",
+   "classId": "spellcaster",
+   "specId": "chronomancer"
   },
   {
    "id": "garrow",
    "templateId": "garrow",
    "calling": "Titan, Groundbreaker",
    "trait": "Hill-breaker",
-   "about": "A quarryman from the high valleys who speaks rarely and carries a club the size of a gatepost."
+   "about": "A quarryman from the high valleys who speaks rarely and carries a club the size of a gatepost.",
+   "classId": "titan",
+   "specId": "groundbreaker"
   },
   {
    "id": "nettle",
    "templateId": "nettle",
    "calling": "Witch Doctor, Hexer",
    "trait": "Hedge-witch",
-   "about": "Sells cures at the front door and curses at the back. Keeps both ledgers honest."
+   "about": "Sells cures at the front door and curses at the back. Keeps both ledgers honest.",
+   "classId": "witch-doctor",
+   "specId": "hexer"
   }
  ]
 }

@@ -1,0 +1,223 @@
+import { describe, expect, it } from 'vitest';
+import { artManifest, roster as companions, content, gameData } from '../../../src/game/config';
+import manifestRaw from '../../../src/game/config/art-manifest.json';
+import { artManifestSchema, classPicture, companionPortrait, heroPortrait, racePicture, shippedFiles, tierForLevel, TIER_IDS, type Portrait } from '../../../src/game/core/portraits';
+import { castFiles, castUrl, chroniclerImg, companionPicture, crestCard, heroPicture, missingCastFiles, pictureCard, setPainted } from '../../../src/game/ui/portrait';
+import { quickStartSheet } from '../../../src/game/core/character';
+
+const classes = gameData.classes;
+const art = (p: Portrait) => {
+  if (p.kind !== 'art') throw new Error('expected a painting');
+  return p;
+};
+
+describe('the tier a hero wears', () => {
+  it('is the first look below level 10, the second from 10 to 19 and the third at 20', () => {
+    for (let l = 1; l <= 9; l++) expect(tierForLevel(l)).toBe('t1');
+    for (let l = 10; l <= 19; l++) expect(tierForLevel(l)).toBe('t2');
+    expect(tierForLevel(20)).toBe('t3');
+    expect(tierForLevel(25)).toBe('t3');
+  });
+
+  it('agrees with the levels the manifest states', () => {
+    for (const t of artManifest.tiers) {
+      expect(tierForLevel(t.fromLevel)).toBe(t.id);
+      if (t.fromLevel > 1) expect(tierForLevel(t.fromLevel - 1)).not.toBe(t.id);
+    }
+  });
+
+  it('changes the hero portrait at level 10 and again at level 20', () => {
+    const mark = { name: 'Mark', raceId: 'human', classId: 'wizard', specId: 'arcane' };
+    const files = [9, 10, 19, 20].map((l) => art(heroPortrait(artManifest, classes, mark, tierForLevel(l))).file);
+    expect(files).toEqual(['tiers/mark-t1.webp', 'tiers/mark-t2.webp', 'tiers/mark-t2.webp', 'tiers/mark-t3.webp']);
+  });
+});
+
+describe('the art manifest and the files', () => {
+  it('names only files the build holds, and the build holds only files it names', () => {
+    expect(missingCastFiles()).toEqual([]);
+    expect(castFiles()).toEqual([...shippedFiles(artManifest)].sort());
+    expect(castFiles().length).toBe(57);
+  });
+
+  it('names no file twice', () => {
+    const files = shippedFiles(artManifest);
+    expect(new Set(files).size).toBe(files.length);
+  });
+
+  it('gives every picture a size and alt text', () => {
+    for (const s of Object.values(artManifest.subjects)) for (const t of s.tiers) {
+      expect(t.alt.length).toBeGreaterThan(10);
+      expect(t.w).toBeGreaterThan(0);
+      expect(t.h).toBe(1024);
+    }
+    // Race tiles share one height so the creator can lay them out side by side.
+    expect(new Set(Object.values(artManifest.races).map((r) => r.h)).size).toBe(1);
+  });
+
+  it('holds a tile for every race and a progression for every class in the game', () => {
+    for (const r of gameData.races) expect(art(racePicture(artManifest, r.id)).file, r.id).toBe(`races/${r.id}.webp`);
+    for (const c of classes) for (const t of TIER_IDS) expect(classPicture(artManifest, classes, c.id, t).kind, c.id).toBe('art');
+  });
+
+  it('refuses a manifest that points outside the art folders, is too heavy or has lost its alt text', () => {
+    const bad = (edit: (m: typeof manifestRaw) => void) => {
+      const copy = structuredClone(manifestRaw);
+      edit(copy);
+      return artManifestSchema.safeParse(copy).success;
+    };
+    expect(bad(() => undefined)).toBe(true);
+    expect(bad((m) => { m.races.human.file = '../../secrets.webp'; })).toBe(false);
+    expect(bad((m) => { m.races.human.file = 'https://example.com/x.webp'; })).toBe(false);
+    expect(bad((m) => { m.races.human.file = 'races/human.png'; })).toBe(false);
+    expect(bad((m) => { m.races.human.kb = 200; })).toBe(false);
+    expect(bad((m) => { m.races.human.alt = ''; })).toBe(false);
+    expect(bad((m) => { m.subjects.mark.tiers[0]!.tier = 't2'; })).toBe(false);
+    expect(bad((m) => { (m.chronicler as Record<string, unknown>)['head-wry'] = undefined; })).toBe(false);
+  });
+});
+
+describe('finding a hero a picture', () => {
+  const look = (raceId: string, classId: string, specId?: string, name = 'Hero') => heroPortrait(artManifest, classes, { name, raceId, classId, specId }, 't2');
+
+  it('shows an exact match in full colour', () => {
+    const p = art(look('human', 'wizard', 'arcane', 'Mark'));
+    expect(p).toMatchObject({ file: 'tiers/mark-t2.webp', sketch: false, step: 1 });
+    expect(p.alt).toMatch(/^Mark as an arcane wizard/);
+  });
+
+  it('counts a hero with no specialisation yet as a match on race and class', () => {
+    expect(art(heroPortrait(artManifest, classes, { name: 'Mark', raceId: 'human', classId: 'wizard' }, 't1'))).toMatchObject({ file: 'tiers/mark-t1.webp', sketch: false });
+  });
+
+  it('shows the class and specialisation on another race as a sketch', () => {
+    expect(art(look('elf', 'wizard', 'arcane'))).toMatchObject({ file: 'tiers/mark-t2.webp', sketch: true, step: 2 });
+  });
+
+  it('shows the class in another specialisation as a sketch', () => {
+    expect(art(look('human', 'wizard', 'elemental'))).toMatchObject({ file: 'tiers/mark-t2.webp', sketch: true, step: 3 });
+    expect(art(look('orc', 'warrior', 'tank'))).toMatchObject({ file: 'tiers/ety-t2.webp', sketch: true, step: 3 });
+  });
+
+  it('counts art painted with no specialisation as exact for every specialisation on the painted race', () => {
+    for (const s of ['shifter', 'grovekeeper', 'tempest']) expect(art(look('orc', 'druid', s))).toMatchObject({ file: 'tiers/druid-t2.webp', sketch: false, step: 1 });
+    expect(art(look('human', 'druid', 'shifter'))).toMatchObject({ file: 'tiers/druid-t2.webp', sketch: true, step: 2 });
+  });
+
+  it('never paints a class with a look made for one character alone', () => {
+    // Becks is painted in a berserker look with a shield. A Berserker hero carries no shield, so the class art is Ety's.
+    expect(art(look('human', 'warrior', 'berserker')).subject).toBe('ety');
+  });
+
+  it('falls back to the race tile, then to a crest card', () => {
+    expect(art(heroPortrait(artManifest, classes, { name: 'X', raceId: 'orc', classId: 'no-such-class' }, 't1'))).toMatchObject({ file: 'races/orc.webp', sketch: true, step: 4 });
+    expect(heroPortrait(artManifest, classes, { name: 'X', raceId: 'no-such-race', classId: 'no-such-class' }, 't1')).toEqual({ kind: 'crest', step: 5 });
+  });
+
+  it('does not call another hero Mark in the alt text', () => {
+    expect(art(look('human', 'wizard', 'arcane', 'Ada')).alt).toBe('An arcane wizard in navy and teal robes with a brass orrery staff and a hex ward over his palm');
+    expect(art(heroPortrait(artManifest, classes, { name: 'Ada', raceId: 'forgeborn', classId: 'titan' }, 't1')).alt).toMatch(/^Newly built: a small scrap-metal body/);
+  });
+
+  it('resolves every race, class and specialisation a player can build to a picture or a stated fallback', () => {
+    let exact = 0;
+    let sketch = 0;
+    for (const r of gameData.races) for (const c of classes) for (const s of [undefined, ...(c.specs ?? []).map((x) => x.id)]) for (const t of TIER_IDS) {
+      const p = heroPortrait(artManifest, classes, { name: 'Hero', raceId: r.id, classId: c.id, specId: s }, t);
+      expect(p.kind).toBe('art');
+      if (p.kind === 'art') {
+        expect(castUrl(p.file), p.file).toBeTruthy();
+        if (p.sketch) sketch++; else exact++;
+        expect(p.sketch).toBe(p.step !== 1);
+      }
+    }
+    expect(exact).toBeGreaterThan(0);
+    expect(sketch).toBeGreaterThan(exact);
+  });
+});
+
+describe('finding a companion a picture', () => {
+  const pic = (id: string, level = 1) => {
+    const c = companions.find((x) => x.id === id)!;
+    return companionPicture(c, content.templates[c.templateId]!.name, level);
+  };
+
+  it('shows a companion painted as the game describes them in full colour', () => {
+    expect(art(pic('kenny'))).toMatchObject({ file: 'tiers/kenny-t1.webp', sketch: false });
+    expect(art(pic('becks', 12))).toMatchObject({ file: 'tiers/becks-t2.webp', sketch: false });
+    expect(art(pic('izzee', 20))).toMatchObject({ file: 'tiers/izzee-t3.webp', sketch: false });
+    expect(art(pic('basher'))).toMatchObject({ file: 'tiers/basher-t1.webp', sketch: false });
+  });
+
+  it('shows a companion painted as another class as a sketch of their own painting', () => {
+    // The World Bible has Jus as a Warrior and Ety as a Ranger. The pack painted them the other way round.
+    expect(art(pic('justine'))).toMatchObject({ file: 'tiers/jus-t1.webp', sketch: true });
+    expect(art(pic('ethan', 10))).toMatchObject({ file: 'tiers/ety-t2.webp', sketch: true });
+  });
+
+  it('lends an unpainted companion the class art of an unnamed figure, as a sketch', () => {
+    expect(art(pic('tamsin'))).toMatchObject({ file: 'tiers/spellcaster-t1.webp', sketch: true, step: 2 });
+    expect(art(pic('nettle'))).toMatchObject({ file: 'tiers/witchdoctor-t1.webp', sketch: true, step: 2 });
+    expect(art(pic('sable'))).toMatchObject({ file: 'tiers/warlock-t1.webp', sketch: true, step: 3 });
+  });
+
+  it('never lends one named character the face of another', () => {
+    for (const id of ['maren', 'osric', 'brannoc', 'garrow']) expect(pic(id), id).toEqual({ kind: 'crest', step: 5 });
+    // Where the race is known, the race tile stands in before the crest card does.
+    expect(companionPortrait(artManifest, classes, { name: 'Maren', classId: 'wizard', specId: 'arcane', raceId: 'human' }, 't1')).toMatchObject({ file: 'races/human.webp', sketch: true, step: 4 });
+  });
+
+  it('gives every companion on the roster a picture or a crest card', () => {
+    for (const c of companions) for (const level of [1, 10, 20]) {
+      const p = companionPicture(c, content.templates[c.templateId]!.name, level);
+      if (p.kind === 'art') expect(castUrl(p.file)).toBeTruthy();
+    }
+  });
+});
+
+describe('the picture card', () => {
+  it('draws nothing while painted art is switched off', () => {
+    setPainted(false);
+    expect(pictureCard(heroPicture(quickStartSheet('Mark')), { name: 'Mark', classId: 'wizard' })).toBe('');
+    expect(chroniclerImg('head-wry')).toBe('');
+    setPainted(undefined);
+  });
+
+  it('carries the width, height and alt text of the manifest, and marks a stand-in as a sketch', () => {
+    setPainted(true);
+    const own = pictureCard(heroPicture(quickStartSheet('Mark')), { name: 'Mark', classId: 'wizard' });
+    expect(own).toContain('width="464" height="1024"');
+    expect(own).toContain('alt="Mark as a novice wizard in a plain navy robe with a wooden staff"');
+    expect(own).not.toContain('sketch');
+    expect(own).toContain('Novice wizard');
+    const standIn = pictureCard(heroPicture({ ...quickStartSheet('Mark'), raceId: 'elf' }), { name: 'Mark', classId: 'wizard' });
+    expect(standIn).toContain('class="picture sketch');
+    expect(standIn).toContain('Ledger sketch');
+    setPainted(undefined);
+  });
+
+  it('shows the Chronicler with his alt text', () => {
+    setPainted(true);
+    expect(chroniclerImg('head-stern')).toContain('alt="The Chronicler peering sternly over his spectacles"');
+    setPainted(undefined);
+  });
+
+  it('escapes the name on a crest card and every string from the manifest', () => {
+    setPainted(true);
+    expect(crestCard('<b>x</b>', 'wizard')).toContain('&lt;b&gt;x&lt;/b&gt;');
+    const p: Portrait = { kind: 'art', file: 'tiers/mark-t1.webp', w: 1, h: 1, alt: '"><script>', label: '<i>', sketch: false, step: 1 };
+    const html = pictureCard(p, { name: 'Mark' });
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('<i>');
+    setPainted(undefined);
+  });
+
+  it('draws a crest card where nothing is painted', () => {
+    setPainted(true);
+    const html = pictureCard({ kind: 'crest', step: 5 }, { name: 'Maren', classId: 'wizard' });
+    expect(html).toContain('crest-card');
+    expect(html).toContain('Maren');
+    expect(html).not.toContain('<img');
+    setPainted(undefined);
+  });
+});

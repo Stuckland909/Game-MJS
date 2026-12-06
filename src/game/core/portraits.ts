@@ -1,0 +1,235 @@
+import { z } from 'zod';
+
+/**
+ * The painted cast: which picture shows a hero, a companion, a race or the Chronicler.
+ * Pure rules over the art manifest. No screen holds a file path of its own.
+ * The manifest is a content file like any other: checked against this schema on load.
+ */
+
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(30);
+const shipped = z.string().regex(/^(tiers|races|chronicler)\/[a-z0-9]+(-[a-z0-9]+)*\.webp$/).max(60);
+const sheetFile = z.string().regex(/^sheets\/[a-z0-9]+(-[a-z0-9]+)*\.jpg$/).max(60);
+const px = z.number().int().min(16).max(4096);
+
+/** Every shipped image stays under 200 KB. The schema refuses a heavier record. */
+const imageSchema = z.object({
+  file: shipped,
+  w: px,
+  h: px,
+  kb: z.number().int().min(1).max(199),
+  alt: z.string().min(10).max(240),
+});
+export type ArtImage = z.infer<typeof imageSchema>;
+
+const tierId = z.enum(['t1', 't2', 't3']);
+export type TierId = z.infer<typeof tierId>;
+export const TIER_IDS: readonly TierId[] = ['t1', 't2', 't3'];
+
+const tileSchema = imageSchema.extend({ tier: tierId, label: z.string().min(2).max(40) });
+export type ArtTile = z.infer<typeof tileSchema>;
+
+const subjectSchema = z.object({
+  character: z.string().min(1).max(30).nullable(),
+  race: slug,
+  class: slug,
+  spec: slug.nullable(),
+  sheet: sheetFile,
+  cuts: z.array(z.union([z.number(), z.record(z.string(), z.number())])).max(8).optional(),
+  tiers: z.tuple([tileSchema, tileSchema, tileSchema]),
+});
+export type ArtSubject = z.infer<typeof subjectSchema>;
+
+export const artManifestSchema = z
+  .object({
+    version: z.number().int().min(1),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    tiers: z.tuple([
+      z.object({ id: z.literal('t1'), fromLevel: z.number().int() }),
+      z.object({ id: z.literal('t2'), fromLevel: z.number().int() }),
+      z.object({ id: z.literal('t3'), fromLevel: z.number().int() }),
+    ]),
+    sheets: z.record(slug, z.object({ file: sheetFile, w: px, h: px })),
+    subjects: z.record(slug, subjectSchema),
+    races: z.record(slug, imageSchema),
+    lineups: z.record(
+      slug,
+      z.object({
+        file: sheetFile,
+        order: z.array(slug).max(20),
+        cuts: z.array(z.number()).max(20).optional(),
+        centres: z.array(z.number()).max(20).optional(),
+        note: z.string().max(200).optional(),
+      }),
+    ),
+    chronicler: z.object({
+      figure: imageSchema,
+      'head-wry': imageSchema,
+      'head-stern': imageSchema,
+      props: imageSchema,
+      sheet: sheetFile,
+    }),
+  })
+  .superRefine((m, ctx) => {
+    for (const [id, s] of Object.entries(m.subjects)) {
+      s.tiers.forEach((t, i) => {
+        if (t.tier !== TIER_IDS[i]) ctx.addIssue({ code: 'custom', message: `Subject ${id} lists its tiers out of order` });
+      });
+    }
+  });
+export type ArtManifest = z.infer<typeof artManifestSchema>;
+
+/** The look a hero wears at a level: the first below level 10, the second from 10 to 19, the third at 20. */
+export function tierForLevel(level: number): TierId {
+  if (level >= 20) return 't3';
+  if (level >= 10) return 't2';
+  return 't1';
+}
+
+/** Every shipped file the manifest names. */
+export function shippedFiles(m: ArtManifest): string[] {
+  const c = m.chronicler;
+  return [
+    ...Object.values(m.subjects).flatMap((s) => s.tiers.map((t) => t.file)),
+    ...Object.values(m.races).map((r) => r.file),
+    c.figure.file,
+    c['head-wry'].file,
+    c['head-stern'].file,
+    c.props.file,
+  ];
+}
+
+/** What the rules need to know about a class: its id and the ids of its specialisations. */
+export interface ClassRef {
+  id: string;
+  specs?: readonly { id: string }[] | undefined;
+}
+
+export interface Who {
+  /** The name shown beside the picture. */
+  name: string;
+  raceId?: string | undefined;
+  classId?: string | undefined;
+  specId?: string | undefined;
+}
+
+/**
+ * How a picture was found.
+ * 1 the same race, class and specialisation. 2 the same class and specialisation on another race.
+ * 3 the same class. 4 the race alone. 5 nothing painted: a crest card.
+ */
+export type ArtStep = 1 | 2 | 3 | 4 | 5;
+
+export type Portrait =
+  | {
+      kind: 'art';
+      file: string;
+      w: number;
+      h: number;
+      alt: string;
+      /** The caption under the picture, such as "Arcane wizard". Empty for a race tile. */
+      label: string;
+      /** A stand-in. The screen shows it as a ledger sketch, never in full colour. */
+      sketch: boolean;
+      step: Exclude<ArtStep, 5>;
+      /** The manifest subject the picture came from, when it is a tier tile. */
+      subject?: string;
+    }
+  | { kind: 'crest'; step: 5 };
+
+const CREST: Portrait = { kind: 'crest', step: 5 };
+
+/**
+ * Alt text for a picture of one character shown for another.
+ * "Mark as a novice wizard in a navy robe" becomes "A novice wizard in a navy robe".
+ */
+function altFor(s: ArtSubject, t: ArtTile, name: string): string {
+  if (!s.character || s.character === name) return t.alt;
+  if (!t.alt.startsWith(`${s.character} `)) return t.alt;
+  const rest = t.alt.slice(s.character.length + 1).replace(/^as /, '');
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
+function fromSubject(id: string, s: ArtSubject, tier: TierId, step: Exclude<ArtStep, 5>, name: string): Portrait {
+  const t = s.tiers[TIER_IDS.indexOf(tier)]!;
+  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, name), label: t.label, sketch: step !== 1, step, subject: id };
+}
+
+function fromRace(m: ArtManifest, raceId: string | undefined): Portrait {
+  const r = raceId ? m.races[raceId] : undefined;
+  return r ? { kind: 'art', file: r.file, w: r.w, h: r.h, alt: r.alt, label: '', sketch: true, step: 4 } : CREST;
+}
+
+/**
+ * A subject whose specialisation is a real one of its class, or none at all, paints the class.
+ * A subject painted in a look of its own (Becks, "berserker-style") paints only that character.
+ */
+function paintsClass(s: ArtSubject, classes: readonly ClassRef[]): boolean {
+  if (s.spec === null) return true;
+  return classes.find((c) => c.id === s.class)?.specs?.some((x) => x.id === s.spec) === true;
+}
+
+/** Art painted with no specialisation counts for every specialisation of its class. A hero below level 10 has none yet. */
+const specFits = (s: ArtSubject, specId: string | undefined): boolean => s.spec === null || specId === undefined || s.spec === specId;
+
+function byClass(m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: TierId): Portrait {
+  const ofClass = pool.filter(([, s]) => s.class === who.classId);
+  const exact = ofClass.find(([, s]) => who.raceId !== undefined && s.race === who.raceId && specFits(s, who.specId));
+  if (exact) return fromSubject(exact[0], exact[1], tier, 1, who.name);
+  const otherRace = ofClass.find(([, s]) => specFits(s, who.specId));
+  if (otherRace) return fromSubject(otherRace[0], otherRace[1], tier, 2, who.name);
+  const anySpec = ofClass[0];
+  if (anySpec) return fromSubject(anySpec[0], anySpec[1], tier, 3, who.name);
+  return fromRace(m, who.raceId);
+}
+
+/**
+ * The hero's picture at a tier. Looks for the same race, class and specialisation, then the class and
+ * specialisation on another race, then the class, then the race tile, then gives a crest card.
+ * Anything past the first step is a stand-in and comes back marked as a sketch.
+ */
+export function heroPortrait(m: ArtManifest, classes: readonly ClassRef[], who: Who, tier: TierId): Portrait {
+  const pool = Object.entries(m.subjects).filter(([, s]) => paintsClass(s, classes));
+  return byClass(m, pool, who, tier);
+}
+
+/**
+ * A companion's picture at a tier. A companion painted by name wears that painting: in full colour where
+ * the painting agrees with what the game says of them, as a sketch where it does not. A companion with no
+ * painting borrows the class art of an unnamed figure, as a sketch, and never the face of another named character.
+ */
+export function companionPortrait(m: ArtManifest, classes: readonly ClassRef[], who: Who, tier: TierId): Portrait {
+  const own = Object.entries(m.subjects).find(([, s]) => s.character === who.name);
+  if (own) {
+    const [id, s] = own;
+    const differs =
+      (who.classId !== undefined && who.classId !== s.class) ||
+      (who.raceId !== undefined && who.raceId !== s.race) ||
+      (who.specId !== undefined && s.spec !== null && paintsClass(s, classes) && who.specId !== s.spec);
+    return fromSubject(id, s, tier, differs ? 3 : 1, who.name);
+  }
+  if (!who.classId) return fromRace(m, who.raceId);
+  const pool = Object.entries(m.subjects).filter(([, s]) => s.character === null && paintsClass(s, classes));
+  return byClass(m, pool, who, tier);
+}
+
+/** A class as painted, for a picker: the figure the class was painted on, at a tier. Not a stand-in for anyone. */
+export function classPicture(m: ArtManifest, classes: readonly ClassRef[], classId: string, tier: TierId): Portrait {
+  const hit = Object.entries(m.subjects).find(([, s]) => s.class === classId && paintsClass(s, classes));
+  if (!hit) return CREST;
+  const [id, s] = hit;
+  const t = s.tiers[TIER_IDS.indexOf(tier)]!;
+  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, ''), label: t.label, sketch: false, step: 1, subject: id };
+}
+
+/** A race as painted, for a picker. */
+export function racePicture(m: ArtManifest, raceId: string): Portrait {
+  const r = m.races[raceId];
+  return r ? { kind: 'art', file: r.file, w: r.w, h: r.h, alt: r.alt, label: '', sketch: false, step: 1 } : CREST;
+}
+
+export type ChroniclerPose = 'figure' | 'head-wry' | 'head-stern' | 'props';
+
+/** The Chronicler: wry for most lines, stern for a costly win or a defeat, the full figure for the great moments. */
+export function chroniclerPicture(m: ArtManifest, pose: ChroniclerPose): ArtImage {
+  return m.chronicler[pose];
+}

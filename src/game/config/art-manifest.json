@@ -1,0 +1,872 @@
+{
+ "version": 2,
+ "date": "2026-12-06",
+ "tiers": [
+  {
+   "id": "t1",
+   "fromLevel": 1
+  },
+  {
+   "id": "t2",
+   "fromLevel": 10
+  },
+  {
+   "id": "t3",
+   "fromLevel": 20
+  }
+ ],
+ "sheets": {
+  "ally": {
+   "file": "sheets/ally.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "basher": {
+   "file": "sheets/basher.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "becks": {
+   "file": "sheets/becks.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "chronicler": {
+   "file": "sheets/chronicler.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "classes": {
+   "file": "sheets/classes.jpg",
+   "w": 1536,
+   "h": 864
+  },
+  "druid": {
+   "file": "sheets/druid.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "ety": {
+   "file": "sheets/ety.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "izzee": {
+   "file": "sheets/izzee.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "jus": {
+   "file": "sheets/jus.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "kenny": {
+   "file": "sheets/kenny.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "mark": {
+   "file": "sheets/mark.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "monk": {
+   "file": "sheets/monk.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "paladin": {
+   "file": "sheets/paladin.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "races-new": {
+   "file": "sheets/races-new.jpg",
+   "w": 1536,
+   "h": 864
+  },
+  "races": {
+   "file": "sheets/races.jpg",
+   "w": 1536,
+   "h": 864
+  },
+  "rogue": {
+   "file": "sheets/rogue.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "spellcaster": {
+   "file": "sheets/spellcaster.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "warlock": {
+   "file": "sheets/warlock.jpg",
+   "w": 1536,
+   "h": 1024
+  },
+  "witchdoctor": {
+   "file": "sheets/witchdoctor.jpg",
+   "w": 1536,
+   "h": 1024
+  }
+ },
+ "subjects": {
+  "mark": {
+   "character": "Mark",
+   "race": "human",
+   "class": "wizard",
+   "spec": "arcane",
+   "sheet": "sheets/mark.jpg",
+   "cuts": [
+    464,
+    938
+   ],
+   "tiers": [
+    {
+     "file": "tiers/mark-t1.webp",
+     "w": 464,
+     "h": 1024,
+     "kb": 56,
+     "tier": "t1",
+     "label": "Novice wizard",
+     "alt": "Mark as a novice wizard in a plain navy robe with a wooden staff"
+    },
+    {
+     "file": "tiers/mark-t2.webp",
+     "w": 474,
+     "h": 1024,
+     "kb": 78,
+     "tier": "t2",
+     "label": "Arcane wizard",
+     "alt": "Mark as an arcane wizard in navy and teal robes with a brass orrery staff and a hex ward over his palm"
+    },
+    {
+     "file": "tiers/mark-t3.webp",
+     "w": 598,
+     "h": 1024,
+     "kb": 131,
+     "tier": "t3",
+     "label": "Archmage",
+     "alt": "Mark as an archmage in star-chart regalia with rings orbiting his staff and hex wards around him"
+    }
+   ]
+  },
+  "jus": {
+   "character": "Jus",
+   "race": "elf",
+   "class": "ranger",
+   "spec": "scout",
+   "sheet": "sheets/jus.jpg",
+   "cuts": [
+    474,
+    968
+   ],
+   "tiers": [
+    {
+     "file": "tiers/jus-t1.webp",
+     "w": 474,
+     "h": 1024,
+     "kb": 68,
+     "tier": "t1",
+     "label": "Novice ranger",
+     "alt": "Jus as a novice ranger in a plain green hooded cloak with a short bow"
+    },
+    {
+     "file": "tiers/jus-t2.webp",
+     "w": 494,
+     "h": 1024,
+     "kb": 94,
+     "tier": "t2",
+     "label": "Scout",
+     "alt": "Jus as a scout in a layered green cloak with a longbow and a hawk on her arm"
+    },
+    {
+     "file": "tiers/jus-t3.webp",
+     "w": 568,
+     "h": 1024,
+     "kb": 135,
+     "tier": "t3",
+     "label": "Master scout",
+     "alt": "Jus as a master scout in a shimmering cloak with a bow strung with light and a great hawk on her shoulder"
+    }
+   ]
+  },
+  "ety": {
+   "character": "Ety",
+   "race": "human",
+   "class": "warrior",
+   "spec": "soldier",
+   "sheet": "sheets/ety.jpg",
+   "cuts": [
+    478,
+    960
+   ],
+   "tiers": [
+    {
+     "file": "tiers/ety-t1.webp",
+     "w": 478,
+     "h": 1024,
+     "kb": 91,
+     "tier": "t1",
+     "label": "Recruit",
+     "alt": "Ety as a recruit in a padded gambeson with a plain sword and a wooden shield"
+    },
+    {
+     "file": "tiers/ety-t2.webp",
+     "w": 482,
+     "h": 1024,
+     "kb": 104,
+     "tier": "t2",
+     "label": "Soldier",
+     "alt": "Ety as a soldier in mail and a teal tabard with a crested heater shield"
+    },
+    {
+     "file": "tiers/ety-t3.webp",
+     "w": 576,
+     "h": 1024,
+     "kb": 130,
+     "tier": "t3",
+     "label": "Champion",
+     "alt": "Ety as a champion in rune-etched plate with a glowing sword and shield"
+    }
+   ]
+  },
+  "ally": {
+   "character": "The Ally",
+   "race": "starborn",
+   "class": "warden",
+   "spec": "aegis",
+   "sheet": "sheets/ally.jpg",
+   "cuts": [
+    382,
+    852
+   ],
+   "tiers": [
+    {
+     "file": "tiers/ally-t1.webp",
+     "w": 382,
+     "h": 1024,
+     "kb": 62,
+     "tier": "t1",
+     "label": "Novice warden",
+     "alt": "The Ally as a novice warden with a closed visor and one small hex of light at his bracer"
+    },
+    {
+     "file": "tiers/ally-t2.webp",
+     "w": 470,
+     "h": 1024,
+     "kb": 93,
+     "tier": "t2",
+     "label": "Aegis",
+     "alt": "The Ally as an aegis in indigo armour with a closed visor and a honeycomb ward shield"
+    },
+    {
+     "file": "tiers/ally-t3.webp",
+     "w": 684,
+     "h": 1024,
+     "kb": 164,
+     "tier": "t3",
+     "label": "Grand aegis",
+     "alt": "The Ally as a grand aegis in crested armour inside a dome of hex light"
+    }
+   ]
+  },
+  "becks": {
+   "character": "Becks",
+   "race": "human",
+   "class": "warrior",
+   "spec": "berserker-style",
+   "sheet": "sheets/becks.jpg",
+   "cuts": [
+    482,
+    990
+   ],
+   "tiers": [
+    {
+     "file": "tiers/becks-t1.webp",
+     "w": 482,
+     "h": 1024,
+     "kb": 81,
+     "tier": "t1",
+     "label": "Raider",
+     "alt": "Becks as a raider in leather and fur with a hand axe and a plain round shield"
+    },
+    {
+     "file": "tiers/becks-t2.webp",
+     "w": 508,
+     "h": 1024,
+     "kb": 107,
+     "tier": "t2",
+     "label": "Shieldmaiden",
+     "alt": "Becks as a shieldmaiden in mail and a wolf-fur mantle with a war axe and a painted round shield"
+    },
+    {
+     "file": "tiers/becks-t3.webp",
+     "w": 546,
+     "h": 1024,
+     "kb": 139,
+     "tier": "t3",
+     "label": "Warlord",
+     "alt": "Becks as a warlord in scale armour and a white bear-fur mantle with a rune axe and a glowing shield"
+    }
+   ]
+  },
+  "izzee": {
+   "character": "Izzee",
+   "race": "dwarf",
+   "class": "priest",
+   "spec": "angelic",
+   "sheet": "sheets/izzee.jpg",
+   "cuts": [
+    452,
+    912
+   ],
+   "tiers": [
+    {
+     "file": "tiers/izzee-t1.webp",
+     "w": 452,
+     "h": 1024,
+     "kb": 58,
+     "tier": "t1",
+     "label": "Novice healer",
+     "alt": "Izzee as a novice healer in a plain linen robe with a wooden staff and a herb satchel"
+    },
+    {
+     "file": "tiers/izzee-t2.webp",
+     "w": 460,
+     "h": 1024,
+     "kb": 77,
+     "tier": "t2",
+     "label": "Angelic priest",
+     "alt": "Izzee as an angelic priest in ivory robes with a teal stole, a sun staff and a healing light in her palm"
+    },
+    {
+     "file": "tiers/izzee-t3.webp",
+     "w": 624,
+     "h": 1024,
+     "kb": 127,
+     "tier": "t3",
+     "label": "High priest",
+     "alt": "Izzee as a high priest in gold vestments with a halo, wings of light and a blazing sun staff"
+    }
+   ]
+  },
+  "kenny": {
+   "character": "Kenny",
+   "race": "forgeborn",
+   "class": "titan",
+   "spec": "groundbreaker",
+   "sheet": "sheets/kenny.jpg",
+   "cuts": [
+    398,
+    886
+   ],
+   "tiers": [
+    {
+     "file": "tiers/kenny-t1.webp",
+     "w": 398,
+     "h": 1024,
+     "kb": 65,
+     "tier": "t1",
+     "label": "Newly built",
+     "alt": "Kenny newly built: a small scrap-metal body, a tin lantern head, a fence-post club and one wildflower"
+    },
+    {
+     "file": "tiers/kenny-t2.webp",
+     "w": 488,
+     "h": 1024,
+     "kb": 89,
+     "tier": "t2",
+     "label": "Groundbreaker",
+     "alt": "Kenny as a groundbreaker: a copper body, a brass lantern head, a great club, a bird on his roof and a flower"
+    },
+    {
+     "file": "tiers/kenny-t3.webp",
+     "w": 650,
+     "h": 1024,
+     "kb": 162,
+     "tier": "t3",
+     "label": "Colossus",
+     "alt": "Kenny as a colossus: towering brass with a furnace porthole, a blazing lantern head, a stone hammer and a bunch of wildflowers"
+    }
+   ]
+  },
+  "spellcaster": {
+   "character": null,
+   "race": "starborn",
+   "class": "spellcaster",
+   "spec": "chronomancer",
+   "sheet": "sheets/spellcaster.jpg",
+   "cuts": [
+    362,
+    856
+   ],
+   "tiers": [
+    {
+     "file": "tiers/spellcaster-t1.webp",
+     "w": 362,
+     "h": 1024,
+     "kb": 56,
+     "tier": "t1",
+     "label": "Novice spellcaster",
+     "alt": "A Starborn novice spellcaster in a plain violet robe with a wand and a small hourglass"
+    },
+    {
+     "file": "tiers/spellcaster-t2.webp",
+     "w": 494,
+     "h": 1024,
+     "kb": 98,
+     "tier": "t2",
+     "label": "Chronomancer",
+     "alt": "A Starborn chronomancer in plum and silver robes with a floating hourglass and rings of light"
+    },
+    {
+     "file": "tiers/spellcaster-t3.webp",
+     "w": 680,
+     "h": 1024,
+     "kb": 186,
+     "tier": "t3",
+     "label": "Master of hours",
+     "alt": "A Starborn master of hours with great clock rings behind her, streams of sand and echoes of herself"
+    }
+   ]
+  },
+  "witchdoctor": {
+   "character": null,
+   "race": "dwarf",
+   "class": "witch-doctor",
+   "spec": "hexer",
+   "sheet": "sheets/witchdoctor.jpg",
+   "cuts": [
+    446,
+    928
+   ],
+   "tiers": [
+    {
+     "file": "tiers/witchdoctor-t1.webp",
+     "w": 446,
+     "h": 1024,
+     "kb": 92,
+     "tier": "t1",
+     "label": "Novice hexer",
+     "alt": "A dwarf novice hexer in a patched leather coat with bone charms and a root staff"
+    },
+    {
+     "file": "tiers/witchdoctor-t2.webp",
+     "w": 482,
+     "h": 1024,
+     "kb": 114,
+     "tier": "t2",
+     "label": "Hexer",
+     "alt": "A dwarf hexer in a sigil-stitched coat with a carved mask, curse jars and a staff of green lanterns"
+    },
+    {
+     "file": "tiers/witchdoctor-t3.webp",
+     "w": 608,
+     "h": 1024,
+     "kb": 154,
+     "tier": "t3",
+     "label": "Grand hexer",
+     "alt": "A dwarf grand hexer in a raven-feather mantle and full mask with curse sigils circling him"
+    }
+   ]
+  },
+  "warlock": {
+   "character": null,
+   "race": "elf",
+   "class": "warlock",
+   "spec": "desolation",
+   "sheet": "sheets/warlock.jpg",
+   "cuts": [
+    384,
+    912
+   ],
+   "tiers": [
+    {
+     "file": "tiers/warlock-t1.webp",
+     "w": 384,
+     "h": 1024,
+     "kb": 54,
+     "tier": "t1",
+     "label": "Novice warlock",
+     "alt": "An elf novice warlock in a plain black robe with a cat-sized ember fiend at his heel"
+    },
+    {
+     "file": "tiers/warlock-t2.webp",
+     "w": 528,
+     "h": 1024,
+     "kb": 97,
+     "tier": "t2",
+     "label": "Warlock of Desolation",
+     "alt": "An elf warlock of Desolation in scorched robes with a dagger, a tome and a hound-sized ember fiend"
+    },
+    {
+     "file": "tiers/warlock-t3.webp",
+     "w": 624,
+     "h": 1024,
+     "kb": 146,
+     "tier": "t3",
+     "label": "Lord of embers",
+     "alt": "An elf lord of embers in molten-veined robes with a towering ember fiend behind him"
+    }
+   ]
+  },
+  "basher": {
+   "character": "Basher",
+   "race": "human",
+   "class": "cleric",
+   "spec": null,
+   "sheet": "sheets/basher.jpg",
+   "cuts": [
+    464,
+    928
+   ],
+   "tiers": [
+    {
+     "file": "tiers/basher-t1.webp",
+     "w": 464,
+     "h": 1024,
+     "kb": 92,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "Basher as a novice cleric: a tiny old woman with wild white hair in a patched habit, a cudgel on her shoulder and two small dogs at her feet"
+    },
+    {
+     "file": "tiers/basher-t2.webp",
+     "w": 464,
+     "h": 1024,
+     "kb": 112,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "Basher as a cleric in mail and a white and cobalt tabard with a flanged mace, a star shield, a censer and two small dogs in tabards"
+    },
+    {
+     "file": "tiers/basher-t3.webp",
+     "w": 608,
+     "h": 1024,
+     "kb": 154,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "Basher as a high cleric with a glowing star mace held high, a ring of star-lights and two small dogs in silver armour"
+    }
+   ]
+  },
+  "druid": {
+   "character": null,
+   "race": "orc",
+   "class": "druid",
+   "spec": null,
+   "sheet": "sheets/druid.jpg",
+   "cuts": [
+    430,
+    {
+     "y": 255,
+     "top": 850,
+     "bottom": 926
+    }
+   ],
+   "tiers": [
+    {
+     "file": "tiers/druid-t1.webp",
+     "w": 430,
+     "h": 1024,
+     "kb": 99,
+     "tier": "t1",
+     "label": "Novice druid",
+     "alt": "An orc novice druid in a wool tunic and hide vest with a crooked staff and a sparrow on his shoulder"
+    },
+    {
+     "file": "tiers/druid-t2.webp",
+     "w": 496,
+     "h": 1024,
+     "kb": 137,
+     "tier": "t2",
+     "label": "Druid",
+     "alt": "An orc druid in a mantle of autumn leaves with a crown of antlers, a living staff and a fox at his feet"
+    },
+    {
+     "file": "tiers/druid-t3.webp",
+     "w": 686,
+     "h": 1024,
+     "kb": 172,
+     "tier": "t3",
+     "label": "Archdruid",
+     "alt": "An orc archdruid with great blossoming antlers, a cloak of living leaves, a staff that is a young tree, an owl and a fox"
+    }
+   ]
+  },
+  "rogue": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "rogue",
+   "spec": null,
+   "sheet": "sheets/rogue.jpg",
+   "cuts": [
+    452,
+    918
+   ],
+   "tiers": [
+    {
+     "file": "tiers/rogue-t1.webp",
+     "w": 452,
+     "h": 1024,
+     "kb": 59,
+     "tier": "t1",
+     "label": "Novice rogue",
+     "alt": "A dark elf novice rogue in a patched grey hooded jerkin with one dagger and a coil of rope"
+    },
+    {
+     "file": "tiers/rogue-t2.webp",
+     "w": 466,
+     "h": 1024,
+     "kb": 65,
+     "tier": "t2",
+     "label": "Rogue",
+     "alt": "A dark elf rogue in charcoal leather with a wine-red hood, two curved daggers and a bandolier of knives"
+    },
+    {
+     "file": "tiers/rogue-t3.webp",
+     "w": 618,
+     "h": 1024,
+     "kb": 104,
+     "tier": "t3",
+     "label": "Master rogue",
+     "alt": "A dark elf master rogue in black leather with a silver half-mask, glowing daggers and a cloak that fades into shadow"
+    }
+   ]
+  },
+  "paladin": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "paladin",
+   "spec": null,
+   "sheet": "sheets/paladin.jpg",
+   "cuts": [
+    434,
+    938
+   ],
+   "tiers": [
+    {
+     "file": "tiers/paladin-t1.webp",
+     "w": 434,
+     "h": 1024,
+     "kb": 66,
+     "tier": "t1",
+     "label": "Squire",
+     "alt": "A Dragonborn squire in a plain breastplate and white tabard, resting both hands on a long sword"
+    },
+    {
+     "file": "tiers/paladin-t2.webp",
+     "w": 504,
+     "h": 1024,
+     "kb": 90,
+     "tier": "t2",
+     "label": "Paladin",
+     "alt": "A Dragonborn paladin in steel plate with a flame-in-hexagon sigil, a crimson cape and a glowing greatsword"
+    },
+    {
+     "file": "tiers/paladin-t3.webp",
+     "w": 598,
+     "h": 1024,
+     "kb": 120,
+     "tier": "t3",
+     "label": "Grand paladin",
+     "alt": "A Dragonborn grand paladin in gilded plate with a burning greatsword and a white and crimson banner"
+    }
+   ]
+  },
+  "monk": {
+   "character": null,
+   "race": "human",
+   "class": "monk",
+   "spec": null,
+   "sheet": "sheets/monk.jpg",
+   "cuts": [
+    468,
+    {
+     "y": 650,
+     "top": 940,
+     "bottom": 955
+    }
+   ],
+   "tiers": [
+    {
+     "file": "tiers/monk-t1.webp",
+     "w": 468,
+     "h": 1024,
+     "kb": 61,
+     "tier": "t1",
+     "label": "Novice monk",
+     "alt": "A human novice monk in plain linen with hand wraps and a wooden staff"
+    },
+    {
+     "file": "tiers/monk-t2.webp",
+     "w": 487,
+     "h": 1024,
+     "kb": 75,
+     "tier": "t2",
+     "label": "Monk",
+     "alt": "A human monk in sand and charcoal robes with an ochre sash, brass wrist rings and wind around her hand"
+    },
+    {
+     "file": "tiers/monk-t3.webp",
+     "w": 596,
+     "h": 1024,
+     "kb": 114,
+     "tier": "t3",
+     "label": "Grandmaster",
+     "alt": "A human grandmaster monk hovering above the ground with brass rings orbiting her arms and stones lifting around her"
+    }
+   ]
+  }
+ },
+ "races": {
+  "human": {
+   "file": "races/human.webp",
+   "w": 298,
+   "h": 864,
+   "kb": 30,
+   "alt": "A human woman of average height in a plain traveller outfit"
+  },
+  "elf": {
+   "file": "races/elf.webp",
+   "w": 258,
+   "h": 864,
+   "kb": 33,
+   "alt": "A tall, slender elf man with long pointed ears and pale-gold hair in a plain traveller outfit"
+  },
+  "dwarf": {
+   "file": "races/dwarf.webp",
+   "w": 328,
+   "h": 864,
+   "kb": 37,
+   "alt": "A short, broad dwarf woman with copper braids in a plain traveller outfit"
+  },
+  "starborn": {
+   "file": "races/starborn.webp",
+   "w": 302,
+   "h": 864,
+   "kb": 39,
+   "alt": "A tall Starborn man with indigo skin, glowing freckles and silver hair in a plain traveller outfit"
+  },
+  "forgeborn": {
+   "file": "races/forgeborn.webp",
+   "w": 350,
+   "h": 864,
+   "kb": 45,
+   "alt": "A Forgeborn construct of brass and copper with a teal core and lens eyes in a plain traveller outfit"
+  },
+  "dragonborn": {
+   "file": "races/dragonborn.webp",
+   "w": 436,
+   "h": 864,
+   "kb": 69,
+   "alt": "A tall Dragonborn man with a dragon head, swept-back horns, bronze-gold scales and a long tail in a plain traveller outfit"
+  },
+  "dark-elf": {
+   "file": "races/dark-elf.webp",
+   "w": 288,
+   "h": 864,
+   "kb": 30,
+   "alt": "A tall, slender Dark Elf woman with ash-grey skin, long white hair and very long pointed ears in a plain traveller outfit"
+  },
+  "orc": {
+   "file": "races/orc.webp",
+   "w": 524,
+   "h": 864,
+   "kb": 64,
+   "alt": "A huge, broad Orc man with grey-green skin, short tusks and a black topknot in a plain traveller outfit"
+  }
+ },
+ "lineups": {
+  "races": {
+   "file": "sheets/races.jpg",
+   "order": [
+    "human",
+    "elf",
+    "dwarf",
+    "starborn",
+    "forgeborn"
+   ],
+   "cuts": [
+    298,
+    556,
+    884,
+    1186
+   ]
+  },
+  "races-new": {
+   "file": "sheets/races-new.jpg",
+   "order": [
+    "human",
+    "dragonborn",
+    "dark-elf",
+    "orc"
+   ],
+   "cuts": [
+    288,
+    724,
+    1012
+   ],
+   "note": "The human is there for scale only."
+  },
+  "classes": {
+   "file": "sheets/classes.jpg",
+   "order": [
+    "wizard",
+    "spellcaster",
+    "warrior",
+    "priest",
+    "witch-doctor",
+    "warlock",
+    "titan",
+    "warden",
+    "ranger"
+   ],
+   "centres": [
+    85,
+    238,
+    390,
+    530,
+    702,
+    892,
+    1090,
+    1268,
+    1432
+   ]
+  }
+ },
+ "chronicler": {
+  "figure": {
+   "file": "chronicler/figure.webp",
+   "w": 468,
+   "h": 1024,
+   "kb": 73,
+   "alt": "The Chronicler, an old man in an oxblood coat holding out a sealed envelope"
+  },
+  "head-wry": {
+   "file": "chronicler/head-wry.webp",
+   "w": 420,
+   "h": 470,
+   "kb": 34,
+   "alt": "The Chronicler with a raised eyebrow and a knowing smile"
+  },
+  "head-stern": {
+   "file": "chronicler/head-stern.webp",
+   "w": 420,
+   "h": 510,
+   "kb": 35,
+   "alt": "The Chronicler peering sternly over his spectacles"
+  },
+  "props": {
+   "file": "chronicler/props.webp",
+   "w": 598,
+   "h": 920,
+   "kb": 110,
+   "alt": "A campaign ledger with a hex map, sealed envelopes, a seal stamp with red wax, and a quill with an inkwell"
+  },
+  "sheet": "sheets/chronicler.jpg"
+ }
+}

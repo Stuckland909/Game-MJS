@@ -765,6 +765,10 @@ export const companionSchema = z.object({
   personal: z.boolean().optional(),
   trait: z.string().optional(),
   about: z.string().optional(),
+  /** What the World Bible says of the companion, where it says anything. The painted art is checked against these. */
+  raceId: z.string().max(30).optional(),
+  classId: z.string().max(30).optional(),
+  specId: z.string().max(30).optional(),
 });
 export type Companion = z.infer<typeof companionSchema>;
 

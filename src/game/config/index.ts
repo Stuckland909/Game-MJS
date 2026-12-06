@@ -3,6 +3,7 @@ import { chroniclerSchema, type ChroniclerLines } from '../core/chronicler';
 import { backgroundSchema, classSchema, companionSchema, gearSchema, lootSchema, raceSchema, traitSchema, type Companion, type GameData } from '../core/character';
 import { itemsSchema, missionSchema, unitTemplatesSchema, type MissionData } from '../core/schemas';
 import type { Content } from '../core/game';
+import { artManifestSchema, type ArtManifest } from '../core/portraits';
 import { buildRoom, dungeonsSchema, parseRoomId, type Dungeon, type DungeonText } from '../core/dungeon';
 import { droppable } from '../core/mounts';
 import { generateSkirmish, parseSkirmishId, skirmishSchema, type SkirmishText } from '../core/skirmish';
@@ -10,7 +11,9 @@ import quotesRaw from './quotes.json';
 import skirmishRaw from './skirmish.json';
 import dungeonsRaw from './dungeons.json';
 import backgroundsRaw from './backgrounds.json';
+import artManifestRaw from './art-manifest.json';
 import chroniclerRaw from './chronicler.json';
+import flagsRaw from './flags.json';
 import classesRaw from './classes.json';
 import druidRaw from './classes/druid.json';
 import rogueRaw from './classes/rogue.json';
@@ -68,6 +71,20 @@ export const bookTwo: MissionData[] = missions.filter((m) => m.book === 2);
 for (const m of missions) for (const w of m.wild ?? []) if (!content.templates[w.templateId]) throw new Error(`Mission ${m.id} holds an unknown wild beast: ${w.templateId}`);
 
 for (const m of missions) for (const id of m.rewards ?? []) if (!droppable(gameData).some((r) => r.id === id)) throw new Error(`Mission ${m.id} offers unknown or rare gear: ${id}`);
+
+/**
+ * The painted cast: which file shows which race, class, companion and guide. It came with the art pack,
+ * so it is checked like any other content file before a screen reads it.
+ */
+export const artManifest: ArtManifest = artManifestSchema.parse(artManifestRaw);
+for (const [id, s] of Object.entries(artManifest.subjects)) {
+  if (!gameData.races.some((r) => r.id === s.race)) throw new Error(`Art subject ${id} names an unknown race: ${s.race}`);
+  if (!gameData.classes.some((c) => c.id === s.class)) throw new Error(`Art subject ${id} names an unknown class: ${s.class}`);
+}
+for (const id of Object.keys(artManifest.races)) if (!gameData.races.some((r) => r.id === id)) throw new Error(`The art manifest holds a tile for an unknown race: ${id}`);
+
+/** Switches for work that ships dark until it passes its checks. */
+export const flags = z.object({ _note: z.string().optional(), paintedCast: z.boolean() }).parse(flagsRaw);
 
 /** The Chronicler's lines, checked on load. */
 export const chronicler: ChroniclerLines = chroniclerSchema.parse(chroniclerRaw);
