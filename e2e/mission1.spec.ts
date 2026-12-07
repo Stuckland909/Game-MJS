@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { begin } from './start';
+import { begin, difficulty } from './start';
 
 interface Order { unitId: string; path: { q: number; r: number }[]; abilityId?: string; targetId?: string }
 
@@ -10,7 +10,7 @@ test('a player wins mission 1 through the interface', async ({ page }) => {
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: 'Easy' }).click();
+  await difficulty(page, 'easy');
   await begin(page);
   await page.getByRole('button', { name: 'Take command' }).click();
 
@@ -56,7 +56,7 @@ test('a player wins mission 1 through the interface', async ({ page }) => {
   await page.getByRole('button', { name: 'Hall of Commanders' }).click();
   await expect(page.locator('.hall-table').first()).toContainText('Mark');
   await page.getByRole('button', { name: 'Back' }).click();
-  await page.getByRole('button', { name: "Commander's sheet" }).click();
+  await page.getByRole('button', { name: 'Your sheet' }).click();
   await expect(page.locator('button[data-action="title-pick"]').first()).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });

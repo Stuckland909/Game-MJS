@@ -11,14 +11,15 @@ test('nothing is chosen for the commander or the family until the player picks',
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   // The title names no commander and stores nothing.
-  await expect(page.getByRole('button', { name: /Begin: choose who you will be/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Begin/ })).toBeVisible();
   expect(await saved(page)).toBeNull();
 
-  await page.getByRole('button', { name: /Begin: choose who you will be/ }).click();
+  await page.getByRole('button', { name: /^Begin/ }).click();
   await expect(page.getByRole('heading', { name: 'Who will you be?' })).toBeVisible();
-  // No figure is picked for the player, and the game will not begin without one.
-  await expect(page.locator('button[data-action="pick-look"][aria-pressed="true"]')).toHaveCount(0);
-  await expect(page.locator('button[data-action="pick-go"]')).toBeDisabled();
+  // The screen opens on a ready choice the player can change. Nothing is stored until the player begins.
+  await expect(page.locator('button[data-action="pick-look"][aria-pressed="true"]')).toHaveAttribute('data-id', 'mark');
+  await expect(page.locator('button[data-action="pick-go"]')).toContainText('Begin as Mark');
+  await expect(page.locator('button[data-action="pick-go"]')).toContainText('Human Wizard, Arcane path');
   expect(await saved(page)).toBeNull();
 
   // A name is plain text however it is typed.
@@ -26,12 +27,13 @@ test('nothing is chosen for the commander or the family until the player picks',
   await page.locator('button[data-action="pick-look"][data-id="paladin"]').click();
   await expect(page.locator('#pick-name')).not.toHaveValue(/[<>]/);
   await page.locator('#pick-name').fill('Mark');
-  // A figure is not enough: the specialisation is chosen at the start too, and none is chosen for the player.
-  await expect(page.locator('button[data-action="pick-go"]')).toBeDisabled();
-  await expect(page.locator('button[data-action="pick-go"]')).toHaveText('Choose a specialisation');
-  await expect(page.locator('button[data-action="pick-spec"][aria-pressed="true"]')).toHaveCount(0);
+  // A new class keeps the people and takes its first path. The stage and the button follow each choice.
+  await expect(page.getByRole('heading', { name: 'Human Paladin' })).toBeVisible();
+  await expect(page.locator('button[data-action="pick-go"]')).toContainText('Human Paladin, Protector path');
+  await page.locator('button[data-action="pick-race"][data-id="dragonborn"]').click();
   await page.locator('button[data-action="pick-spec"][data-id="avenger"]').click();
-  await expect(page.locator('button[data-action="pick-go"]')).toHaveText('Begin as a Dragonborne Paladin');
+  await expect(page.locator('button[data-action="pick-spec"][aria-pressed="true"]')).toHaveAttribute('data-id', 'avenger');
+  await expect(page.locator('button[data-action="pick-go"]')).toContainText('Dragonborne Paladin, Avenger path');
   await page.locator('button[data-action="pick-go"]').click();
 
   // The commander is written as picked. The company is asked before any battle.
@@ -97,7 +99,7 @@ test('callings hold through a battle and change between battles', async ({ page 
 
   // With a battle in hand the company screen shows the callings and offers no change.
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('button', { name: 'Your company', exact: true }).click();
+  await page.locator('.mg-tile[data-action="muster"]').click();
   await expect(page.getByText('A battle is in hand. Callings can change once it is over.')).toBeVisible();
   await expect(page.locator('[data-action="muster-open"]')).toHaveCount(0);
   await page.locator('button[data-action="muster-go"]').click();
@@ -111,7 +113,7 @@ test('callings hold through a battle and change between battles', async ({ page 
     localStorage.setItem('mg.slots.v1', JSON.stringify(raw));
   });
   await page.reload();
-  await page.getByRole('button', { name: 'Your company', exact: true }).click();
+  await page.locator('.mg-tile[data-action="muster"]').click();
   await choose(page, 'kenny', 'kenny');
   await expect(page.locator('#muster-kenny')).toContainText('Forgeborn Titan, Bones.');
   expect((await saved(page)).callings.kenny).toEqual({ raceId: 'forgeborn', classId: 'titan', specId: 'bones' });
@@ -131,6 +133,7 @@ test('a save from before callings is asked to choose before its next battle, and
   await page.reload();
   await expect(page.getByRole('button', { name: 'Your company has yet to choose' })).toBeVisible();
   // A mission opens the company screen first, with only the five who are left to choose.
+  await page.locator('.mg-tile[data-action="campaign"]').click();
   await page.locator('button[data-action="mission"]').first().click();
   await expect(page.getByRole('heading', { name: 'Your company' })).toBeVisible();
   await expect(page.locator('button[data-action="muster-go"]')).toHaveText('5 still to choose');

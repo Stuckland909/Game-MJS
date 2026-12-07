@@ -14,7 +14,7 @@ test('with no server address the online features are a card and the game calls n
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /^Play by post/ }).click();
+  await page.getByRole('button', { name: /^Play together/ }).click();
 
   const card = page.locator('.panel.online');
   await expect(card).toHaveCount(1);

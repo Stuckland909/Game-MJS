@@ -12,7 +12,10 @@ async function loaded(page: Page, selector: string): Promise<number> {
 
 /** Every picture on the page carries a width, a height and alt text. */
 async function wellFormed(page: Page): Promise<void> {
-  const bad = await page.locator('.picture img, .chron-art').evaluateAll((els) => els.filter((el) => !el.getAttribute('alt') || !el.getAttribute('width') || !el.getAttribute('height')).length);
+  const bad = await page.locator('.picture img, .mg-portrait img, .mg-stage img, .chron-art').evaluateAll((els) =>
+    // A picture inside a named chip is decoration and carries an empty alt. Every other picture describes itself.
+    els.filter((el) => (el.closest('.mg-pick') ? !el.hasAttribute('alt') : !el.getAttribute('alt')) || !el.getAttribute('width') || !el.getAttribute('height')).length,
+  );
   expect(bad).toBe(0);
 }
 
@@ -30,15 +33,22 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
   await page.goto('/?e2e&art=on');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   // No one is chosen before the player picks, so the title shows no commander.
-  await expect(page.locator('.title-cast')).toHaveCount(0);
+  await expect(page.locator('.mg-commander')).toHaveCount(0);
   // The pick screen offers every painted figure in full colour, and at least one for each of the fourteen classes.
   await page.locator('[data-action="quick-start"]').click();
-  expect(await loaded(page, 'button[data-action="pick-look"] > .picture img')).toBe(15);
-  await expect(page.locator('button[data-action="pick-look"] .picture.sketch')).toHaveCount(0);
+  expect(await loaded(page, 'button[data-action="pick-look"] .mg-portrait img')).toBe(15);
+  await expect(page.locator('button[data-action="pick-look"] .mg-portrait--sketch')).toHaveCount(0);
   await expect(page.locator('button[data-action="pick-look"][data-id="basher"]')).toHaveCount(0);
-  // The picked card opens to show the three looks the figure grows through.
+  // The stage shows the three looks the figure grows through. A Human Wizard is painted, and so is a Dragonborne Paladin.
+  expect(await loaded(page, '.mg-select-trio .mg-stage img')).toBe(3);
   await page.locator('button[data-action="pick-look"][data-id="paladin"]').click();
-  expect(await loaded(page, 'button[data-action="pick-look"][data-id="paladin"] .tier-strip .picture img')).toBe(3);
+  await page.locator('button[data-action="pick-race"][data-id="dragonborn"]').click();
+  expect(await loaded(page, '.mg-select-trio .mg-stage img')).toBe(3);
+  await expect(page.locator('.mg-select-trio .mg-stage--sketch')).toHaveCount(0);
+  // An Orc Paladin is not painted: the stand-in is a sketch and the people chip says so.
+  await page.locator('button[data-action="pick-race"][data-id="orc"]').click();
+  await expect(page.locator('.mg-select-trio .mg-stage--sketch')).toHaveCount(3);
+  await expect(page.getByText('Not painted yet for this class. It shows as a sketch.')).toBeVisible();
   await wellFormed(page);
 
   await page.getByRole('button', { name: 'Build a commander step by step' }).click();
@@ -118,7 +128,7 @@ test('a picture that fails to load gives way to the crest card', async ({ page }
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await begin(page);
   await page.locator('button[data-action="title"]').last().click();
-  const fig = page.locator('.title-cast .picture');
+  const fig = page.locator('.mg-commander .mg-portrait');
   await expect(fig).toHaveClass(/bare/);
   await expect(fig.locator('.crest-card')).toBeVisible();
   await expect(fig.locator('.crest-card')).toContainText('Mark');
@@ -156,7 +166,7 @@ test('the pictures a new player chooses from are there with the network off', as
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   // A new player can choose with the network off: every figure on offer is there.
   await page.locator('[data-action="quick-start"]').click();
-  expect(await loaded(page, 'button[data-action="pick-look"] > .picture img')).toBe(15);
+  expect(await loaded(page, 'button[data-action="pick-look"] .mg-portrait img')).toBe(15);
   await page.locator('button[data-action="title"]').last().click();
   await begin(page);
   expect(await loaded(page, '.chronicler .chron-figure')).toBe(1);

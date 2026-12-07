@@ -148,10 +148,10 @@ export function installPictureFallback(root: HTMLElement): void {
     (e) => {
       const img = e.target;
       if (!(img instanceof HTMLImageElement)) return;
-      const fig = img.closest('.picture');
+      const fig = img.closest('.picture, .mg-portrait, .mg-stage');
       if (!fig) return;
       img.hidden = true;
-      fig.classList.add('bare');
+      fig.classList.add('bare', 'is-bare');
       fig.classList.remove('sketch');
       fig.querySelector('.crest-card')?.removeAttribute('hidden');
       fig.querySelector('.cap')?.remove();
@@ -204,7 +204,10 @@ export function warmCast(hero: HeroLike | undefined, companions: { c: Companion;
   if (conn?.saveData) return;
   const files = new Set<string>();
   const add = (p: Portrait): void => {
-    if (p.kind === 'art') files.add(p.file);
+    if (p.kind !== 'art') return;
+    files.add(p.file);
+    // The small copy is what a chip or a card draws.
+    if (p.thumb) files.add(p.thumb.file);
   };
   if (hero) {
     for (const t of TIER_IDS) add(heroPicture(hero, t));

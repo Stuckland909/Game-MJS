@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { begin } from './start';
+import { begin, more } from './start';
 
 /** Have battles simulated until one is won. Easy difficulty wins most of them. */
 async function simulateToVictory(page: Page): Promise<void> {
@@ -70,7 +70,7 @@ test('the Weekly Dispatch is one fixed battle that scores on the week board only
   await page.locator('button[data-action="title"]').last().click();
   const xpBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('mg.slots.v1')!).slots[0].sheet.xp);
 
-  await page.getByRole('button', { name: 'The Weekly Dispatch' }).click();
+  await more(page, 'dispatch');
   await expect(page.getByRole('heading', { name: 'The Weekly Dispatch' })).toBeVisible();
   await expect(page.getByText('No score posted yet.')).toBeVisible();
   await expect(page.getByText(/^No one has posted a score this week\./)).toBeVisible();

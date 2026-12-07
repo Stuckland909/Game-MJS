@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { begin } from './start';
+import { begin, more } from './start';
 
 test('a dungeon links its rooms: the party goes on as the last room left it', async ({ page }) => {
   const errors: string[] = [];
@@ -13,7 +13,7 @@ test('a dungeon links its rooms: the party goes on as the last room left it', as
   await page.locator('button[data-action="title"]').last().click();
 
   // A level 1 commander may look and may not enter.
-  await page.getByRole('button', { name: /^Dungeons/ }).click();
+  await more(page, 'dungeons');
   await expect(page.getByRole('heading', { name: 'Dungeons', exact: true })).toBeVisible();
   await expect(page.locator('.dungeon-card')).toHaveCount(3);
   await expect(page.locator('button[data-action="dungeon-enter"][data-id="drowned-cellars"]')).toBeDisabled();
@@ -45,7 +45,7 @@ test('a dungeon links its rooms: the party goes on as the last room left it', as
     localStorage.setItem('mg.slots.v1', JSON.stringify(raw));
   });
   await page.reload();
-  await page.getByRole('button', { name: /^Dungeons/ }).click();
+  await more(page, 'dungeons');
   await page.getByRole('button', { name: 'Go on' }).click();
   await page.getByRole('button', { name: 'Take command' }).click();
   await expect(page.locator('svg.board')).toBeVisible();

@@ -7,6 +7,7 @@ test('pass and play: two players seal in turn behind a hand-over screen', async 
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: /^Play together/ }).click();
   await page.getByRole('button', { name: /Pass and play/ }).click();
   await expect(page.getByRole('heading', { name: 'Pass and play' })).toBeVisible();
 

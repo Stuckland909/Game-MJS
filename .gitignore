@@ -56,3 +56,6 @@ screenshots/
 
 # Scratch worktrees of helper sessions
 .claude/worktrees/
+
+# The UI pack mirrors src/game/art so its pages open on their own
+docs/ui/art/

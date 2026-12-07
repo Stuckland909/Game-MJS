@@ -1,0 +1,98 @@
+import { expect, test, type Page } from '@playwright/test';
+import { begin } from './start';
+
+/** The checks of docs/UI-BRIEF.md: the main action shows without scrolling, text is 16 px or more, controls are 44 px or more. */
+const PHONES = [
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+];
+
+/** True when the whole element lies inside the screen as it first shows. */
+async function inView(page: Page, selector: string): Promise<boolean> {
+  const box = await page.locator(selector).first().boundingBox();
+  const view = page.viewportSize()!;
+  return !!box && box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width + 0.5 && box.y + box.height <= view.height + 0.5;
+}
+
+/** Text under 16 px, controls under 44 px and sideways scroll on the redesigned screen in front of the player. */
+async function faults(page: Page): Promise<{ small: string[]; tiny: string[]; sideways: boolean }> {
+  return page.evaluate(() => {
+    const shown = (el: Element): boolean => {
+      const b = el.getBoundingClientRect();
+      return b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+    };
+    const all = [...document.querySelectorAll('.mg-screen *')].filter(shown);
+    const small = all
+      .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(el).fontSize) < 16)
+      .map((el) => `${el.className}: ${el.textContent!.trim().slice(0, 24)}`);
+    const tiny = all
+      .filter((el) => el.matches('button, input, select, a[href]'))
+      .filter((el) => {
+        const b = el.getBoundingClientRect();
+        return b.width < 44 || b.height < 44;
+      })
+      .map((el) => `${el.className} ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
+    return { small, tiny, sideways: document.documentElement.scrollWidth > window.innerWidth };
+  });
+}
+
+for (const size of PHONES) {
+  test(`home shows its main button without scrolling at ${size.width} by ${size.height}, first visit and return`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto('/?e2e');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    // First visit: one Begin button and four tiles, all on the first screen.
+    await expect(page.locator('.mg-home [data-action="quick-start"]')).toContainText('Begin');
+    expect(await inView(page, '.mg-home [data-action="quick-start"]')).toBe(true);
+    await expect(page.locator('.mg-home .mg-tile')).toHaveCount(4);
+    expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
+
+    // Return: the commander card names the next mission.
+    await begin(page);
+    await page.locator('button[data-action="title"]').last().click();
+    await expect(page.locator('.mg-commander .mg-btn--primary')).toContainText('Mission 1');
+    expect(await inView(page, '.mg-commander .mg-btn--primary')).toBe(true);
+    await expect(page.locator('.mg-home .mg-tile')).toHaveCount(6);
+    expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
+  });
+
+  test(`character select shows the stage, the class rail and the dock at ${size.width} by ${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto('/?e2e');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await page.locator('[data-action="quick-start"]').click();
+    await expect(page.getByRole('heading', { name: 'Human Wizard' })).toBeVisible();
+    for (const part of ['.mg-select-stage', '.mg-class-rail', '.mg-dock']) expect(await inView(page, part), part).toBe(true);
+    await expect(page.locator('.mg-dock')).toContainText('Human Wizard, Arcane path');
+    expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
+
+    // A new class changes the stage and the line under the button. The people stays.
+    const before = await page.locator('.mg-select-stage img').getAttribute('src');
+    await page.locator('[data-action="pick-look"][data-id="jus"]').click();
+    await expect(page.getByRole('heading', { name: 'Human Ranger' })).toBeVisible();
+    await expect(page.locator('.mg-dock')).toContainText('Human Ranger,');
+    expect(await page.locator('.mg-select-stage img').getAttribute('src')).not.toBe(before);
+    // The level switch changes the picture and nothing else.
+    const low = await page.locator('.mg-select-stage img').getAttribute('src');
+    await page.locator('[data-action="pick-tier"][data-id="t3"]').click();
+    await expect(page.locator('[data-action="pick-tier"][data-id="t3"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.locator('.mg-select-stage img').getAttribute('src')).not.toBe(low);
+    await expect(page.locator('.mg-dock')).toContainText('Human Ranger,');
+  });
+}
+
+test('home and character select fit a wide screen with no scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  const fits = (): Promise<boolean> => page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight && document.documentElement.scrollWidth <= window.innerWidth);
+  expect(await fits()).toBe(true);
+  await page.locator('[data-action="quick-start"]').click();
+  await expect(page.locator('.mg-select-trio .mg-stage')).toHaveCount(3);
+  expect(await fits()).toBe(true);
+  expect(await inView(page, '.mg-dock [data-action="pick-go"]')).toBe(true);
+  await page.locator('[data-action="pick-go"]').click();
+  await page.locator('button[data-action="title"]').last().click();
+  await expect(page.locator('.mg-commander')).toBeVisible();
+  expect(await fits()).toBe(true);
+});

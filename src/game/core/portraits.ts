@@ -7,7 +7,7 @@ import { z } from 'zod';
  */
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(30);
-const shipped = z.string().regex(/^(tiers|races|chronicler)\/[a-z0-9]+(-[a-z0-9]+)*\.webp$/).max(60);
+const shipped = z.string().regex(/^(tiers|thumbs|races|chronicler)\/[a-z0-9]+(-[a-z0-9]+)*\.webp$/).max(60);
 const sheetFile = z.string().regex(/^sheets\/[a-z0-9]+(-[a-z0-9]+)*\.jpg$/).max(60);
 const px = z.number().int().min(16).max(4096);
 
@@ -25,7 +25,15 @@ const tierId = z.enum(['t1', 't2', 't3']);
 export type TierId = z.infer<typeof tierId>;
 export const TIER_IDS: readonly TierId[] = ['t1', 't2', 't3'];
 
-const tileSchema = imageSchema.extend({ tier: tierId, label: z.string().min(2).max(40) });
+const share = z.number().min(0).max(1);
+const tileSchema = imageSchema.extend({
+  tier: tierId,
+  label: z.string().min(2).max(40),
+  /** The centre of the figure's head, as a share of the tile's width and height. A frame smaller than the tile is cropped around it. */
+  focus: z.tuple([share, share]).optional(),
+  /** A small copy of a tall tile, for a frame that draws the figure small. */
+  thumb: z.object({ file: shipped, w: px, h: px, kb: z.number().int().min(1).max(199) }).optional(),
+});
 export type ArtTile = z.infer<typeof tileSchema>;
 
 const subjectSchema = z.object({
@@ -91,7 +99,7 @@ export function tierForLevel(level: number): TierId {
 export function shippedFiles(m: ArtManifest): string[] {
   const c = m.chronicler;
   return [
-    ...Object.values(m.subjects).flatMap((s) => s.tiers.map((t) => t.file)),
+    ...Object.values(m.subjects).flatMap((s) => s.tiers.flatMap((t) => (t.thumb ? [t.file, t.thumb.file] : [t.file]))),
     ...Object.values(m.races).map((r) => r.file),
     c.figure.file,
     c['head-wry'].file,
@@ -154,6 +162,10 @@ export type Portrait =
       step: Exclude<ArtStep, 5>;
       /** The manifest subject the picture came from, when it is a tier tile. */
       subject?: string;
+      /** The head point of a tier tile. See the manifest. */
+      focus?: [number, number];
+      /** The small copy of a tier tile, where there is one. */
+      thumb?: { file: string; w: number; h: number };
     }
   | { kind: 'crest'; step: 5 };
 
@@ -170,9 +182,15 @@ function altFor(s: ArtSubject, t: ArtTile, name: string): string {
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
+/** What a frame needs to crop a tile: its head point and its small copy. */
+const crop = (t: ArtTile): { focus?: [number, number]; thumb?: { file: string; w: number; h: number } } => ({
+  ...(t.focus ? { focus: t.focus } : {}),
+  ...(t.thumb ? { thumb: { file: t.thumb.file, w: t.thumb.w, h: t.thumb.h } } : {}),
+});
+
 function fromSubject(id: string, s: ArtSubject, tier: TierId, step: Exclude<ArtStep, 5>, name: string): Portrait {
   const t = s.tiers[TIER_IDS.indexOf(tier)]!;
-  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, name), label: t.label, sketch: step !== 1, step, subject: id };
+  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, name), label: t.label, sketch: step !== 1, step, subject: id, ...crop(t) };
 }
 
 function fromRace(m: ArtManifest, raceId: string | undefined): Portrait {
@@ -263,7 +281,7 @@ export function figurePicture(m: ArtManifest, look: string, tier: TierId): Portr
   const s = m.subjects[look];
   if (!s) return CREST;
   const t = s.tiers[TIER_IDS.indexOf(tier)]!;
-  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, ''), label: t.label, sketch: false, step: 1, subject: look };
+  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, ''), label: t.label, sketch: false, step: 1, subject: look, ...crop(t) };
 }
 
 /** A race as painted, for a picker. */

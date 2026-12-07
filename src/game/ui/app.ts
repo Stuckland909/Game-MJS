@@ -11,7 +11,7 @@ import type { BattleSave, MissionData } from '../core/schemas';
 import { MAX_SCORES, parseScores, sameScore, weekBoard, type ScoreEntry } from '../core/hall';
 import { dispatchFor, weekId, type Dispatch } from '../core/dispatch';
 import { confirmScore, coopSeat, encodeScore, kindOf, LINK_KEY, pack, packOrders, POST_PREFIX, postBattle, readPostGame, replayPost, stepPost, toSeat, fromSeat, unpack, unpackOrders, type PostBattle, type PostDeps, type PostGame } from '../core/post';
-import { objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
+import { DIFFICULTY_MULTIPLIER, objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
 import { STYLE_NAMES, styleOf } from '../core/style';
 import { buildDuel, COOP_PARTY_SIZE, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
 import { compare, gearOf, rollDrops, rollSpoils, takeGear, tierOdds, wear, type Drop } from '../core/loot';
@@ -34,7 +34,9 @@ import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../c
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
-import { figureOf, viewMuster, viewPick, type MusterEdit, type MusterRow } from './muster';
+import { viewHome, viewMore, type HomeView } from './home';
+import { viewSelect } from './select';
+import { figureList, figureOf, viewMuster, type MusterEdit, type MusterRow } from './muster';
 import { initOnline, onlineAction, onlineOffer, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
 import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
 import { bandName, goodBandName, loadBands, nameList, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
@@ -42,7 +44,7 @@ import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './soun
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines, statusTag } from './text';
 
-type Screen = 'dedication' | 'title' | 'pick' | 'muster' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'band-setup' | 'band-muster' | 'band-wait' | 'post' | 'dispatch' | 'march' | 'dungeons' | 'settings' | 'letter' | 'hall' | 'campaign';
+type Screen = 'dedication' | 'title' | 'pick' | 'muster' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'band-setup' | 'band-muster' | 'band-wait' | 'post' | 'dispatch' | 'march' | 'dungeons' | 'settings' | 'letter' | 'hall' | 'campaign' | 'more';
 
 interface Settings {
   reducedMotion: boolean;
@@ -63,7 +65,8 @@ interface Report {
 
 interface App {
   /** A new game: the name typed and the figure picked. Nothing is picked until the player picks it. */
-  pick?: { slot: number; name: string; look?: string | undefined; raceId?: string | undefined; specId?: string | undefined };
+  /** Character select: the class figure, the people, the path and the name picked so far, and the level the stage previews. */
+  pick?: { slot: number; name: string; look?: string | undefined; raceId?: string | undefined; specId?: string | undefined; tier?: TierId | undefined };
   /** The company chooses: the row that is open, and what is picked so far for each one, before it is enough to save. */
   muster?: { open?: string | undefined; draft: Record<string, MusterEdit> };
   /** Where the game goes once the company has chosen. */
@@ -641,7 +644,10 @@ function quickStart(slot = firstEmptySlot()): void {
     app.screen = 'slots';
     return;
   }
-  app.pick = { slot, name: DEFAULT_NAME };
+  // The screen opens on the starter: the ready commander's class and people, on the first path. One tap begins.
+  const ready = quickStartSheet(DEFAULT_NAME);
+  const f = figureList().find((x) => x.classId === ready.classId) ?? figureList()[0];
+  app.pick = { slot, name: DEFAULT_NAME, look: f?.look, raceId: ready.raceId, specId: f ? specsOf(gameData, f.classId)[0]?.id : undefined };
   app.screen = 'pick';
 }
 
@@ -2095,13 +2101,16 @@ function handleAction(action: string, data: DOMStringMap): void {
       openCreator(data.slot !== undefined ? Number(data.slot) : (app.pick?.slot ?? undefined));
       if (app.screen === 'creator') app.pick = undefined;
       break;
-    case 'pick-look':
-      if (app.pick && figureOf(data.id)) {
-        app.pick.look = app.pick.look === data.id ? undefined : data.id;
-        app.pick.specId = undefined;
-        app.pick.raceId = undefined;
+    case 'pick-look': {
+      // A new class keeps the people and the name. The path falls to the first the class offers.
+      const f = figureOf(data.id);
+      if (app.pick && f && f.look !== app.pick.look) {
+        app.pick.raceId = app.pick.raceId ?? figureOf(app.pick.look)?.raceId ?? f.raceId;
+        app.pick.look = f.look;
+        app.pick.specId = specsOf(gameData, f.classId)[0]?.id;
       }
       break;
+    }
     case 'pick-race':
       if (app.pick?.look && gameData.races.some((r) => r.id === data.id)) app.pick.raceId = data.id;
       break;
@@ -2110,6 +2119,9 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (app.pick && f && specsOf(gameData, f.classId).some((x) => x.id === data.id)) app.pick.specId = data.id;
       break;
     }
+    case 'pick-tier':
+      if (app.pick && (data.id === 't1' || data.id === 't2' || data.id === 't3')) app.pick.tier = data.id;
+      break;
     case 'pick-go':
       finishPick();
       break;
@@ -2354,6 +2366,9 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     case 'hall':
       app.screen = 'hall';
+      break;
+    case 'more':
+      if (activeProfile()) app.screen = 'more';
       break;
     case 'post':
       app.post = app.post?.out ? { out: app.post.out } : {};
@@ -2787,9 +2802,21 @@ function render(): void {
     case 'creator':
       html = app.draft ? viewCreator(app.draft) : viewTitle();
       break;
-    case 'pick':
-      html = app.pick ? viewPick({ name: app.pick.name, look: app.pick.look, raceId: app.pick.raceId, specId: app.pick.specId, note: chronNote(`<p>${esc(say('pick'))}</p>${typeof personal.chroniclerNote === 'string' && personal.chroniclerNote ? `<p class="card-note muted">${esc(personal.chroniclerNote)}</p>` : ''}`) }) : viewTitle();
+    case 'pick': {
+      const f = figureOf(app.pick?.look) ?? figureList()[0];
+      html =
+        app.pick && f
+          ? viewSelect({
+              name: app.pick.name,
+              look: f.look,
+              raceId: app.pick.raceId ?? f.raceId,
+              specId: app.pick.specId,
+              tier: app.pick.tier ?? 't1',
+              note: chronNote(`<p>${esc(say('pick'))}</p>${typeof personal.chroniclerNote === 'string' && personal.chroniclerNote ? `<p class="card-note muted">${esc(personal.chroniclerNote)}</p>` : ''}`),
+            })
+          : viewTitle();
       break;
+    }
     case 'muster':
       html = activeProfile() && app.muster ? viewMuster({ rows: musterRows(), open: app.muster.open, note: chronNote(`<p>${esc(say(app.afterMuster ? 'muster' : 'musterChange'))}</p>`), locked: musterLocked(), cta: app.afterMuster ? 'March' : 'Done' }) : viewTitle();
       break;
@@ -2845,6 +2872,9 @@ function render(): void {
     case 'post':
       html = viewPost();
       break;
+    case 'more':
+      html = activeProfile() ? viewMore({ battleInHand: !!loadBattle() }) : viewTitle();
+      break;
     case 'dispatch':
       html = viewDispatch();
       break;
@@ -2852,6 +2882,8 @@ function render(): void {
       html = viewCampaign(activeProfile(), (m) => missionOpen(activeProfile(), m), !!loadBattle(), travelOf(places, activeProfile()?.travel), places, (m) => routeFor(m.id));
       break;
   }
+  // A redesigned screen runs edge to edge and brings its own margins.
+  root.classList.toggle('mg-app', /^\s*<section class="mg-screen/.test(html));
   root.innerHTML = html;
   const view = app.clash ? `${app.screen}:clash` : app.screen;
   settleScroll(view !== drawnView, picked);
@@ -2880,6 +2912,13 @@ function viewDedication(): string {
   </div></section>`;
 }
 
+/** What a difficulty does to the score. The multipliers are the ones score.ts uses. */
+const DIFFICULTY_LINE: Record<Difficulty, string> = {
+  easy: `Easy multiplies your score by ${DIFFICULTY_MULTIPLIER.easy}.`,
+  normal: `Normal multiplies your score by ${DIFFICULTY_MULTIPLIER.normal}.`,
+  hard: `Hard multiplies your score by ${DIFFICULTY_MULTIPLIER.hard}.`,
+};
+
 function difficultyRow(left = false): string {
   const diffBtn = (d: Difficulty, label: string): string => `<button class="small" data-action="difficulty" data-value="${d}" aria-pressed="${app.difficulty === d}">${label}</button>`;
   return `<div><p class="muted" style="margin:6px 0">Difficulty</p><div class="row"${left ? '' : ' style="justify-content:center"'}>${diffBtn('easy', 'Easy')}${diffBtn('normal', 'Normal')}${diffBtn('hard', 'Hard')}</div></div>`;
@@ -2887,51 +2926,41 @@ function difficultyRow(left = false): string {
 
 function viewTitle(): string {
   const p = activeProfile();
-  const art = titleArt();
-  const head = `<div class="title-hero">${art ? `<img src="${art}" alt="" width="1440" height="960" decoding="async">` : ''}<div class="title-lockup">${crest()}<h1>Mark's Gambit</h1><p class="tagline">Seal your orders. Read the report. Outthink the field.</p></div></div>`;
   const unfinished = bandGames().filter((g) => !g.done);
-  const waiting = unfinished[0];
-  const others = unfinished.length - 1;
-  const resume = waiting
-    ? `<p class="muted menu-label">A game with friends is waiting</p><button data-action="band-resume" data-id="${esc(waiting.id)}">Resume the warband game: ${esc(waiting.title)}</button>${others > 0 ? `<p class="muted">${others === 1 ? 'Another warband game is' : `${others} other warband games are`} under Play by post.</p>` : ''}`
-    : '';
-  const foot = `${resume}<p class="muted menu-label">More ways to play</p>${p ? `<button data-action="skirmish" ${loadBattle() ? 'disabled' : ''}>Skirmish: a new field every time</button><button data-action="dungeons">Dungeons: three rooms and a boss</button>` : ''}<button data-action="dispatch">The Weekly Dispatch</button><button data-action="duel-setup">Pass and play: two commanders, one device</button><button data-action="post">Play by post: links and codes</button><button data-action="tutorial">Tutorial: the drill yard</button><p class="muted menu-label">The record</p><button class="ghost" data-action="hall">Hall of Commanders</button><button class="ghost" data-action="settings">Settings</button><button class="ghost" data-action="show-dedication">Dedication</button>`;
-  const soon = `<p class="muted" style="margin-top:28px">More missions and modes are coming in the next expansion.</p>`;
-  if (!p) {
-    // Nobody is chosen before the player chooses: no ready commander stands on the title.
-    return `<section class="screen title-screen">${head}
-      <div class="stack">
-        <button class="primary" data-action="quick-start">Begin: choose who you will be</button>
-        <button data-action="create">Build a commander step by step</button>
-        ${difficultyRow()}
-        <button class="ghost" data-action="slots">Save slots and save codes</button>
-        ${foot}
-      </div>${soon}</section>`;
-  }
+  const v: HomeView = {
+    art: titleArt(),
+    dedication: `For ${DEFAULT_NAME}, from ${personal.from}`,
+    waiting: unfinished[0] ? { id: unfinished[0].id, title: unfinished[0].title, others: unfinished.length - 1 } : undefined,
+  };
+  // Nobody is chosen before the player chooses: no ready commander stands on the title.
+  if (!p) return viewHome(v);
   const save = loadBattle();
   const pending = save ? [] : pendingTalents(gameData, p.sheet);
-  const next = missions.find((m) => !p.wins[m.id]);
-  const busy = !!save || pending.length > 0 || needsSpec(gameData, p.sheet);
-  const missionButtons = `${
-    next ? `<button class="${busy ? '' : 'primary'}" data-action="mission" data-id="${esc(next.id)}" ${save ? 'disabled' : ''}>Mission ${next.order}: ${esc(next.title)}</button>` : ''
-  }<button class="${!next && !busy ? 'primary' : ''}" data-action="campaign">Campaign map${next ? '' : ': all seven won'}</button>`;
-  return `<section class="screen title-screen">${head}
-    ${(() => {
-      const own = pictureCard(heroPicture(p.sheet), { name: p.sheet.name, classId: p.sheet.classId, cls: 'md' });
-      return own ? `<div class="title-cast">${own}</div>` : '';
-    })()}
-    <p class="commander-line"><strong>${esc(styled(p))}</strong><br>${esc(calling(p.sheet))}, level ${levelOf(p.sheet)}${pathLine(p.sheet) ? `<br><span class="muted">${esc(pathLine(p.sheet))}</span>` : ''}</p>
-    <div class="stack">
-      ${!save && needsSpec(gameData, p.sheet) ? `<button class="primary" data-action="sheet">Choose your specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a new talent</button>` : ''}
-      ${save ? `<button class="primary" data-action="continue">Continue battle: ${esc(findMission(save.missionId)?.title ?? '')}</button>` : ''}
-      ${missionButtons}
-      ${difficultyRow()}
-      <button data-action="sheet">Commander's sheet</button>
-      <button class="${yetToChoose().length ? 'primary' : ''}" data-action="muster">${yetToChoose().length ? 'Your company has yet to choose' : 'Your company'}</button>
-      <button class="ghost" data-action="slots">Save slots and save codes</button>
-      ${campaignDone(p) ? `<button class="ghost" data-action="letter">Your letter from ${esc(personal.from)}</button>` : ''}
-      ${foot}
-    </div>${soon}</section>`;
+  const mission = missions.find((m) => !p.wins[m.id]);
+  // One main button: the battle in hand, then a choice the sheet is owed, then the next mission, then the map.
+  const next = save
+    ? { action: 'continue', title: 'Continue battle', sub: findMission(save.missionId)?.title ?? '' }
+    : yetToChoose().length
+      ? { action: 'muster', title: 'Your company has yet to choose', sub: 'Each picks a people, a class and a path' }
+      : needsSpec(gameData, p.sheet)
+      ? { action: 'sheet', title: 'Choose your specialisation', sub: 'Level 10: three paths are open' }
+      : pending.length
+        ? { action: 'sheet', title: 'Choose a new talent', sub: "It waits on your commander's sheet" }
+        : mission
+          ? { action: 'mission', id: mission.id, title: `Mission ${mission.order}`, sub: mission.title }
+          : { action: 'campaign', title: 'Campaign map', sub: 'Every mission is won' };
+  const path = p.sheet.specId ? undefined : declaredSpec(gameData, p.sheet);
+  v.commander = {
+    picture: heroPicture(p.sheet),
+    name: styled(p),
+    classId: p.sheet.classId,
+    calling: `${calling(p.sheet)}, level ${levelOf(p.sheet)}`,
+    path: path ? `${path.name} path from level 10` : '',
+    next,
+    battleInHand: !!save,
+    letter: campaignDone(p) ? `Your letter from ${personal.from}` : undefined,
+  };
+  return viewHome(v);
 }
 
 function viewSlots(): string {
@@ -3323,6 +3352,7 @@ function viewSettings(): string {
     ${toggle('hints', "The Chronicler's hints")}
     ${toggle('showThreat', 'Show enemy reach')}
     ${toggle('sound', 'Sound')}
+    ${difficultyRow()}
     <button class="primary" data-action="title">Back</button>
   </div></section>`;
 }
@@ -3369,7 +3399,7 @@ function viewBriefing(): string {
     ${isDungeon(m.id) ? `<p class="muted" style="color:#6b5330">Nothing heals between rooms. Wounds, losses and spent potions go with you to the next door.</p>` : ''}
     ${viewChoice(m, vars)}
     ${viewWager(m, vars)}
-    ${app.practice ? '' : `<p class="muted" style="color:#6b5330">Difficulty: ${esc(app.difficulty)}.</p>`}
+    ${app.practice ? '' : delveOf(m.id) && delveOf(m.id)!.room > 0 ? `<p class="muted" style="color:#6b5330">Difficulty: ${esc(app.difficulty)}.</p>` : `<div class="brief-difficulty">${difficultyRow(true)}<p class="muted" style="color:#6b5330">${esc(DIFFICULTY_LINE[app.difficulty])}</p></div>`}
     ${ready && !decided ? `<p class="muted" style="color:#6b5330">Answer the Chronicler before you take command.</p>` : ''}
     <div class="row"><button class="primary" data-action="begin" ${ready && decided ? '' : 'disabled'}>Take command</button>${app.practice || isDungeon(m.id) ? '' : `<button data-action="simulate" ${ready && decided ? '' : 'disabled'}>Have it simulated</button>`}<button data-action="${isDungeon(m.id) ? 'dungeons' : 'title'}">Back</button></div>
     ${app.practice || isDungeon(m.id) ? '' : `<p class="muted" style="color:#6b5330">A simulated battle is fought by your captains. You read the turn reports, and the score is halved.</p>`}
@@ -3954,7 +3984,7 @@ function viewPost(): string {
     ${viewOnline(onlineView())}
     <div class="panel"><h3>Start a game by post</h3>
       <p>Each turn travels as a link. You seal your orders and post the link, and the turn resolves on the other devices when the last orders arrive.</p>
-      <div class="row"><button class="primary" data-action="band-new">Co-op for two to four</button><button data-action="post-new" data-kind="duel">Challenge someone to a duel</button><button data-action="post-new" data-kind="coop">Share a command in co-op, two players</button></div>
+      <div class="row"><button class="primary" data-action="band-new">Co-op for two to four</button><button data-action="post-new" data-kind="duel">Challenge someone to a duel</button><button data-action="post-new" data-kind="coop">Share a command in co-op, two players</button><button data-action="duel-setup">Pass and play: two commanders, one device</button></div>
       <p class="muted">Co-op for two to four is the warband. Every player has their own device and their own seat. A group chat is all you need, or a live room if one is open.</p>
     </div>
     ${viewBandList(bandGames(), app.band?.game.id)}

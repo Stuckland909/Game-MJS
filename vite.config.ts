@@ -49,6 +49,8 @@ self.addEventListener('fetch', (e) => {
 export default defineConfig({
   base: './',
   build: {
+    // A painted file is always a file of its own, however small: the offline worker caches it and a failed load falls back to the crest.
+    assetsInlineLimit: (file) => (file.includes('art/cast/') ? false : undefined),
     outDir: 'dist',
     target: 'es2022',
     rollupOptions: {

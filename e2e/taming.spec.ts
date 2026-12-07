@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { begin } from './start';
+import { begin, difficulty } from './start';
 
 type Hook = { __mg: { become: (c: string, l: number, s?: string) => void; skirmish: (seed: number) => void; sealWithBot: () => void } };
 
@@ -13,10 +13,10 @@ test('a Naturalist keeps a kennel, meets a wild beast on a skirmish field and ta
   await begin(page);
   await page.locator('button[data-action="title"]').last().click();
   await page.evaluate(() => (window as unknown as Hook).__mg.become('ranger', 14, 'naturalist'));
-  await page.locator('button[data-action="difficulty"][data-value="easy"]').click();
+  await difficulty(page, 'easy');
 
   // The kennel: the wolf at first, the beast of the race ready, the wild ones still to be tamed.
-  await page.getByRole('button', { name: "Commander's sheet" }).click();
+  await page.getByRole('button', { name: 'Your sheet' }).click();
   const kennel = page.locator('.companions');
   await expect(kennel.getByRole('heading', { name: 'The kennel' })).toBeVisible();
   await expect(kennel.locator('li', { hasText: 'Grey Wolf' })).toContainText('At your side.');
@@ -50,11 +50,11 @@ test('a Naturalist keeps a kennel, meets a wild beast on a skirmish field and ta
 
   // It waits in the kennel and can be kept, and the choice survives a reload.
   await page.locator('button[data-action="title"]').last().click();
-  await page.getByRole('button', { name: "Commander's sheet" }).click();
+  await page.getByRole('button', { name: 'Your sheet' }).click();
   await kennel.locator('li', { hasText: 'Sabre Cat' }).getByRole('button', { name: 'Keep at your side' }).click();
   await expect(kennel.locator('li', { hasText: 'Sabre Cat' })).toContainText('At your side.');
   await page.reload();
-  await page.getByRole('button', { name: "Commander's sheet" }).click();
+  await page.getByRole('button', { name: 'Your sheet' }).click();
   await expect(kennel.locator('li', { hasText: 'Sabre Cat' })).toContainText('At your side.');
   expect(errors).toEqual([]);
 });
@@ -65,7 +65,7 @@ test('a warlock binds a stronger demon at level 14', async ({ page }) => {
   await begin(page);
   await page.locator('button[data-action="title"]').last().click();
   await page.evaluate(() => (window as unknown as Hook).__mg.become('warlock', 14));
-  await page.getByRole('button', { name: "Commander's sheet" }).click();
+  await page.getByRole('button', { name: 'Your sheet' }).click();
   const circle = page.locator('.companions');
   await expect(circle.getByRole('heading', { name: 'Bound demons' })).toBeVisible();
   await expect(circle.locator('li')).toHaveCount(3);

@@ -1,0 +1,97 @@
+{
+ "_note": "Head centre of each painted figure, as a share of the tile width and height. Tiles sit in src/game/art/cast/tiers. Default for a figure with no entry: [0.5, 0.14].",
+ "focus": {
+  "mark-t1": [
+   0.48,
+   0.145
+  ],
+  "mark-t2": [
+   0.52,
+   0.15
+  ],
+  "mark-t3": [
+   0.49,
+   0.15
+  ],
+  "spellcaster-t1": [
+   0.5,
+   0.135
+  ],
+  "ety-t1": [
+   0.49,
+   0.09
+  ],
+  "izzee-t1": [
+   0.52,
+   0.25
+  ],
+  "witchdoctor-t1": [
+   0.55,
+   0.24
+  ],
+  "warlock-t1": [
+   0.56,
+   0.18
+  ],
+  "kenny-t1": [
+   0.6,
+   0.36
+  ],
+  "ally-t1": [
+   0.58,
+   0.135
+  ],
+  "jus-t1": [
+   0.51,
+   0.12
+  ],
+  "becks-t1": [
+   0.4,
+   0.12
+  ],
+  "becks-t2": [
+   0.42,
+   0.12
+  ],
+  "becks-t3": [
+   0.45,
+   0.12
+  ],
+  "cleric-t1": [
+   0.5,
+   0.135
+  ],
+  "druid-t1": [
+   0.52,
+   0.165
+  ],
+  "monk-t1": [
+   0.53,
+   0.135
+  ],
+  "paladin-t1": [
+   0.59,
+   0.15
+  ],
+  "rogue-t1": [
+   0.51,
+   0.12
+  ],
+  "rogue-t2": [
+   0.5,
+   0.12
+  ],
+  "rogue-t3": [
+   0.485,
+   0.105
+  ],
+  "basher-t1": [
+   0.49,
+   0.27
+  ],
+  "basher-t2": [
+   0.51,
+   0.26
+  ]
+ }
+}

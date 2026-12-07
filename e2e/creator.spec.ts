@@ -8,6 +8,7 @@ test('create a commander, then move it to another device with a save code', asyn
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.locator('[data-action="quick-start"]').click();
   await page.getByRole('button', { name: 'Build a commander step by step' }).click();
 
   // Step 1: the name is cleaned as it is typed, so markup never reaches the page.
@@ -71,7 +72,7 @@ test('create a commander, then move it to another device with a save code', asyn
   await expect(page.getByText('Elf Wizard, level 1')).toBeVisible();
 
   // Export the save code.
-  await page.getByRole('button', { name: 'Save slots and save codes' }).click();
+  await page.locator('[data-action="slots"]').click();
   await page.locator('button[data-action="slot-code"][data-slot="0"]').click();
   const code = await page.locator('textarea.code-box').inputValue();
   expect(code.startsWith('MG1.')).toBe(true);
@@ -80,7 +81,7 @@ test('create a commander, then move it to another device with a save code', asyn
   const other = await (await browser.newContext()).newPage();
   await other.goto('/');
   await other.getByRole('button', { name: 'Continue', exact: true }).click();
-  await other.getByRole('button', { name: 'Save slots and save codes' }).click();
+  await other.locator('[data-action="slots"]').click();
   await other.locator('button[data-action="slot-code"][data-slot="2"]').click();
   await other.locator('#code-in').fill('MG1.this-is-not-a-code');
   await other.getByRole('button', { name: 'Load the commander' }).click();
@@ -91,7 +92,7 @@ test('create a commander, then move it to another device with a save code', asyn
   await other.getByRole('button', { name: 'Back' }).click();
   await expect(other.getByText('Elf Wizard, level 1')).toBeVisible();
   // The company's callings travel in the save code, so no one is asked twice.
-  await expect(other.getByRole('button', { name: 'Your company', exact: true })).toBeVisible();
+  await expect(other.locator('.mg-tile[data-action="muster"]')).toBeVisible();
 
   // The loaded commander takes the field under its own banner.
   await other.locator('button[data-action="mission"]').click();

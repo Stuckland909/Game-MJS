@@ -1,0 +1,105 @@
+/* The game's own additions to ui-kit.css: how the kit's screens sit inside the app. Loaded after the kit. */
+
+/* A kit screen runs edge to edge. The older screens keep the app's own margin. */
+#app.mg-app { max-width: none; padding: 0; }
+.mg-screen { padding-top: env(safe-area-inset-top, 0px); }
+.mg-screen h1, .mg-screen h2, .mg-screen h3, .mg-screen p { margin: 0; }
+.mg-row-icon { display: flex; flex: none; color: var(--brass); }
+.mg-row[disabled], .mg-tile[disabled], .mg-option[disabled], .mg-pick[disabled], .mg-seat[disabled] { opacity: 0.5; cursor: not-allowed; }
+.mg-row--call { border-color: var(--teal-bright); background: var(--teal-deep); }
+.mg-row--call .mg-row-icon { color: var(--teal-bright); }
+.mg-row--call .mg-row-sub { color: #d7f5ef; }
+.mg-foot-links { display: flex; justify-content: space-between; gap: 8px; padding: 0 4px; }
+
+/* A frame with no painting holds the class crest. */
+.mg-portrait .crest-card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; border-radius: 0; font-size: 16px; line-height: 1.1; text-align: center; overflow: hidden; }
+.mg-portrait .crest-card[hidden] { display: none; }
+.mg-portrait .crest-card svg { width: 46%; height: auto; max-height: 60%; }
+.mg-portrait--round .crest-card span { display: none; }
+
+/* ---------- home ---------- */
+.mg-home { padding-top: 0; }
+.mg-hero { position: relative; flex: none; overflow: hidden; }
+.mg-hero--first { height: min(404px, 48dvh); }
+.mg-hero--back { height: min(214px, 26dvh); min-height: 170px; }
+.mg-hero img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 42% 0; }
+.mg-hero--back img { height: 136%; }
+.mg-hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 18, 29, 0.15) 0%, rgba(8, 18, 29, 0) 30%, rgba(13, 27, 42, 0.72) 68%, #0d1b2a 100%); }
+.mg-hero-lockup { position: absolute; left: 16px; right: 16px; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.mg-hero-lockup .mg-h1 { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+.mg-hero--first .mg-h1 { font-size: 54px; }
+.mg-hero--back .mg-h1 { font-size: 36px; }
+.mg-hero-lockup .mg-tagline { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.mg-hero-link { min-height: 44px; color: var(--brass-bright); font-size: 16px; }
+.mg-home-body { padding-top: 14px; gap: 12px; }
+.mg-commander { display: flex; flex-direction: column; gap: 12px; }
+.mg-commander-head { display: flex; gap: 12px; align-items: center; }
+.mg-commander-words { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mg-commander-name { font-size: 22px; overflow-wrap: anywhere; }
+.mg-commander-calling { color: var(--text); }
+.mg-home-tiles .mg-tile-title { font-size: 16px; }
+
+@media (min-width: 900px) {
+  .mg-home { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; padding: 24px; height: 100dvh; min-height: 0; }
+  .mg-home .mg-hero { height: auto; min-height: 0; border: 2px solid var(--brass-dim); border-radius: 14px; }
+  .mg-home .mg-hero img { height: 100%; object-position: 50% 50%; }
+  .mg-home .mg-hero-lockup { bottom: 24px; }
+  .mg-home .mg-hero .mg-h1 { font-size: 64px; }
+  .mg-home-body { justify-content: center; padding: 0; gap: 16px; min-height: 0; overflow-y: auto; }
+  .mg-home-tiles .mg-tile-title { font-size: 18px; }
+}
+
+/* Buttons the kit draws bare: the game's own button frame and pressed colour stay off them. */
+.mg-link, .mg-pick, .mg-seat, .mg-icon-btn, .mg-seg-btn { box-shadow: none; }
+.mg-screen button.mg-pick[aria-pressed='true'], .mg-screen button.mg-seat[aria-pressed='true'], .mg-screen button.mg-link[aria-pressed='true'] { background: transparent; border-color: transparent; color: var(--brass-bright); }
+.mg-screen button.mg-seg-btn[aria-pressed='true'] { color: #1b1407; }
+.mg-screen button.mg-seg-btn[aria-pressed='false'] { background: transparent; }
+.mg-pick, .mg-seat { min-width: 0; }
+.mg-strong { color: var(--text); }
+.mg-chip-mark { display: flex; color: var(--muted); }
+.mg-chip.is-on .mg-chip-mark { color: #d7f5ef; }
+.mg-option-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mg-option-name { font-weight: 600; }
+.mg-option-sub { font-size: 16px; line-height: 1.35; color: var(--muted); }
+.mg-option.is-on .mg-option-sub { color: #d7f5ef; }
+.mg-stage--sketch img { filter: grayscale(1) sepia(0.35) contrast(0.95); opacity: 0.9; }
+.mg-stage .crest-card[hidden] { display: none; }
+.mg-stage-crest { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- character select ---------- */
+.mg-select-body { gap: 14px; }
+.mg-select-show, .mg-select-class, .mg-select-people, .mg-select-path { display: flex; flex-direction: column; gap: 8px; }
+.mg-select-show { gap: 14px; }
+.mg-select-title { display: flex; flex-direction: column; gap: 6px; }
+.mg-select-stage { height: 296px; flex: none; }
+.mg-select-foot { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.mg-select-foot .mg-seg { align-self: stretch; }
+.mg-tier-name { font-weight: 600; }
+.mg-select-trio { display: none; }
+.mg-class-rail .mg-pick { width: 84px; }
+.mg-sketch-note { display: flex; gap: 6px; align-items: center; }
+.mg-select-more { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.mg-select-more .chronicler { margin: 0; align-self: stretch; }
+
+@media (min-width: 900px) {
+  .mg-select { height: 100dvh; min-height: 0; }
+  .mg-select-body { display: grid; grid-template-columns: 300px minmax(0, 1fr) 360px; grid-template-rows: auto auto 1fr; grid-template-areas: 'class show path' 'class people name' 'class people more'; gap: 14px 24px; padding: 0 24px 12px; overflow: hidden; }
+  .mg-select-class { grid-area: class; min-height: 0; }
+  .mg-select-show { grid-area: show; }
+  .mg-select-people { grid-area: people; }
+  .mg-select-path { grid-area: path; }
+  .mg-select-name { grid-area: name; }
+  .mg-select-more { grid-area: more; }
+  .mg-select-stage { display: none; }
+  .mg-select-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .mg-stage--whole { height: 372px; }
+  .mg-class-rail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; overflow: visible; margin: 0; padding: 0; }
+  .mg-class-rail .mg-pick { width: auto; }
+  .mg-select .mg-dock { position: absolute; right: 24px; bottom: 16px; width: 360px; padding: 0; border: 0; background: transparent; }
+  .mg-select { position: relative; }
+  .mg-select-more .chronicler { display: none; }
+}
+
+.mg-select-trio .mg-tier-name { display: flex; flex-direction: column; align-items: center; white-space: normal; text-align: center; line-height: 1.15; padding: 4px 8px; max-width: 100%; }
+
+.mg-portrait img[hidden], .mg-stage img[hidden] { display: none; }

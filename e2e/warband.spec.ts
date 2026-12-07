@@ -34,7 +34,7 @@ test('a warband of three plays one battle on three devices by passing links', as
   // The family can be picked once this device's save has chosen their callings.
   await begin(a);
   await a.locator('button[data-action="title"]').last().click();
-  await a.getByRole('button', { name: /^Play by post/ }).click();
+  await a.getByRole('button', { name: /^Play together/ }).click();
   await a.getByRole('button', { name: 'Co-op for two to four' }).click();
   await expect(a.getByRole('heading', { name: 'Co-op for two to four' })).toBeVisible();
   await a.getByRole('button', { name: '3 players' }).click();
@@ -114,7 +114,7 @@ test('a warband of three plays one battle on three devices by passing links', as
   const markLink = await a.locator('#post-link').inputValue();
   await a.goto('about:blank');
   await a.goto('/?e2e');
-  await a.getByRole('button', { name: /^Resume the warband game/ }).click();
+  await a.locator('[data-action="band-resume"]').click();
   await expect(a.getByRole('heading', { name: 'Your orders are sealed' })).toBeVisible();
   // A link the device already holds says so, and changes nothing.
   await a.goto(e2e(markLink));
@@ -154,7 +154,7 @@ test('a warband of three plays one battle on three devices by passing links', as
 
   // A finished game is not offered for resuming on the title screen.
   await b.locator('button[data-action="menu"]').click();
-  await expect(b.getByRole('button', { name: /^Resume the warband game/ })).toHaveCount(0);
+  await expect(b.locator('[data-action="band-resume"]')).toHaveCount(0);
 
   // A fifth device opening the link of a full game is told the game is full and given a next step.
   const late = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -166,7 +166,7 @@ test('a warband of three plays one battle on three devices by passing links', as
   await expect(late.getByRole('heading', { name: 'Co-op for two to four' })).toBeVisible();
 
   // A damaged code is refused with a sentence, and a code for another game is named as such.
-  await b.getByRole('button', { name: /^Play by post/ }).click();
+  await b.getByRole('button', { name: /^Play together/ }).click();
   await b.locator('#post-in').fill('MGP1.not-a-code');
   await b.getByRole('button', { name: 'Open', exact: true }).click();
   await expect(b.locator('.warn-line')).toBeVisible();

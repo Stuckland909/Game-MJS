@@ -24,7 +24,7 @@ test('the painted art loads from the game itself: title, briefing, stable and th
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  expect(await picturesLoaded(page, '.title-hero img')).toBe(1);
+  expect(await picturesLoaded(page, '.mg-hero img')).toBe(1);
   await expect(page.getByRole('heading', { name: "Mark's Gambit" })).toBeVisible();
 
   await begin(page);
@@ -32,7 +32,7 @@ test('the painted art loads from the game itself: title, briefing, stable and th
 
   // The stable shows all four rare mounts, each with its painting and a description for a reader who cannot see it.
   await page.locator('button[data-action="title"]').click();
-  await page.getByRole('button', { name: "Commander's sheet" }).click();
+  await page.getByRole('button', { name: 'Your sheet' }).click();
   expect(await picturesLoaded(page, '.stable img.mount-art')).toBe(4);
   for (const alt of await page.locator('.stable img.mount-art').evaluateAll((els) => els.map((el) => el.getAttribute('alt') ?? ''))) expect(alt.length).toBeGreaterThan(20);
 

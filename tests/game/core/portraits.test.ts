@@ -37,7 +37,8 @@ describe('the art manifest and the files', () => {
   it('names only files the build holds, and the build holds only files it names', () => {
     expect(missingCastFiles()).toEqual([]);
     expect(castFiles()).toEqual([...shippedFiles(artManifest)].sort());
-    expect(castFiles().length).toBe(114);
+    // 34 figures at three tiers, 48 small copies of the tall tiles, 8 peoples and 4 of the Chronicler.
+    expect(castFiles().length).toBe(162);
   });
 
   it('names no file twice', () => {

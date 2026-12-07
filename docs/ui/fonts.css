@@ -1,0 +1,5 @@
+/* Self-hosted fonts. Cinzel: SIL Open Font Licence 1.1. Special Elite: Apache Licence 2.0.
+   The licence texts sit in fonts/. Delete this file to fall back to the fonts the game uses today. */
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/cinzel-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 700; font-display: swap; src: url('fonts/cinzel-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/special-elite-latin-400-normal.woff2') format('woff2'); }

@@ -655,3 +655,33 @@ Matt answered the thirteen questions raised by the art brief. Each answer, how i
 
 **The checks.** 424 unit tests and 40 browser tests pass. The new ones: `tests/game/core/calling.test.ts` (name, specialisation, traits, declared path), `voice.test.ts` (Basher's lines, Yappers, card notes), `berserker.test.ts`, `newfolk.test.ts` (Dragon Breath), `portraits.test.ts` (new pairings and stand-ins), `e2e/muster.spec.ts` (the whole start flow).
 
+
+
+## The interface brief, 7 December 2026
+
+Matt sent `docs/UI-BRIEF.md` with a pack of sixteen reference pages. The pack is in `docs/ui/`. Its `art` folder is left out of the repository, as the brief asks.
+
+**What was missing.** The brief says `docs/UPDATE-2026-12-07.md` is in force. That file did not arrive: it is not in the pack, the uploads or the repository. The readings below stand until it does.
+
+- **"Dragonblood".** The reference pages name the people Dragonblood. Matt's answer of 6 December made Dragonborne final, and no note in hand changes it. The name stays Dragonborne until the update arrives. It is one line in the data.
+- **Campaign starters.** Read as: each of the six who choose has a ready calling the player can change, taken from `docs/ui/screens/Company.html`. Built with step 5, not before.
+- **The cast selectable in shared play.** Read as the seat picker of step 6.
+
+**Where a design gave way to a rule, or a rule to the design.**
+
+- **The opening choice.** On 6 December Matt said nobody is given a people or a class. The brief opens character select on Human Wizard, Arcane, named Mark. The brief is the later word, so the screen opens that way. Nothing is stored until the player presses Begin, and every part can be changed first.
+- **A new class keeps the people** and takes the first path of the class, as the brief says. Before, picking a painted figure set the people too.
+- **A path that is not built yet** keeps its place in the list, cannot be picked and carries "Coming in the next expansion".
+- **Difficulty** moved off the home screen to the briefing and to Settings. A dungeon past its first room still shows the difficulty as a line: it cannot change part way.
+- **Skirmish, Dungeons and the Weekly Dispatch** sit behind More battles once a commander is chosen. On a first visit the Dispatch has a tile of its own, as drawn.
+- **Pass and play** moved from the home screen into Play together.
+- **A company that has yet to choose** takes the main button on the home screen. The design has no such state, because it assumes starters. The rule that nobody marches unchosen wins until step 5 lands.
+- **The class rail shows fifteen classes,** one painted figure each. Six classes have more than one painted figure. The others are reached by picking the people.
+- **Class names** are the game's own (Spellcaster, Priest, Titan and so on). The reference pages show a few names the game does not have.
+- **Basher's portrait.** The pack holds a new level 1 painting of Basher. Only that one tier came, so the three in the game stay until all three arrive.
+
+**Portraits.** One painting now serves every frame. `art-manifest.json` holds a head point for each figure (`focus`), and `scripts/art/thumbs.py` writes a 256 px copy of each tall painting for chips and cards. Shipped art is 10.9 MB of the 12 MB limit. Vite no longer inlines small paintings, so each is a file the offline worker can keep.
+
+**Fonts.** Cinzel and Special Elite ship in the repository under the SIL Open Font License, with the licence texts beside them. Only Cinzel 700 is preloaded.
+
+**Checks added.** `e2e/ui.spec.ts`: the main button shows without scrolling on the home screen at 390 by 844 and 360 by 740, first visit and return. Character select shows its stage, class rail and dock. A class change updates the stage and the line under the button. No text under 16 px, no control under 44 px and no sideways scroll on those screens. Both fit 1280 by 800 with no scroll.

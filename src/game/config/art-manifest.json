@@ -226,7 +226,17 @@
      "kb": 56,
      "tier": "t1",
      "label": "Novice wizard",
-     "alt": "Mark as a novice wizard in a plain navy robe with a wooden staff"
+     "alt": "Mark as a novice wizard in a plain navy robe with a wooden staff",
+     "focus": [
+      0.48,
+      0.145
+     ],
+     "thumb": {
+      "file": "thumbs/mark-t1.webp",
+      "w": 116,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/mark-t2.webp",
@@ -235,7 +245,17 @@
      "kb": 78,
      "tier": "t2",
      "label": "Arcane wizard",
-     "alt": "Mark as an arcane wizard in navy and teal robes with a brass orrery staff and a hex ward over his palm"
+     "alt": "Mark as an arcane wizard in navy and teal robes with a brass orrery staff and a hex ward over his palm",
+     "focus": [
+      0.52,
+      0.15
+     ],
+     "thumb": {
+      "file": "thumbs/mark-t2.webp",
+      "w": 118,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/mark-t3.webp",
@@ -244,7 +264,17 @@
      "kb": 131,
      "tier": "t3",
      "label": "Archmage",
-     "alt": "Mark as an archmage in star-chart regalia with rings orbiting his staff and hex wards around him"
+     "alt": "Mark as an archmage in star-chart regalia with rings orbiting his staff and hex wards around him",
+     "focus": [
+      0.49,
+      0.15
+     ],
+     "thumb": {
+      "file": "thumbs/mark-t3.webp",
+      "w": 150,
+      "h": 256,
+      "kb": 6
+     }
     }
    ]
   },
@@ -266,7 +296,17 @@
      "kb": 68,
      "tier": "t1",
      "label": "Novice ranger",
-     "alt": "Jus as a novice ranger in a plain green hooded cloak with a short bow"
+     "alt": "Jus as a novice ranger in a plain green hooded cloak with a short bow",
+     "focus": [
+      0.51,
+      0.12
+     ],
+     "thumb": {
+      "file": "thumbs/jus-t1.webp",
+      "w": 118,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/jus-t2.webp",
@@ -275,7 +315,13 @@
      "kb": 94,
      "tier": "t2",
      "label": "Scout",
-     "alt": "Jus as a scout in a layered green cloak with a longbow and a hawk on her arm"
+     "alt": "Jus as a scout in a layered green cloak with a longbow and a hawk on her arm",
+     "thumb": {
+      "file": "thumbs/jus-t2.webp",
+      "w": 124,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/jus-t3.webp",
@@ -284,7 +330,13 @@
      "kb": 135,
      "tier": "t3",
      "label": "Master scout",
-     "alt": "Jus as a master scout in a shimmering cloak with a bow strung with light and a great hawk on her shoulder"
+     "alt": "Jus as a master scout in a shimmering cloak with a bow strung with light and a great hawk on her shoulder",
+     "thumb": {
+      "file": "thumbs/jus-t3.webp",
+      "w": 142,
+      "h": 256,
+      "kb": 6
+     }
     }
    ]
   },
@@ -306,7 +358,17 @@
      "kb": 91,
      "tier": "t1",
      "label": "Recruit",
-     "alt": "Ety as a recruit in a padded gambeson with a plain sword and a wooden shield"
+     "alt": "Ety as a recruit in a padded gambeson with a plain sword and a wooden shield",
+     "focus": [
+      0.49,
+      0.09
+     ],
+     "thumb": {
+      "file": "thumbs/ety-t1.webp",
+      "w": 120,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/ety-t2.webp",
@@ -315,7 +377,13 @@
      "kb": 104,
      "tier": "t2",
      "label": "Soldier",
-     "alt": "Ety as a soldier in mail and a teal tabard with a crested heater shield"
+     "alt": "Ety as a soldier in mail and a teal tabard with a crested heater shield",
+     "thumb": {
+      "file": "thumbs/ety-t2.webp",
+      "w": 120,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/ety-t3.webp",
@@ -324,7 +392,13 @@
      "kb": 130,
      "tier": "t3",
      "label": "Champion",
-     "alt": "Ety as a champion in rune-etched plate with a glowing sword and shield"
+     "alt": "Ety as a champion in rune-etched plate with a glowing sword and shield",
+     "thumb": {
+      "file": "thumbs/ety-t3.webp",
+      "w": 144,
+      "h": 256,
+      "kb": 6
+     }
     }
    ]
   },
@@ -346,7 +420,17 @@
      "kb": 62,
      "tier": "t1",
      "label": "Novice warden",
-     "alt": "The Ally as a novice warden with a closed visor and one small hex of light at his bracer"
+     "alt": "The Ally as a novice warden with a closed visor and one small hex of light at his bracer",
+     "focus": [
+      0.58,
+      0.135
+     ],
+     "thumb": {
+      "file": "thumbs/ally-t1.webp",
+      "w": 96,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/ally-t2.webp",
@@ -355,7 +439,13 @@
      "kb": 93,
      "tier": "t2",
      "label": "Aegis",
-     "alt": "The Ally as an aegis in indigo armour with a closed visor and a honeycomb ward shield"
+     "alt": "The Ally as an aegis in indigo armour with a closed visor and a honeycomb ward shield",
+     "thumb": {
+      "file": "thumbs/ally-t2.webp",
+      "w": 118,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/ally-t3.webp",
@@ -364,7 +454,13 @@
      "kb": 164,
      "tier": "t3",
      "label": "Grand aegis",
-     "alt": "The Ally as a grand aegis in crested armour inside a dome of hex light"
+     "alt": "The Ally as a grand aegis in crested armour inside a dome of hex light",
+     "thumb": {
+      "file": "thumbs/ally-t3.webp",
+      "w": 171,
+      "h": 256,
+      "kb": 8
+     }
     }
    ]
   },
@@ -386,7 +482,17 @@
      "kb": 81,
      "tier": "t1",
      "label": "Raider",
-     "alt": "Becks as a raider in leather and fur with a hand axe and a plain round shield"
+     "alt": "Becks as a raider in leather and fur with a hand axe and a plain round shield",
+     "focus": [
+      0.4,
+      0.12
+     ],
+     "thumb": {
+      "file": "thumbs/becks-t1.webp",
+      "w": 120,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/becks-t2.webp",
@@ -395,7 +501,17 @@
      "kb": 107,
      "tier": "t2",
      "label": "Shieldmaiden",
-     "alt": "Becks as a shieldmaiden in mail and a wolf-fur mantle with a war axe and a painted round shield"
+     "alt": "Becks as a shieldmaiden in mail and a wolf-fur mantle with a war axe and a painted round shield",
+     "focus": [
+      0.42,
+      0.12
+     ],
+     "thumb": {
+      "file": "thumbs/becks-t2.webp",
+      "w": 127,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/becks-t3.webp",
@@ -404,7 +520,17 @@
      "kb": 139,
      "tier": "t3",
      "label": "Warlord",
-     "alt": "Becks as a warlord in scale armour and a white bear-fur mantle with a rune axe and a glowing shield"
+     "alt": "Becks as a warlord in scale armour and a white bear-fur mantle with a rune axe and a glowing shield",
+     "focus": [
+      0.45,
+      0.12
+     ],
+     "thumb": {
+      "file": "thumbs/becks-t3.webp",
+      "w": 136,
+      "h": 256,
+      "kb": 7
+     }
     }
    ]
   },
@@ -426,7 +552,17 @@
      "kb": 58,
      "tier": "t1",
      "label": "Novice healer",
-     "alt": "Izzee as a novice healer in a plain linen robe with a wooden staff and a herb satchel"
+     "alt": "Izzee as a novice healer in a plain linen robe with a wooden staff and a herb satchel",
+     "focus": [
+      0.52,
+      0.25
+     ],
+     "thumb": {
+      "file": "thumbs/izzee-t1.webp",
+      "w": 113,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/izzee-t2.webp",
@@ -435,7 +571,13 @@
      "kb": 77,
      "tier": "t2",
      "label": "Angelic priest",
-     "alt": "Izzee as an angelic priest in ivory robes with a teal stole, a sun staff and a healing light in her palm"
+     "alt": "Izzee as an angelic priest in ivory robes with a teal stole, a sun staff and a healing light in her palm",
+     "thumb": {
+      "file": "thumbs/izzee-t2.webp",
+      "w": 115,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/izzee-t3.webp",
@@ -444,7 +586,13 @@
      "kb": 127,
      "tier": "t3",
      "label": "High priest",
-     "alt": "Izzee as a high priest in gold vestments with a halo, wings of light and a blazing sun staff"
+     "alt": "Izzee as a high priest in gold vestments with a halo, wings of light and a blazing sun staff",
+     "thumb": {
+      "file": "thumbs/izzee-t3.webp",
+      "w": 156,
+      "h": 256,
+      "kb": 7
+     }
     }
    ]
   },
@@ -466,7 +614,17 @@
      "kb": 65,
      "tier": "t1",
      "label": "Newly built",
-     "alt": "Kenny newly built: a small scrap-metal body, a tin lantern head, a fence-post club and one wildflower"
+     "alt": "Kenny newly built: a small scrap-metal body, a tin lantern head, a fence-post club and one wildflower",
+     "focus": [
+      0.6,
+      0.36
+     ],
+     "thumb": {
+      "file": "thumbs/kenny-t1.webp",
+      "w": 100,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/kenny-t2.webp",
@@ -475,7 +633,13 @@
      "kb": 89,
      "tier": "t2",
      "label": "Groundbreaker",
-     "alt": "Kenny as a groundbreaker: a copper body, a brass lantern head, a great club, a bird on his roof and a flower"
+     "alt": "Kenny as a groundbreaker: a copper body, a brass lantern head, a great club, a bird on his roof and a flower",
+     "thumb": {
+      "file": "thumbs/kenny-t2.webp",
+      "w": 122,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/kenny-t3.webp",
@@ -484,7 +648,13 @@
      "kb": 162,
      "tier": "t3",
      "label": "Colossus",
-     "alt": "Kenny as a colossus: towering brass with a furnace porthole, a blazing lantern head, a stone hammer and a bunch of wildflowers"
+     "alt": "Kenny as a colossus: towering brass with a furnace porthole, a blazing lantern head, a stone hammer and a bunch of wildflowers",
+     "thumb": {
+      "file": "thumbs/kenny-t3.webp",
+      "w": 162,
+      "h": 256,
+      "kb": 8
+     }
     }
    ]
   },
@@ -506,7 +676,17 @@
      "kb": 56,
      "tier": "t1",
      "label": "Novice spellcaster",
-     "alt": "A Starborn novice spellcaster in a plain violet robe with a wand and a small hourglass"
+     "alt": "A Starborn novice spellcaster in a plain violet robe with a wand and a small hourglass",
+     "focus": [
+      0.5,
+      0.135
+     ],
+     "thumb": {
+      "file": "thumbs/spellcaster-t1.webp",
+      "w": 90,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/spellcaster-t2.webp",
@@ -515,7 +695,13 @@
      "kb": 98,
      "tier": "t2",
      "label": "Chronomancer",
-     "alt": "A Starborn chronomancer in plum and silver robes with a floating hourglass and rings of light"
+     "alt": "A Starborn chronomancer in plum and silver robes with a floating hourglass and rings of light",
+     "thumb": {
+      "file": "thumbs/spellcaster-t2.webp",
+      "w": 124,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/spellcaster-t3.webp",
@@ -524,7 +710,13 @@
      "kb": 186,
      "tier": "t3",
      "label": "Master of hours",
-     "alt": "A Starborn master of hours with great clock rings behind her, streams of sand and echoes of herself"
+     "alt": "A Starborn master of hours with great clock rings behind her, streams of sand and echoes of herself",
+     "thumb": {
+      "file": "thumbs/spellcaster-t3.webp",
+      "w": 170,
+      "h": 256,
+      "kb": 9
+     }
     }
    ]
   },
@@ -546,7 +738,17 @@
      "kb": 92,
      "tier": "t1",
      "label": "Novice hexer",
-     "alt": "A dwarf novice hexer in a patched leather coat with bone charms and a root staff"
+     "alt": "A dwarf novice hexer in a patched leather coat with bone charms and a root staff",
+     "focus": [
+      0.55,
+      0.24
+     ],
+     "thumb": {
+      "file": "thumbs/witchdoctor-t1.webp",
+      "w": 112,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/witchdoctor-t2.webp",
@@ -555,7 +757,13 @@
      "kb": 114,
      "tier": "t2",
      "label": "Hexer",
-     "alt": "A dwarf hexer in a sigil-stitched coat with a carved mask, curse jars and a staff of green lanterns"
+     "alt": "A dwarf hexer in a sigil-stitched coat with a carved mask, curse jars and a staff of green lanterns",
+     "thumb": {
+      "file": "thumbs/witchdoctor-t2.webp",
+      "w": 120,
+      "h": 256,
+      "kb": 6
+     }
     },
     {
      "file": "tiers/witchdoctor-t3.webp",
@@ -564,7 +772,13 @@
      "kb": 154,
      "tier": "t3",
      "label": "Grand hexer",
-     "alt": "A dwarf grand hexer in a raven-feather mantle and full mask with curse sigils circling him"
+     "alt": "A dwarf grand hexer in a raven-feather mantle and full mask with curse sigils circling him",
+     "thumb": {
+      "file": "thumbs/witchdoctor-t3.webp",
+      "w": 152,
+      "h": 256,
+      "kb": 8
+     }
     }
    ]
   },
@@ -586,7 +800,17 @@
      "kb": 54,
      "tier": "t1",
      "label": "Novice warlock",
-     "alt": "An elf novice warlock in a plain black robe with a cat-sized ember fiend at his heel"
+     "alt": "An elf novice warlock in a plain black robe with a cat-sized ember fiend at his heel",
+     "focus": [
+      0.56,
+      0.18
+     ],
+     "thumb": {
+      "file": "thumbs/warlock-t1.webp",
+      "w": 96,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/warlock-t2.webp",
@@ -595,7 +819,13 @@
      "kb": 97,
      "tier": "t2",
      "label": "Warlock of Desolation",
-     "alt": "An elf warlock of Desolation in scorched robes with a dagger, a tome and a hound-sized ember fiend"
+     "alt": "An elf warlock of Desolation in scorched robes with a dagger, a tome and a hound-sized ember fiend",
+     "thumb": {
+      "file": "thumbs/warlock-t2.webp",
+      "w": 132,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/warlock-t3.webp",
@@ -604,7 +834,13 @@
      "kb": 146,
      "tier": "t3",
      "label": "Lord of embers",
-     "alt": "An elf lord of embers in molten-veined robes with a towering ember fiend behind him"
+     "alt": "An elf lord of embers in molten-veined robes with a towering ember fiend behind him",
+     "thumb": {
+      "file": "thumbs/warlock-t3.webp",
+      "w": 156,
+      "h": 256,
+      "kb": 8
+     }
     }
    ]
   },
@@ -626,7 +862,17 @@
      "kb": 92,
      "tier": "t1",
      "label": "Novice cleric",
-     "alt": "Basher as a novice cleric: a tiny old gnome woman with wild white hair in a patched habit, a cudgel on her shoulder and her two Shih Tzus, Bandit and Sapphire, at her feet"
+     "alt": "Basher as a novice cleric: a tiny old gnome woman with wild white hair in a patched habit, a cudgel on her shoulder and her two Shih Tzus, Bandit and Sapphire, at her feet",
+     "focus": [
+      0.49,
+      0.27
+     ],
+     "thumb": {
+      "file": "thumbs/basher-t1.webp",
+      "w": 116,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/basher-t2.webp",
@@ -635,7 +881,17 @@
      "kb": 112,
      "tier": "t2",
      "label": "Cleric",
-     "alt": "Basher as a cleric in mail and a white and cobalt tabard with a flanged mace, a star shield, a censer and two small dogs in tabards"
+     "alt": "Basher as a cleric in mail and a white and cobalt tabard with a flanged mace, a star shield, a censer and two small dogs in tabards",
+     "focus": [
+      0.51,
+      0.26
+     ],
+     "thumb": {
+      "file": "thumbs/basher-t2.webp",
+      "w": 116,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/basher-t3.webp",
@@ -644,7 +900,13 @@
      "kb": 154,
      "tier": "t3",
      "label": "High cleric",
-     "alt": "Basher as a high cleric with a glowing star mace held high, a ring of star-lights and two small dogs in silver armour"
+     "alt": "Basher as a high cleric with a glowing star mace held high, a ring of star-lights and two small dogs in silver armour",
+     "thumb": {
+      "file": "thumbs/basher-t3.webp",
+      "w": 152,
+      "h": 256,
+      "kb": 7
+     }
     }
    ],
    "reserved": true
@@ -667,7 +929,17 @@
      "kb": 35,
      "tier": "t1",
      "label": "Novice cleric",
-     "alt": "A novice cleric: a bearded man in a wool robe and a leather jerkin with a wooden cudgel, a round shield on his back and a satchel of bandages"
+     "alt": "A novice cleric: a bearded man in a wool robe and a leather jerkin with a wooden cudgel, a round shield on his back and a satchel of bandages",
+     "focus": [
+      0.5,
+      0.135
+     ],
+     "thumb": {
+      "file": "thumbs/cleric-t1.webp",
+      "w": 105,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/cleric-t2.webp",
@@ -676,7 +948,13 @@
      "kb": 44,
      "tier": "t2",
      "label": "Cleric",
-     "alt": "A cleric in a padded leather coat and a white and cobalt tabard with a silver star, a flanged mace, a star shield and a brass censer"
+     "alt": "A cleric in a padded leather coat and a white and cobalt tabard with a silver star, a flanged mace, a star shield and a brass censer",
+     "thumb": {
+      "file": "thumbs/cleric-t2.webp",
+      "w": 126,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/cleric-t3.webp",
@@ -685,7 +963,13 @@
      "kb": 75,
      "tier": "t3",
      "label": "High cleric",
-     "alt": "A high cleric in white and cobalt vestments with a glowing mace held high, a kite shield with a silver star and a ring of star-lights"
+     "alt": "A high cleric in white and cobalt vestments with a glowing mace held high, a kite shield with a silver star and a ring of star-lights",
+     "thumb": {
+      "file": "thumbs/cleric-t3.webp",
+      "w": 153,
+      "h": 256,
+      "kb": 6
+     }
     }
    ]
   },
@@ -711,7 +995,17 @@
      "kb": 99,
      "tier": "t1",
      "label": "Novice druid",
-     "alt": "An orc novice druid in a wool tunic and hide vest with a crooked staff and a sparrow on his shoulder"
+     "alt": "An orc novice druid in a wool tunic and hide vest with a crooked staff and a sparrow on his shoulder",
+     "focus": [
+      0.52,
+      0.165
+     ],
+     "thumb": {
+      "file": "thumbs/druid-t1.webp",
+      "w": 108,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/druid-t2.webp",
@@ -720,7 +1014,13 @@
      "kb": 137,
      "tier": "t2",
      "label": "Druid",
-     "alt": "An orc druid in a mantle of autumn leaves with a crown of antlers, a living staff and a fox at his feet"
+     "alt": "An orc druid in a mantle of autumn leaves with a crown of antlers, a living staff and a fox at his feet",
+     "thumb": {
+      "file": "thumbs/druid-t2.webp",
+      "w": 124,
+      "h": 256,
+      "kb": 7
+     }
     },
     {
      "file": "tiers/druid-t3.webp",
@@ -729,7 +1029,13 @@
      "kb": 172,
      "tier": "t3",
      "label": "Archdruid",
-     "alt": "An orc archdruid with great blossoming antlers, a cloak of living leaves, a staff that is a young tree, an owl and a fox"
+     "alt": "An orc archdruid with great blossoming antlers, a cloak of living leaves, a staff that is a young tree, an owl and a fox",
+     "thumb": {
+      "file": "thumbs/druid-t3.webp",
+      "w": 172,
+      "h": 256,
+      "kb": 10
+     }
     }
    ]
   },
@@ -751,7 +1057,17 @@
      "kb": 59,
      "tier": "t1",
      "label": "Novice rogue",
-     "alt": "A dark elf novice rogue in a patched grey hooded jerkin with one dagger and a coil of rope"
+     "alt": "A dark elf novice rogue in a patched grey hooded jerkin with one dagger and a coil of rope",
+     "focus": [
+      0.51,
+      0.12
+     ],
+     "thumb": {
+      "file": "thumbs/rogue-t1.webp",
+      "w": 113,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/rogue-t2.webp",
@@ -760,7 +1076,17 @@
      "kb": 65,
      "tier": "t2",
      "label": "Rogue",
-     "alt": "A dark elf rogue in charcoal leather with a wine-red hood, two curved daggers and a bandolier of knives"
+     "alt": "A dark elf rogue in charcoal leather with a wine-red hood, two curved daggers and a bandolier of knives",
+     "focus": [
+      0.5,
+      0.12
+     ],
+     "thumb": {
+      "file": "thumbs/rogue-t2.webp",
+      "w": 116,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/rogue-t3.webp",
@@ -769,7 +1095,17 @@
      "kb": 104,
      "tier": "t3",
      "label": "Master rogue",
-     "alt": "A dark elf master rogue in black leather with a silver half-mask, glowing daggers and a cloak that fades into shadow"
+     "alt": "A dark elf master rogue in black leather with a silver half-mask, glowing daggers and a cloak that fades into shadow",
+     "focus": [
+      0.485,
+      0.105
+     ],
+     "thumb": {
+      "file": "thumbs/rogue-t3.webp",
+      "w": 154,
+      "h": 256,
+      "kb": 6
+     }
     }
    ]
   },
@@ -791,7 +1127,17 @@
      "kb": 66,
      "tier": "t1",
      "label": "Squire",
-     "alt": "A Dragonborne squire in a plain breastplate and white tabard, resting both hands on a long sword"
+     "alt": "A Dragonborne squire in a plain breastplate and white tabard, resting both hands on a long sword",
+     "focus": [
+      0.59,
+      0.15
+     ],
+     "thumb": {
+      "file": "thumbs/paladin-t1.webp",
+      "w": 108,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/paladin-t2.webp",
@@ -800,7 +1146,13 @@
      "kb": 90,
      "tier": "t2",
      "label": "Paladin",
-     "alt": "A Dragonborne paladin in steel plate with a flame-in-hexagon sigil, a crimson cape and a glowing greatsword"
+     "alt": "A Dragonborne paladin in steel plate with a flame-in-hexagon sigil, a crimson cape and a glowing greatsword",
+     "thumb": {
+      "file": "thumbs/paladin-t2.webp",
+      "w": 126,
+      "h": 256,
+      "kb": 5
+     }
     },
     {
      "file": "tiers/paladin-t3.webp",
@@ -809,7 +1161,13 @@
      "kb": 120,
      "tier": "t3",
      "label": "Grand paladin",
-     "alt": "A Dragonborne grand paladin in gilded plate with a burning greatsword and a white and crimson banner"
+     "alt": "A Dragonborne grand paladin in gilded plate with a burning greatsword and a white and crimson banner",
+     "thumb": {
+      "file": "thumbs/paladin-t3.webp",
+      "w": 150,
+      "h": 256,
+      "kb": 7
+     }
     }
    ]
   },
@@ -835,7 +1193,17 @@
      "kb": 61,
      "tier": "t1",
      "label": "Novice monk",
-     "alt": "A human novice monk in plain linen with hand wraps and a wooden staff"
+     "alt": "A human novice monk in plain linen with hand wraps and a wooden staff",
+     "focus": [
+      0.53,
+      0.135
+     ],
+     "thumb": {
+      "file": "thumbs/monk-t1.webp",
+      "w": 117,
+      "h": 256,
+      "kb": 3
+     }
     },
     {
      "file": "tiers/monk-t2.webp",
@@ -844,7 +1212,13 @@
      "kb": 75,
      "tier": "t2",
      "label": "Monk",
-     "alt": "A human monk in sand and charcoal robes with an ochre sash, brass wrist rings and wind around her hand"
+     "alt": "A human monk in sand and charcoal robes with an ochre sash, brass wrist rings and wind around her hand",
+     "thumb": {
+      "file": "thumbs/monk-t2.webp",
+      "w": 122,
+      "h": 256,
+      "kb": 4
+     }
     },
     {
      "file": "tiers/monk-t3.webp",
@@ -853,7 +1227,13 @@
      "kb": 114,
      "tier": "t3",
      "label": "Grandmaster",
-     "alt": "A human grandmaster monk hovering above the ground with brass rings orbiting her arms and stones lifting around her"
+     "alt": "A human grandmaster monk hovering above the ground with brass rings orbiting her arms and stones lifting around her",
+     "thumb": {
+      "file": "thumbs/monk-t3.webp",
+      "w": 149,
+      "h": 256,
+      "kb": 6
+     }
     }
    ]
   },

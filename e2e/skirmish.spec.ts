@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { begin } from './start';
+import { begin, more } from './start';
 
 test('a skirmish is a fresh field that saves, resumes, scores and shares like a mission', async ({ page }) => {
   const errors: string[] = [];
@@ -11,7 +11,7 @@ test('a skirmish is a fresh field that saves, resumes, scores and shares like a 
   await begin(page);
   await page.locator('button[data-action="title"]').last().click();
 
-  await page.getByRole('button', { name: /^Skirmish/ }).click();
+  await more(page, 'skirmish');
   await expect(page.getByText('Dispatch. Skirmish: Uncharted Ground')).toBeVisible();
   const title = (await page.locator('h1').first().textContent()) ?? '';
   expect(title).toMatch(/^The (Raid|Camp) at [A-Z][a-z]+$/);

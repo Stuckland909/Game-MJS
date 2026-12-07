@@ -12,7 +12,7 @@ test('the rare stable lists four mounts, the progress of each feat and the level
   await page.locator('button[data-action="title"]').click();
 
   // A new commander holds none of them.
-  await page.getByRole('button', { name: "Commander's sheet" }).click();
+  await page.getByRole('button', { name: 'Your sheet' }).click();
   const stable = page.locator('.stable');
   await expect(stable.getByRole('heading', { name: 'The rare stable' })).toBeVisible();
   await expect(stable.locator('li')).toHaveCount(4);
@@ -30,7 +30,7 @@ test('the rare stable lists four mounts, the progress of each feat and the level
     localStorage.setItem('mg.slots.v1', JSON.stringify(raw));
   });
   await page.reload();
-  await page.getByRole('button', { name: "Commander's sheet" }).click();
+  await page.getByRole('button', { name: 'Your sheet' }).click();
   await expect(stable.getByText('Progress: 3 of 4.')).toBeVisible();
   await expect(stable.getByText('Progress: 1 of 3.')).toBeVisible();
   await expect(stable.getByText('In your stable. It waits for a rider of level 15.')).toBeVisible();

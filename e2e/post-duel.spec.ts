@@ -19,7 +19,7 @@ test('a duel by post: two devices trade links until one commander holds the gree
   // The challenger picks a party and gets a link.
   await a.goto('/?e2e');
   await a.getByRole('button', { name: 'Continue', exact: true }).click();
-  await a.getByRole('button', { name: /^Play by post/ }).click();
+  await a.getByRole('button', { name: /^Play together/ }).click();
   await a.getByRole('button', { name: 'Challenge someone to a duel' }).click();
   await expect(a.getByRole('heading', { name: 'A duel by post' })).toBeVisible();
   await a.getByRole('button', { name: 'Seal the challenge' }).click();
@@ -96,7 +96,7 @@ test('co-op by post: each player commands a commander and one companion', async 
 
   await a.goto('/?e2e');
   await a.getByRole('button', { name: 'Continue', exact: true }).click();
-  await a.getByRole('button', { name: /^Play by post/ }).click();
+  await a.getByRole('button', { name: /^Play together/ }).click();
   await a.getByRole('button', { name: 'Share a command in co-op' }).click();
   await expect(a.getByRole('heading', { name: 'Co-op by post' })).toBeVisible();
   await a.getByRole('button', { name: 'Make the link' }).click();

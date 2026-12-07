@@ -8,7 +8,7 @@ test('the tutorial runs without a commander and gives no score', async ({ page }
 
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: /Tutorial/ }).click();
+  await page.getByRole('button', { name: /The drill yard/ }).click();
   await expect(page.getByRole('heading', { name: 'The Drill Yard' })).toBeVisible();
   await page.getByRole('button', { name: 'Take command' }).click();
   await expect(page.getByText(/Lesson one: sealed orders/)).toBeVisible();
@@ -17,7 +17,7 @@ test('the tutorial runs without a commander and gives no score', async ({ page }
   await expect(page.getByText(/Lesson two: abilities and cooldowns/)).toBeVisible();
   // Leaving the drill stores nothing: no commander, no battle to continue.
   await page.getByRole('button', { name: 'Menu' }).click();
-  await expect(page.getByRole('button', { name: /Begin: choose who you will be/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Begin/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Continue battle/ })).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('mg.scores.v2'))).toBeNull();
   expect(errors).toEqual([]);

@@ -45,7 +45,22 @@ export async function muster(page: Page, company: Record<string, string> = COMPA
 export async function begin(page: Page, look = 'mark', company: Record<string, string> = COMPANY): Promise<void> {
   await page.locator('[data-action="quick-start"]').click();
   await page.locator(`[data-action="pick-look"][data-id="${look}"]`).click();
+  // A new class keeps the people already picked, so the figure's own people is picked too.
+  await page.locator(`[data-action="pick-race"][data-id="${FIGURES[look]!.raceId}"]`).click();
   await page.locator('[data-action="pick-spec"]').first().click();
   await page.locator('[data-action="pick-go"]').click();
   await muster(page, company);
+}
+
+/** Difficulty is set in Settings and on a briefing. From the home screen: set it and come back. */
+export async function difficulty(page: Page, value: 'easy' | 'normal' | 'hard'): Promise<void> {
+  await page.locator('[data-action="settings"]').click();
+  await page.locator(`button[data-action="difficulty"][data-value="${value}"]`).click();
+  await page.locator('button[data-action="title"]').last().click();
+}
+
+/** Skirmish, Dungeons and the Weekly Dispatch sit behind More battles once a commander is chosen. */
+export async function more(page: Page, action: 'skirmish' | 'dungeons' | 'dispatch'): Promise<void> {
+  await page.locator('.mg-tile[data-action="more"]').click();
+  await page.locator(`.mg-row[data-action="${action}"]`).click();
 }

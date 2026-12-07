@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { begin } from './start';
+import { begin, difficulty } from './start';
 
 type Hook = { __mg: { become: (c: string, l: number, s?: string) => void; sealWithBot: () => void } };
 const ONE = ['m1-laying-plans', 'm2-attack-by-stratagem', 'm3-weak-points-and-strong', 'm4-manoeuvring', 'm5-terrain', 'm6-the-use-of-spies', 'm7-the-nine-situations'];
@@ -25,7 +25,7 @@ test('the second book opens after the seventh lesson, on its own map, and ends i
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await begin(page);
   await page.locator('button[data-action="title"]').last().click();
-  await page.locator('button[data-action="difficulty"][data-value="easy"]').click();
+  await difficulty(page, 'easy');
 
   // A new commander is told the second book exists and sees none of it on the map.
   await page.getByRole('button', { name: 'Campaign map' }).click();
