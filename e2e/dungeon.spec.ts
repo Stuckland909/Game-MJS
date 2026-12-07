@@ -25,7 +25,7 @@ test('a dungeon links its rooms: the party goes on as the last room left it', as
   await expect(page.getByText('Dispatch. The Drowned Cellars, room 1 of 4')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The Quay Stair' })).toBeVisible();
   await expect(page.getByText('Nothing heals between rooms.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Have it simulated' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Simulate', exact: true })).toHaveCount(0);
   await page.locator('button[data-action="dungeons"]').click();
   await expect(page.getByRole('heading', { name: 'A delve in progress: The Drowned Cellars' })).toBeVisible();
   await expect(page.locator('button[data-action="dungeon-enter"][data-id="drowned-cellars"]')).toBeDisabled();

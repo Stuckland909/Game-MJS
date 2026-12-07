@@ -110,9 +110,9 @@ test('the party shows each companion as the figure picked, and a ready-made comp
   await begin(page);
   // The Chronicler stands in full for the opening.
   expect(await loaded(page, '.chronicler .chron-figure')).toBe(1);
-  expect(await loaded(page, '.party-line .picture img')).toBe(4);
+  expect(await loaded(page, '.party-line .mg-portrait img')).toBe(4);
   // Each of the family wears the figure picked for them, in full colour.
-  await expect(page.locator('.party-line .picture.sketch')).toHaveCount(0);
+  await expect(page.locator('.party-line .mg-portrait--sketch')).toHaveCount(0);
   await page.locator('button[data-action="party-open"]').click();
   // Fourteen on the roster, each with a picture. The six who chose and Basher are in colour. The seven ready-made companions borrow the art of their class as sketches.
   await expect(page.locator('button.party-card .picture')).toHaveCount(14);

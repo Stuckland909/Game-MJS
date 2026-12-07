@@ -730,3 +730,14 @@ Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit pi
 - **Ready commanders by class are gone from the warband picker.** The seats replace them.
 - **Pass and play, duel by post and the shared command** keep their old setup page. The brief names the view and gives no design for it.
 
+### The briefing (step 7, first part)
+
+- **Order on the page:** the field painting with the chapter and the title, the Chronicler's briefing on parchment with the principle and the quote, Your orders, Your party, the Chronicler's question where a mission has one, the wager, difficulty. The dock holds Simulate and Take command and stays on the screen.
+- **The Chronicler's question** is not in the design. It is a built feature, so it has a card of its own above the wager.
+- **Required orders carry a tick.** Optional ones sit under "For a higher score" with a star.
+- **Your party** shows the people two across, each with a portrait, a name and a role in words. Change opens the same picker as before, under the grid.
+- **The wager button** keeps the game's words, "Accept the wager" and "Wager accepted. Tap to withdraw". The design's "Take the wager" is a sample.
+- **"Have it simulated" now reads "Simulate",** as the brief names it. The line on the halved score stays above the dock.
+- **The postmark and the envelope are gone from the briefing.** The design has neither.
+- **A dungeon room after the first** shows the company as it stands on parchment, and the difficulty as one line, as before.
+

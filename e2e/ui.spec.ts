@@ -213,3 +213,26 @@ test('the seat picker opens the company editor for the one person in the seat', 
   await expect(page.locator('.mg-who-card')).toContainText('Dwarf Ranger');
   await expect(page.locator('.mg-dock [data-action="band-go"]')).toContainText('Make the invite as Izzee');
 });
+
+for (const size of PHONES) {
+  test(`briefing at ${size.width}: Take command stays in view, and the orders, party, wager and difficulty are in the kit`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto('/?e2e');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await begin(page);
+    await expect(page.getByRole('button', { name: 'Take command' })).toBeVisible();
+    expect(await inView(page, '.mg-dock [data-action="begin"]')).toBe(true);
+    expect(await inView(page, '.mg-dock [data-action="simulate"]')).toBe(true);
+    await expect(page.locator('.mg-brief .mg-list li')).not.toHaveCount(0);
+    await expect(page.locator('.mg-brief-person')).toHaveCount(4);
+    // Each person shows a role in words, not in colour alone.
+    await expect(page.locator('.mg-brief-person .mg-role').first()).toHaveText(/Damage|Tank|Healer/);
+    await page.locator('.mg-brief [data-action="difficulty"][data-value="hard"]').click();
+    await expect(page.locator('.mg-brief [data-action="difficulty"][data-value="hard"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.mg-brief [data-action="party-open"]').click();
+    await expect(page.locator('.mg-brief [data-action="party-toggle"]').first()).toBeVisible();
+    expect(await inView(page, '.mg-dock [data-action="begin"]')).toBe(true);
+    await page.locator('.mg-brief [data-action="party-open"]').first().click();
+    expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
+  });
+}

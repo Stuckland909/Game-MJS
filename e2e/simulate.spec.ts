@@ -10,7 +10,7 @@ test('a battle can be simulated: the reports are printed and the score is halved
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await begin(page);
   await expect(page.getByText('the score is halved')).toBeVisible();
-  await page.getByRole('button', { name: 'Have it simulated' }).click();
+  await page.getByRole('button', { name: 'Simulate', exact: true }).click();
 
   // Every turn has its report, folded, with the last one open.
   await expect(page.getByText(/^Simulated battle\. Chapter I/)).toBeVisible();

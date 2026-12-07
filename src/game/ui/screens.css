@@ -224,3 +224,48 @@
 @media (min-width: 900px) {
   .mg-who .mg-dock .mg-btn { max-width: 640px; margin: 0 auto; }
 }
+
+/* The briefing. */
+.mg-brief-head { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 210px; padding: 8px 12px 14px; overflow: hidden; }
+.mg-brief-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mg-brief-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 18, 29, 0.55) 0%, rgba(8, 18, 29, 0.15) 40%, rgba(8, 18, 29, 0.92) 100%); }
+.mg-brief-head .mg-icon-btn, .mg-brief-title { position: relative; }
+.mg-brief-head .mg-icon-btn { align-self: flex-start; background: rgba(8, 18, 29, 0.6); }
+.mg-brief-title { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; }
+.mg-brief-title .mg-label { margin: 0; color: var(--brass-bright); text-shadow: 0 1px 3px #000; }
+.mg-brief-title .mg-h1 { font-size: 34px; line-height: 1.05; text-shadow: 0 2px 6px #000; }
+.mg-brief .mg-paper { display: flex; flex-direction: column; gap: 10px; }
+.mg-brief .mg-paper .speaker { margin: 0; }
+.mg-brief .mg-paper-quote .speaker { display: block; margin-top: 4px; font-size: 16px; font-style: normal; }
+.mg-brief .mg-paper h3 { margin: 0; color: #4a3413; }
+.mg-brief .mg-paper ul { margin: 0; padding-left: 20px; font-family: var(--serif); font-size: 18px; color: var(--ink); }
+.mg-brief-block { display: flex; flex-direction: column; gap: 10px; }
+.mg-brief-block .mg-label, .mg-brief-card .mg-label { margin: 0; }
+.mg-brief-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mg-brief-party { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mg-brief-person { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px; border: 1px solid rgba(212, 168, 75, 0.3); border-radius: 12px; background: rgba(8, 18, 29, 0.5); }
+.mg-brief-person .mg-portrait { flex: none; border-radius: 8px; }
+.mg-brief-who { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mg-brief-name { font-size: 18px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.mg-brief-card { display: flex; flex-direction: column; gap: 10px; }
+.mg-brief-card .mg-btn { align-self: flex-start; }
+.mg-brief .choice-options { display: flex; flex-direction: column; gap: 8px; }
+.mg-option-main { display: flex; flex-direction: column; gap: 2px; text-align: left; font-size: 18px; line-height: 1.35; }
+.mg-screen button.mg-option[aria-pressed='true'] { color: #eafffb; }
+.mg-brief .party-warn { margin: 0; font-size: 18px; color: var(--brass-bright); }
+.mg-brief .mg-dock { display: flex; gap: 10px; }
+.mg-brief .mg-dock .mg-btn--primary { flex: 1 1 auto; }
+.mg-brief .chronicler { margin: 0; }
+@media (min-width: 900px) {
+  .mg-brief .mg-body { max-width: 760px; margin: 0 auto; width: 100%; }
+  .mg-brief-head { min-height: 280px; }
+  .mg-brief-title { max-width: 760px; margin: 0 auto; width: 100%; }
+  .mg-brief .mg-dock { justify-content: center; }
+  .mg-brief .mg-dock .mg-btn--primary { flex: 0 1 420px; }
+  .mg-brief-party { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.mg-brief .mg-paper .principle { margin: 0; padding: 0; border: 0; font-size: 18px; font-style: normal; }
+.mg-brief .mg-paper .speaker { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.mg-brief .mg-paper .speaker img { float: none; width: 48px; height: 48px; margin: 0; }
+.mg-brief .chronicler { max-width: none; }
+.mg-brief .choice-option { flex-direction: row; align-items: flex-start; }

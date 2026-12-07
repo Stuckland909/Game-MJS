@@ -4,7 +4,7 @@ import { begin, more } from './start';
 /** Have battles simulated until one is won. Easy difficulty wins most of them. */
 async function simulateToVictory(page: Page): Promise<void> {
   for (let i = 0; i < 8; i++) {
-    await page.getByRole('button', { name: 'Have it simulated' }).click();
+    await page.getByRole('button', { name: 'Simulate', exact: true }).click();
     await page.getByRole('button', { name: 'Read the debrief' }).click();
     if (await page.getByRole('heading', { name: 'Victory', exact: true }).count()) return;
     await page.locator('button[data-action="retry"]').click();
@@ -79,7 +79,7 @@ test('the Weekly Dispatch is one fixed battle that scores on the week board only
   await expect(page.locator('.wager')).toHaveCount(0);
   const choice = page.locator('button[data-action="choice-pick"]').first();
   if (await choice.count()) await choice.click();
-  await page.getByRole('button', { name: 'Have it simulated' }).click();
+  await page.getByRole('button', { name: 'Simulate', exact: true }).click();
   await page.getByRole('button', { name: 'Read the debrief' }).click();
   await expect(page.getByText(/^The Weekly Dispatch, week \d+ of \d{4}\./)).toBeVisible();
   const won = (await page.getByRole('heading', { name: 'Victory', exact: true }).count()) > 0;

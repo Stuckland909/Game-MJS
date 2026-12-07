@@ -12,7 +12,8 @@ test("the Chronicler's question and wager shape the battle and survive a reload"
 
   // Mission one asks nothing, but it does offer a wager.
   await expect(page.getByRole('heading', { name: 'The Chronicler asks' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /^A wager:/ })).toBeVisible();
+  await expect(page.locator('.wager')).toContainText('A wager');
+  await expect(page.locator('.wager').getByRole('heading')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Take command' })).toBeEnabled();
   await page.locator('button[data-action="title"]').click();
 

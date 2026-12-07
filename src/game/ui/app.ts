@@ -36,7 +36,7 @@ import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
 import { viewHome, viewMore, type HomeView } from './home';
 import { viewSelect } from './select';
-import { icon, portrait } from './kit';
+import { icon, portrait, dock, roleMark } from './kit';
 import { companyEditor, viewCompany, type CompanyView } from './company';
 import { viewTogether, viewWho, type WhoChoice, type WhoSeat } from './together';
 import { figureList, figureOf, type MusterEdit } from './muster';
@@ -3570,11 +3570,6 @@ function envelope(): string {
   return `<svg class="envelope" viewBox="0 0 72 48" aria-hidden="true"><rect x="1" y="1" width="70" height="46" rx="3" fill="#e8d9b8" stroke="#7a4f12" stroke-width="2"/><polyline points="1,1 36,28 71,1" fill="none" stroke="#7a4f12" stroke-width="2"/><circle cx="36" cy="28" r="6" fill="#8b1d12"/></svg>`;
 }
 
-function quoteFor(m: MissionData): string {
-  const q = m.quoteId ? (quotes.quotes as Record<string, { text: string; chapter: string; verse: number } | undefined>)[m.quoteId] : undefined;
-  return q ? `<p class="quote">"${esc(q.text)}"<br><span class="speaker">${esc(quotes.source)}, ${esc(q.chapter)}.${q.verse}</span></p>` : '';
-}
-
 function viewBriefing(): string {
   const m = app.mission;
   if (!m) return viewTitle();
@@ -3588,41 +3583,71 @@ function viewBriefing(): string {
   const ready = validParty(baseContent, m, app.party);
   const decided = app.practice || !m.choice || !!app.choice;
   const field = artUrl(`field-${fieldFor(m.map.flatMap((line) => [...line].map((ch) => TERRAIN_CODES[ch])))}`);
-  return `<section class="screen">${opening}<div class="dispatch">
-    ${field ? `<img class="dispatch-art" src="${field}" alt="" width="1200" height="800" decoding="async">` : ''}
-    ${postmark()}${envelope()}
-    <p class="chapter">${app.practice ? 'Tutorial' : `Dispatch. ${esc(chapterLine(m))}`}</p>
-    <h1>${esc(m.title)}</h1>
-    <p class="principle">${esc(m.principle)}</p>
-    ${quoteFor(m)}
-    ${speaker('head-wry', 'The Chronicler writes:')}
-    ${m.briefing.map((l) => `<p>${esc(fill(l, vars))}</p>`).join('')}
-    ${app.practice ? '' : `<p>${esc(say('missionStart', plays))}</p>`}
-    ${chroniclerImg('props')}<h3>Orders</h3>
-    <ul>${m.objectives.map((o) => `<li>${esc(o.text)}${o.optional ? ' <em>(optional)</em>' : ''}</li>`).join('')}</ul>
-    ${delveOf(m.id) && delveOf(m.id)!.room > 0 ? viewCarried(delveOf(m.id)!) : viewParty(m)}
-    ${isDungeon(m.id) ? `<p class="muted" style="color:#6b5330">Nothing heals between rooms. Wounds, losses and spent potions go with you to the next door.</p>` : ''}
-    ${viewChoice(m, vars)}
-    ${viewWager(m, vars)}
-    ${app.practice ? '' : delveOf(m.id) && delveOf(m.id)!.room > 0 ? `<p class="muted" style="color:#6b5330">Difficulty: ${esc(app.difficulty)}.</p>` : `<div class="brief-difficulty">${difficultyRow(true)}<p class="muted" style="color:#6b5330">${esc(DIFFICULTY_LINE[app.difficulty])}</p></div>`}
-    ${ready && !decided ? `<p class="muted" style="color:#6b5330">Answer the Chronicler before you take command.</p>` : ''}
-    <div class="row"><button class="primary" data-action="begin" ${ready && decided ? '' : 'disabled'}>Take command</button>${app.practice || isDungeon(m.id) ? '' : `<button data-action="simulate" ${ready && decided ? '' : 'disabled'}>Have it simulated</button>`}<button data-action="${isDungeon(m.id) ? 'dungeons' : 'title'}">Back</button></div>
-    ${app.practice || isDungeon(m.id) ? '' : `<p class="muted" style="color:#6b5330">A simulated battle is fought by your captains. You read the turn reports, and the score is halved.</p>`}
-  </div></section>`;
+  const dungeon = isDungeon(m.id);
+  const run = delveOf(m.id);
+  const carried = run && run.room > 0 ? run : undefined;
+  const q = m.quoteId ? (quotes.quotes as Record<string, { text: string; chapter: string; verse: number } | undefined>)[m.quoteId] : undefined;
+  const orderList = (extra: boolean): string =>
+    m.objectives
+      .filter((o) => !!o.optional === extra)
+      .map((o) => `<li${extra ? ' class="is-extra"' : ''}>${icon(extra ? 'star' : 'tick', 22)}<span>${esc(o.text)}</span></li>`)
+      .join('');
+  const extras = orderList(true);
+  const canSim = !app.practice && !dungeon;
+  const difficulty = app.practice
+    ? ''
+    : carried
+      ? `<p class="mg-small">Difficulty: ${esc(app.difficulty)}.</p>`
+      : `<section class="mg-brief-block brief-difficulty"><p class="mg-label">Difficulty</p>
+          <div class="mg-seg" role="group" aria-label="Difficulty">${(['easy', 'normal', 'hard'] as const).map((d) => `<button class="mg-seg-btn${app.difficulty === d ? ' is-on' : ''}" data-action="difficulty" data-value="${d}" aria-pressed="${app.difficulty === d}">${d.charAt(0).toUpperCase()}${d.slice(1)}</button>`).join('')}</div>
+          <p class="mg-small">${esc(DIFFICULTY_LINE[app.difficulty])}</p></section>`;
+  return `<section class="mg-screen mg-brief">
+    <header class="mg-brief-head">
+      ${field ? `<img class="mg-brief-art dispatch-art" src="${field}" alt="" width="1200" height="800" decoding="async">` : ''}
+      <div class="mg-brief-shade"></div>
+      <button class="mg-icon-btn" data-action="${dungeon ? 'dungeons' : 'title'}" aria-label="Back">${icon('back')}</button>
+      <div class="mg-brief-title"><p class="mg-label chapter">${app.practice ? 'Tutorial' : `Dispatch. ${esc(chapterLine(m))}`}</p><h1 class="mg-h1">${esc(m.title)}</h1></div>
+    </header>
+    <main class="mg-body">
+      ${opening}
+      <div class="mg-paper dispatch">
+        ${speaker('head-wry', 'The Chronicler writes:')}
+        ${m.briefing.map((l) => `<p class="mg-paper-p">${esc(fill(l, vars))}</p>`).join('')}
+        ${app.practice ? '' : `<p class="mg-paper-p">${esc(say('missionStart', plays))}</p>`}
+        <hr class="mg-rule">
+        <p class="mg-paper-label">The principle</p>
+        <p class="mg-paper-p principle">${esc(m.principle)}</p>
+        ${q ? `<blockquote class="mg-paper-quote quote">${esc(q.text)}<br><span class="speaker">${esc(quotes.source)}, ${esc(q.chapter)}.${q.verse}</span></blockquote>` : ''}
+      </div>
+      <section class="mg-brief-block">
+        <p class="mg-label">Your orders</p>
+        <ul class="mg-list">${orderList(false)}</ul>
+        ${extras ? `<p class="mg-small">For a higher score</p><ul class="mg-list">${extras}</ul>` : ''}
+      </section>
+      ${carried ? `<div class="mg-paper">${viewCarried(carried)}</div>` : viewParty(m)}
+      ${dungeon ? `<p class="mg-small">Nothing heals between rooms. Wounds, losses and spent potions go with you to the next door.</p>` : ''}
+      ${viewChoice(m, vars)}
+      ${viewWager(m, vars)}
+      ${difficulty}
+      ${ready && !decided ? `<p class="mg-small" role="status">Answer the Chronicler before you take command.</p>` : ''}
+      ${canSim ? `<p class="mg-small">A simulated battle is fought by your captains. You read the turn reports, and the score is halved.</p>` : ''}
+    </main>
+    ${dock(`${canSim ? `<button class="mg-btn mg-btn--ghost mg-btn--fit" data-action="simulate" ${ready && decided ? '' : 'disabled'}>Simulate</button>` : ''}<button class="mg-btn mg-btn--primary" data-action="begin" ${ready && decided ? '' : 'disabled'}>Take command</button>`)}
+  </section>`;
 }
 
 /** The Chronicler's question before the battle: two answers, each one changes the field. */
 function viewChoice(m: MissionData, vars: Record<string, string>): string {
   if (app.practice || !m.choice) return '';
-  return `<div class="choice"><h3>The Chronicler asks</h3>
-    <p>${esc(fill(m.choice.prompt, vars))}</p>
+  return `<section class="mg-card mg-brief-card choice"><h2 class="mg-label">The Chronicler asks</h2>
+    <p class="mg-p">${esc(fill(m.choice.prompt, vars))}</p>
     <div class="choice-options">${m.choice.options
       .map(
         (o) =>
-          `<button class="choice-option${app.choice === o.id ? ' on' : ''}" data-action="choice-pick" data-id="${esc(o.id)}" aria-pressed="${app.choice === o.id}"><strong>${esc(o.label)}</strong><span>${esc(fill(o.text, vars))}</span></button>`,
+          `<button class="mg-option choice-option${app.choice === o.id ? ' is-on on' : ''}" data-action="choice-pick" data-id="${esc(o.id)}" aria-pressed="${app.choice === o.id}"><span class="mg-radio"></span><span class="mg-option-main"><strong>${esc(o.label)}</strong><span>${esc(fill(o.text, vars))}</span></span></button>`,
       )
       .join('')}</div>
-  </div>`;
+  </section>`;
 }
 
 /** The optional wager. Accepting it changes the terms of the battle and pays bonus score on a win. */
@@ -3631,12 +3656,13 @@ function viewWager(m: MissionData, vars: Record<string, string>): string {
   if (!g) return '';
   const on = app.gambit === g.id;
   const terms = fill(g.terms, { ...vars, turns: String(gambitTurns(m)) });
-  return `<div class="choice wager"><h3>A wager: ${esc(g.name)}</h3>
-    <p>${esc(fill(g.offer, vars))}</p>
-    <p><strong>Terms:</strong> ${esc(terms)} <strong>Bonus:</strong> +${g.bonus} score.</p>
-    <div class="row"><button class="${on ? 'on' : ''}" data-action="wager-toggle" aria-pressed="${on}">${on ? 'Wager accepted. Tap to withdraw' : 'Accept the wager'}</button></div>
-    <p class="muted" style="color:#6b5330">The wager is optional. Refusing it costs nothing.</p>
-  </div>`;
+  return `<section class="mg-card mg-brief-card wager"><p class="mg-label">A wager</p>
+    <h2 class="mg-h3">${esc(g.name)}</h2>
+    <p class="mg-p">${esc(fill(g.offer, vars))}</p>
+    <p class="mg-p"><strong>Terms:</strong> ${esc(terms)} <strong>Bonus:</strong> +${g.bonus} score.</p>
+    <button class="mg-btn mg-btn--fit${on ? ' is-on' : ''}" data-action="wager-toggle" aria-pressed="${on}">${on ? `${icon('tick', 20)}Wager accepted. Tap to withdraw` : 'Accept the wager'}</button>
+    <p class="mg-small">The wager is optional. Refusing it costs nothing.</p>
+  </section>`;
 }
 
 /** A card note may hold only under a calling: Izzee's speaks of a dwarf healer, so it shows while Izzee is one. */
@@ -3788,10 +3814,23 @@ function viewParty(m: MissionData): string {
     const mine = callingsOf()?.[c.templateId];
     return pictureCard(companionPicture(c, name, level, mine), { name, classId: c.chooses ? mine?.classId : c.classId, cls: 'sm', caption: name, inline: true });
   };
-  const line = [pictureCard(heroPicture(hero), { name: hero.name, classId: hero.classId, cls: 'sm', caption: hero.name }), ...chosen.map((c) => face(c).replaceAll('<span class="picture', '<span role="figure" class="picture'))].join('');
-  const head = `<h3>Your party</h3>${line ? `<div class="party-line">${line}</div>` : ''}<p>${esc(heroName())} (${esc(heroRole)})${names.length ? `, ${esc(names.join(', '))}` : ''}.</p>`;
-  if (app.practice) return `${head}<p><em>${esc(say('drillParts'))}</em></p>`;
-  if (!app.partyOpen) return `${head}${word}${warn}<div class="row"><button class="small" data-action="party-open">Change party</button></div>`;
+  // The party as it marches: two across, each with a portrait, a name and a role.
+  const person = (pic: Portrait, name: string, classId: string | undefined, role: string, zoom?: number): string =>
+    `<div class="mg-brief-person">${portrait(pic, { w: 56, h: 64, zoom: zoom ?? 1.75, head: 0.4, name, classId })}<span class="mg-brief-who"><span class="mg-brief-name">${esc(name)}</span><span class="mg-role mg-role--${esc(role || 'damage')}">${roleMark(role || 'damage')}</span></span></div>`;
+  const people = [
+    person(heroPicture(hero), hero.name, hero.classId, heroRole),
+    ...chosen.map((c) => {
+      const name = baseContent.templates[c.templateId]?.name ?? c.id;
+      const mine = callingsOf()?.[c.templateId];
+      return person(companionPicture(c, name, level, mine), name, c.chooses ? mine?.classId : c.classId, units.templates[c.templateId]?.role ?? '', c.personal && !c.chooses ? 1.9 : undefined);
+    }),
+  ].join('');
+  const open = !app.practice && !!app.partyOpen;
+  const head = `<div class="mg-brief-row"><p class="mg-label">Your party</p>${app.practice ? '' : `<button class="mg-link" data-action="party-open" aria-label="${open ? 'Done choosing the party' : 'Change party'}">${open ? 'Done' : 'Change'}</button>`}</div>
+    <div class="mg-brief-party party-line" role="group" aria-label="${esc(`${heroName()} (${heroRole})${names.length ? `, ${names.join(', ')}` : ''}`)}">${people}</div>`;
+  if (app.practice) return `<section class="mg-brief-block">${head}<p class="mg-p"><em>${esc(say('drillParts'))}</em></p></section>`;
+  if (!open) return `<section class="mg-brief-block">${head}${word ? word.replace('<p>', '<p class="mg-p">') : ''}${warn}</section>`;
+  void face;
   const cards = fieldRoster()
     .map((c) => {
       const t = units.templates[c.templateId];
@@ -3808,7 +3847,7 @@ function viewParty(m: MissionData): string {
       </button>`;
     })
     .join('');
-  return `${head}<p>Choose ${size} companions. A sound party has a tank, a healer and damage.</p><div class="cards">${cards}</div>${warn}<div class="row"><button class="small" data-action="party-open">Done</button></div>`;
+  return `<section class="mg-brief-block">${head}<p class="mg-p">Choose ${size} companions. A sound party has a tank, a healer and damage.</p><div class="cards mg-brief-cards">${cards}</div>${warn}<button class="mg-btn mg-btn--fit" data-action="party-open">Done</button></section>`;
 }
 
 function viewUnitCard(game: GameState, u: Unit): string {
