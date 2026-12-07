@@ -37,11 +37,12 @@ import { viewHall } from './hall';
 import { viewHome, viewMore, type HomeView } from './home';
 import { viewSelect } from './select';
 import { icon, portrait } from './kit';
-import { viewCompany, type CompanyView } from './company';
+import { companyEditor, viewCompany, type CompanyView } from './company';
+import { viewTogether, viewWho, type WhoChoice, type WhoSeat } from './together';
 import { figureList, figureOf, type MusterEdit } from './muster';
-import { initOnline, onlineAction, onlineOffer, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
-import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
-import { bandName, goodBandName, loadBands, nameList, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandSetup, viewBandWait, type BandRec, type SeatLine } from './band';
+import { initOnline, onlineAction, onlineOffer, onlineOn, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
+import { advanceWarband, claimWarband, openSeatName, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
+import { bandName, goodBandName, loadBands, nameList, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandWait, type BandRec, type SeatLine } from './band';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines, statusTag } from './text';
@@ -122,7 +123,7 @@ interface App {
     missionId?: string;
   };
   /** The warband: a setup in hand (a host making a game, or a player opening an invite), and the game this device is in. */
-  bandSetup?: { n: number; names: string[]; missionId: string; hero: string; mate?: string; join?: { game: WarbandGame; seat?: number }; msg?: string };
+  bandSetup?: { n: number; names: string[]; missionId: string; hero: string; mate?: string; join?: { game: WarbandGame; seat?: number }; msg?: string; saved?: boolean };
   band?: BandRec;
   /** A link this device should post before play goes on: it took the last seat, its seal resolved the turn, or the player asked to share. */
   bandStep?: 'joined' | 'resolved' | 'caught' | 'share';
@@ -692,6 +693,14 @@ function finishCreator(): void {
     app.screen = 'sheet';
   } else {
     writeProfile(d.slot, newProfile(d.sheet, Date.now()));
+    if (app.bandSetup) {
+      // Built from the seat picker: the new commander takes the seat.
+      app.bandSetup.hero = `${SLOT}${d.slot}`;
+      app.bandSetup.saved = true;
+      app.draft = undefined;
+      app.screen = 'band-setup';
+      return;
+    }
     showCompany(() => {
       app.screen = 'title';
     });
@@ -873,6 +882,7 @@ function openLink(): boolean {
 
 const READY = 'ready:';
 const SLOT = 'slot:';
+const CAST = 'cast:';
 
 function openDuelSetup(mode: 'local' | 'duel' | 'coop' = 'local', join?: PostGame): void {
   const active = activeProfile() ? `${SLOT}${slots().active}` : `${READY}wizard`;
@@ -1285,14 +1295,8 @@ function bandReceive(incoming: WarbandGame, fromRoom: boolean): void {
 
 /** Host: a setup screen to make a game. */
 function openBandSetup(): void {
-  const p = activeProfile();
-  const mine = bandName(p?.sheet.name ?? '');
-  app.bandSetup = {
-    n: 4,
-    names: [goodBandName(mine) ? mine : 'Player 1', 'Player 2', 'Player 3', 'Player 4'],
-    missionId: missions[0]!.id,
-    hero: p ? `${SLOT}${slots().active}` : `${READY}wizard`,
-  };
+  app.bandSetup = { n: 4, names: [0, 1, 2, 3].map(openSeatName), missionId: missions[0]!.id, hero: '' };
+  app.bandSetup.hero = bandDefaultHero();
   app.screen = 'band-setup';
 }
 
@@ -1304,9 +1308,110 @@ function openBandJoin(invite: WarbandGame): void {
     app.screen = 'post';
     return;
   }
-  const p = activeProfile();
-  app.bandSetup = { n: game.n, names: [...game.nm], missionId: game.m, hero: p ? `${SLOT}${slots().active}` : `${READY}warrior`, join: { game } };
+  app.bandSetup = { n: game.n, names: [...game.nm], missionId: game.m, hero: '', join: { game, seat: openSeats(game)[0]! } };
+  app.bandSetup.hero = bandDefaultHero();
   app.screen = 'band-setup';
+}
+
+/** One of the family as a seat in shared play. */
+interface CastSeat {
+  id: string;
+  name: string;
+  role: string;
+  /** What they fight as. Absent for someone the rules cannot seat as a commander. */
+  calling?: Pick<Calling, 'raceId' | 'classId' | 'look' | 'specId' | 'traits'> | undefined;
+  /** This device's own saved commander, where it carries the seat's name. */
+  saved?: Sheet | undefined;
+  /** The companion this seat is, for the six who choose a calling. */
+  companion?: string | undefined;
+  picture: (level: number) => Portrait;
+  classId?: string | undefined;
+  zoom?: number | undefined;
+}
+
+/** The eight seats, in the order the family is listed: the commander, the six who choose, then the ready-made. */
+function castSeats(): CastSeat[] {
+  const p = activeProfile();
+  const ready = quickStartSheet(DEFAULT_NAME);
+  const f = figureList().find((x) => x.classId === ready.classId);
+  const own = p && p.sheet.name.trim().toLowerCase() === DEFAULT_NAME.toLowerCase() ? p.sheet : undefined;
+  const firstPath = specsOf(gameData, ready.classId)[0]?.id;
+  const markCalling = { raceId: ready.raceId, classId: ready.classId, ...(f && f.raceId === ready.raceId ? { look: f.look } : {}), ...(firstPath ? { specId: firstPath } : {}) };
+  const roleOf = (classId: string, specId?: string): string => {
+    const cls = gameData.classes.find((c) => c.id === classId);
+    return cls?.specs?.find((x) => x.id === specId)?.role ?? cls?.role ?? 'damage';
+  };
+  const mark: CastSeat = {
+    id: 'mark',
+    name: DEFAULT_NAME,
+    role: own ? roleOf(own.classId, own.specId) : roleOf(markCalling.classId),
+    calling: markCalling,
+    saved: own,
+    picture: (level) => heroPicture(own ?? { ...ready, ...markCalling, xp: (Math.max(1, level) - 1) * XP_PER_LEVEL }),
+    classId: own?.classId ?? ready.classId,
+  };
+  const six = roster
+    .filter((c) => c.chooses)
+    .map((c): CastSeat => {
+      const name = companionWords(c).name;
+      const k = callingsOf()?.[c.templateId] ?? starterOf(gameData, c.templateId);
+      return {
+        id: c.templateId,
+        name,
+        role: fieldBase().templates[c.templateId]?.role ?? (k ? roleOf(k.classId, k.specId) : 'damage'),
+        calling: k ? { raceId: k.raceId, classId: k.classId, ...(k.look ? { look: k.look } : {}), ...(k.specId ? { specId: k.specId } : {}), ...(k.traits ? { traits: k.traits } : {}) } : undefined,
+        companion: c.templateId,
+        picture: (level) => companionPicture(c, name, level, k),
+        classId: k?.classId,
+      };
+    });
+  const fixed = roster
+    .filter((c) => c.personal && !c.chooses)
+    .map((c): CastSeat => {
+      const name = baseContent.templates[c.templateId]?.name ?? c.id;
+      return { id: c.templateId, name, role: baseContent.templates[c.templateId]?.role ?? 'damage', picture: (level) => companionPicture(c, name, level), classId: c.classId, zoom: 1.9 };
+    });
+  return [mark, ...six, ...fixed];
+}
+
+/** The names a warband setup cannot use: the players seated already, and every companion in the game. */
+function bandTakenNames(): Set<string> {
+  const s = app.bandSetup;
+  const out = new Set<string>();
+  for (const seat of s?.join?.game.pl ?? []) {
+    if (!seat) continue;
+    out.add(seat.n.toLowerCase());
+    for (const id of seat.p) out.add((baseContent.templates[id]?.name ?? id).toLowerCase());
+  }
+  return out;
+}
+
+/** The name the chosen commander sits under. */
+function bandMyName(): string | undefined {
+  const s = app.bandSetup;
+  if (!s) return undefined;
+  if (s.hero.startsWith(CAST)) return castSeats().find((x) => x.id === s.hero.slice(CAST.length))?.name;
+  if (s.hero.startsWith(SLOT)) {
+    const name = bandName(slots().slots[Number(s.hero.slice(SLOT.length))]?.sheet.name ?? '');
+    return goodBandName(name) ? name : undefined;
+  }
+  return undefined;
+}
+
+/** Who the picker opens on: this device's own commander where it has one, else the commander's seat. */
+function bandDefaultHero(): string {
+  const taken = bandTakenNames();
+  const free = (name: string | undefined): boolean => !!name && !taken.has(name.toLowerCase());
+  const p = activeProfile();
+  const seats = castSeats();
+  if (p) {
+    const twin = seats.find((c) => c.saved);
+    if (twin && free(twin.name)) return `${CAST}${twin.id}`;
+    const name = bandName(p.sheet.name);
+    if (goodBandName(name) && free(name) && !seats.some((c) => c.name.toLowerCase() === name.toLowerCase())) return `${SLOT}${slots().active}`;
+  }
+  const first = seats.find((c) => c.calling && free(c.name));
+  return first ? `${CAST}${first.id}` : '';
 }
 
 /** The seat a setup describes: a name, a commander and a companion if the seat has one. */
@@ -1316,7 +1421,10 @@ function bandSeatFor(name: string): WarbandSeat | undefined {
   const level = missions.find((m) => m.id === s.missionId)?.level ?? 1;
   let sheet: Sheet | undefined;
   if (s.hero.startsWith(SLOT)) sheet = slots().slots[Number(s.hero.slice(SLOT.length))]?.sheet;
-  else {
+  else if (s.hero.startsWith(CAST)) {
+    const c = castSeats().find((x) => x.id === s.hero.slice(CAST.length));
+    sheet = c?.saved ?? (c?.calling ? callingSheet(gameData, c.name, c.calling, level) : undefined);
+  } else {
     const cls = gameData.classes.find((c) => c.available && c.id === s.hero.slice(READY.length));
     if (cls) sheet = readyHero(gameData, cls.id, level, name);
   }
@@ -1339,28 +1447,30 @@ function bandGo(): void {
     s.msg = msg;
   };
   s.msg = undefined;
+  if (s.join) {
+    // Seats taken since the invite was opened may have come through the room. The player sits in the first one still open.
+    s.join.game = withHeld(s.join.game);
+    if (s.join.seat === undefined || s.join.game.pl[s.join.seat]) s.join.seat = openSeats(s.join.game)[0];
+    if (s.join.seat === undefined) return fail('Every seat has just been taken.');
+  }
   const { n, seat } = bandSetupSeat();
-  if (seat < 0) return fail('Pick your seat first.');
+  const myName = bandMyName();
+  if (seat < 0 || !myName) return fail('Pick who you are first.');
+  if (bandTakenNames().has(myName.toLowerCase())) return fail(`${myName} is in the game already. Pick someone else.`);
   const need = warbandMates(n, seat);
   if ((s.mate ? 1 : 0) !== need) return fail(need ? 'Pick a companion.' : 'This seat brings no companion.');
   if (s.join) {
-    // Seats taken since the invite was opened may have come through the room.
-    s.join.game = withHeld(s.join.game);
-    if (s.join.game.pl[seat]) {
-      s.join.seat = undefined;
-      return fail('That seat has just been taken. Pick another.');
-    }
-    const mine = bandSeatFor(s.join.game.nm[seat]!);
+    const mine = bandSeatFor(myName);
     if (!mine) return fail('Pick a commander.');
     const game = claimWarband(s.join.game, seat, mine);
     const read = readWarband(postDeps, game);
     if (!read.ok) return fail(read.error);
     app.band = { game: read.game, seat, seen: 0, at: Date.now() };
   } else {
-    const names = s.names.slice(0, n).map((x) => x.trim());
+    const names = [myName, ...[1, 2, 3].slice(0, n - 1).map(openSeatName)];
     if (!names.every(goodBandName)) return fail('Each first name starts with a letter and has no more than 20 characters.');
     if (new Set(names.map((x) => x.toLowerCase())).size !== n) return fail('Each player needs a different name.');
-    const mine = bandSeatFor(names[0]!);
+    const mine = bandSeatFor(myName);
     if (!mine) return fail('Pick a commander.');
     const game = startWarband({ id: newWarbandId(), seed: (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 1, mission: s.missionId, difficulty: app.difficulty, names, host: mine });
     const read = readWarband(postDeps, game);
@@ -1380,52 +1490,92 @@ function bandGo(): void {
   }
 }
 
-/** The setup screen, from the state it keeps. */
+/** The setup screen, from the state it keeps: who you are, and for the host, the game. */
 function viewBandScreen(): string {
   const s = app.bandSetup;
   if (!s) return viewTitle();
   const join = s.join;
   const { n, seat } = bandSetupSeat();
   const mission = missions.find((m) => m.id === s.missionId);
+  const level = mission?.level ?? 1;
   const open = activeProfile();
-  const saved = slots().slots.map((p, i) => (p ? { id: `${SLOT}${i}`, label: `${p.sheet.name}, ${calling(p.sheet)}, level ${levelOf(p.sheet)}` } : undefined)).filter((x) => !!x);
-  const ready = gameData.classes.filter((c) => c.available).map((c) => ({ id: `${READY}${c.id}`, label: `Ready ${c.name}` }));
-  const taken = new Set((join?.game.pl ?? []).flatMap((p) => p?.p ?? []));
-  const name = join ? (seat >= 0 ? join.game.nm[seat] : undefined) : s.names[0];
-  const host = join?.game.pl.find((p) => !!p)?.n ?? '';
+  const taken = bandTakenNames();
+  const cast = castSeats();
+  const chosen = s.hero.startsWith(CAST) ? cast.find((c) => c.id === s.hero.slice(CAST.length)) : undefined;
+  const myName = bandMyName();
+  const raceName = (id: string | undefined): string => gameData.races.find((r) => r.id === id)?.name ?? '';
+  const className = (id: string | undefined): string => gameData.classes.find((c) => c.id === id)?.name ?? '';
+  const pathName = (classId: string | undefined, specId: string | undefined): string => (classId && specId ? (specsOf(gameData, classId).find((x) => x.id === specId)?.name ?? '') : '');
+  const seats: WhoSeat[] = cast.map((c) => ({
+    id: c.id,
+    name: c.name,
+    picture: c.picture(level),
+    classId: c.classId,
+    on: chosen?.id === c.id,
+    zoom: c.zoom,
+    flag: taken.has(c.name.toLowerCase()) ? 'Taken' : !c.calling ? 'Ally' : s.mate && (baseContent.templates[s.mate]?.name ?? '').toLowerCase() === c.name.toLowerCase() ? 'With you' : undefined,
+  }));
+  const saved: WhoChoice[] = slots()
+    .slots.map((p, i) => (p ? { id: `${SLOT}${i}`, label: `${p.sheet.name}, ${calling(p.sheet)}, level ${levelOf(p.sheet)}`, on: s.hero === `${SLOT}${i}`, disabled: taken.has(bandName(p.sheet.name).toLowerCase()) } : undefined))
+    .filter((x) => !!x);
+  // The card under the grid: the seat in hand, or the saved commander.
+  let card: { name: string; role: string; line: string; change?: string | undefined } | undefined;
+  let sub = '';
+  if (chosen) {
+    const k = chosen.saved ? undefined : chosen.calling;
+    const path = pathName(k?.classId, k?.specId);
+    sub = chosen.saved ? `${calling(chosen.saved)}, level ${levelOf(chosen.saved)}` : `${raceName(k?.raceId)} ${className(k?.classId)}${path ? `, ${path}` : ''}`.trim();
+    const line = chosen.saved ? `${sub}. Your saved commander.` : `${raceName(k?.raceId)} ${className(k?.classId)}${path ? `, ${path} path` : ''}.`;
+    card = { name: chosen.name, role: chosen.role, line, change: chosen.companion && open && !musterLocked() ? chosen.companion : undefined };
+  } else if (s.hero.startsWith(SLOT)) {
+    const sheet = slots().slots[Number(s.hero.slice(SLOT.length))]?.sheet;
+    if (sheet) {
+      sub = `${calling(sheet)}, level ${levelOf(sheet)}`;
+      card = { name: sheet.name, role: heroTemplate(gameData, sheet).role, line: `${sub}. Your saved commander.` };
+    }
+  }
   // A companion who shares a first name with a player would stand on the field as a second one of them.
-  const atTable = new Set(s.names.slice(0, n).map((x) => x.trim().toLowerCase()));
+  const atTable = new Set([...taken, ...(myName ? [myName.toLowerCase()] : [])]);
   const mates = fieldRoster().map((c) => {
     const mateName = baseContent.templates[c.templateId]?.name ?? c.templateId;
-    return { id: c.templateId, label: `${mateName} (${fieldBase().templates[c.templateId]?.role ?? ''})`, on: s.mate === c.templateId, disabled: taken.has(c.templateId) || atTable.has(mateName.toLowerCase()) };
+    return { id: c.templateId, label: `${mateName} (${fieldBase().templates[c.templateId]?.role ?? ''})`, on: s.mate === c.templateId, disabled: atTable.has(mateName.toLowerCase()) || (join?.game.pl ?? []).some((p) => p?.p.includes(c.templateId)) };
   });
   if (s.mate && mates.some((c) => c.id === s.mate && c.disabled)) s.mate = undefined;
   const wantMate = seat >= 0 && warbandMates(n, seat) === 1;
-  const ok = seat >= 0 && !!name && warbandMates(n, seat) === (s.mate ? 1 : 0) && (!join || !!bandSeatFor(name));
-  const need = seat < 0 ? 'Pick your name first.' : wantMate && !s.mate ? 'Pick a companion to go on.' : undefined;
-  return viewBandSetup({
+  const ok = seat >= 0 && !!myName && !taken.has(myName.toLowerCase()) && warbandMates(n, seat) === (s.mate ? 1 : 0) && !!bandSeatFor(myName);
+  const need = !myName ? 'Pick who you are first.' : wantMate && !s.mate ? 'Pick a companion to go on.' : undefined;
+  const host = join?.game.pl.find((p) => !!p)?.n ?? '';
+  const count = ['None', 'One', 'Two', 'Three', 'Four'];
+  const here = (join?.game.pl ?? []).filter((p) => !!p).length;
+  const difficulty = join ? join.game.d : app.difficulty;
+  const hard = `${difficulty.charAt(0).toUpperCase()}${difficulty.slice(1)}`;
+  const e = app.muster?.open ? companyView().editor : undefined;
+  return viewWho({
     join: !!join,
-    title: join ? `${host} calls you to the warband` : 'Co-op for two to four',
-    intro: join
-      ? `${join.game.nm.length} players, each on their own device, fight ${mission?.title ?? 'one battle'} together on ${join.game.d}. Take a seat, pick your commander and post the link you are given back to the group.`
-      : 'Up to four players command one battle, each on their own device. You make the game and post the invite to your group chat. Everyone seals orders for their own units, and the turn resolves when the last seal arrives.',
-    n,
-    names: s.names,
-    taken: (join?.game.pl ?? []).map((p) => !!p),
-    seat: join ? join.seat : 0,
-    missionTitle: mission?.title ?? '',
-    pickers: {
-      missions: missions.filter((m) => m.order === 1 || missionOpen(open, m)).map((m) => ({ id: m.id, label: `${m.order}. ${m.title}`, on: s.missionId === m.id })),
-      difficultyRow: difficultyRow(true),
-    },
-    heroes: [...saved, ...ready].map((h) => ({ id: h.id, label: h.label, on: s.hero === h.id })),
+    paperTitle: join ? `${host} calls you to the warband` : 'Call a warband',
+    paperLine: join
+      ? `${mission?.title ?? 'One battle'}. ${hard}. ${count[n]} seats, ${(count[here] ?? '').toLowerCase()} taken.`
+      : `${mission?.title ?? 'One battle'}. ${hard}. ${count[n]} seats. Each player opens your invite on their own device and takes a seat.`,
+    seats,
+    card,
+    saved,
+    showSaved: !!s.saved || s.hero.startsWith(SLOT),
+    host: join
+      ? undefined
+      : {
+          n,
+          missions: missions.filter((m) => m.order === 1 || missionOpen(open, m)).map((m) => ({ id: m.id, label: `${m.order}. ${m.title}`, on: s.missionId === m.id })),
+          difficulty: (['easy', 'normal', 'hard'] as const).map((d) => ({ id: d, label: `${d.charAt(0).toUpperCase()}${d.slice(1)}`, on: app.difficulty === d })),
+        },
     mates,
     mateNote: waitingNote(),
-    mateWanted: seat >= 0 && warbandMates(n, seat) === 1,
-    go: join ? 'Take the seat' : 'Make the invite',
+    mateWanted: wantMate,
+    go: { title: myName ? `${join ? 'Take the seat' : 'Make the invite'} as ${myName}` : join ? 'Take the seat' : 'Make the invite', sub },
     ok,
     need,
     msg: s.msg,
+    shut: cast.filter((c) => !c.calling).map((c) => `${c.name} is ready-made and comes along as a companion, so that seat stays shut.`).join(' '),
+    editor: e ? companyEditor(e) : '',
   });
 }
 
@@ -2392,7 +2542,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       break;
     case 'post-open': {
       const field = document.getElementById('post-in');
-      openPost(field instanceof HTMLTextAreaElement ? field.value : '');
+      openPost(field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement ? field.value : '');
       break;
     }
     case 'post-copy': {
@@ -2641,7 +2791,23 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (app.bandSetup && !app.bandSetup.join && missions.some((m) => m.id === data.id)) app.bandSetup.missionId = data.id ?? '';
       break;
     case 'band-hero':
-      if (app.bandSetup && data.id) app.bandSetup.hero = data.id;
+      if (app.bandSetup && data.id) {
+        app.bandSetup.hero = data.id;
+        app.bandSetup.msg = undefined;
+        if (data.id.startsWith(CAST)) app.bandSetup.saved = false;
+        // A companion cannot come along beside the player who sits as them.
+        const mine = bandMyName()?.toLowerCase();
+        if (app.bandSetup.mate && (baseContent.templates[app.bandSetup.mate]?.name ?? '').toLowerCase() === mine) app.bandSetup.mate = undefined;
+      }
+      break;
+    case 'band-saved':
+      if (app.bandSetup) app.bandSetup.saved = !app.bandSetup.saved;
+      break;
+    case 'band-build':
+      if (app.bandSetup) openCreator();
+      break;
+    case 'band-calling':
+      if (app.bandSetup && !musterLocked() && activeProfile() && roster.some((c) => c.chooses && c.templateId === data.id)) app.muster = { draft: {}, open: data.id, tier: 't1', opening: true };
       break;
     case 'band-mate': {
       const s = app.bandSetup;
@@ -3818,8 +3984,8 @@ function viewBattle(): string {
       </div>
       <div class="stack mg-battle-side">
         ${app.duel ? `<p class="mg-label">${whose}</p>` : ''}
-        <div class="mg-tray">${viewTray(game)}</div>
-        ${writing ? `<div class="mg-abilities">${viewAbilityRow(writing)}</div>${fallenPicker(game, writing)}` : ''}
+        <div class="mg-tray" data-keep="battle-tray">${viewTray(game)}</div>
+        ${writing ? `<div class="mg-abilities" data-keep="battle-abilities">${viewAbilityRow(writing)}</div>${fallenPicker(game, writing)}` : ''}
         <p class="mg-small mg-battle-line" role="status">${line}</p>
         <div class="panel">${card}</div>
         <div class="panel">
@@ -4113,11 +4279,10 @@ function viewDuelEnd(): string {
 /** The turn reports of a battle the bot fought for the commander, one fold per turn. */
 function viewPost(): string {
   const post = app.post ?? {};
-  const msg = post.msg ? `<p class="${post.ok === false ? 'warn-line' : 'notice'}" role="status">${esc(post.msg)}</p>` : '';
   const out = post.out;
   const link = out ? linkFor(out.code) : '';
   const sending = out
-    ? `<div class="panel"><h3>${esc(out.title)}</h3>
+    ? `<div class="mg-card mg-send"><h2 class="mg-h3">${esc(out.title)}</h2>
       <p>${esc(out.about)}</p>
       <label for="post-link"><strong>Link.</strong> Send it by message or email.</label>
       <textarea id="post-link" class="code-box" readonly rows="3">${esc(link)}</textarea>
@@ -4128,27 +4293,15 @@ function viewPost(): string {
       <div class="row"><button class="primary" data-action="post-copy" data-what="link">Copy the link</button><button data-action="post-copy" data-what="code">Copy the code</button>${typeof navigator.share === 'function' ? `<button data-action="post-send">Send</button>` : ''}</div>
     </div>`
     : '';
-  return `<section class="screen narrow"><h2>Play by post</h2>
-    <p>No server stands between you. A link or a code carries the battle from one device to the next, as orders once went by post.</p>
-    ${sending}
-    ${app.band ? `<div class="row"><button class="primary" data-action="band-resume">Back to the warband game</button></div>` : ''}
-    <div class="panel"><h3>Open a link or a code</h3>
-      <p>Paste what you were sent: a score, a challenge or a sealed turn. A score is fought again here before the board accepts it.</p>
-      <textarea id="post-in" class="code-box" rows="4" aria-label="Link or code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MGP1."></textarea>
-      ${msg}
-      ${post.full ? `<div class="row" style="margin-bottom:12px"><button class="primary" data-action="band-new">Start a new warband game</button><button data-action="menu">Main menu</button></div>` : ''}
-      <div class="row"><button class="${out ? '' : 'primary'}" data-action="post-open">Open</button>${post.ok ? `<button data-action="hall">Hall of Commanders</button><button data-action="dispatch">The Weekly Dispatch</button>` : ''}</div>
-    </div>
-    ${viewOnline(onlineView())}
-    <div class="panel"><h3>Start a game by post</h3>
-      <p>Each turn travels as a link. You seal your orders and post the link, and the turn resolves on the other devices when the last orders arrive.</p>
-      <div class="row"><button class="primary" data-action="band-new">Co-op for two to four</button><button data-action="post-new" data-kind="duel">Challenge someone to a duel</button><button data-action="post-new" data-kind="coop">Share a command in co-op, two players</button><button data-action="duel-setup">Pass and play: two commanders, one device</button></div>
-      <p class="muted">Co-op for two to four is the warband. Every player has their own device and their own seat. A group chat is all you need, or a live room if one is open.</p>
-    </div>
-    ${viewBandList(bandGames(), app.band?.game.id)}
-    <p class="muted">To share a score, open the Hall of Commanders and press Share beside it.</p>
-    <div class="row" style="margin-top:14px"><button data-action="title">Back</button></div>
-  </section>`;
+  return viewTogether({
+    sending,
+    resume: !!app.band,
+    msg: post.msg,
+    ok: post.ok,
+    full: post.full,
+    online: onlineOn() ? viewOnline(onlineView()) : '',
+    games: viewBandList(bandGames(), app.band?.game.id),
+  });
 }
 
 function viewDispatch(): string {

@@ -198,3 +198,29 @@
   .mg-company .mg-dock .mg-btn { flex: 0 1 420px; }
   .mg-company-sheet { border: 2px solid var(--brass-dim); border-radius: 20px; margin-bottom: 3dvh; max-height: 92dvh; }
 }
+
+/* Shared play: the hub and the seat picker. */
+.mg-join { display: flex; gap: 8px; align-items: stretch; }
+.mg-join .mg-input { flex: 1 1 auto; min-width: 0; width: auto; font-size: 18px; }
+.mg-join .mg-btn { flex: none; }
+.mg-row--closed { opacity: 0.8; cursor: not-allowed; }
+.mg-send { display: flex; flex-direction: column; gap: 8px; }
+.mg-send p, .mg-send label { margin: 0; font-size: 18px; line-height: 1.4; }
+.mg-together .panel { margin: 0; }
+.mg-seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; justify-items: center; }
+.mg-screen button.mg-seat { min-height: 0; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 16px; }
+.mg-seat .mg-seat-flag { top: 22px; white-space: nowrap; }
+.mg-who-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mg-who-card { display: flex; flex-direction: column; gap: 6px; }
+.mg-who-card .mg-link { align-self: flex-start; }
+.mg-who-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mg-together .mg-foot-links { justify-content: flex-start; }
+.mg-who .mg-seg-btn { flex: 1 1 0; min-width: 0; }
+@media (min-width: 900px) {
+  .mg-together .mg-body, .mg-who .mg-body { max-width: 640px; margin: 0 auto; width: 100%; }
+}
+.mg-who .mg-foot-links, .mg-together .mg-foot-links { flex-wrap: wrap; justify-content: flex-start; gap: 0 20px; }
+.mg-who .mg-link, .mg-together .mg-link { text-align: left; }
+@media (min-width: 900px) {
+  .mg-who .mg-dock .mg-btn { max-width: 640px; margin: 0 auto; }
+}

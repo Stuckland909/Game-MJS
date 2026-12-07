@@ -35,49 +35,53 @@ test('a warband of three plays one battle on three devices by passing links', as
   await begin(a);
   await a.locator('button[data-action="title"]').last().click();
   await a.getByRole('button', { name: /^Play together/ }).click();
-  await a.getByRole('button', { name: 'Co-op for two to four' }).click();
-  await expect(a.getByRole('heading', { name: 'Co-op for two to four' })).toBeVisible();
+  await a.getByRole('button', { name: /^Warband/ }).click();
+  await expect(a.getByRole('heading', { name: 'Who are you?' })).toBeVisible();
+  // The picker opens on this device's own commander, in the seat that carries his name.
+  await expect(a.locator('.mg-seat[data-id="cast:mark"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(a.locator('.mg-seat')).toHaveCount(8);
+  // Basher is ready-made and comes as a companion, so that seat stays shut.
+  await expect(a.locator('.mg-seat[data-id="cast:basher"]')).toBeDisabled();
   await a.getByRole('button', { name: '3 players' }).click();
-  await a.locator('#band-name-0').fill('Mark');
-  await a.locator('#band-name-1').fill('Kenny');
-  await a.locator('#band-name-2').fill('Jus');
   // Three players put the host's companion in the fourth place.
-  await expect(a.getByRole('button', { name: 'Make the invite' })).toBeDisabled();
-  // A companion who shares a first name with a player cannot be picked.
-  await expect(a.locator('button[data-action="band-mate"]', { hasText: /^Jus / })).toBeDisabled();
-  await expect(a.locator('button[data-action="band-mate"]', { hasText: /^Kenny / })).toBeDisabled();
+  await expect(a.locator('.mg-dock [data-action="band-go"]')).toBeDisabled();
   await expect(a.getByText('Pick a companion to go on.')).toBeVisible();
-  await a.locator('button[data-action="band-mate"]:not([disabled])').first().click();
-  await a.getByRole('button', { name: 'Make the invite' }).click();
+  await a.locator('button[data-action="band-mate"]', { hasText: /^Ety / }).click();
+  // The companion who comes along cannot also be a seat.
+  await expect(a.locator('.mg-seat[data-id="cast:ethan"]')).toBeDisabled();
+  expect(await noSideScroll(a)).toBe(true);
+  await a.locator('.mg-dock [data-action="band-go"]').click();
   await expect(a.getByRole('heading', { name: 'The warband musters' })).toBeVisible();
   await expect(a.locator('.band-seats li')).toHaveCount(3);
-  await expect(a.locator('.band-seats li', { hasText: 'Jus' })).toContainText('Not here yet');
+  await expect(a.locator('.band-seats li', { hasText: 'Seat 3' })).toContainText('Not here yet');
   const invite = await a.locator('#post-link').inputValue();
   expect(invite).toContain('#p=MGP1.');
   // Before turn 1 the box is an invite, not "the latest".
   await expect(a.getByRole('heading', { name: 'Invite the others' })).toBeVisible();
   expect(await noSideScroll(a)).toBe(true);
 
-  // Kenny opens the invite and picks his seat from the open names.
+  // Kenny opens the invite and takes a seat as himself. Mark's seat and Ety's are shut.
   await b.goto(e2e(invite));
   await expect(b.getByRole('heading', { name: 'Mark calls you to the warband' })).toBeVisible();
-  await expect(b.getByRole('heading', { name: 'Which seat is yours?' })).toBeVisible();
-  await expect(b.locator('button[data-action="band-seat"]')).toHaveCount(2);
-  await b.getByRole('button', { name: 'Kenny', exact: true }).click();
-  await b.locator('button[data-action="band-hero"][data-id="ready:warrior"]').click();
-  await b.getByRole('button', { name: 'Take the seat' }).click();
+  await expect(b.locator('.mg-seat[data-id="cast:mark"]')).toBeDisabled();
+  await expect(b.locator('.mg-seat[data-id="cast:mark"]')).toContainText('Taken');
+  await expect(b.locator('.mg-seat[data-id="cast:ethan"]')).toBeDisabled();
+  await b.locator('.mg-seat[data-id="cast:kenny"]').click();
+  await expect(b.locator('.mg-who-card')).toContainText('Forgeborn Titan');
+  await expect(b.locator('.mg-dock [data-action="band-go"]')).toContainText('Take the seat as Kenny');
+  expect(await noSideScroll(b)).toBe(true);
+  await b.locator('.mg-dock [data-action="band-go"]').click();
   await expect(b.getByRole('heading', { name: 'The warband musters' })).toBeVisible();
   await expect(b.locator('.band-seats li', { hasText: 'Kenny' })).toContainText('(you)');
-  await expect(b.locator('.band-seats li', { hasText: 'Jus' })).toContainText('Not here yet');
+  await expect(b.locator('.band-seats li', { hasText: 'Seat 3' })).toContainText('Not here yet');
   const fromKenny = await b.locator('#post-link').inputValue();
   expect(await noSideScroll(b)).toBe(true);
 
   // Jus opens Kenny's link, which carries Mark's seat too. All three are seated, so the field opens.
   await c.goto(e2e(fromKenny));
-  await expect(c.locator('button[data-action="band-seat"]')).toHaveCount(1);
-  await c.getByRole('button', { name: 'Jus', exact: true }).click();
-  await c.locator('button[data-action="band-hero"][data-id="ready:ranger"]').click();
-  await c.getByRole('button', { name: 'Take the seat' }).click();
+  await expect(c.locator('.mg-seat[data-id="cast:kenny"]')).toBeDisabled();
+  await c.locator('.mg-seat[data-id="cast:justine"]').click();
+  await c.locator('.mg-dock [data-action="band-go"]').click();
   // The last to join is told to post a link before anything else: the others cannot start without it.
   await expect(c.getByRole('heading', { name: 'Everyone is here' })).toBeVisible();
   await expect(c.getByText('Mark and Kenny cannot start until they open your link.')).toBeVisible();
@@ -124,7 +128,7 @@ test('a warband of three plays one battle on three devices by passing links', as
   // The others read Mark's link, seal, and pass links on. The last seal resolves the turn on its device.
   // A link for a game this device already holds joins it. It never starts the game again.
   for (const p of [b, c]) await p.goto(e2e(markLink));
-  await expect(b.getByRole('heading', { name: 'Co-op for two to four' })).toHaveCount(0);
+  await expect(b.getByRole('heading', { name: 'Who are you?' })).toHaveCount(0);
 
   let ended = false;
   for (let turn = 1; turn <= 40 && !ended; turn++) {
@@ -163,7 +167,7 @@ test('a warband of three plays one battle on three devices by passing links', as
   await expect(late.getByText('That game is full.')).toBeVisible();
   await expect(late.getByRole('button', { name: 'Main menu' })).toBeVisible();
   await late.getByRole('button', { name: 'Start a new warband game' }).first().click();
-  await expect(late.getByRole('heading', { name: 'Co-op for two to four' })).toBeVisible();
+  await expect(late.getByRole('heading', { name: 'Who are you?' })).toBeVisible();
 
   // A damaged code is refused with a sentence, and a code for another game is named as such.
   await b.getByRole('button', { name: /^Play together/ }).click();

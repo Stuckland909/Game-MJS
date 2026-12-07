@@ -24,7 +24,7 @@ test('a score code is fought again on another device before the board accepts it
 
   // The winner shares the score: a link and a code.
   await page.getByRole('button', { name: 'Share this score' }).click();
-  await expect(page.getByRole('heading', { name: 'Play by post' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Play together' })).toBeVisible();
   const link = await page.locator('#post-link').inputValue();
   const code = await page.locator('#post-code').inputValue();
   expect(code.startsWith('MGP1.')).toBe(true);

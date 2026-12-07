@@ -70,12 +70,12 @@ export function specsOf(data: GameData, classId: string): Spec[] {
 }
 
 /** A level 1 sheet of a race and class, built as the ready heroes are. Undefined when the game has no such race or class, or the calling names a specialisation or a trait it may not. */
-export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'raceId' | 'classId' | 'look' | 'specId' | 'traits'>): Sheet | undefined {
+export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'raceId' | 'classId' | 'look' | 'specId' | 'traits'>, level = 1): Sheet | undefined {
   const race = data.races.find((r) => r.id === c.raceId);
   const cls = data.classes.find((x) => x.id === c.classId);
   if (!race || !cls || !cls.available) return undefined;
   if (c.specId && !specsOf(data, c.classId).some((s) => s.id === c.specId)) return undefined;
-  const s: Sheet = { ...readyHero(data, c.classId, 1, name), raceId: c.raceId };
+  const s: Sheet = { ...readyHero(data, c.classId, level, name, c.specId), raceId: c.raceId };
   s.freeLean = s.freeLean.slice(0, race.freeLean);
   fitGear(data, s);
   if (c.look) s.look = c.look;

@@ -63,7 +63,7 @@ function card(c: CompanyCard, locked: boolean): string {
   </button>`;
 }
 
-function editor(e: CompanyEditor): string {
+export function companyEditor(e: CompanyEditor): string {
   const who = esc(e.id);
   const seg = `<div class="mg-seg">${TIER_IDS.map((t) => `<button class="mg-seg-btn${t === e.tier ? ' is-on' : ''}" data-action="muster-tier" data-id="${t}" aria-pressed="${t === e.tier}">${TIER_WORD[t]}</button>`).join('')}</div>`;
   const sketch = e.stage.kind === 'art' && e.stage.sketch;
@@ -122,6 +122,6 @@ export function viewCompany(v: CompanyView): string {
       <p class="mg-small">${v.locked ? 'A battle is in hand. Callings can change once it is over.' : 'Tap a card to change a look, a people, a class or a path. Each one keeps their own title and gift.'}</p>
     </main>
     ${dock(march)}
-    ${v.editor && !v.locked ? editor(v.editor) : ''}
+    ${v.editor && !v.locked ? companyEditor(v.editor) : ''}
   </section>`;
 }

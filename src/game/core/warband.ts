@@ -39,7 +39,7 @@ export const warbandSchema = z
     m: z.string().max(40),
     d: z.enum(['easy', 'normal', 'hard']),
     n: z.number().int().min(WARBAND_MIN).max(WARBAND_MAX),
-    /** The names the host typed. A joiner takes one of the open names, which fixes their seat. */
+    /** The name of each seat: the player in it, or the name the seat carries while it is open. */
     nm: z.array(nameSchema).min(WARBAND_MIN).max(WARBAND_MAX),
     pl: z.array(seatSchema.nullable()).min(WARBAND_MIN).max(WARBAND_MAX),
     /** Each resolved turn: one packed order list for every seat. */
@@ -75,6 +75,9 @@ export const warbandMates = (n: number, seat: number): number => (n === 2 ? 1 : 
 export const WARBAND_ENEMY_HP_PCT: Record<number, number> = { 2: 15, 3: 10, 4: 35 };
 
 /** The template a seat's commander is built as. Seat 0 holds the usual hero place. */
+/** The name an open seat carries until someone sits in it. The seat then takes that player's name. */
+export const openSeatName = (seat: number): string => `Seat ${seat + 1}`;
+
 export const seatTemplateId = (seat: number): string => (seat === 0 ? HERO_TEMPLATE_ID : `hero-seat-${seat}`);
 
 /** A short random id for a new game. */
@@ -130,7 +133,10 @@ export type Merged = { ok: true; game: WarbandGame } | { ok: false; error: strin
  */
 export function mergeWarband(mine: WarbandGame, theirs: WarbandGame): Merged {
   if (mine.id !== theirs.id || mine.s !== theirs.s || mine.m !== theirs.m || mine.d !== theirs.d || mine.n !== theirs.n || mine.r !== theirs.r) return { ok: false, error: 'That code belongs to a different game.' };
-  if (!same(mine.nm, theirs.nm)) return { ok: false, error: 'That code names different players, so it is from another game.' };
+  // A seat takes the name of whoever sits in it, so two copies may differ where one has a seat filled and the other has it open.
+  for (let i = 0; i < mine.n; i++) {
+    if (mine.nm[i] !== theirs.nm[i] && !mine.pl[i] && !theirs.pl[i]) return { ok: false, error: 'That code names different players, so it is from another game.' };
+  }
   const [long, short] = mine.l.length >= theirs.l.length ? [mine, theirs] : [theirs, mine];
   for (let i = 0; i < short.l.length; i++) if (!same(short.l[i], long.l[i])) return { ok: false, error: `The two games disagree about turn ${i + 1}. One of the two codes is from a different game.` };
   // Two people can take the same seat from the same invite, each on their own device. Every device must then
@@ -147,6 +153,21 @@ export function mergeWarband(mine: WarbandGame, theirs: WarbandGame): Merged {
       lost.add(i);
     } else pl.push(a ?? b);
   }
+  // Two people can also take the same name in different seats. Before a turn is on the log, the lower seat keeps
+  // the name and the higher seat opens again, on every device alike.
+  if (long.l.length === 0) {
+    const held = new Set<string>();
+    for (let i = 0; i < mine.n; i++) {
+      const key = pl[i]?.n.toLowerCase();
+      if (key === undefined) continue;
+      if (held.has(key)) {
+        pl[i] = null;
+        lost.add(i);
+      } else held.add(key);
+    }
+  }
+  const nm = pl.map((p, i) => p?.n ?? (!mine.pl[i] ? mine.nm[i]! : !theirs.pl[i] ? theirs.nm[i]! : openSeatName(i)));
+  if (new Set(nm.map((x) => x.toLowerCase())).size !== nm.length) return { ok: false, error: 'Two players in that code carry the same name.' };
   const q: Record<string, PackedOrder[]> = {};
   for (const side of [mine, theirs]) {
     if (side.l.length !== long.l.length) continue;
@@ -157,7 +178,7 @@ export function mergeWarband(mine: WarbandGame, theirs: WarbandGame): Merged {
       q[k] = orders;
     }
   }
-  return { ok: true, game: tidy({ ...long, pl, q, f: Math.max(mine.f, theirs.f) }) };
+  return { ok: true, game: tidy({ ...long, nm, pl, q, f: Math.max(mine.f, theirs.f) }) };
 }
 
 export interface WarbandBattle {
@@ -273,7 +294,8 @@ export function sealWarband(g: WarbandGame, seat: number, orders: readonly Order
 
 /** Put a commander in an open seat. */
 export function claimWarband(g: WarbandGame, seat: number, who: WarbandSeat): WarbandGame {
-  return { ...g, pl: g.pl.map((p, i) => (i === seat ? (p ?? who) : p)), f: seat };
+  if (g.pl[seat]) return { ...g, f: seat };
+  return { ...g, nm: g.nm.map((n, i) => (i === seat ? who.n : n)), pl: g.pl.map((p, i) => (i === seat ? who : p)), f: seat };
 }
 
 /** A fresh game with the host in seat 0. */

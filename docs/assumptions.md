@@ -713,3 +713,20 @@ Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit pi
 - **March** opens the first briefing after a new commander. From the home screen it opens the next mission, or the battle in hand.
 - **During a battle** the cards cannot be changed, as before.
 - **A rail or a sheet keeps its scroll** when a tap redraws the screen.
+
+### Shared play (step 6)
+
+- **The hub** is one page: four rows to start a game, one field to join one, and live rooms as a closed row with a lock. The field takes a link or a code. A fifth link stays under the rows, "Share one command between two players". The design does not show it. It is a built game and I kept it.
+- **Who are you** is the seat picker the brief asks for. It serves the host and the player who opens an invite. The host also picks the number of players, the mission and the difficulty there.
+- **A rule changed to fit the design.** Before, the host typed every player's name and a player picked a name. Now a seat takes the name of whoever sits in it. An open seat reads "Seat 2" until then. The code format is the same.
+- **Two players who take the same person** on two devices are settled the same way on every device. The lower seat keeps the name. The other seat opens again and that player picks someone else.
+- **A player no longer picks a seat number.** The game seats each player in the first open seat.
+- **Mark's seat** is this device's saved commander when that commander is named Mark. On any other device it is a Human Wizard on the first path, at the mission's level.
+- **The six** sit as their calling at the mission's level. "Change this calling" opens the company editor sheet for that one person. It shows only where the device has a saved commander, because callings live in the save.
+- **The link reads "Change this calling",** not "Change her calling". The game states no pronoun for Becks or Izzee.
+- **Basher's seat is shut,** with the tag Ally and one line under the grid. Basher is a ready-made Gnome Cleric, and the rules have no Gnome people for a commander. The update note needs to say which people Basher plays as.
+- **A person can be in the battle once.** A seat is shut when a player has it, and when that person comes along as a companion.
+- **Bring a saved commander** lists the save slots. **Build one** opens the creator and returns to the picker with the new commander in the seat.
+- **Ready commanders by class are gone from the warband picker.** The seats replace them.
+- **Pass and play, duel by post and the shared command** keep their old setup page. The brief names the view and gives no design for it.
+

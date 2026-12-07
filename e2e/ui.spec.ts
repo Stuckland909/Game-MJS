@@ -161,3 +161,55 @@ test('home and character select fit a wide screen with no scroll', async ({ page
   await expect(page.locator('.mg-commander')).toBeVisible();
   expect(await fits()).toBe(true);
 });
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 360, height: 740 },
+]) {
+  test(`shared play at ${size.width}: the hub lists four games, and the seat picker shows eight seats`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto('/?e2e');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await page.locator('[data-action="post"]').first().click();
+    await expect(page.getByRole('heading', { name: 'Play together' })).toBeVisible();
+    for (const action of ['band-new', 'post-new', 'duel-setup', 'dispatch']) await expect(page.locator(`.mg-together .mg-row[data-action="${action}"]`)).toHaveCount(1);
+    await expect(page.getByLabel('Paste a link or a code')).toBeVisible();
+    await expect(page.locator('.mg-row--closed')).toBeDisabled();
+    expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
+
+    await page.locator('[data-action="band-new"]').click();
+    await expect(page.getByRole('heading', { name: 'Who are you?' })).toBeVisible();
+    await expect(page.locator('.mg-seat')).toHaveCount(8);
+    await page.locator('.mg-seat[data-id="cast:becks"]').click();
+    await expect(page.locator('.mg-seat[data-id="cast:becks"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.mg-who-card')).toContainText('Human Berserker, Shieldbreaker path.');
+    const go = page.locator('.mg-dock [data-action="band-go"]');
+    await expect(go).toContainText('Make the invite as Becks');
+    expect(await inView(page, '.mg-dock [data-action="band-go"]')).toBe(true);
+    expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
+  });
+}
+
+test('the seat picker opens the company editor for the one person in the seat', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await begin(page);
+  await page.locator('button[data-action="title"]').last().click();
+  await page.locator('[data-action="post"]').first().click();
+  await page.locator('[data-action="band-new"]').click();
+  // This device's commander carries the name of the first seat, so that seat is the saved commander.
+  await expect(page.locator('.mg-seat[data-id="cast:mark"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.mg-who-card')).toContainText('Your saved commander.');
+  await page.locator('.mg-seat[data-id="cast:izzee"]').click();
+  await expect(page.locator('.mg-who-card')).toContainText('Dwarf Priest');
+  await page.getByRole('button', { name: 'Change this calling' }).click();
+  const sheet = page.locator('.mg-company-sheet');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-action="muster-class"][data-id="ranger"]').click();
+  await sheet.locator('.mg-dock [data-action="muster-close"]').click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Who are you?' })).toBeVisible();
+  await expect(page.locator('.mg-who-card')).toContainText('Dwarf Ranger');
+  await expect(page.locator('.mg-dock [data-action="band-go"]')).toContainText('Make the invite as Izzee');
+});

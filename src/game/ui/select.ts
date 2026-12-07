@@ -96,7 +96,7 @@ export function viewSelect(v: SelectView): string {
         ${stage}${wideTrio}
         <div class="mg-select-title"><h2 class="mg-h2">${esc(title)}</h2><p class="mg-p">${esc(cls.blurb)}</p></div>
       </div>
-      <section class="mg-select-class"><p class="mg-label" id="pick-class-label">Class</p><div class="mg-rail mg-class-rail" role="group" aria-labelledby="pick-class-label">${classRail(figures, f.look)}</div></section>
+      <section class="mg-select-class"><p class="mg-label" id="pick-class-label">Class</p><div class="mg-rail mg-class-rail" data-keep="select-classes" role="group" aria-labelledby="pick-class-label">${classRail(figures, f.look)}</div></section>
       <section class="mg-select-people" id="pick-race"><p class="mg-label">People</p><div class="mg-chips">${people}</div>
         <p class="mg-small"><strong class="mg-strong">${esc(race.trait.name)}.</strong> ${esc(race.trait.desc)}</p>${sketchNote}</section>
       <section class="mg-select-path" id="pick-spec"><p class="mg-label">Path</p><p class="mg-small">You declare it now and take it up at level 10.</p>${paths}</section>

@@ -86,6 +86,41 @@ describe('reading a warband code', () => {
   });
 });
 
+
+describe('seats that take the name of the player in them', () => {
+  const open = (): WarbandGame => startWarband({ id: 'seat2345', seed: 7, mission: m1.id, difficulty: 'easy', names: ['Mark', 'Seat 2', 'Seat 3', 'Seat 4'], host: seatFor(0, 4) });
+  const as = (name: string, cls = 'warrior'): WarbandSeat => ({ n: name, sh: readyHero(gameData, cls, m1.level, name), p: [] });
+
+  it('names the seat for whoever sits in it, and the code still reads', () => {
+    const g = claimWarband(open(), 2, as('Becks'));
+    expect(g.nm).toEqual(['Mark', 'Seat 2', 'Becks', 'Seat 4']);
+    expect(readWarband(deps, g).ok).toBe(true);
+  });
+
+  it('joins two copies where different seats were taken', () => {
+    const a = claimWarband(open(), 1, as('Kenny'));
+    const b = claimWarband(open(), 2, as('Jus', 'ranger'));
+    const ab = merged(a, b);
+    expect(ab.nm).toEqual(['Mark', 'Kenny', 'Jus', 'Seat 4']);
+    expect(sameWarband(ab, merged(b, a))).toBe(true);
+  });
+
+  it('gives a name taken twice to the lower seat and opens the other seat again, whatever the order', () => {
+    const a = claimWarband(open(), 1, as('Becks'));
+    const b = claimWarband(open(), 2, as('Becks', 'priest'));
+    const ab = merged(a, b);
+    expect(ab.nm).toEqual(['Mark', 'Becks', 'Seat 3', 'Seat 4']);
+    expect(ab.pl[2]).toBeNull();
+    expect(sameWarband(ab, merged(b, a))).toBe(true);
+    expect(readWarband(deps, ab).ok).toBe(true);
+  });
+
+  it('refuses two copies whose open seats carry different names', () => {
+    const other = startWarband({ id: 'seat2345', seed: 7, mission: m1.id, difficulty: 'easy', names: ['Mark', 'Kenny', 'Jus', 'Matt'], host: seatFor(0, 4) });
+    expect(mergeWarband(open(), other).ok).toBe(false);
+  });
+});
+
 describe('merging', () => {
   const host = fresh(4);
   const a = claimWarband(host, 1, seatFor(1, 4));
