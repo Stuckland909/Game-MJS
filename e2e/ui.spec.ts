@@ -236,3 +236,22 @@ for (const size of PHONES) {
     expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
   });
 }
+
+test('the turn report fills a small phone, and both of its buttons stay in view', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await begin(page);
+  await page.getByRole('button', { name: 'Take command' }).click();
+  await page.locator('button[data-action="seal"]').click();
+  const report = page.getByRole('dialog', { name: 'Turn report' });
+  await expect(report).toBeVisible();
+  await expect(report.getByRole('button', { name: 'See the map' })).toBeVisible();
+  await expect(report.getByRole('button', { name: /^Orders for turn 2$/ })).toBeVisible();
+  expect(await inView(page, '.mg-report-dock [data-action="close-report"]')).toBe(true);
+  expect(await inView(page, '.mg-report-dock [data-action="close-report-top"]')).toBe(true);
+  const sizes = await page.evaluate(() => [...document.querySelectorAll('.mg-report *')].filter((e) => e.getBoundingClientRect().width > 0 && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)));
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  await report.getByRole('button', { name: 'See the map' }).click();
+  await expect(report).toHaveCount(0);
+});

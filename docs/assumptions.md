@@ -741,3 +741,9 @@ Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit pi
 - **The postmark and the envelope are gone from the briefing.** The design has neither.
 - **A dungeon room after the first** shows the company as it stands on parchment, and the difficulty as one line, as before.
 
+### The turn report (step 7, second part)
+
+- **The report fills the screen** on a phone, in the typewriter face at 18 px. On a wide screen it is a column 760 px wide over the battle.
+- **The text and its order are unchanged.**
+- **The dock holds two buttons:** See the map, which was "Close the report", and "Orders for turn N". After the last turn the second reads "Read the debrief", as before.
+

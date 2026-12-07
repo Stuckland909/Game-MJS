@@ -4152,17 +4152,18 @@ function viewSpies(game: GameState): string {
 
 function viewReport(game: GameState, r: Report): string {
   const done = game.outcome !== 'ongoing';
-  return `<div class="overlay" role="dialog" aria-modal="true" aria-label="Turn report"><div class="dispatch report">
-    <div class="head"><span>TURN REPORT No. ${r.turn}</span><span>${esc(app.mission?.title ?? '')}</span></div>
-    <div class="row report-top"><button class="small" data-action="close-report-top">Close the report</button></div>
-    <div>Commander: ${esc(app.practice ? heroName() : styled(activeProfile()))}, ${esc(calling(listenerSheet()))}</div>
-    <div class="rule"></div>
-    <p><em>${esc(r.opener)}</em></p>
-    <ol>${r.lines.map((l) => `<li>${l}</li>`).join('')}</ol>
-    ${r.aside ? `<p class="aside"><strong>In the margin, in the Chronicler's hand:</strong> ${esc(r.aside)}</p>` : ''}
-    <div class="rule"></div>
-    <p>Signed, the Chronicler.</p>
-    <button class="primary" data-action="close-report">${done ? 'Read the debrief' : `Orders for turn ${game.turn}`}</button>
+  return `<div class="overlay mg-report" role="dialog" aria-modal="true" aria-label="Turn report"><div class="mg-report-sheet">
+    <div class="dispatch report mg-report-body" tabindex="0">
+      <div class="head"><span>TURN REPORT No. ${r.turn}</span><span>${esc(app.mission?.title ?? '')}</span></div>
+      <div>Commander: ${esc(app.practice ? heroName() : styled(activeProfile()))}, ${esc(calling(listenerSheet()))}</div>
+      <div class="rule"></div>
+      <p><em>${esc(r.opener)}</em></p>
+      <ol>${r.lines.map((l) => `<li>${l}</li>`).join('')}</ol>
+      ${r.aside ? `<p class="aside"><strong>In the margin, in the Chronicler's hand:</strong> ${esc(r.aside)}</p>` : ''}
+      <div class="rule"></div>
+      <p>Signed, the Chronicler.</p>
+    </div>
+    <div class="mg-dock mg-report-dock"><button class="mg-btn mg-btn--ghost mg-btn--fit" data-action="close-report-top">See the map</button><button class="mg-btn mg-btn--primary" data-action="close-report">${done ? 'Read the debrief' : `Orders for turn ${game.turn}`}</button></div>
   </div></div>`;
 }
 

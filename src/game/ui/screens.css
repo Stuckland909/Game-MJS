@@ -269,3 +269,14 @@
 .mg-brief .mg-paper .speaker img { float: none; width: 48px; height: 48px; margin: 0; }
 .mg-brief .chronicler { max-width: none; }
 .mg-brief .choice-option { flex-direction: row; align-items: flex-start; }
+
+/* The turn report: a typewritten sheet that fills the screen, with its two buttons in a dock. */
+.overlay.mg-report { padding: 0; align-items: stretch; justify-content: center; overflow: hidden; }
+.mg-report .mg-report-sheet { display: flex; flex-direction: column; width: 100%; max-width: 760px; height: 100dvh; max-height: 100dvh; margin: 0 auto; padding: 0; border-radius: 0; overflow: hidden; }
+.mg-report .mg-report-body { flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; margin: 0; border-radius: 0; box-sizing: border-box; overflow-y: auto; padding: 18px 16px 20px; font-family: var(--mono); font-size: 18px; line-height: 1.5; color: var(--ink); }
+.mg-report-body p { margin: 10px 0; }
+.mg-report-body .head { font-size: 18px; letter-spacing: 0.04em; }
+.mg-report-body ol { padding-left: 1.9em; }
+.mg-report-body li { margin: 6px 0; }
+.mg-report-dock { position: static; display: flex; gap: 10px; flex: none; }
+.mg-report-dock .mg-btn--primary { flex: 1 1 auto; }
