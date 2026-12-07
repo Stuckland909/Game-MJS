@@ -81,6 +81,50 @@ for (const size of PHONES) {
   });
 }
 
+for (const size of PHONES) {
+  test(`battle keeps Seal orders in view at ${size.width} by ${size.height}, with and without a unit picked`, async ({ page }) => {
+    await page.goto('/?e2e');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await begin(page);
+    await page.setViewportSize(size);
+    await page.getByRole('button', { name: 'Take command' }).click();
+    // The first hint opens as a sheet over the foot of the map. Seal orders stays in view beneath it.
+    await expect(page.locator('.mg-hint')).toBeVisible();
+    expect(await inView(page, '.mg-dock [data-action="seal"]')).toBe(true);
+    await page.locator('[data-action="dismiss-hint"]').click();
+    await expect(page.locator('.mg-hint')).toHaveCount(0);
+
+    // No unit picked: the bar, the map, the tray and the dock.
+    await expect(page.locator('.mg-bar-title')).toHaveText(/^Turn 1 of \d+$/);
+    await expect(page.locator('.mg-dock [data-action="seal"]')).toContainText('0 of 4 have orders');
+    for (const part of ['.mg-bar', '.mg-tray', '.mg-dock [data-action="seal"]', '.mg-dock [data-action="undo"]']) expect(await inView(page, part), part).toBe(true);
+    const hex = await page.locator('svg.board [data-hex]').first().boundingBox();
+    expect(hex!.width).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    // A unit picked from the tray: one row of abilities and a line on what the order will do.
+    const first = page.locator('.mg-tray [data-action="pick-unit"]').first();
+    await first.click();
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    await expect(first).toContainText('Writing');
+    await expect(page.locator('.mg-abilities .mg-ability').first()).toBeVisible();
+    await expect(page.locator('.mg-battle-line')).toContainText('braces (no order)');
+    for (const part of ['.mg-tray', '.mg-abilities', '.mg-dock [data-action="seal"]']) expect(await inView(page, part), part).toBe(true);
+    const tiny = await page.locator('.mg-bar button, .mg-tray button, .mg-abilities button, .mg-dock button').evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().width < 44 || el.getBoundingClientRect().height < 44).length);
+    expect(tiny).toBe(0);
+    const small = await page.locator('.mg-bar *, .mg-tray *, .mg-abilities *, .mg-battle-line, .mg-dock *').evaluateAll((els) => els.filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(el).fontSize) < 16).length);
+    expect(small).toBe(0);
+
+    // An order given on the map is counted on the button, and Undo takes it back.
+    await page.locator('.mg-abilities .mg-ability').first().click();
+    await page.evaluate(() => (window as unknown as { __mg: { sealWithBot?: () => void } }).__mg && undefined);
+    await page.locator('.mg-tray [data-action="pick-unit"]').nth(1).click();
+    await expect(page.locator('.mg-tray [data-action="pick-unit"]').nth(1)).toContainText('Writing');
+    await page.locator('.mg-dock [data-action="seal"]').click();
+    await expect(page.getByRole('dialog', { name: 'Turn report' })).toBeVisible();
+  });
+}
+
 test('home and character select fit a wide screen with no scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?e2e');

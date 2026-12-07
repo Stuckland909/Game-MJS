@@ -685,3 +685,16 @@ Matt sent `docs/UI-BRIEF.md` with a pack of sixteen reference pages. The pack is
 **Fonts.** Cinzel and Special Elite ship in the repository under the SIL Open Font License, with the licence texts beside them. Only Cinzel 700 is preloaded.
 
 **Checks added.** `e2e/ui.spec.ts`: the main button shows without scrolling on the home screen at 390 by 844 and 360 by 740, first visit and return. Character select shows its stage, class rail and dock. A class change updates the stage and the line under the button. No text under 16 px, no control under 44 px and no sideways scroll on those screens. Both fit 1280 by 800 with no scroll.
+
+**The battle screen (step 4).**
+
+- **Undo and Seal orders are fixed to the foot.** The button counts the orders: "3 of 4 have orders". Only the units this player commands are counted.
+- **The unit tray** shows the units this player commands, with a round portrait, a health bar and one word. A tap picks the unit, the same as a tap on the map. In pass and play, by post and in the drill yard the tray shows class crests, because those units are not this save's company.
+- **Abilities are picked in one row under the map.** The long unit card stays below and now spells each ability out without buttons, so there is one place to pick.
+- **The note under an ability** is its first effect in a few words, or when it comes back.
+- **The mission title and the difficulty** moved from the top of the screen to the orders panel below. The bar holds Menu, the turn and Enemy reach, as drawn. In shared play the line "Mark's orders" stands above the tray.
+- **Hints open as a sheet** above the dock with Understood. On a wide screen the sheet is a card at the lower right and does not cover the map.
+- **Hexes stay 44 px or more at 360 px.** A wide map scrolls sideways inside its frame, as before. On a phone held on its side the whole map shows and hexes are smaller, as before.
+- **The terrain is the game's own.** The mock's terrain was not copied, as the brief says.
+
+Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit picked at both phone sizes, with the hint sheet open, hexes 44 px or more, no control under 44 px and no text under 16 px in the bar, tray, ability row and dock.

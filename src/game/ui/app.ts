@@ -16,7 +16,7 @@ import { STYLE_NAMES, styleOf } from '../core/style';
 import { buildDuel, COOP_PARTY_SIZE, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
 import { compare, gearOf, rollDrops, rollSpoils, takeGear, tierOdds, wear, type Drop } from '../core/loot';
 import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
-import { TERRAIN_CODES, type Difficulty, type Effect, type GameEvent, type GameState, type Order, type Unit } from '../core/types';
+import { TERRAIN_CODES, type AbilityDef, type Difficulty, type Effect, type GameEvent, type GameState, type Order, type Unit } from '../core/types';
 import personal from '../config/personal.json';
 import quotes from '../config/quotes.json';
 import { bookOne, chronicler, content as baseContent, duelMission, dungeons, findMission, gameData, missions, roster, tutorialMission } from '../config';
@@ -28,7 +28,7 @@ import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
 import { artUrl, fieldFor, handStyle, mountPicture, titleArt } from './art';
 import { chroniclerImg, companionPicture, heroPicture, installPictureFallback, pictureCard, warmCast } from './portrait';
-import { tierForLevel, type ChroniclerPose, type TierId } from '../core/portraits';
+import { tierForLevel, type ChroniclerPose, type Portrait, type TierId } from '../core/portraits';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
@@ -36,6 +36,7 @@ import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
 import { viewHome, viewMore, type HomeView } from './home';
 import { viewSelect } from './select';
+import { icon, portrait } from './kit';
 import { figureList, figureOf, viewMuster, type MusterEdit, type MusterRow } from './muster';
 import { initOnline, onlineAction, onlineOffer, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
 import { advanceWarband, claimWarband, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
@@ -2504,6 +2505,14 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (prev) app.orders = new Map(prev.map((o) => [o.unitId, o]));
       break;
     }
+    case 'pick-unit': {
+      const u = app.game && data.id ? getUnit(app.game, data.id) : undefined;
+      if (!u || !isActive(u) || !commands(u)) break;
+      app.aiming = false;
+      app.selectedId = u.id;
+      app.inspectId = u.id;
+      break;
+    }
     case 'deselect':
       app.selectedId = undefined;
       app.inspectId = undefined;
@@ -3583,14 +3592,13 @@ function viewUnitCard(game: GameState, u: Unit): string {
           const label = `${a.name}${a.charges !== undefined ? ` (${Math.max(0, left)} use${left === 1 ? '' : 's'} left)` : ''}${a.id.startsWith('item:') ? ' (item)' : ''}`;
           // The words on a card are written for a new commander. The line after them is what this unit does now.
           const reach = `<br><span class="ability-now">In this battle: ${esc(abilityLine(a))}</span>`;
+          // A unit's abilities are picked in the row under the map. Here each is spelled out.
           return isMine
-            ? `<button class="small ability" data-action="select-ability" data-id="${esc(a.id)}" aria-pressed="${chosen === a.id}" ${cd || spent ? 'disabled' : ''}><span>${esc(label)}<br><span class="muted">${esc(a.desc)}</span>${reach}</span><span class="cd">${spent ? 'spent' : cd ? `ready in ${cd}` : 'ready'}</span></button>`
+            ? `<div class="ability-card${chosen === a.id ? ' is-on' : ''}"><span><strong>${esc(label)}</strong><br><span class="muted">${esc(a.desc)}</span>${reach}</span><span class="cd">${spent ? 'spent' : cd ? `ready in ${cd}` : 'ready'}</span></div>`
             : `<div class="tag" style="border-radius:8px">${esc(label)}: ${esc(a.desc)}${reach}${cd ? ` Ready in ${cd}.` : ''}</div>`;
         })
         .join('')}
     </div>
-    ${isMine && app.aiming && app.selectedId === u.id ? `<p class="pred" role="status">Tap a hex on the map to aim.</p>` : ''}
-    ${isMine ? fallenPicker(game, u) : ''}
     ${isMine ? `<div class="row" style="margin-top:8px"><button class="small" data-action="hold">Hold and brace</button><button class="small" data-action="next-unit">Next unit</button><button class="small ghost" data-action="deselect">Close</button></div>` : ''}
   </div>`;
 }
@@ -3601,6 +3609,54 @@ function fallenPicker(game: GameState, u: Unit): string {
   const fallen = game.units.filter((x) => x.side === 'player' && x.state === 'fallen' && !x.summonerId);
   if (!fallen.length) return `<p class="muted">No fallen ally to raise.</p>`;
   return `<div class="row">${fallen.map((f) => `<button class="small" data-action="target-fallen" data-id="${esc(f.id)}">Raise ${esc(f.name)}</button>`).join('')}</div>`;
+}
+
+/** The picture a unit goes by in the tray: the commander, one of the company, or the class crest. */
+function unitFace(u: Unit): { picture: Portrait; classId: string | undefined } {
+  const crest: Portrait = { kind: 'crest', step: 5 };
+  if (app.duel || app.practice) return { picture: crest, classId: undefined };
+  const hero = listenerSheet();
+  if (u.isHero) return { picture: heroPicture(hero), classId: hero.classId };
+  const c = roster.find((x) => x.templateId === u.templateId);
+  if (!c) return { picture: crest, classId: undefined };
+  const mine = callingsOf()?.[c.templateId];
+  return { picture: companionPicture(c, u.name, levelOf(hero), mine), classId: c.chooses ? mine?.classId : c.classId };
+}
+
+/** A few words under an ability's name: what it does now, or when it comes back. */
+function abilityNote(u: Unit, a: AbilityDef): string {
+  const cd = u.cooldowns[a.id] ?? 0;
+  if (chargesLeft(u, a) <= 0) return 'Spent';
+  if (cd) return `In ${cd} turn${cd === 1 ? '' : 's'}`;
+  const first = abilityLine(a).split(/[,.;]/)[0]?.replace(/ damage$/, '').trim();
+  return first || 'Ready';
+}
+
+/** The row under the map: the units this player commands, each with its health and the state of its order. */
+function viewTray(game: GameState): string {
+  return activeUnits(game, 'player')
+    .filter(commands)
+    .map((u) => {
+      const on = u.id === app.selectedId;
+      const pct = Math.max(0, Math.min(100, Math.round((100 * u.hp) / u.maxHp)));
+      const state = on ? 'Writing' : app.orders.has(u.id) ? `${icon('tick', 16)}Ordered` : 'No order';
+      const face = unitFace(u);
+      return `<button class="mg-unit${on ? ' is-on' : ''}" data-action="pick-unit" data-id="${esc(u.id)}" aria-pressed="${on}">${portrait(face.picture, { w: 44, h: 44, zoom: 1.9, head: 0.46, round: true, name: u.name, classId: face.classId, decorative: true })}<span class="mg-unit-name">${esc(u.name)}</span><span class="mg-hp" role="img" aria-label="Health ${pct} percent"><span class="mg-hp-fill" style="display:block;width:${pct}%"></span></span><span class="mg-unit-state${!on && app.orders.has(u.id) ? ' is-done' : ''}">${state}</span></button>`;
+    })
+    .join('');
+}
+
+/** One row of abilities for the unit being ordered. The long card below spells each out. */
+function viewAbilityRow(u: Unit): string {
+  if (u.decoy) return '';
+  const chosen = currentAbility(u);
+  return abilitiesOf(content, u)
+    .map((a) => {
+      const off = (u.cooldowns[a.id] ?? 0) > 0 || chargesLeft(u, a) <= 0;
+      const on = chosen === a.id && !off;
+      return `<button class="mg-ability${on ? ' is-on' : ''}${off ? ' is-off' : ''}" data-action="select-ability" data-id="${esc(a.id)}" aria-pressed="${on}"${off ? ' disabled' : ''}>${esc(a.name)}<span class="mg-ability-note">${esc(abilityNote(u, a))}</span></button>`;
+    })
+    .join('');
 }
 
 function viewBattle(): string {
@@ -3641,7 +3697,7 @@ function viewBattle(): string {
   const hintLines = !app.duel && (app.settings.hints || app.practice) && m.tutorial ? m.tutorial[String(game.turn)] : undefined;
   const hint =
     hintLines && app.hintTurnDismissed !== game.turn
-      ? chronNote(`${hintLines.map((l) => `<p>${esc(fill(l, { name: heroName() }))}</p>`).join('')}<button class="small" data-action="dismiss-hint">Understood</button>`)
+      ? `<aside class="mg-hint">${chronNote(`${hintLines.map((l) => `<p>${esc(fill(l, { name: heroName() }))}</p>`).join('')}<button class="small" data-action="dismiss-hint">Understood</button>`)}</aside>`
       : '';
 
   const inspect = app.inspectId ? getUnit(game, app.inspectId) : undefined;
@@ -3658,32 +3714,60 @@ function viewBattle(): string {
     .join('');
 
   const report = app.report ? viewReport(game, app.report) : '';
-  return `<section class="screen">
-    <div class="battle-head">
-      <div><h2 style="margin:0">${esc(m.title)}</h2><div class="turn">Turn ${game.turn} of ${game.maxTurns} · ${app.duel ? `${esc(heroName())}'s orders` : app.practice ? 'tutorial' : esc(game.difficulty)}</div></div>
-      <div class="row"><button class="small" data-action="toggle-threat" aria-pressed="${app.settings.showThreat}">Enemy reach</button>${app.duel?.band ? `<button class="small" data-action="band-share">Share the latest</button>` : ''}<button class="small ghost" data-action="menu">Menu</button></div>
-    </div>
+  const hands = mine.filter(commands);
+  const ordered = hands.filter((u) => app.orders.has(u.id)).length;
+  const writing = sel && commands(sel) && isActive(sel) ? sel : undefined;
+  // One or two lines on what the order in hand will do.
+  const line = !writing
+    ? hands.length
+      ? 'Tap one of your units, here or on the map, to give it orders.'
+      : 'None of your units still stand.'
+    : app.aiming
+      ? 'Tap a hex on the map to aim.'
+      : (() => {
+          const o = app.orders.get(writing.id);
+          const p = o ? predict(game, o) : { text: 'braces (no order). Tap a hex to move or an enemy to attack.', warn: false };
+          return `<span class="${p.warn ? 'mg-warn' : ''}"><strong>${esc(writing.name)}</strong> ${esc(p.text)}</span>`;
+        })();
+  const whose = app.duel ? `${esc(heroName())}'s orders` : app.practice ? 'Tutorial' : `${game.difficulty[0]?.toUpperCase() ?? ''}${esc(game.difficulty.slice(1))}`;
+  return `<section class="mg-screen mg-battle">
+    <header class="mg-bar">
+      <button class="mg-icon-btn" data-action="menu" aria-label="Menu">${icon('menu')}</button>
+      <h1 class="mg-bar-title turn">Turn ${game.turn} of ${game.maxTurns}</h1>
+      ${app.duel?.band ? `<button class="mg-chip mg-bar-chip" data-action="band-share">Share the latest</button>` : ''}
+      <button class="mg-chip mg-bar-chip" data-action="toggle-threat" aria-pressed="${app.settings.showThreat}">${icon('eye', 20)}Enemy reach</button>
+    </header>
     ${app.duel?.band && app.bandNote ? `<p class="notice" role="status">${esc(app.bandNote)}</p>` : ''}
-    <div class="battle" style="margin-top:8px">
+    <div class="battle">
       <div class="battle-map">
         <div class="board-wrap field-${fieldFor(Object.values(game.map.terrain))}">${board}</div>
       </div>
-      <div class="stack">
-        ${hint}
+      <div class="stack mg-battle-side">
+        ${app.duel ? `<p class="mg-label">${whose}</p>` : ''}
+        <div class="mg-tray">${viewTray(game)}</div>
+        ${writing ? `<div class="mg-abilities">${viewAbilityRow(writing)}</div>${fallenPicker(game, writing)}` : ''}
+        <p class="mg-small mg-battle-line" role="status">${line}</p>
         <div class="panel">${card}</div>
         <div class="panel">
+          <h2 class="mg-battle-title">${esc(m.title)}</h2>
+          ${app.duel ? '' : `<p class="muted" style="margin:0 0 8px">${whose}</p>`}
           <h3>Orders for turn ${game.turn}</h3>
           <ul class="orders-list">${ordersList}</ul>
-          <div class="row"><button class="small" data-action="undo" ${app.history.length ? '' : 'disabled'}>Undo</button></div>
           ${viewClashOffer(game)}
           ${viewSpies(game)}
           ${postNote()}
-          <button class="primary seal" data-action="seal">Seal orders</button>
           <p class="muted" style="margin-bottom:0">Predictions assume the target stays put. The enemy seals its orders at the same moment.</p>
         </div>
         ${viewObjectives(game)}
       </div>
       <div class="legend"><span>Your units: banner colour, solid edge</span>${app.duel?.band ? '<span>Other players: grey-blue</span>' : ''}<span>Enemy: red, dashed edge</span><span>Teal: where you can move</span><span>Red shade: enemy reach</span><span>Dark shade: fog, out of sight</span></div>
+    </div>
+    <div class="mg-battle-foot">
+      ${hint}
+      <footer class="mg-dock">
+        <button class="mg-btn mg-btn--ghost mg-btn--fit" data-action="undo" ${app.history.length ? '' : 'disabled'}>${icon('undo', 20)}Undo</button>
+        <button class="mg-btn mg-btn--primary seal" data-action="seal"><span>Seal orders<span class="mg-btn-sub">${ordered} of ${hands.length} have orders</span></span></button>
+      </footer>
     </div>
     ${report}
   </section>`;

@@ -103,3 +103,63 @@
 .mg-select-trio .mg-tier-name { display: flex; flex-direction: column; align-items: center; white-space: normal; text-align: center; line-height: 1.15; padding: 4px 8px; max-width: 100%; }
 
 .mg-portrait img[hidden], .mg-stage img[hidden] { display: none; }
+
+/* ---------- battle ---------- */
+.mg-battle .mg-bar { gap: 6px; }
+.mg-battle .mg-bar-title { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 379px) {
+  .mg-battle .mg-bar-title { font-size: 18px; }
+  .mg-battle .mg-bar-chip { padding: 0 10px; gap: 4px; }
+}
+.mg-bar-chip { flex: none; min-height: 44px; padding: 0 12px; gap: 6px; font-size: 16px; }
+.mg-battle .battle { margin: 0; gap: 10px; }
+.mg-battle .board-wrap { border-left: 0; border-right: 0; border-radius: 0; padding: 4px 0; }
+.mg-battle-side { gap: 10px; padding: 0 12px; }
+.mg-battle .legend { padding: 0 12px 12px; }
+.mg-tray { display: flex; gap: 6px; overflow-x: auto; padding: 2px; margin: -2px; }
+.mg-tray .mg-unit { flex: 1 0 76px; min-height: 0; }
+.mg-unit-name { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-unit-state { display: flex; align-items: center; gap: 2px; color: var(--muted); white-space: nowrap; }
+.mg-unit.is-on .mg-unit-state { color: #eafffb; }
+.mg-unit-state svg { color: var(--teal-bright); }
+.mg-abilities { display: flex; gap: 6px; overflow-x: auto; padding: 2px; margin: -2px; }
+.mg-abilities .mg-ability { flex: 1 0 108px; }
+.mg-battle-line { margin: 0; color: #eef3f6; min-height: 2.8em; }
+.mg-battle-line .mg-warn { color: #ffb4ab; }
+.mg-battle-title { margin: 0; font-size: 22px; line-height: 1.2; }
+.ability-card { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--navy-3); border-radius: 10px; font-size: 18px; }
+.ability-card.is-on { border-color: var(--brass); }
+.ability-card .cd { font-family: var(--mono); color: var(--muted); white-space: nowrap; }
+/* The foot of the battle: a hint when the Chronicler has one, then Undo and Seal orders. It stays in view. */
+.mg-battle-foot { position: sticky; bottom: 0; z-index: 4; margin-top: auto; }
+/* Only the hint and the dock take taps. The empty space beside a narrow hint lets them through to the map. */
+.mg-battle-foot { pointer-events: none; }
+.mg-battle-foot > * { pointer-events: auto; }
+.mg-battle-foot .mg-dock { position: static; align-items: center; }
+.mg-battle-foot .mg-btn--fit { padding: 8px 14px; gap: 6px; }
+.mg-hint { display: block; max-height: 46dvh; overflow-y: auto; border-top: 2px solid var(--brass-dim); border-radius: 20px 20px 0 0; background: linear-gradient(180deg, #17324c 0%, #0d1b2a 60%); padding: 12px 12px 10px; box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.5); }
+.mg-hint .chronicler button { min-height: 48px; }
+@media (min-width: 900px) {
+  .mg-battle .mg-bar, .mg-battle .battle { width: 100%; max-width: 1240px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+  .mg-battle .battle { padding: 0 16px; }
+  .mg-battle .board-wrap { border: 2px solid var(--brass-dim); border-radius: 12px; padding: 6px; }
+  .mg-battle-side { padding: 0; }
+  .mg-battle .legend { padding: 0 0 12px; }
+  .mg-battle .battle-map .board-wrap { max-height: calc(100dvh - 170px); }
+  .mg-battle .battle-map .board { max-height: calc(100dvh - 190px); }
+  .mg-battle .battle > .battle-map { top: 4px; }
+  .mg-hint { max-width: 420px; margin-left: auto; margin-right: 16px; border: 2px solid var(--brass-dim); border-bottom: 0; }
+  .mg-battle-foot .mg-dock { justify-content: flex-end; }
+  .mg-battle-foot .mg-btn--primary { flex: 0 1 380px; }
+}
+/* A phone on its side: the bar and the dock are kept slim so the whole map still shows. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .mg-battle .mg-bar { min-height: 48px; }
+  .mg-battle .battle { margin-top: 0 !important; padding: 0 8px; }
+  .mg-battle .board-wrap { border: 2px solid var(--brass-dim); border-radius: 12px; }
+  .mg-battle .battle .board { height: calc(100dvh - 134px); }
+  .mg-battle-side { padding: 0; }
+  .mg-battle-foot .mg-dock { padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .mg-battle-foot .mg-btn { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }
+  .mg-hint { max-width: 48%; margin-left: auto; max-height: 60dvh; }
+}
