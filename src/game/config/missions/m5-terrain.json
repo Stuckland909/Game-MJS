@@ -264,7 +264,7 @@
       "hard": 1.8
     },
     "warlock": {
-      "normal": 1.0,
+      "normal": 1,
       "hard": 1.43
     },
     "titan": {
@@ -298,6 +298,10 @@
     "paladin": {
       "normal": 1.13,
       "hard": 1.54
+    },
+    "berserker": {
+      "normal": 0.89,
+      "hard": 1.07
     }
   }
 }

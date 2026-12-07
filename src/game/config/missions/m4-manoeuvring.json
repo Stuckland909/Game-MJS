@@ -258,7 +258,7 @@
       "hard": 0.93
     },
     "rogue": {
-      "normal": 1.0,
+      "normal": 1,
       "hard": 0.66
     },
     "monk": {
@@ -276,6 +276,10 @@
     "paladin": {
       "normal": 0.9,
       "hard": 0.72
+    },
+    "berserker": {
+      "normal": 1.04,
+      "hard": 0.75
     }
   }
 }

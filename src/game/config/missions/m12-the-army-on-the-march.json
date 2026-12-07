@@ -291,6 +291,10 @@
     "paladin": {
       "normal": 0.44,
       "hard": 0.43
+    },
+    "berserker": {
+      "normal": 0.55,
+      "hard": 0.44
     }
   },
   "enemyDamageByClass": {
@@ -299,7 +303,7 @@
       "hard": 1.15
     },
     "druid": {
-      "normal": 1.0,
+      "normal": 1,
       "hard": 1.1
     }
   }

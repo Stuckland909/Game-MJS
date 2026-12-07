@@ -236,6 +236,10 @@
     "paladin": {
       "normal": 1.08,
       "hard": 0.97
+    },
+    "berserker": {
+      "normal": 1.1,
+      "hard": 0.99
     }
   }
 }

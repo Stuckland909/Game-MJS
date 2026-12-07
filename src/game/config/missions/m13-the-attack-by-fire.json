@@ -290,6 +290,10 @@
       "normal": 0.36,
       "hard": 0.32,
       "easy": 0.8
+    },
+    "berserker": {
+      "normal": 0.44,
+      "hard": 0.45
     }
   },
   "enemyDamageByClass": {
