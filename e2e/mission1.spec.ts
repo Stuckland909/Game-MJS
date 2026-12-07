@@ -38,7 +38,7 @@ test('a player wins mission 1 through the interface', async ({ page }) => {
   await expect(page.getByText(/rises from level 1 to level 4/)).toBeVisible();
   await expect(page.getByText('Mark the Prepared').first()).toBeVisible();
   // The win offers three pieces of gear, each with a tier and a rating. One is taken.
-  await expect(page.getByRole('heading', { name: 'Spoils: take one of three' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose one to keep' })).toBeVisible();
   const spoils = page.locator('button[data-action="spoils-take"]');
   await expect(spoils).toHaveCount(3);
   await expect(spoils.first().locator('.tier')).toContainText('rating');

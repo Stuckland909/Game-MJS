@@ -35,8 +35,8 @@ import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, t
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
 import { viewHome, viewMore, type HomeView } from './home';
-import { viewSelect } from './select';
-import { icon, portrait, dock, roleMark } from './kit';
+import { viewSelect, stageFigure } from './select';
+import { icon, portrait, dock, roleMark, bigButton } from './kit';
 import { companyEditor, viewCompany, type CompanyView } from './company';
 import { viewTogether, viewWho, type WhoChoice, type WhoSeat } from './together';
 import { figureList, figureOf, type MusterEdit } from './muster';
@@ -3287,7 +3287,7 @@ function viewSheet(): string {
     ${choosing ? chronNote(`<p>${esc(say('specChoice'))}</p>`, 'figure') : ''}
     <div class="panel"><h3>Specialisation${spec ? '' : ' at level 10'}</h3><ul class="plain">${specs}</ul>
       ${spec ? `<div class="row"><button class="small" data-action="reset-talents" ${locked ? 'disabled' : ''}>Change specialisation (free)</button></div>` : ''}</div>
-    ${p.spoils ? `<div class="dispatch">${viewSpoils(p)}</div>` : ''}
+    ${p.spoils ? viewSpoils(p) : ''}
     ${viewCompanions(p, locked)}
     ${viewKit(p, locked)}
     ${viewStable(p)}
@@ -3341,18 +3341,18 @@ const COMPARE_WORDS: Record<ReturnType<typeof compare>, string> = { new: 'New to
 function viewSpoils(p: Profile | undefined): string {
   if (!p?.spoils?.options.length) return '';
   const owned = p.gear ?? {};
-  return `<div class="choice spoils"><h3>Spoils: take one of three</h3>
+  return `<section class="mg-card mg-debrief-card choice spoils"><h2 class="mg-label">Choose one to keep</h2>
     <div class="choice-options">${p.spoils.options
       .map((o) => {
         const item = gearOf(gameData, o.id);
         const status = compare(owned, o.id, o.tier);
         return item
-          ? `<button class="choice-option" data-action="spoils-take" data-id="${esc(o.id)}"><span>${gearLine(o.id, o.tier)}</span><span><em>${esc(item.desc)}</em></span><span>${esc(COMPARE_WORDS[status])}</span></button>`
+          ? `<button class="mg-option choice-option" data-action="spoils-take" data-id="${esc(o.id)}"><span class="mg-radio"></span><span class="mg-option-main"><span>${gearLine(o.id, o.tier)}</span><span><em>${esc(item.desc)}</em></span><span>${esc(COMPARE_WORDS[status])}</span></span></button>`
           : '';
       })
       .join('')}</div>
-    <p class="muted" style="color:#6b5330">Only the best tier of each piece is kept. Higher tiers carry a higher rating and stronger numbers.</p>
-  </div>`;
+    <p class="mg-small">Only the best tier of each piece is kept. Higher tiers carry a higher rating and stronger numbers.</p>
+  </section>`;
 }
 
 /** How each member of a delve stands: a share of full HP, or down. The hero comes first. */
@@ -4436,19 +4436,14 @@ function viewDebrief(): string {
   const xp = app.xp;
   const profile = activeProfile();
   const pending = profile ? pendingTalents(gameData, profile.sheet) : [];
-  // At level 10 and at level 20 the hero's look changes. The Chronicler presents the new page once. One tap puts it away.
+  // At level 10 and at level 20 the hero's look changes. The new page shows once, before the debrief. One tap puts it away.
   const newTier = xp && profile && tierForLevel(xp.after) !== tierForLevel(xp.before) ? tierForLevel(xp.after) : undefined;
-  const face = profile ? pictureCard(heroPicture(profile.sheet), { name: profile.sheet.name, classId: profile.sheet.classId, cls: 'crop', caption: '' }) : '';
-  const tierCard =
-    xp && profile && newTier && newTier !== 't1' && app.tierSeen !== newTier && face
-      ? `<div class="tier-card">${chroniclerImg('figure')}
-          <p class="speaker">The Chronicler:</p><p>${esc(say(newTier === 't3' ? 'newLookT3' : 'newLookT2'))}</p>
-          <div class="tier-pair">${pictureCard(heroPicture(profile.sheet, tierForLevel(xp.before)), { name: profile.sheet.name, classId: profile.sheet.classId, cls: 'md was', note: false })}<span class="tier-arrow" aria-hidden="true">&rarr;</span>${pictureCard(heroPicture(profile.sheet, newTier), { name: profile.sheet.name, classId: profile.sheet.classId, cls: 'md now' })}</div>
-          <div class="row"><button class="small" data-action="tier-seen">Carry on</button></div>
-        </div>`
-      : '';
+  if (xp && profile && newTier && newTier !== 't1' && app.tierSeen !== newTier) {
+    const page = viewNewLook(profile, tierForLevel(xp.before), newTier, xp.before);
+    if (page) return page;
+  }
   const xpLine = xp
-    ? `<p><strong>Experience:</strong> +${xp.gained}.${xp.after > xp.before ? ` ${esc(heroName())} rises from level ${xp.before} to level ${xp.after}.` : ` Level ${xp.after}.`}${profile && needsSpec(gameData, profile.sheet) ? ` ${esc(heroName())} has reached level 10. It is time to choose a specialisation.` : pending.length ? ' A new talent is ready to choose.' : ''}</p>`
+    ? `<p><strong>Experience:</strong> +${xp.gained}.${xp.after > xp.before ? ` ${esc(heroName())} rises from level ${xp.before} to level ${xp.after}.` : ` Level ${xp.after}.`}${profile && needsSpec(gameData, profile.sheet) ? ` ${esc(heroName())} has reached level 10. It is time to choose a specialisation.` : pending.length ? ' A talent point is waiting.' : ''}</p>`
     : '';
   // The Chronicler's memory: the line follows how the battle was won.
   const turn = game.seed + game.turn;
@@ -4462,39 +4457,94 @@ function viewDebrief(): string {
           xp.styleTitle ? `<p><strong>New title:</strong> ${esc(fill(chronicler.styleTitle, { ...vars, title: xp.styleTitle }))}</p>` : ''
         }`
       : '';
-  return `<section class="screen"><div class="dispatch">
-    ${postmark()}
-    <p class="chapter">Debrief. ${esc(chapterLine(m))}</p>
-    <h1>${won ? 'Victory' : 'Defeat'}</h1>
-    <p>${esc(won ? m.debrief.win : m.debrief.loss)}</p>
-    ${speaker(!won || lineStyle === 'costly' ? 'head-stern' : 'head-wry')}
-    <p>${esc(fill(line, vars))}</p>
-    ${((v) => (v ? `<p class="voice">${esc(v.name)}: "${esc(v.line)}"</p>` : ''))(winLine(VOICES, game))}
-    ${app.dispatch ? `<p><strong>The Weekly Dispatch, ${esc(weekWords(app.dispatch))}.</strong> ${won ? 'The score stands on the week\'s board.' : 'Only a win goes on the board. The same field waits for another try.'}</p>` : won && (!isDungeon(m.id) || app.delve?.cleared !== undefined) ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
-    ${viewDelveEnd()}
-    ${memory}
-    ${wager ? `<p><strong>The wager:</strong> ${esc(fill(pick(s.gambit > 0 ? chronicler.gambitWon : chronicler.gambitLost, turn), vars))}</p>` : ''}
-    ${xpLine}
-    ${tierCard}
-    <div class="score-row">${face}
-    <table class="score-table">
-      <tr><td>Outcome</td><td>${s.outcome} / 400</td></tr>
-      <tr><td>Economy</td><td>${s.economy} / 300</td></tr>
-      <tr><td>Art (${esc(m.chapterTitle)}): ${rating(s.art)}</td><td>${s.art} / 300</td></tr>
-      <tr><td>Difficulty</td><td>x ${s.multiplier}</td></tr>
-      ${s.simulated ? `<tr><td>Simulated battle</td><td>x 0.5</td></tr>` : ''}
-      ${wager ? `<tr><td>Wager (${esc(wager.name)})</td><td>${s.gambit > 0 ? `+ ${s.gambit}` : 'lost'}</td></tr>` : ''}
-      <tr><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
-    </table></div>
-    <p class="muted" style="color:#6b5330">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
-    ${won && !app.dispatch ? viewRareEarned() : ''}
-    ${won && !app.dispatch ? viewTamed() : ''}
-    ${won && !app.dispatch ? viewDrops() : ''}
-    ${won && !app.dispatch ? viewSpoils(profile) : ''}
-    ${won && !app.dispatch && m.id === missions[missions.length - 1]?.id && !isLastMission(m) ? `${speaker()}<p>${esc(say('secondFinale'))}</p>` : ''}
-    ${won && !app.dispatch && isLastMission(m) ? `${speaker('figure')}<p>${esc(say('finale'))}</p><p>${esc(fill(chronicler.letterHandover, vars))}</p><div class="row"><button class="primary" data-action="letter">Open the letter</button></div>` : ''}
-    <div class="row" style="margin-top:10px">${profile && needsSpec(gameData, profile.sheet) ? `<button class="primary" data-action="sheet">Choose a specialisation</button>` : pending.length ? `<button class="primary" data-action="sheet">Choose a talent</button>` : ''}<button class="${(won && isLastMission(m)) || pending.length ? '' : 'primary'}" data-action="${isDungeon(m.id) ? 'dungeons' : 'retry'}">${isDungeon(m.id) ? 'The dungeons' : 'Fight it again'}</button>${isSkirmish(m.id) ? `<button data-action="skirmish">A new skirmish</button>` : ''}${won && app.lastScore ? `<button data-action="score-share">Share this score</button>` : ''}${app.dispatch ? `<button data-action="dispatch">The week's board</button>` : ''}<button data-action="title">Main menu</button></div>
-  </div></section>`;
+  const voice = winLine(VOICES, game);
+  const dungeon = isDungeon(m.id);
+  const meter = (label: string, value: number, of: number): string =>
+    `<tr><td>${label}<div class="mg-meter" aria-hidden="true"><div class="mg-meter-fill" style="width:${Math.max(0, Math.min(100, Math.round((100 * value) / of)))}%"></div></div></td><td>${value} / ${of}</td></tr>`;
+  const extras = won && !app.dispatch ? `${viewRareEarned()}${viewTamed()}${viewDrops()}` : '';
+  const last = won && !app.dispatch && isLastMission(m);
+  const finale =
+    won && !app.dispatch && m.id === missions[missions.length - 1]?.id && !isLastMission(m)
+      ? `<div class="mg-paper dispatch">${speaker()}<p class="mg-paper-p">${esc(say('secondFinale'))}</p></div>`
+      : last
+        ? `<div class="mg-paper dispatch">${speaker('figure')}<p class="mg-paper-p">${esc(say('finale'))}</p><p class="mg-paper-p">${esc(fill(chronicler.letterHandover, vars))}</p></div>${bigButton('letter', 'Open the letter', '', { fit: true })}`
+        : '';
+  // The dock holds the way on. Everything else is a quieter button above it.
+  const grow = profile && needsSpec(gameData, profile.sheet) ? 'Choose a specialisation' : pending.length ? 'Choose a talent' : '';
+  const again = `<button class="mg-btn mg-btn--ghost mg-btn--fit" data-action="${dungeon ? 'dungeons' : 'retry'}">${dungeon ? 'The dungeons' : 'Fight it again'}</button>`;
+  const home = `<button class="mg-btn mg-btn--ghost mg-btn--fit" data-action="title">Main menu</button>`;
+  const share = won && app.lastScore ? `<button class="mg-btn mg-btn--ghost mg-btn--fit" data-action="score-share" aria-label="Share this score">${icon('share', 20)}Share</button>` : '';
+  const primary = grow
+    ? `<button class="mg-btn mg-btn--primary" data-action="sheet">${grow}</button>`
+    : !won
+      ? `<button class="mg-btn mg-btn--primary" data-action="${dungeon ? 'dungeons' : 'retry'}">${dungeon ? 'The dungeons' : 'Fight it again'}</button>`
+      : `<button class="mg-btn mg-btn--primary" data-action="${dungeon ? 'dungeons' : 'title'}">Continue</button>`;
+  const more = [
+    grow || won ? (dungeon && won && !grow ? '' : again) : '',
+    isSkirmish(m.id) ? `<button class="mg-btn mg-btn--ghost mg-btn--fit" data-action="skirmish">A new skirmish</button>` : '',
+    app.dispatch ? `<button class="mg-btn mg-btn--ghost mg-btn--fit" data-action="dispatch">The week's board</button>` : '',
+    grow || !won || dungeon ? home : '',
+  ].join('');
+  return `<section class="mg-screen mg-debrief">
+    <header class="mg-debrief-head">
+      <p class="mg-label chapter">Debrief. ${esc(chapterLine(m))}</p>
+      <h1 class="mg-h1">${won ? 'Victory' : 'Defeat'}</h1>
+      <p class="mg-debrief-score" aria-label="Score ${s.total}">${s.total.toLocaleString('en-GB')}</p>
+      <p class="mg-debrief-line">${esc(fill(line, vars))}</p>
+    </header>
+    <main class="mg-body">
+      <section class="mg-card mg-debrief-card">
+        <table class="score-table">
+          ${meter('Outcome', s.outcome, 400)}
+          ${meter('Economy', s.economy, 300)}
+          ${meter(`Art of war (${esc(m.chapterTitle)}): ${rating(s.art)}`, s.art, 300)}
+          <tr><td>Difficulty: ${esc(app.difficulty)}</td><td>x ${s.multiplier}</td></tr>
+          ${s.simulated ? `<tr><td>Simulated battle</td><td>x 0.5</td></tr>` : ''}
+          ${wager ? `<tr><td>Wager (${esc(wager.name)})</td><td>${s.gambit > 0 ? `+ ${s.gambit}` : 'lost'}</td></tr>` : ''}
+          <tr class="is-total"><td><strong>Score</strong></td><td><strong>${s.total}</strong></td></tr>
+        </table>
+        <p class="mg-small">Turns: ${game.turn - 1}. Losses: ${game.stats.playerLosses}. Enemies surrendered: ${game.stats.enemySurrendered}. Attacks that found their mark: ${game.stats.attacksLanded} of ${game.stats.attacksOrdered}.</p>
+      </section>
+      <div class="mg-paper dispatch mg-debrief-paper">
+        ${speaker(!won || lineStyle === 'costly' ? 'head-stern' : 'head-wry')}
+        <p>${esc(won ? m.debrief.win : m.debrief.loss)}</p>
+        ${voice ? `<p class="voice">${esc(voice.name)}: "${esc(voice.line)}"</p>` : ''}
+        ${app.dispatch ? `<p><strong>The Weekly Dispatch, ${esc(weekWords(app.dispatch))}.</strong> ${won ? "The score stands on the week's board." : 'Only a win goes on the board. The same field waits for another try.'}</p>` : won && (!dungeon || app.delve?.cleared !== undefined) ? `<p><strong>Title earned:</strong> ${esc(heroName())} ${esc(m.honour)}</p>` : ''}
+        ${viewDelveEnd()}
+        ${memory}
+        ${wager ? `<p><strong>The wager:</strong> ${esc(fill(pick(s.gambit > 0 ? chronicler.gambitWon : chronicler.gambitLost, turn), vars))}</p>` : ''}
+        ${xpLine}
+      </div>
+      ${extras ? `<div class="mg-paper dispatch mg-debrief-paper">${extras}</div>` : ''}
+      ${won && !app.dispatch ? viewSpoils(profile) : ''}
+      ${finale}
+      ${more ? `<nav class="mg-debrief-more">${more}</nav>` : ''}
+    </main>
+    ${dock(`${share}${primary}`)}
+  </section>`;
+}
+
+/** Level 10 and level 20: the hero's new figure on a stage, with the old one in a small frame. */
+function viewNewLook(profile: Profile, before: TierId, now: TierId, levelBefore: number): string {
+  const sheet = profile.sheet;
+  const pic = heroPicture(sheet, now);
+  if (pic.kind !== 'art') return '';
+  const old = heroTemplate(gameData, { ...sheet, xp: (Math.max(1, levelBefore) - 1) * XP_PER_LEVEL });
+  const gained = heroTemplate(gameData, sheet).abilities.filter((a) => !old.abilities.some((o) => o.id === a.id));
+  const fresh = gained[0];
+  return `<section class="mg-screen mg-newlook">
+    <main class="mg-body">
+      <section class="mg-newlook-head"><p class="mg-label">Level ${now === 't3' ? 20 : 10}</p><h1 class="mg-h1">A new look</h1></section>
+      <div class="mg-stage mg-newlook-stage">
+        ${stageFigure(pic, 440, 6, { name: sheet.name, classId: sheet.classId, eager: true })}
+        <div class="mg-stage-foot mg-newlook-before">${portrait(heroPicture(sheet, before), { w: 64, h: 80, zoom: 1.75, head: 0.4, name: sheet.name, classId: sheet.classId, decorative: true, eager: true })}<span class="mg-tag">Before</span></div>
+      </div>
+      <section class="mg-newlook-words"><h2 class="mg-h2">${esc(sheet.name)}, ${esc(calling(sheet))}</h2>
+        <p class="mg-p">${esc(say(now === 't3' ? 'newLookT3' : 'newLookT2'))}</p></section>
+      ${fresh ? `<section class="mg-card mg-newlook-card"><p class="mg-label">New ability</p><h3 class="mg-h3">${esc(fresh.name)}</h3><p class="mg-small">${esc(fresh.desc)}</p></section>` : ''}
+    </main>
+    ${dock(bigButton('tier-seen', 'Wear it', ''))}
+  </section>`;
 }
 
 function isLastMission(m: MissionData): boolean {

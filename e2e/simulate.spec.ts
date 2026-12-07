@@ -29,7 +29,7 @@ test('a battle can be simulated: the reports are printed and the score is halved
   await expect(table).toContainText('x 0.5');
   const cells = await table.locator('tr').evaluateAll((rows) => Object.fromEntries(rows.map((r) => [r.children[0]!.textContent!.split(/[:(]/)[0]!.trim(), r.children[1]!.textContent!])));
   const num = (k: string): number => Number(String(cells[k]).replace(/[^\d.]/g, ' ').trim().split(/\s+/)[0]);
-  expect(num('Score')).toBe(Math.round((num('Outcome') + num('Economy') + num('Art')) * num('Difficulty') * 0.5));
+  expect(num('Score')).toBe(Math.round((num('Outcome') + num('Economy') + num('Art of war')) * num('Difficulty') * 0.5));
 
   // A simulated battle leaves nothing to continue.
   await page.locator('button[data-action="title"]').last().click();

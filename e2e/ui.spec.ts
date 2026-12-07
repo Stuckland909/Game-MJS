@@ -255,3 +255,40 @@ test('the turn report fills a small phone, and both of its buttons stay in view'
   await report.getByRole('button', { name: 'See the map' }).click();
   await expect(report).toHaveCount(0);
 });
+
+test('the debrief shows the score large, three meters and a dock, and level 10 opens on the new look', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await begin(page);
+  // A commander one battle short of level 10.
+  await page.locator('button[data-action="title"]').click();
+  await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('mg.slots.v1')!);
+    raw.slots[raw.active].sheet.xp = 850;
+    localStorage.setItem('mg.slots.v1', JSON.stringify(raw));
+  });
+  await page.reload();
+  await page.locator('[data-action="campaign"]').first().click();
+  await page.locator('button.card[data-id="m1-laying-plans"]').click();
+  const road = page.locator('[data-action="march-go"]');
+  if (await road.count()) await road.first().click();
+  await page.getByRole('button', { name: 'Simulate', exact: true }).click();
+  await page.getByRole('button', { name: 'Read the debrief' }).click();
+  const won = (await page.locator('.mg-newlook').count()) > 0;
+  if (won) {
+    // The new figure fills a stage, and the old one sits in a small frame marked Before.
+    await expect(page.getByRole('heading', { name: 'A new look' })).toBeVisible();
+    await expect(page.locator('.mg-newlook-stage > img')).toHaveCount(1);
+    await expect(page.locator('.mg-newlook-before')).toContainText('Before');
+    expect(await inView(page, '.mg-dock [data-action="tier-seen"]')).toBe(true);
+    expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
+    await page.getByRole('button', { name: 'Wear it' }).click();
+  }
+  await expect(page.getByRole('heading', { name: /^(Victory|Defeat)$/ })).toBeVisible();
+  await expect(page.locator('.mg-debrief-score')).toHaveText(/^[\d,]+$/);
+  await expect(page.locator('.mg-debrief .mg-meter')).toHaveCount(3);
+  expect(await page.locator('.mg-debrief .mg-dock .mg-btn--primary').count()).toBe(1);
+  expect(await inView(page, '.mg-debrief .mg-dock .mg-btn--primary')).toBe(true);
+  expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
+});

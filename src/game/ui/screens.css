@@ -280,3 +280,45 @@
 .mg-report-body li { margin: 6px 0; }
 .mg-report-dock { position: static; display: flex; gap: 10px; flex: none; }
 .mg-report-dock .mg-btn--primary { flex: 1 1 auto; }
+
+/* The debrief. */
+.mg-debrief-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 16px 6px; text-align: center; }
+.mg-debrief-head .mg-label { margin: 0; }
+.mg-debrief-score { margin: 0; font-family: var(--display); font-weight: 700; font-size: 72px; line-height: 1; color: var(--text); letter-spacing: 0.01em; }
+.mg-debrief-line { margin: 4px 0 0; max-width: 34em; font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.4; color: var(--text); }
+.mg-debrief-card { display: flex; flex-direction: column; gap: 10px; }
+.mg-debrief .score-table { width: 100%; border-collapse: collapse; font-size: 18px; color: var(--text); }
+.mg-debrief .score-table td { padding: 7px 0; border: 0; vertical-align: top; background: none; color: inherit; }
+.mg-debrief .score-table td:last-child { padding-left: 12px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mg-debrief .score-table .mg-meter { margin-top: 6px; }
+.mg-debrief .score-table .is-total td { padding-top: 10px; border-top: 1px solid rgba(212, 168, 75, 0.4); font-size: 20px; color: var(--brass-bright); }
+.mg-debrief-paper { display: flex; flex-direction: column; gap: 10px; }
+.mg-debrief-paper > p, .mg-debrief-paper > h3, .mg-debrief-paper > ul { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 1.45; color: var(--ink); }
+.mg-debrief-paper .speaker { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.mg-debrief-paper .speaker img { float: none; width: 48px; height: 48px; margin: 0; }
+.mg-debrief-paper .chronicler { margin: 0; max-width: none; }
+.spoils .choice-options { display: flex; flex-direction: column; gap: 8px; }
+.spoils .choice-option { flex-direction: row; align-items: flex-start; }
+.spoils { display: flex; flex-direction: column; gap: 10px; }
+.mg-debrief-card .mg-label { margin: 0; }
+.mg-debrief-more { display: flex; flex-wrap: wrap; gap: 8px; }
+.mg-debrief .mg-dock { display: flex; gap: 10px; }
+.mg-debrief .mg-dock .mg-btn--primary { flex: 1 1 auto; }
+.mg-debrief .mg-btn svg { flex: none; margin-right: 6px; }
+@media (min-width: 900px) {
+  .mg-debrief .mg-body, .mg-newlook .mg-body { max-width: 760px; margin: 0 auto; width: 100%; }
+  .mg-debrief .mg-dock, .mg-newlook .mg-dock { justify-content: center; }
+  .mg-debrief .mg-dock .mg-btn--primary, .mg-newlook .mg-dock .mg-btn { flex: 0 1 420px; }
+}
+
+/* Level 10 and level 20: the new look. */
+.mg-newlook-head { display: flex; flex-direction: column; gap: 4px; }
+.mg-newlook-head .mg-label { margin: 0; }
+.mg-newlook-stage { height: min(46dvh, 420px); }
+.mg-newlook-before { display: flex; align-items: flex-end; gap: 8px; }
+.mg-newlook-before .mg-portrait { border-radius: 8px; }
+.mg-newlook-words { display: flex; flex-direction: column; gap: 6px; }
+.mg-newlook-card { display: flex; flex-direction: column; gap: 6px; }
+.mg-newlook-card .mg-label { margin: 0; }
+.mg-debrief .score-table td:first-child { width: 100%; }
+.mg-debrief .mg-paper.dispatch, .mg-brief .mg-paper.dispatch { width: auto; max-width: none; margin: 0; }

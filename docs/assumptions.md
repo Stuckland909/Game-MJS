@@ -747,3 +747,14 @@ Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit pi
 - **The text and its order are unchanged.**
 - **The dock holds two buttons:** See the map, which was "Close the report", and "Orders for turn N". After the last turn the second reads "Read the debrief", as before.
 
+### The debrief and the new look (step 7, third part)
+
+- **The score stands large** under Victory or Defeat, with the Chronicler's line for how the battle went.
+- **One card holds the three meters:** Outcome of 400, Economy of 300 and Art of war of 300, then the difficulty line, the simulated line, the wager line and the score. The turn and loss counts sit under them.
+- **The debrief text is on parchment,** with the title earned, how the battle was won, the wager and the experience. Dropped gear, a tamed beast and a rare mount follow on a second sheet.
+- **"Choose one to keep"** shows the three spoils as options. One tap takes a piece, as before. There is no second button to confirm.
+- **The dock holds Share and one way on.** After a win it reads Continue and opens the main menu, or the dungeons during a delve. With a talent or a specialisation waiting it reads "Choose a talent" or "Choose a specialisation". After a defeat it reads "Fight it again". The brief names `continue`, which is the action that resumes a saved battle, so the button uses the right action for each case.
+- **Fight it again, A new skirmish, The week's board and Main menu** are quieter buttons above the dock.
+- **Level 10 and level 20** open a page of their own before the debrief: the new figure on a stage, the old one in a frame marked Before, the name and calling, and the Chronicler's own line for the change. A card names the new ability where the level brought one. The dock reads "Wear it".
+- **The small portrait beside the score table is gone.** The design does not show it.
+

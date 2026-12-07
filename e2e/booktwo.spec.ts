@@ -91,7 +91,7 @@ test('the second book opens after the seventh lesson, on its own map, and ends i
   if (await page.getByRole('heading', { name: 'Victory', exact: true }).count()) {
     await expect(page.getByText('That was the last page I had, Mark.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Open the letter' })).toHaveCount(0);
-    await expect(page.locator('.dispatch')).toContainText('Mark the Firebrand');
+    await expect(page.locator('.mg-debrief')).toContainText('Mark the Firebrand');
   }
   expect(errors).toEqual([]);
 });
