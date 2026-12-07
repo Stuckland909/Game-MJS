@@ -758,3 +758,9 @@ Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit pi
 - **Level 10 and level 20** open a page of their own before the debrief: the new figure on a stage, the old one in a frame marked Before, the name and calling, and the Chronicler's own line for the change. A card names the new ability where the level brought one. The dock reads "Wear it".
 - **The small portrait beside the score table is gone.** The design does not show it.
 
+### Wide screens (step 8)
+
+- **Home and character select** already had their wide layouts from steps 2 and 3: two columns for home, three for select. Both fit 1280 by 800 with no scroll, and a browser check holds them there.
+- **The other rebuilt screens** take a centred column on a wide screen: the hub, the seat picker, the briefing, the turn report, the debrief and the new look. The brief gives no wide design for them.
+- **The battle and the company page** keep the wide rules from steps 4 and 5.
+
