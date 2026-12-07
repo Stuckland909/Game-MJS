@@ -3,7 +3,7 @@ import { begin, choose, muster } from './start';
 
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mg.slots.v1') ?? 'null')?.slots?.[0] ?? null);
 
-test('nothing is chosen for the commander or the family until the player picks', async ({ page }) => {
+test('the commander is stored when the player begins, and the company starts ready and can be changed', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -36,45 +36,66 @@ test('nothing is chosen for the commander or the family until the player picks',
   await expect(page.locator('button[data-action="pick-go"]')).toContainText('Dragonborne Paladin, Avenger path');
   await page.locator('button[data-action="pick-go"]').click();
 
-  // The commander is written as picked. The company is asked before any battle.
+  // The commander is written as picked. The company stands ready on its starters, and nothing is stored for them yet.
   await expect(page.getByRole('heading', { name: 'Your company' })).toBeVisible();
   const hero = await saved(page);
   expect(hero.sheet).toMatchObject({ name: 'Mark', raceId: 'dragonborn', classId: 'paladin', look: 'paladin', path: 'avenger' });
   expect(hero.sheet.specId).toBeUndefined();
   expect(hero.callings).toBeUndefined();
-  for (const who of ['justine', 'ethan', 'matt', 'becks', 'izzee', 'kenny']) await expect(page.locator(`#muster-${who}`)).toContainText('Has not chosen yet.');
-  await expect(page.locator('.muster-head .picture img')).toHaveCount(0);
-  const go = page.locator('button[data-action="muster-go"]');
-  await expect(go).toBeDisabled();
-  await expect(go).toHaveText('6 still to choose');
+  await expect(page.locator('.mg-company-card')).toHaveCount(6);
+  await expect(page.locator('#muster-justine')).toContainText('Elf Ranger');
+  await expect(page.locator('#muster-justine')).toContainText('Scout path');
+  await expect(page.locator('#muster-becks')).toContainText('Human Berserker');
+  await expect(page.locator('.mg-company-fixed')).toContainText('Basher');
+  await expect(page.locator('.mg-company-fixed')).toContainText('Gnome Cleric.');
+  const go = page.locator('.mg-company > .mg-dock .mg-btn--primary');
+  await expect(go).toBeEnabled();
+  await expect(go).toContainText('March');
+  await expect(go).toContainText('Mission 1');
 
-  // The first row is open already, with nothing pressed. Each tap is saved as it is made.
+  // A tap on a card opens the editor sheet on what the person is now. Each tap is saved as it is made.
   const jus = page.locator('#muster-justine');
-  await expect(jus.locator('button[aria-pressed="true"]')).toHaveCount(0);
+  await jus.click();
+  const sheet = page.getByRole('dialog', { name: 'Change Jus' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('[data-action="muster-race"][aria-pressed="true"]')).toHaveAttribute('data-id', 'elf');
+  await expect(sheet.locator('[data-action="muster-class"][aria-pressed="true"]')).toHaveAttribute('data-id', 'ranger');
+  await expect(sheet.locator('[data-action="muster-starter"]')).toBeDisabled();
   await page.locator('[data-action="muster-race"][data-who="justine"][data-id="orc"]').click();
-  await expect(jus).toContainText('Still to choose: a class, a specialisation.');
-  expect((await saved(page)).callings).toBeUndefined();
+  expect((await saved(page)).callings.justine).toEqual({ raceId: 'orc', classId: 'ranger', specId: 'scout' });
+  // A new class keeps the people and takes the first path of the class.
   await page.locator('[data-action="muster-class"][data-who="justine"][data-id="druid"]').click();
-  await expect(jus).toContainText('Orc Druid. Still to choose: a specialisation.');
-  // A people and a class are saved, and Jus is still not ready to march.
-  expect((await saved(page)).callings).toEqual({ justine: { raceId: 'orc', classId: 'druid' } });
-  await expect(go).toHaveText('6 still to choose');
+  await expect(sheet).toContainText('Orc Druid.');
+  expect((await saved(page)).callings.justine).toMatchObject({ raceId: 'orc', classId: 'druid' });
+  expect((await saved(page)).callings.justine.specId).toBeTruthy();
   await page.locator('[data-action="muster-spec"][data-who="justine"][data-id="grovekeeper"]').click();
-  await expect(jus).toContainText('Orc Druid, Grovekeeper.');
-  await expect(jus).toContainText('Stand Behind Me');
-  await expect(go).toHaveText('5 still to choose');
+  await expect(sheet.locator('[data-action="muster-spec"][aria-pressed="true"]')).toHaveAttribute('data-id', 'grovekeeper');
+  await expect(sheet).toContainText('Whatever Jus becomes, Jus keeps Stand Behind Me.');
+  // The level switch changes the picture only.
+  await page.locator('[data-action="muster-tier"][data-id="t3"]').click();
+  await expect(page.locator('[data-action="muster-tier"][data-id="t3"]')).toHaveAttribute('aria-pressed', 'true');
   // A name to fight under and two traits, if wanted. A name is plain text however it is typed.
   await page.locator('#muster-name-justine').fill('<i>Thorna</i>');
   await expect(page.locator('#muster-name-justine')).toHaveValue('iThornai');
   await page.locator('#muster-name-justine').fill('Thorna');
   await page.locator('[data-action="muster-trait"][data-who="justine"][data-id="hardy"]').click();
-  await expect(jus).toContainText('Pick one more trait');
+  await expect(sheet).toContainText('Pick one more trait');
   await page.locator('[data-action="muster-trait"][data-who="justine"][data-id="night-owl"]').click();
-  expect((await saved(page)).callings).toEqual({ justine: { raceId: 'orc', classId: 'druid', specId: 'grovekeeper', name: 'Thorna', traits: ['hardy', 'night-owl'] } });
-  await expect(jus).toContainText('Fights as Thorna.');
-  // "Ready" opens the next one who has yet to choose.
-  await page.locator('[data-action="muster-next"][data-id="justine"]').click();
-  await expect(page.locator('[data-action="muster-race"][data-who="ethan"]').first()).toBeVisible();
+  expect((await saved(page)).callings.justine).toEqual({ raceId: 'orc', classId: 'druid', specId: 'grovekeeper', name: 'Thorna', traits: ['hardy', 'night-owl'] });
+  await expect(sheet.locator('[data-action="muster-starter"]')).toBeEnabled();
+  await sheet.locator('.mg-dock [data-action="muster-close"]').click();
+  await expect(sheet).toHaveCount(0);
+  await expect(jus).toContainText('Orc Druid');
+  await expect(jus).toContainText('Grovekeeper path. As Thorna');
+
+  // Back to starter undoes it all for one person.
+  await page.locator('#muster-becks').click();
+  await page.locator('[data-action="muster-class"][data-who="becks"][data-id="monk"]').click();
+  await expect(page.locator('#muster-becks')).toContainText('Human Monk');
+  await page.locator('[data-action="muster-starter"][data-who="becks"]').click();
+  await expect(page.locator('#muster-becks')).toContainText('Human Berserker');
+  expect((await saved(page)).callings.becks).toEqual({ raceId: 'human', classId: 'berserker', look: 'becks', specId: 'shieldbreaker' });
+  await page.locator('.mg-company-sheet .mg-dock [data-action="muster-close"]').click();
   await muster(page, { ethan: 'rogue', matt: 'ally', becks: 'monk', izzee: 'witchdoctor', kenny: 'cleric' });
 
   // The first briefing: the company marches as chosen.
@@ -101,12 +122,12 @@ test('callings hold through a battle and change between battles', async ({ page 
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.locator('.mg-tile[data-action="muster"]').click();
   await expect(page.getByText('A battle is in hand. Callings can change once it is over.')).toBeVisible();
-  await expect(page.locator('[data-action="muster-open"]')).toHaveCount(0);
-  await page.locator('button[data-action="muster-go"]').click();
+  for (const card of await page.locator('[data-action="muster-open"]').all()) await expect(card).toBeDisabled();
+  await page.locator('.mg-company > .mg-dock .mg-btn--primary').click();
+  await expect(page.locator('button[data-action="seal"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Menu' }).click();
 
   // The battle is given up. Now a calling can change, and the change is saved.
-  await page.getByRole('button', { name: /Continue battle/ }).click();
-  await page.getByRole('button', { name: 'Menu' }).click();
   await page.evaluate(() => {
     const raw = JSON.parse(localStorage.getItem('mg.slots.v1')!);
     delete raw.slots[0].battle;
@@ -115,12 +136,14 @@ test('callings hold through a battle and change between battles', async ({ page 
   await page.reload();
   await page.locator('.mg-tile[data-action="muster"]').click();
   await choose(page, 'kenny', 'kenny');
-  await expect(page.locator('#muster-kenny')).toContainText('Forgeborn Titan, Bones.');
+  await expect(page.locator('#muster-kenny')).toContainText('Forgeborn Titan');
+  await expect(page.locator('#muster-kenny')).toContainText('Bones path');
   expect((await saved(page)).callings.kenny).toEqual({ raceId: 'forgeborn', classId: 'titan', specId: 'bones' });
-  await expect(page.locator('button[data-action="muster-go"]')).toHaveText('Done');
+  // From the home screen the company's main button leads to the next mission.
+  await expect(page.locator('.mg-company > .mg-dock .mg-btn--primary')).toContainText('Mission 1');
 });
 
-test('a save from before callings is asked to choose before its next battle, and a forged calling is dropped', async ({ page }) => {
+test('a save from before starters keeps its choices, and a calling that does not stand gives way to the starter', async ({ page }) => {
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await begin(page);
@@ -131,17 +154,19 @@ test('a save from before callings is asked to choose before its next battle, and
     localStorage.setItem('mg.slots.v1', JSON.stringify(raw));
   });
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Your company has yet to choose' })).toBeVisible();
-  // A mission opens the company screen first, with only the five who are left to choose.
-  await page.locator('.mg-tile[data-action="campaign"]').click();
-  await page.locator('button[data-action="mission"]').first().click();
+  // Nobody is locked out: the home screen offers the next mission, and the company stands ready.
+  await expect(page.locator('.mg-commander .mg-btn--primary')).toContainText('Mission 1');
+  await page.locator('.mg-tile[data-action="muster"]').click();
   await expect(page.getByRole('heading', { name: 'Your company' })).toBeVisible();
-  await expect(page.locator('button[data-action="muster-go"]')).toHaveText('5 still to choose');
-  await expect(page.locator('#muster-justine')).toContainText('Orc Druid, Shifter.');
-  // Ety chose a figure before specialisations were asked for: the figure stands and only the specialisation is wanted.
-  await expect(page.locator('#muster-ethan')).toContainText('Elf Ranger. Still to choose: a specialisation.');
-  await page.locator('[data-action="muster-spec"][data-who="ethan"]').first().click();
-  await expect(page.locator('button[data-action="muster-go"]')).toHaveText('4 still to choose');
-  await muster(page, { matt: 'ally', becks: 'becks', izzee: 'izzee', kenny: 'cleric' });
+  // A choice already made stands.
+  await expect(page.locator('#muster-justine')).toContainText('Orc Druid');
+  await expect(page.locator('#muster-justine')).toContainText('Shifter path');
+  // Ety chose a figure before paths were asked for: the figure stands and takes the first path of the class.
+  await expect(page.locator('#muster-ethan')).toContainText('Elf Ranger');
+  await expect(page.locator('#muster-ethan')).toContainText('path');
+  // A class the game does not have gives way to the starter, and one who never chose takes the starter too.
+  await expect(page.locator('#muster-kenny')).toContainText('Forgeborn Titan');
+  await expect(page.locator('#muster-matt')).toContainText('Starborn Warden');
+  await page.locator('.mg-company > .mg-dock .mg-btn--primary').click();
   await expect(page.getByRole('button', { name: 'Take command' })).toBeVisible();
 });

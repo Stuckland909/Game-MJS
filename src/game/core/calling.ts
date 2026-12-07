@@ -166,6 +166,29 @@ export function unchosen(data: GameData, callings: Callings | undefined): string
   return (data.family ?? []).filter((f) => !readyCalling(data, callings?.[f.id])).map((f) => f.id);
 }
 
+/** The calling one of the family begins with, where the roster names one. */
+export function starterOf(data: GameData, id: string): Calling | undefined {
+  const s = data.family?.find((f) => f.id === id)?.starter;
+  return s ? { raceId: s.raceId, classId: s.classId, ...(s.look ? { look: s.look } : {}), specId: s.specId } : undefined;
+}
+
+/**
+ * Every one of the family stands ready. One who has chosen keeps the choice. One who chose a people and a class
+ * and no path takes the first path of the class. One with nothing, or with a calling that no longer stands, takes the starter.
+ */
+export function withStarters(data: GameData, callings: Callings | undefined): Callings | undefined {
+  const out: Callings = { ...(callings ?? {}) };
+  for (const f of data.family ?? []) {
+    const c = out[f.id];
+    if (readyCalling(data, c)) continue;
+    const first = c && validCalling(data, c) ? specsOf(data, c.classId)[0] : undefined;
+    const starter = starterOf(data, f.id);
+    if (c && first) out[f.id] = { ...c, specId: first.id };
+    else if (starter) out[f.id] = starter;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** One set of callings for a game with several seats. Where two seats name the same companion, the earlier seat's word stands. */
 export function mergeCallings(seats: readonly (Callings | undefined)[]): Callings | undefined {
   let out: Callings | undefined;

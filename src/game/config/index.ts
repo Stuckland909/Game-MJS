@@ -67,7 +67,7 @@ export const gameData: GameData = {
     .array(companionSchema)
     .parse(companionsRaw.roster)
     .filter((c) => c.chooses)
-    .map((c) => ({ id: c.templateId, gift: c.gift })),
+    .map((c) => ({ id: c.templateId, gift: c.gift, starter: c.starter })),
   companionStrength: z.object({ _note: z.string().optional(), strength: z.record(z.string().max(30), z.number().min(0.3).max(2)) }).parse(callingsRaw).strength,
 };
 for (const id of Object.keys(gameData.companionStrength ?? {})) if (!gameData.classes.some((c) => c.id === id)) throw new Error(`callings.json sets a strength for an unknown class: ${id}`);

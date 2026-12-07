@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 
 /**
- * A new game: nothing is chosen for the commander or the family, so every test that needs a save picks as a player would.
+ * A new game opens on a ready commander and a company of starters. Every test that needs a save still picks as a player would,
+ * so that the company it fights with does not move when a starter does.
  * The default company is close to the old ready-made one: Jus a warden who holds the front, Ety a ranger, Kenny and Izzee healers, Becks a warrior, Matt a paladin.
  * Each name here is a painted figure. A figure stands for the people and the class it paints.
  */
@@ -25,20 +26,20 @@ export const FIGURES: Record<string, { raceId: string; classId: string }> = {
   monk: { raceId: 'human', classId: 'monk' },
 };
 
-/** Pick a people, a class and the first specialisation for one of the family. Opens the row if it is closed. */
+/** Change one of the family in the editor sheet: a people, a class and the first path of the class, then Done. */
 export async function choose(page: Page, who: string, look: string): Promise<void> {
   const f = FIGURES[look]!;
-  const race = page.locator(`[data-action="muster-race"][data-who="${who}"][data-id="${f.raceId}"]`);
-  if (!(await race.count())) await page.locator(`[data-action="muster-open"][data-id="${who}"]`).click();
-  await race.click();
+  await page.locator(`[data-action="muster-open"][data-id="${who}"]`).click();
+  await page.locator(`[data-action="muster-race"][data-who="${who}"][data-id="${f.raceId}"]`).click();
   await page.locator(`[data-action="muster-class"][data-who="${who}"][data-id="${f.classId}"]`).click();
   await page.locator(`[data-action="muster-spec"][data-who="${who}"]`).first().click();
+  await page.locator('.mg-company-sheet .mg-dock [data-action="muster-close"]').click();
 }
 
-/** Choose for each family member on the company screen, then march. */
+/** Change each family member on the company screen, then march. */
 export async function muster(page: Page, company: Record<string, string> = COMPANY): Promise<void> {
   for (const [who, look] of Object.entries(company)) await choose(page, who, look);
-  await page.locator('[data-action="muster-go"]').click();
+  await page.locator('.mg-company > .mg-dock .mg-btn--primary').click();
 }
 
 /** From the title with no save to the first briefing: a figure and a specialisation for the commander, then a calling for each of the family. */

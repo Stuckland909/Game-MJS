@@ -163,3 +163,38 @@
   .mg-battle-foot .mg-btn { min-height: 48px; padding-top: 4px; padding-bottom: 4px; }
   .mg-hint { max-width: 48%; margin-left: auto; max-height: 60dvh; }
 }
+
+/* ---------- your company ---------- */
+.mg-company .chronicler { margin: 0; }
+.mg-company-card { align-items: stretch; gap: 8px; padding: 8px; text-align: left; }
+.mg-company-face { position: relative; display: flex; justify-content: center; }
+.mg-company-face .mg-portrait { max-width: 100%; }
+.mg-company-face .mg-tag { position: absolute; left: 4px; top: 4px; }
+.mg-company-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mg-company-fixed { cursor: default; }
+.mg-company-fixed .mg-portrait { flex: none; }
+/* The editor: a sheet that rises from the foot over a dimmed screen. */
+.mg-overlay { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; justify-content: flex-end; }
+.mg-overlay-scrim { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: rgba(8, 18, 29, 0.72); cursor: pointer; }
+.mg-company-sheet { position: relative; flex: 0 1 auto; width: 100%; max-width: 560px; max-height: 94dvh; margin: 0 auto; }
+.mg-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 4px 8px 6px 16px; }
+.mg-sheet-head .mg-h2, .mg-sheet-head .mg-small { margin: 0; }
+.mg-sheet-body { overflow-y: auto; gap: 14px; padding-top: 2px; }
+.mg-sheet-body > section { display: flex; flex-direction: column; gap: 6px; }
+.mg-company-stage { height: 216px; flex: none; }
+.mg-company-sheet .mg-rail .mg-chip { flex: none; }
+.mg-company-sheet .mg-dock { position: static; }
+.mg-company-traits { display: flex; flex-direction: column; gap: 8px; }
+.mg-option--trait { min-height: 56px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mg-company-sheet.is-opening { animation: mg-sheet-up 0.22s ease-out; }
+  .reduce-motion .mg-company-sheet.is-opening { animation: none; }
+}
+@keyframes mg-sheet-up { from { transform: translateY(40%); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@media (min-width: 900px) {
+  .mg-company .mg-body { width: 100%; max-width: 860px; margin: 0 auto; }
+  .mg-company-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mg-company .mg-dock { justify-content: center; }
+  .mg-company .mg-dock .mg-btn { flex: 0 1 420px; }
+  .mg-company-sheet { border: 2px solid var(--brass-dim); border-radius: 20px; margin-bottom: 3dvh; max-height: 92dvh; }
+}

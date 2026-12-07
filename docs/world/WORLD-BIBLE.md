@@ -162,6 +162,8 @@ The creator screen runs before mission 1. The brief gives these steps.
 7. **Armour and weapon type,** within the limits of the class.
 8. **Banner.** A colour and a crest, shown on every unit in the party.
 
+**Changed on 7 December 2026, by Matt's interface brief: a ready start.** Character select opens on a Human Wizard on the Arcane path, named Mark, and each of the six who choose begins on a starter. Every part can be changed, and nothing is stored until the player begins. The paragraph below describes the game before that change. See `docs/assumptions.md`.
+
 **Changed on 6 December 2026, by Matt's word: nothing is chosen for the player.** The title names no commander. "Begin: choose who you will be" opens a screen of fifteen painted figures, at least one for each of the fourteen classes. The player types a name and picks a figure, and that figure is the commander at level 1, painted at level 1, level 10 and level 20. The eight creator steps above remain behind "Build a commander step by step". The old "Quick start" is gone from the title. Its ready Wizard still exists in the rules as the hero of the drill yard and of the tests. That Mark is a Human Wizard with a Scholar background. His two traits are "Mind over Matter" and "Unshakeable Doggedness". He wears cloth, carries a staff and flies a brass banner with a star crest. His highest stat is Intellect and his lowest is Strength.
 
 ### The hero as played in mission 1

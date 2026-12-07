@@ -125,6 +125,27 @@ for (const size of PHONES) {
   });
 }
 
+test('the company page is short: six cards, Basher and March on under 1,400 px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.locator('[data-action="quick-start"]').click();
+  await page.locator('[data-action="pick-go"]').click();
+  await expect(page.locator('.mg-company-card')).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(1400);
+  expect(await inView(page, '.mg-company > .mg-dock .mg-btn--primary')).toBe(true);
+  expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
+  // The editor sheet keeps its two buttons in view, and nothing in it is small.
+  await page.locator('#muster-izzee').click();
+  await expect(page.getByRole('dialog', { name: 'Change Izzee' })).toBeVisible();
+  // The sheet slides up, so the check waits for it to settle.
+  for (const part of ['.mg-company-sheet [data-action="muster-starter"]', '.mg-company-sheet .mg-dock [data-action="muster-close"]']) await expect.poll(() => inView(page, part), { message: part }).toBe(true);
+  const tiny = await page.locator('.mg-company-sheet button, .mg-company-sheet input').evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().width < 44 || el.getBoundingClientRect().height < 44).length);
+  expect(tiny).toBe(0);
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test('home and character select fit a wide screen with no scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?e2e');

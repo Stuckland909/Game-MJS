@@ -345,3 +345,30 @@ describe('callings in a save', () => {
     expect(parseSlots(gameData, { slots: [bad], active: 0 }).slots[0]).toBeNull();
   });
 });
+
+describe('starters', () => {
+  it('gives each of the six who choose a ready starter that stands', async () => {
+    const { starterOf, withStarters, readyCalling, unchosen } = await import('../../../src/game/core/calling');
+    const { gameData } = await import('../../../src/game/config');
+    const ids = (gameData.family ?? []).map((f) => f.id);
+    expect(ids).toHaveLength(6);
+    for (const id of ids) expect(readyCalling(gameData, starterOf(gameData, id)), id).toBe(true);
+    // A new save has nobody left to choose.
+    expect(unchosen(gameData, withStarters(gameData, undefined))).toEqual([]);
+  });
+
+  it('keeps a choice already made, mends one with no path and replaces one that does not stand', async () => {
+    const { withStarters, starterOf } = await import('../../../src/game/core/calling');
+    const { gameData } = await import('../../../src/game/config');
+    const out = withStarters(gameData, {
+      justine: { raceId: 'orc', classId: 'druid', specId: 'shifter' },
+      ethan: { raceId: 'elf', classId: 'ranger', look: 'jus' },
+      kenny: { raceId: 'human', classId: 'bard' },
+    })!;
+    expect(out.justine).toEqual({ raceId: 'orc', classId: 'druid', specId: 'shifter' });
+    expect(out.ethan).toMatchObject({ raceId: 'elf', classId: 'ranger', look: 'jus' });
+    expect(out.ethan?.specId).toBeTruthy();
+    expect(out.kenny).toEqual(starterOf(gameData, 'kenny'));
+    expect(out.matt).toEqual(starterOf(gameData, 'matt'));
+  });
+});

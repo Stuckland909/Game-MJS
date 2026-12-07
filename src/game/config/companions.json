@@ -1,66 +1,102 @@
 {
- "_note": "The companion roster. Jus, Ety, Matt, Becks, Izzee and Kenny choose: the player picks a race, a class and a specialisation for each at the start of a game, with a name to fight under and two traits if wanted. Nothing is chosen for them before that. Each keeps their own title and one gift ability under any calling. Basher and the rest are ready-made.",
+ "_note": "The companion roster. Jus, Ety, Matt, Becks, Izzee and Kenny each begin with a starter: a people, a class and a path the player can change between battles, with a name to fight under and two traits if wanted. Each keeps their own title and one gift ability under any calling. Basher and the rest are ready-made.",
  "roster": [
   {
    "id": "justine",
    "templateId": "justine",
-   "calling": "Chosen at the start of the game",
+   "calling": "A starter the player can change",
    "personal": true,
    "chooses": true,
    "gift": {
     "ability": "stand-behind-me"
+   },
+   "starter": {
+    "raceId": "elf",
+    "classId": "ranger",
+    "look": "jus",
+    "specId": "scout"
    }
   },
   {
    "id": "ethan",
    "templateId": "ethan",
-   "calling": "Chosen at the start of the game",
+   "calling": "A starter the player can change",
    "personal": true,
    "chooses": true,
    "gift": {
     "ability": "aimed-shot",
     "desc": "No more \"gunna\". He lines it up and follows through.",
     "reach": "basic"
+   },
+   "starter": {
+    "raceId": "human",
+    "classId": "warrior",
+    "look": "ety",
+    "specId": "soldier"
    }
   },
   {
    "id": "matt",
    "templateId": "matt",
-   "calling": "Chosen at the start of the game",
+   "calling": "A starter the player can change",
    "personal": true,
    "chooses": true,
    "gift": {
     "ability": "raise-the-ward"
+   },
+   "starter": {
+    "raceId": "starborn",
+    "classId": "warden",
+    "look": "ally",
+    "specId": "aegis"
    }
   },
   {
    "id": "becks",
    "templateId": "becks",
-   "calling": "Chosen at the start of the game",
+   "calling": "A starter the player can change",
    "personal": true,
    "chooses": true,
    "gift": {
     "ability": "shield-charge"
+   },
+   "starter": {
+    "raceId": "human",
+    "classId": "berserker",
+    "look": "becks",
+    "specId": "shieldbreaker"
    }
   },
   {
    "id": "izzee",
    "templateId": "izzee",
-   "calling": "Chosen at the start of the game",
+   "calling": "A starter the player can change",
    "personal": true,
    "chooses": true,
    "gift": {
     "ability": "field-dressing"
+   },
+   "starter": {
+    "raceId": "dwarf",
+    "classId": "priest",
+    "look": "izzee",
+    "specId": "angelic"
    }
   },
   {
    "id": "kenny",
    "templateId": "kenny",
-   "calling": "Chosen at the start of the game",
+   "calling": "A starter the player can change",
    "personal": true,
    "chooses": true,
    "gift": {
     "ability": "mend"
+   },
+   "starter": {
+    "raceId": "forgeborn",
+    "classId": "titan",
+    "look": "kenny",
+    "specId": "groundbreaker"
    }
   },
   {

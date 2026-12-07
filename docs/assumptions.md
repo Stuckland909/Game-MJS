@@ -698,3 +698,18 @@ Matt sent `docs/UI-BRIEF.md` with a pack of sixteen reference pages. The pack is
 - **The terrain is the game's own.** The mock's terrain was not copied, as the brief says.
 
 Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit picked at both phone sizes, with the hint sheet open, hexes 44 px or more, no control under 44 px and no text under 16 px in the bar, tray, ability row and dock.
+
+**Your company (step 5).**
+
+- **Starters.** Each of the six begins with a calling the player can change: Jus an Elf Ranger on the Scout path, Ety a Human Warrior on the Soldier path, Matt a Starborn Warden on the Aegis path, Becks a Human Berserker on the Shieldbreaker path, Izzee a Dwarf Priest on the Angelic path, Kenny a Forgeborn Titan on the Groundbreaker path. These are read from `docs/ui/screens/Company.html`, because the 7 December update did not arrive. They live in `src/game/config/companions.json` as `starter`.
+- **The lock is gone.** Nobody waits to choose before a battle. On 6 December Matt said nobody is given a people or a class. The brief is the later word. A starter is stored only when the player changes someone.
+- **An older save keeps what it chose.** One who chose a people and a class and no path takes the first path of the class. One with nothing, or with a class the game does not have, takes the starter.
+- **Matt's starter is a Starborn Warden,** as the reference page shows. His own choice is still open, and it is not an Orc Paladin.
+- **The page is 1,160 px tall at 390 px wide,** against 5,226 before.
+- **The editor sheet** changes class, people and path. A new class keeps the people and takes the first path. **The name fought under and the two traits stay,** below the path. The design does not show them. They are built features from Matt's answers of 6 December, so the design gave way.
+- **Back to starter** returns one person to the starter and drops the name and the traits.
+- **Basher's row** reads "Gnome Cleric. Bandit and Sapphire come too." The second sentence is a draft line from the brief. It is in `personal.json` as `company`, for Matt to reword.
+- **Basher's path, War Chaplain,** is not shown or applied yet. A ready-made companion has no path in the rules. It needs the update note to say what it changes.
+- **March** opens the first briefing after a new commander. From the home screen it opens the next mission, or the battle in hand.
+- **During a battle** the cards cannot be changed, as before.
+- **A rail or a sheet keeps its scroll** when a tap redraws the screen.

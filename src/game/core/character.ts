@@ -265,6 +265,8 @@ export interface FamilyDef {
   id: string;
   /** The ability of the ready-made unit that the companion keeps under any calling. */
   gift?: { ability: string; desc?: string | undefined; reach?: 'basic' | undefined } | undefined;
+  /** The calling the companion begins with, until the player changes it. */
+  starter?: { raceId: string; classId: string; look?: string | undefined; specId: string } | undefined;
 }
 
 /* ---------- the character sheet ---------- */
@@ -806,6 +808,8 @@ export const companionSchema = z.object({
   specId: z.string().max(30).optional(),
   /** This companion's race and class are the player's to choose at the start of a game. Nothing is chosen for them. */
   chooses: z.boolean().optional(),
+  /** The calling one who chooses begins with. The player can change it between battles. */
+  starter: z.object({ raceId: z.string().max(30), classId: z.string().max(30), look: z.string().max(30).optional(), specId: z.string().max(30) }).optional(),
   /** The people a ready-made companion belongs to, where it is not one a player may pick. Shown on the card. */
   people: z.string().max(30).optional(),
   /** The companion's own words, said once a battle each: at the start, after a win, when left to hold and when an enemy surrenders. */
