@@ -40,10 +40,11 @@ import { viewHome, viewMore, type HomeView } from './home';
 import { viewSelect, stageFigure } from './select';
 import { icon, portrait, dock, roleMark, bigButton } from './kit';
 import { companyEditor, viewCompany, type CompanyView } from './company';
+import { lastSeat, rememberSeat, rememberSeatCalling, seatCallings } from './seats';
 import { viewTogether, viewWho, type WhoChoice, type WhoSeat } from './together';
 import { figureList, figureOf, type MusterEdit } from './muster';
 import { initOnline, onlineAction, onlineOffer, onlineOn, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
-import { advanceWarband, claimWarband, openSeatName, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
+import { advanceWarband, claimWarband, openSeatName, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, seatTemplateId, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
 import { bandName, goodBandName, loadBands, nameList, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandWait, type BandRec, type SeatLine } from './band';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
@@ -183,6 +184,8 @@ let content: Content = baseContent;
 /** The company's callings. Each of the six stands ready: a choice made, or the starter. */
 const callingsOf = (): Callings | undefined => {
   const p = activeProfile();
+  // At the seat picker a device needs no save. What it last played each of the family as stands first, then the save's choices, then the starters.
+  if (app.bandSetup) return withStarters(gameData, { ...(p?.callings ?? {}), ...seatCallings(gameData) });
   return p ? withStarters(gameData, p.callings) : undefined;
 };
 let fielded: { key: string; content: Content } | undefined;
@@ -208,7 +211,8 @@ function waitingNote(): string {
     : `${names} choose their callings at the start of a campaign. Until this device holds a commander, they cannot be picked here.`;
 }
 /** A battle or a delve in hand fixes the company as it stands. */
-const musterLocked = (): boolean => !!activeProfile()?.battle || !!activeProfile()?.dungeon;
+/** A save's company stands still while its battle is in hand. A calling picked at the seat picker is kept on the device, not in the save, so it is free. */
+const musterLocked = (): boolean => !app.bandSetup && (!!activeProfile()?.battle || !!activeProfile()?.dungeon);
 
 const DEFAULT_NAME = typeof personal.playerName === 'string' && personal.playerName ? personal.playerName : 'Mark';
 const heroName = (): string => (app.duel ? app.duel.players[app.duel.turn].name : (activeProfile()?.sheet.name ?? DEFAULT_NAME));
@@ -1261,6 +1265,10 @@ function bandReceive(incoming: WarbandGame, fromRoom: boolean): void {
   if (JSON.stringify(game.pl[known.seat]) !== JSON.stringify(known.game.pl[known.seat])) {
     // Someone else took the same seat on another device, and theirs is the claim every device keeps.
     const name = game.nm[known.seat] ?? 'That';
+    // Two devices can pick the same person for different seats. The one that loses is told who, by name.
+    const was = known.game.pl[known.seat]?.n;
+    const twin = was ? game.pl.some((p, i) => i !== known.seat && p?.n.toLowerCase() === was.toLowerCase()) : false;
+    const lost = twin ? `Someone else is playing ${was} on another device, and the game keeps theirs.` : `Someone else took ${name}'s seat on another device, and the game keeps theirs.`;
     delete bandRecs()[game.id];
     saveBands(bandRecs());
     if (active) {
@@ -1270,9 +1278,9 @@ function bandReceive(incoming: WarbandGame, fromRoom: boolean): void {
     if (fromRoom && !active) return;
     if (openSeats(game).length) {
       openBandJoin(game);
-      if (app.bandSetup) app.bandSetup.msg = `Someone else took ${name}'s seat on another device, and the game keeps theirs. Pick a seat that is still open.`;
+      if (app.bandSetup) app.bandSetup.msg = `${lost} ${twin ? 'Pick someone else.' : 'Pick a seat that is still open.'}`;
     } else {
-      app.post = { msg: `Someone else took ${name}'s seat on another device, and the game keeps theirs. That game is now full. ${BAND_FULL}`, ok: false, full: true };
+      app.post = { msg: `${lost} That game is now full. ${BAND_FULL}`, ok: false, full: true };
       app.screen = 'post';
     }
     return;
@@ -1408,6 +1416,8 @@ function bandDefaultHero(): string {
   const free = (name: string | undefined): boolean => !!name && !taken.has(name.toLowerCase());
   const p = activeProfile();
   const seats = castSeats();
+  const last = seats.find((c) => c.id === lastSeat(gameData));
+  if (last?.calling && free(last.name)) return `${CAST}${last.id}`;
   if (p) {
     const twin = seats.find((c) => c.saved);
     if (twin && free(twin.name)) return `${CAST}${twin.id}`;
@@ -1424,17 +1434,20 @@ function bandSeatFor(name: string): WarbandSeat | undefined {
   if (!s) return undefined;
   const level = missions.find((m) => m.id === s.missionId)?.level ?? 1;
   let sheet: Sheet | undefined;
+  let cast: WarbandSeat['c'];
   if (s.hero.startsWith(SLOT)) sheet = slots().slots[Number(s.hero.slice(SLOT.length))]?.sheet;
   else if (s.hero.startsWith(CAST)) {
     const c = castSeats().find((x) => x.id === s.hero.slice(CAST.length));
     sheet = c?.saved ?? (c?.calling ? callingSheet(gameData, c.name, c.calling, level) : undefined);
+    // One of the family commands as themselves. The calling travels with the seat, and every device builds the commander from it.
+    if (sheet && c?.companion && c.calling) cast = { id: c.companion, k: c.calling };
   } else {
     const cls = gameData.classes.find((c) => c.available && c.id === s.hero.slice(READY.length));
     if (cls) sheet = readyHero(gameData, cls.id, level, name);
   }
   const mates = s.mate ? [s.mate] : [];
   const y = callingsFor(callingsOf(), mates);
-  return sheet ? { n: name, sh: sheet, p: mates, ...(y ? { y } : {}) } : undefined;
+  return sheet ? { n: name, sh: sheet, p: mates, ...(y ? { y } : {}), ...(cast ? { c: cast } : {}) } : undefined;
 }
 
 /** The seat count and seat this setup is for. */
@@ -1470,6 +1483,7 @@ function bandGo(): void {
     const read = readWarband(postDeps, game);
     if (!read.ok) return fail(read.error);
     app.band = { game: read.game, seat, seen: 0, at: Date.now() };
+    if (mine.c) rememberSeat(gameData, mine.c.id);
   } else {
     const names = [myName, ...[1, 2, 3].slice(0, n - 1).map(openSeatName)];
     if (!names.every(goodBandName)) return fail('Each first name starts with a letter and has no more than 20 characters.');
@@ -1480,6 +1494,7 @@ function bandGo(): void {
     const read = readWarband(postDeps, game);
     if (!read.ok) return fail(read.error);
     app.band = { game: read.game, seat: 0, seen: 0, at: Date.now() };
+    if (mine.c) rememberSeat(gameData, mine.c.id);
   }
   const joined = !!s.join;
   app.bandSetup = undefined;
@@ -1510,11 +1525,17 @@ function viewBandScreen(): string {
   const raceName = (id: string | undefined): string => gameData.races.find((r) => r.id === id)?.name ?? '';
   const className = (id: string | undefined): string => gameData.classes.find((c) => c.id === id)?.name ?? '';
   const pathName = (classId: string | undefined, specId: string | undefined): string => (classId && specId ? (specsOf(gameData, classId).find((x) => x.id === specId)?.name ?? '') : '');
+  // A seat another device has taken shows that player's choice, not this device's.
+  const claimed = (c: CastSeat): { picture: Portrait; classId: string } | undefined => {
+    const k = (join?.game.pl ?? []).find((p) => p?.c?.id === c.id)?.c?.k;
+    const entry = roster.find((x) => x.templateId === c.id);
+    return k && entry ? { picture: companionPicture(entry, c.name, level, k), classId: k.classId } : undefined;
+  };
   const seats: WhoSeat[] = cast.map((c) => ({
     id: c.id,
     name: c.name,
-    picture: c.picture(level),
-    classId: c.classId,
+    picture: claimed(c)?.picture ?? c.picture(level),
+    classId: claimed(c)?.classId ?? c.classId,
     on: chosen?.id === c.id,
     zoom: c.zoom,
     flag: taken.has(c.name.toLowerCase()) ? 'Taken' : !c.calling ? 'Ally' : s.mate && (baseContent.templates[s.mate]?.name ?? '').toLowerCase() === c.name.toLowerCase() ? 'With you' : undefined,
@@ -1529,8 +1550,12 @@ function viewBandScreen(): string {
     const k = chosen.saved ? undefined : chosen.calling;
     const path = pathName(k?.classId, k?.specId);
     sub = chosen.saved ? `${calling(chosen.saved)}, level ${levelOf(chosen.saved)}` : `${raceName(k?.raceId)} ${className(k?.classId)}${path ? `, ${path}` : ''}`.trim();
-    const line = chosen.saved ? `${sub}. Your saved commander.` : `${raceName(k?.raceId)} ${className(k?.classId)}${path ? `, ${path} path` : ''}.`;
-    card = { name: chosen.name, role: chosen.role, line, change: chosen.companion && open && !musterLocked() ? chosen.companion : undefined };
+    const entry = chosen.companion ? roster.find((x) => x.templateId === chosen.companion) : undefined;
+    const title = entry ? companionWords(entry).trait : '';
+    const giftId = gameData.family?.find((f) => f.id === chosen.companion)?.gift?.ability;
+    const gift = giftId ? baseContent.templates[chosen.companion ?? '']?.abilities.find((a) => a.id === giftId)?.name : undefined;
+    const line = chosen.saved ? `${sub}. Your saved commander.` : `${title ? `${title}. ` : ''}${raceName(k?.raceId)} ${className(k?.classId)}${path ? `, ${path} path` : ''}.${gift ? ` Keeps ${gift}.` : ''}`;
+    card = { name: chosen.name, role: chosen.role, line, change: chosen.companion && !musterLocked() ? chosen.companion : undefined };
   } else if (s.hero.startsWith(SLOT)) {
     const sheet = slots().slots[Number(s.hero.slice(SLOT.length))]?.sheet;
     if (sheet) {
@@ -1592,7 +1617,7 @@ function viewBandStatus(): string {
   const share = bandShareBox();
   const note = app.bandNote;
   if (app.screen === 'band-muster') {
-    const seats: SeatLine[] = g.nm.map((name, i) => ({ name, me: i === b.seat, state: g.pl[i] ? 'joined' : 'open', ...(g.pl[i] ? { calling: calling(g.pl[i]!.sh) } : {}) }));
+    const seats: SeatLine[] = g.nm.map((name, i) => ({ name, me: i === b.seat, state: g.pl[i] ? 'joined' : 'open', ...(g.pl[i] ? { calling: calling(g.pl[i]!.sh), face: seatFace(g.pl[i], mission?.level ?? 1) } : {}) }));
     return viewBandMuster({ mission: mission?.title ?? '', difficulty: g.d, seats, share, note });
   }
   const d = app.duel;
@@ -1603,7 +1628,7 @@ function viewBandStatus(): string {
     const others = g.nm.filter((_, i) => i !== b.seat);
     return viewBandPost({ step: app.bandStep, mission: mission?.title ?? '', turn: state.turn, others, share, mine: seatStanding(battle, state, b.seat) && !g.q[String(b.seat)] });
   }
-  const seats: SeatLine[] = g.nm.map((name, i) => ({ name, me: i === b.seat, state: !seatStanding(battle, state, i) ? 'fallen' : g.q[String(i)] ? 'sealed' : 'waiting' }));
+  const seats: SeatLine[] = g.nm.map((name, i) => ({ name, me: i === b.seat, state: !seatStanding(battle, state, i) ? 'fallen' : g.q[String(i)] ? 'sealed' : 'waiting', ...(g.pl[i] ? { calling: calling(g.pl[i]!.sh), face: seatFace(g.pl[i], mission?.level ?? 1) } : {}) }));
   const fallen = !seatStanding(battle, state, b.seat);
   return viewBandWait({ mission: mission?.title ?? '', turn: state.turn, maxTurns: state.maxTurns, seats, share, mineSealed: !!g.q[String(b.seat)], fallen, note, ...(fallen ? { watch: bandWatch(state) } : {}) });
 }
@@ -2307,8 +2332,13 @@ function handleAction(action: string, data: DOMStringMap): void {
       const who = data.who ?? '';
       const p = activeProfile();
       const starter = starterOf(gameData, who);
-      if (!app.muster || musterLocked() || !p || !starter) break;
+      if (!app.muster || musterLocked() || !starter) break;
       delete app.muster.draft[who];
+      if (app.bandSetup) {
+        rememberSeatCalling(gameData, who, starter);
+        break;
+      }
+      if (!p) break;
       writeProfile(slots().active, { ...p, callings: { ...(callingsOf() ?? {}), [who]: starter }, updated: Date.now() });
       break;
     }
@@ -2818,7 +2848,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (app.bandSetup) openCreator();
       break;
     case 'band-calling':
-      if (app.bandSetup && !musterLocked() && activeProfile() && roster.some((c) => c.chooses && c.templateId === data.id)) app.muster = { draft: {}, open: data.id, tier: 't1', opening: true };
+      if (app.bandSetup && !musterLocked() && roster.some((c) => c.chooses && c.templateId === data.id)) app.muster = { draft: {}, open: data.id, tier: 't1', opening: true };
       break;
     case 'band-mate': {
       const s = app.bandSetup;
@@ -3708,7 +3738,13 @@ function musterEdit(who: string): MusterEdit {
 function commitMuster(who: string): void {
   const p = activeProfile();
   const d = app.muster?.draft[who];
-  if (!p || !d || !d.raceId || !d.classId) return;
+  if (!d || !d.raceId || !d.classId) return;
+  if (app.bandSetup) {
+    // From the seat picker: the choice is this device's own, for shared play, and no save is touched.
+    rememberSeatCalling(gameData, who, { raceId: d.raceId, classId: d.classId, ...(d.look ? { look: d.look } : {}), ...(d.gender ? { gender: d.gender } : {}), ...(d.specId ? { specId: d.specId } : {}), ...(d.traits?.length === 2 ? { traits: [...d.traits] } : {}) });
+    return;
+  }
+  if (!p) return;
   const own = baseContent.templates[who]?.name ?? '';
   const name = (d.name ?? '').trim();
   const c: Calling = {
@@ -3908,9 +3944,37 @@ function fallenPicker(game: GameState, u: Unit): string {
   return `<div class="row">${fallen.map((f) => `<button class="small" data-action="target-fallen" data-id="${esc(f.id)}">Raise ${esc(f.name)}</button>`).join('')}</div>`;
 }
 
+/** The picture a warband seat's commander goes by, on every device alike: one of the family under the calling the seat carries, or the seat's own commander. */
+function seatPicture(seat: WarbandSeat, level: number): { picture: Portrait; classId: string } {
+  const me = seat.c ? roster.find((x) => x.templateId === seat.c!.id) : undefined;
+  if (seat.c && me) return { picture: companionPicture(me, seat.n, level, seat.c.k), classId: seat.c.k.classId };
+  return { picture: heroPicture(seat.sh), classId: seat.sh.classId };
+}
+
+/** A small round face for a seat in the warband's list. */
+function seatFace(seat: WarbandSeat | null | undefined, level: number): string {
+  if (!seat) return '';
+  const f = seatPicture(seat, level);
+  return portrait(f.picture, { w: 44, h: 44, zoom: 1.9, head: 0.46, round: true, name: seat.n, classId: f.classId, decorative: true });
+}
+
 /** The picture a unit goes by in the tray: the commander, one of the company, or the class crest. */
 function unitFace(u: Unit): { picture: Portrait; classId: string | undefined } {
   const crest: Portrait = { kind: 'crest', step: 5 };
+  const g = app.duel?.band ? app.band?.game : undefined;
+  if (g) {
+    // A warband battle: each seat's commander and companion wear what that seat chose.
+    const level = levelOf(g.pl[0]?.sh ?? listenerSheet());
+    const entry = (id: string) => roster.find((x) => x.templateId === id);
+    if (u.isHero) {
+      const seat = g.pl.find((_, i) => seatTemplateId(i) === u.templateId);
+      return seat ? seatPicture(seat, level) : { picture: crest, classId: undefined };
+    }
+    const c = entry(u.templateId);
+    if (!c) return { picture: crest, classId: undefined };
+    const k = g.pl.find((p) => p?.p.includes(u.templateId))?.y?.[u.templateId] ?? starterOf(gameData, u.templateId);
+    return { picture: companionPicture(c, u.name, level, k), classId: c.chooses ? k?.classId : c.classId };
+  }
   if (app.duel || app.practice) return { picture: crest, classId: undefined };
   const hero = listenerSheet();
   if (u.isHero) return { picture: heroPicture(hero), classId: hero.classId };

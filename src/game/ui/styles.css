@@ -602,6 +602,7 @@ button[aria-pressed='true'] { background: linear-gradient(180deg, #36b0a1, #1c82
 .band-seats, .band-games { list-style: none; margin: 0; padding: 0; }
 .band-seats li, .band-games li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--navy-3); }
 .band-seats li:last-child, .band-games li:last-child { border-bottom: 0; }
+.band-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .band-state { font-family: var(--mono); padding: 4px 12px; border-radius: 999px; border: 2px solid var(--navy-3); white-space: nowrap; }
 .band-seats .joined .band-state, .band-seats .sealed .band-state { border-color: var(--teal); color: var(--teal-bright); }
 .band-seats .waiting .band-state, .band-seats .open .band-state { border-color: var(--brass-dim); color: var(--brass); }

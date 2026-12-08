@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { fitGear, heroTemplate, scaleTemplate, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
+import { fitGear, heroTemplate, levelOf, scaleTemplate, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
 import { readyHero } from './duel';
 import type { Content } from './game';
 import type { MissionData } from './schemas';
@@ -149,6 +149,30 @@ export function chosenTemplate(data: GameData, base: UnitTemplate, def: FamilyDe
     ...(passives.length ? { passives } : {}),
   };
 }
+
+/**
+ * One of the family as a commander in shared play: the commander the sheet makes, at a commander's full strength,
+ * under the character's own title and token shape, with the gift kept. The gift is scaled to the sheet's level as a battle scales a companion's.
+ * A character the game does not know leaves the commander as the sheet makes it.
+ */
+export function castCommander(data: GameData, base: Content, id: string, sheet: Sheet): UnitTemplate {
+  const hero = heroTemplate(data, sheet);
+  const def = data.family?.find((f) => f.id === id);
+  const unit = base.templates[id];
+  if (!def || !unit) return hero;
+  const gift = giftOf(scaleTemplate(unit, levelOf(sheet)), def, hero.abilities);
+  const passives = [...new Set([...(hero.passives ?? []), ...(unit.passives ?? [])])];
+  return {
+    ...hero,
+    ...(unit.title ? { title: unit.title } : {}),
+    shape: unit.shape,
+    abilities: gift && !hero.abilities.some((a) => a.id === gift.id) ? [...hero.abilities, gift] : hero.abilities,
+    ...(passives.length ? { passives } : {}),
+  };
+}
+
+/** The calling a cast seat carries: no fighting name, since the seat sits under the character's own. */
+export type SeatCalling = Pick<Calling, 'raceId' | 'classId' | 'look' | 'gender' | 'specId' | 'traits'>;
 
 /** The ready-made units with every chosen companion rebuilt from its calling. The same content comes back when nothing is chosen. */
 export function applyCallings(base: Content, data: GameData, callings: Callings | undefined, strength?: Strength): Content {

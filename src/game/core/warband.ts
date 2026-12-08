@@ -3,7 +3,7 @@ import { planOrders } from './ai';
 import { isActive } from './board';
 import { buildBattle, derive, FORM_PREFIX, HERO_TEMPLATE_ID, heroTemplate, sheetSchema, validateSheet } from './character';
 import { RULES_VERSION, createGame, resolveTurn, type Content, type GameOptions, type PartyMember } from './game';
-import { applyCallings, callingsSchema, mergeCallings } from './calling';
+import { applyCallings, callingSchema, callingSheet, callingsSchema, castCommander, mergeCallings, readyCalling } from './calling';
 import { callingsOk, pack, packOrders, packedTurn, unpackOrders, type PackedOrder, type PostDeps } from './post';
 import type { MissionData } from './schemas';
 import type { Difficulty, GameEvent, GameState, Order, Unit } from './types';
@@ -25,7 +25,12 @@ const MAX_TURNS = 60;
 export const FIRST_NAME = /^\p{L}[\p{L}\p{N}' -]{0,19}$/u;
 const nameSchema = z.string().min(1).max(20).regex(FIRST_NAME);
 
-const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1), y: callingsSchema.optional() });
+/**
+ * A seat one of the family sits in as a commander: who, and the calling picked on the device of the person playing them.
+ * The sheet beside it must be the one that calling makes at the mission's level, so a seat cannot claim a calling and field another.
+ */
+const castSchema = z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), k: callingSchema.omit({ name: true }).strict() });
+const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1), y: callingsSchema.optional(), c: castSchema.optional() });
 export type WarbandSeat = z.infer<typeof seatSchema>;
 
 const seatKey = z.string().regex(/^[0-3]$/);
@@ -96,11 +101,28 @@ export function readWarband(deps: PostDeps, payload: unknown): WarbandCheck {
   if (g.r !== RULES_VERSION) return { ok: false, error: 'That game was begun under a different edition of the rules. Everyone needs the same version of the game.' };
   if (!deps.missions.some((m) => m.id === g.m)) return { ok: false, error: 'That game is for a mission this game does not know.' };
   const mates = new Set<string>();
+  const level = deps.missions.find((m) => m.id === g.m)?.level ?? 1;
+  // One of each: a person the family holds is in a battle once, as a commander or as a companion.
+  const commanding = new Map<string, string>();
+  for (const seat of g.pl) {
+    if (!seat?.c) continue;
+    if (commanding.has(seat.c.id)) return { ok: false, error: `${seat.n} is in that game twice. One of the two players needs to pick someone else.` };
+    commanding.set(seat.c.id, seat.n);
+  }
   for (const [i, seat] of g.pl.entries()) {
     if (!seat) continue;
     if (seat.n !== g.nm[i]) return { ok: false, error: 'A seat in that code does not carry its own name.' };
     const problems = validateSheet(deps.data, seat.sh);
     if (problems.length) return { ok: false, error: `A commander in that code breaks the rules: ${problems[0]}` };
+    if (seat.c) {
+      const who = deps.data.family?.some((f) => f.id === seat.c!.id) ? deps.base.templates[seat.c.id] : undefined;
+      if (!who || who.name !== seat.n) return { ok: false, error: 'A seat in that code names someone this game does not know.' };
+      const made = readyCalling(deps.data, seat.c.k) ? callingSheet(deps.data, seat.n, seat.c.k, level) : undefined;
+      if (!made || !same(sheetSchema.parse(made), seat.sh)) return { ok: false, error: `${seat.n} in that code is not the commander the calling makes. The code was changed after it was made.` };
+    }
+    // A companion who shares a commander's name would stand on the field as a second one of them, whoever the commander is.
+    const twice = seat.p.map((id) => deps.base.templates[id]?.name).find((name) => !!name && g.nm.some((x) => x.toLowerCase() === name.toLowerCase()));
+    if (twice) return { ok: false, error: `${twice} is in that game twice: once as a commander and once as a companion.` };
     const known = seat.p.every((id) => !!deps.base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
     const size = warbandMates(g.n, i);
     if (seat.p.length !== size || new Set(seat.p).size !== size || !known) return { ok: false, error: 'A party in that code does not fit the game.' };
@@ -203,7 +225,9 @@ export function warbandBattle(deps: PostDeps, g: WarbandGame): WarbandBattle | u
   const members: { member: PartyMember; seat: number }[] = [];
   for (const [i, d] of seats.entries()) {
     const id = seatTemplateId(i);
-    if (i > 0) templates[id] = { ...heroTemplate(deps.data, d.sh), id };
+    // One of the family in a seat commands as themselves: the calling's commander with their own title, token and gift.
+    if (d.c) templates[id] = { ...castCommander(deps.data, deps.base, d.c.id, d.sh), id };
+    else if (i > 0) templates[id] = { ...heroTemplate(deps.data, d.sh), id };
     const stats = derive(deps.data, d.sh);
     members.push({ member: { templateId: id, name: d.n, hero: true, items: stats.startItems }, seat: i });
     for (const mate of d.p) members.push({ member: { templateId: mate, name: deps.base.templates[mate]?.name ?? mate, morale: stats.companionMorale }, seat: i });

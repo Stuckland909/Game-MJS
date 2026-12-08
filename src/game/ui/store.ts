@@ -10,6 +10,8 @@ export const STORE = {
   scores: 'mg.scores.v2',
   post: 'mg.post.v1',
   bands: 'mg.bands.v1',
+  /** Shared play: what this device last played each of the family as. */
+  cast: 'mg.cast.v1',
 };
 
 export function load<T>(k: string, fallback: T): T {

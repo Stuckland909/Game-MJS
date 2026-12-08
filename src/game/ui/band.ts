@@ -146,6 +146,8 @@ export interface SeatLine {
   /** Muster: whether the player has joined. Waiting: whether the seat has sealed. */
   state: 'joined' | 'open' | 'sealed' | 'waiting' | 'fallen';
   calling?: string;
+  /** The seat's commander as a small face, already rendered. */
+  face?: string;
 }
 
 const STATE_WORDS: Record<SeatLine['state'], string> = { joined: 'Joined', open: 'Not here yet', sealed: 'Sealed', waiting: 'Waiting', fallen: 'Fallen, no orders needed' };
@@ -161,7 +163,7 @@ function seatList(seats: SeatLine[]): string {
   return `<ul class="band-seats" aria-label="The warband">${seats
     .map(
       (s) =>
-        `<li class="${s.state}"><span class="who"><strong>${esc(s.name)}</strong>${s.me ? ' (you)' : ''}${s.calling ? `<span class="muted"> ${esc(s.calling)}</span>` : ''}</span><span class="band-state">${esc(STATE_WORDS[s.state])}</span></li>`,
+        `<li class="${s.state}"><span class="band-who">${s.face ?? ''}<span class="who"><strong>${esc(s.name)}</strong>${s.me ? ' (you)' : ''}${s.calling ? `<span class="muted"> ${esc(s.calling)}</span>` : ''}</span></span><span class="band-state">${esc(STATE_WORDS[s.state])}</span></li>`,
     )
     .join('')}</ul>`;
 }
