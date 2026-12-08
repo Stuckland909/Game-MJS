@@ -941,3 +941,10 @@ Matt asked for the Gnome people and the War Chaplain path, and for the dogs' nam
 - **Strength.** 100 battles a cell with the bot, normal then hard. A ready Human War Chaplain: mission 1 67 and 81, mission 4 54 and 14, mission 8 23 and 8. A Gnome one: 68 and 80, 54 and 16, 26 and 9. Basher herself: 67 and 71, 42 and 5, 23 and 11. Gnome is level with Human. The bot does a little worse with the dogs than without, because it spends turns on them that a healer needs. No number was changed. The low Cleric numbers on missions 4 and 8 are the class's own and were there before.
 - **The dogs.** Sapphire is the black and white dog with the dark mask. Bandit is the gold and white dog with the blue bow. Nothing in the game says which is which, so no game text changed. The World Bible and this file now say it Matt's way. The art chat's notes keep their wording as a record.
 
+
+## The game goes online as two Workers (8 December 2026)
+
+- The site is a Worker named `marks-gambit` that serves `dist`. Cloudflare's dashboard no longer offers a Pages project from its Create menu, so the Pages plan in the first runbook was dropped.
+- Matt uploads the site from his own computer with `npm run deploy:site` in `server`. The repository belongs to one GitHub account and his Cloudflare login is tied to another, so pushes do not deploy by themselves yet. Each push that should go live needs that command run again.
+- Checked on the live addresses the same day: the smoke test passes all 21 checks, and two browsers joined one live room on the real site and each showed 2 of 4 seats.
+- On the free plan the server did replay and store a real win in about 1.6 seconds. The online board still stays behind its "Coming in the next expansion" card, because one pass is no proof for every battle.
