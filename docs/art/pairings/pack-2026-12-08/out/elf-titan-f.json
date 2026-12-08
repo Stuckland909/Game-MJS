@@ -1,0 +1,1 @@
+{"key": "elf-titan-f", "w": 1024, "h": 683, "cuts": [343, 681], "tiles": [{"file": "tiers/elf-titan-f-t1.webp", "w": 257, "h": 512, "kb": 11}, {"file": "tiers/elf-titan-f-t2.webp", "w": 254, "h": 512, "kb": 12}, {"file": "tiers/elf-titan-f-t3.webp", "w": 257, "h": 512, "kb": 15}], "gapInk": [0.01, 0.0], "src": [1536, 1024]}

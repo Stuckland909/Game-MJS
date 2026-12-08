@@ -1,0 +1,41 @@
+{
+ "subject": "basher",
+ "sheet": "sheets/basher.jpg",
+ "cuts": [
+  474,
+  940
+ ],
+ "tiers": [
+  {
+   "file": "tiers/basher-t1.webp",
+   "w": 474,
+   "h": 1024,
+   "kb": 86,
+   "tier": "t1",
+   "label": "Novice cleric",
+   "alt": "Basher as a novice cleric: a tiny old gnome woman with wild white hair in a patched habit, a cudgel on her shoulder and her two Shih Tzus, Bandit and Sapphire, at her feet"
+  },
+  {
+   "file": "tiers/basher-t2.webp",
+   "w": 466,
+   "h": 1024,
+   "kb": 104,
+   "tier": "t2",
+   "label": "Cleric",
+   "alt": "Basher as a cleric in mail and a white and cobalt tabard with a flanged mace, a star shield and a censer, with Bandit and Sapphire in tiny tabards"
+  },
+  {
+   "file": "tiers/basher-t3.webp",
+   "w": 596,
+   "h": 1024,
+   "kb": 145,
+   "tier": "t3",
+   "label": "High cleric",
+   "alt": "Basher as a high cleric with a glowing star mace held high and a ring of star-lights, with Bandit and Sapphire in tiny silver armour"
+  }
+ ],
+ "dogs": {
+  "bandit": "black and white, with a dark mask of fur across his eyes",
+  "sapphire": "gold and white, with a sapphire-blue bow in her topknot"
+ }
+}

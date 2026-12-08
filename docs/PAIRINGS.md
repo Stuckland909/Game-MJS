@@ -1,71 +1,163 @@
 <pairings_note>
 
 <handover>
-Pairings note of 8 December 2026, 00:55 UTC. I am Matt. This note comes from my art chat with Claude. It replaces the pairings note of 7 December and the pairings update of 8 December. Use this one alone.
+Art chat note of 8 December 2026, 11:05 UTC. I am Matt. This note comes from my art chat with Claude. I asked Claude to tell you everything the art chat knows and you do not. It replaces docs/PAIRINGS.md. Save it over that file.
 
-Save this note as docs/PAIRINGS.md. It follows docs/UPDATE-2026-12-07.md and docs/UI-BRIEF.md. Where it disagrees with an older file, this note wins.
+Claude read this repository at commit b66ffce before writing it, with docs/assumptions.md and docs/art-requests.md. Every "you have" and "you lack" below comes from that reading.
 
-The files come in marks-gambit-pairings-pack.zip. Unzip it to a working folder outside src. If the zip did not arrive, ask me for it once and carry on.
+The files reach you two ways, with the same paintings and the same notes.
+- The branch art-chat/handover-2026-12-08 of this repository. Claude pushed it at my word, from main at b66ffce. It holds this note as docs/PAIRINGS.md, the update as docs/UPDATE-2026-12-07.md and the pack as docs/art/pairings/pack-2026-12-08. It touches nothing under src. Merge it into main, or copy those paths from it, then do the work on main.
+- marks-gambit-pairings-pack.zip, from me. Unzip it to a working folder outside src.
+Use whichever you have. On the branch, the pack folder in the commands below is docs/art/pairings/pack-2026-12-08. Remove that folder once the 43 and Basher's tiles are merged.
 
 The working rules in MASTER-BRIEF apply. No approval gates. Keep main playable. Never block on a question to me.
 </handover>
 
+<what_you_lack>
+The short list. Each line has a section below.
+1. My update of 7 December. You recorded twice that it never arrived. Its open parts are written out in this note: the name Dragonblood, Basher's repaint and her dogs, and the rules for the cast in shared play.
+2. 43 more second paintings, cut and checked. They are in the pack.
+3. How Figma counts images. Both chats seem to draw on one daily allowance.
+4. When the last 59 paintings arrive.
+5. A way to reach the art chat with no courier: Claude reads this repository.
+6. The art chat's image counts, which docs/art-requests.md says it lacks.
+</what_you_lack>
+
 <decisions>
 My decisions. They are final unless I say otherwise.
-1. Basher's specialisation is War Chaplain.
-2. The campaign starters in the 7 December update stand as listed there.
-3. Every people and class gets a painting as a man and as a woman. That is 240 paintings: 8 peoples, 15 classes, 2 genders, each at three tiers.
-4. The cap on shipped art rises from 12 MB to 24 MB. This overrides MASTER-BRIEF. Pictures still load only when shown.
+1. The people is called Dragonblood. It replaces Dragonborn and Dragonborne. I decided this on 7 December, after my thirteen answers of 6 December.
+2. Basher's specialisation is War Chaplain.
+3. The campaign starters are the painted pairings, as the game has them now.
+4. In shared play, each person selects the character they play.
+5. Basher's dogs are Sapphire and Bandit, both Shih Tzus. Her painting is redone to match.
+6. Every people and class gets a painting as a man and as a woman. That is 240 paintings.
+7. The cap on shipped art is 24 MB. Pictures still load only when shown.
+8. Basher remains fixed. Nobody chooses her people, her class or her path, in the campaign or in shared play. I said so on 8 December.
 </decisions>
 
+<dragonblood>
+The game says Dragonborne at b66ffce. docs/assumptions.md says the name waits for my update. This is the update.
+- Show the name Dragonblood everywhere a player or a reader sees it. This overrides answer 5 of my thirteen answers.
+- The word is the same for one, for many and as a describing word: "a Dragonblood paladin", "the Dragonblood breathe fire".
+- Keep the id `dragonborn` and the file name races/dragonborn.webp, so saves, codes and art still load. A name change needs no new rules version.
+- Where the old spelling sits at b66ffce: the name in src/game/config/races.json, ten alt texts in src/game/config/art-manifest.json with the race tile among them, tests/game/core/calling.test.ts, tests/game/core/newfolk.test.ts, e2e/cast.spec.ts, e2e/muster.spec.ts, scripts/art/pairs.py, docs/art/pairing-prompts.json, docs/art-requests.md and the World Bible.
+- docs/assumptions.md and docs/ART-BRIEF.md are records. Add an entry to the first. Leave the old lines in both.
+- Add a test: no display string in the content files holds "Dragonborn" in either spelling. Ids are exempt.
+</dragonblood>
+
+<basher>
+The game holds her three tiles of 6 December. Claude repainted her sheet on 7 December: a gnome, with two Shih Tzus at every tier and a round shield at all three.
+- Which dog is which. Bandit is black and white with a dark mask of fur across his eyes. Sapphire is gold and white with a sapphire-blue bow in her topknot. This is Claude's assignment, and I will swap it if I prefer. It closes line 974 of the World Bible.
+- The files are in the pack, in the folder marks-gambit-update-7-dec. Each replaces a file of the same name.
+- tiers/basher-t1.webp, tiers/basher-t2.webp and tiers/basher-t3.webp go to src/game/art/cast/tiers/.
+- sheets/basher.jpg goes to docs/art/sheets/.
+- basher-manifest-record.json holds the new widths, sizes, cuts and alt texts. Merge those values into her record in src/game/config/art-manifest.json. Keep `reserved`, `gender` and every other field you added. Raise the manifest version.
+- The new tiles are 474, 466 and 596 px wide. Her record also holds `focus` and `thumb`, which you added on 8 December. Run scripts/art/focus.py and scripts/art/thumbs.py again for her.
+- The tiles are 1024 px tall, as before, and a little smaller in total.
+</basher>
+
+<shared_play>
+What I want. People who play together select the character they play. Becks plays Becks from her own phone. Nobody needs a campaign save first.
+
+You built the seat picker from the interface brief with no update in hand. These are the points where the update asks for more than docs/assumptions.md says the game does.
+- Basher's seat is shut. The update puts all eight on offer: Mark, Jus, Ety, Matt, Becks, Izzee, Kenny and Basher. You asked which people she plays as. She remains fixed: she commands as her own ready-made Gnome Cleric, a War Chaplain, at the battle's level, and nobody chooses a people for her. I confirmed that on 8 December. If the rules do not carry a Gnome commander by the 9th, keep her seat shut and tell me.
+- "Change this calling" shows only on a device with a saved commander. The update asks for no save. A person who takes a cast seat chooses that character's people, class and path on their own device, from the lists the company screen uses. The starter is already selected, so one tap accepts it.
+- Each device remembers its last choice for each character, so the next game takes one tap.
+- The choice travels in the link or code as callings do today, and passes the same schema checks. Where two devices disagree about a character, the word of the person playing that character stands.
+- A cast commander carries the character's name, title, gift, words, token shape and painting. Build it with `callingSheet` at the battle's level, then add the gift. Check its strength with the bot against a ready commander of the same class.
+- One of each. You have this rule already. The update also asks that a refused claim names the character.
+- Pass and play, the duel by post and the shared command keep the old setup page. The update asks for the cast first in every commander picker. Order: the warband, then co-op and the duel by post, then pass and play.
+- The update lists saved commanders and ready commanders after the cast. The warband picker has no ready commanders now. Record which way you keep it.
+- The update says shared battles give no experience, score or gear. Your notes of 8 December on co-op spoils and live rooms are newer, and they stand.
+- If this is not finished and tested by the 9th, keep it behind a switch and tag without it.
+</shared_play>
+
+<campaign_starters>
+Nothing to do. The six starters in src/game/config/companions.json match the update's list, and the lock is gone.
+- I told Claude on 7 December that I am happy with the painted starters. Lines 941 and 942 of the World Bible still mark Jus and Ety "Open for Matt". They are answered: the painted starters stand.
+</campaign_starters>
+
+<update_file>
+The update as Claude first wrote it is on the branch as docs/UPDATE-2026-12-07.md, and in the zip in the folder marks-gambit-update-7-dec. Keep it at that path as a record.
+- Claude wrote it against commit 0f80cc9, so its paths are old. Where it differs from this note, this note wins.
+- Three of its lines are out of date: the lock it describes is gone, Basher's specialisation is settled, and live rooms no longer wait on my account.
+</update_file>
+
 <where_it_stands>
-- 33 pairings had a painting on 7 December.
-- Claude has painted the other 87 on my Figma account, with the wording from scripts/art/pairs.py. All 120 pairings now have a first painting.
-- 19 of the 87 are in this pack, cut by scripts/art/cut.py. Claude viewed each one at full size.
-- 68 of the 87 wait in Figma. Claude saw those as thumbnails only.
-- 18 second paintings, for the other gender, are painted and wait in Figma. 102 are still to paint. Claude paints about 75 a day.
-- Figma refuses downloads through Claude's chat. The fetch has to run on your machine.
-- overview.jpg shows all 105 new paintings, small.
+- All 120 pairings have a first painting, and all 120 are in the game.
+- 61 of the 120 second paintings are painted. 18 are in the game. The other 43 are in the pack, cut by scripts/art/cut.py.
+- Claude downloaded the 43 through my computer and viewed every one: three figures, the right people, the right class, the right gender.
+- 59 second paintings are still to paint.
+- overview.jpg shows the 43, small.
 </where_it_stands>
 
 <pack>
-- out/: tiles, sheets and cut records for the 19, in the shape scripts/art/merge.py reads.
-- prompts.json: 207 entries. The 87 first paintings and the 120 second paintings. Each has key, race, class, gender, labels and alts.
-- genders.json: the gender of the first painting of all 120 pairings.
-- pending.json: the 86 waiting paintings, each with a download address and a Figma node.
-- fetch_pending.py: downloads and cuts what pending.json lists.
-- ui/: the five redrawn screens with the gender switch, as pages and screenshots.
+- out/: tiles, sheets and cut records for the 43, in the shape scripts/art/merge.py reads.
+- keys.txt: the 43 keys in out/, on one line.
+- prompts.json: the same 207 entries as docs/art/pairings/prompts.json.
+- genders.json: as before.
+- pending.json and fetch_pending.py: in the zip only. pending.json is empty, because nothing waits in Figma.
+- marks-gambit-update-7-dec/: Basher's files and the update of 7 December.
 </pack>
 
 <order_of_work>
-1. Merge the 19.
-2. Fetch, check and merge the 68 first paintings. They close every sketch.
-3. Add the gender lookup and the switch.
-4. Fetch, check and merge the second paintings as they arrive.
-Steps 1 and 2 are safe before step 3. Claude tested that on a copy of this repo: with a first and a second painting of one pairing both merged, the game keeps showing the first, and every test in tests/game/core/portraits.test.ts passes except the file count.
+The birthday is 10 December. The release tag goes on the evening of 9 December.
+1. Dragonblood. It is one name in the data, the alt texts, the tests and the docs.
+2. Basher's repainted tiles.
+3. Merge the 43.
+4. The gaps in shared play.
+5. The last 59, when the next pack arrives on 9 December. Tag without them if they are late. The switch already covers a painting that is still to come.
 </order_of_work>
 
-<merge_the_19>
-- Run `python3 -I scripts/art/merge.py . <pack folder> <key> <key>` with these 19 keys: starborn-cleric forgeborn-paladin dragonborn-monk dark-elf-berserker elf-wizard dwarf-spellcaster starborn-warrior forgeborn-priest dragonborn-witch-doctor dark-elf-warlock orc-titan human-warden dwarf-druid starborn-rogue forgeborn-cleric elf-warden dwarf-ranger starborn-druid forgeborn-rogue.
-- Raise the file count in tests/game/core/portraits.test.ts by three for each painting merged. That is 57 for the 19.
-- Two cuts ran close to a figure: dragonborn-monk and elf-warden. Look at their third tiles. A clipped tail tip or a clipped ward edge is acceptable.
+<merge_the_43>
+- Run `python3 -I scripts/art/merge.py . <pack folder> $(cat <pack folder>/keys.txt)`.
+- Then find the heads with scripts/art/focus.py and scripts/art/thumbs.py, as docs/art-requests.md says.
+- Raise the file count in tests/game/core/portraits.test.ts by 129, three for each painting. It stands at 477, so it becomes 606.
+- Claude merged the 43 on a copy of the repo at b66ffce and ran every unit test with the count at 606. 456 passed and 2 failed. Both sit in tests/game/core/portraits.test.ts, and both lean on a pairing that was painted once.
+- The first is "shows the painting of the gender chosen". It expects the Orc Paladin as a man only. The Orc Paladin as a woman is in this pack.
+- The second is "shows a companion who chose as the figure picked". It expects Ethan as an Elf Ranger to wear Jus's painting. The Elf Ranger as a man is in this pack, so the lookup now shows him. That is your own rule at work.
+- Give both tests new examples. After the last 59 no pairing is painted once, so test that fallback on a small made-up manifest.
+- Two cuts ran close to a figure: dark-elf-witch-doctor-m and human-monk-m. Look at their third tiles. Claude accepted both. A ring of runes loses an edge, and a sash end reaches the cut.
+- The Dragonblood man and woman look much alike. That is expected for that people.
 - The alt texts say Dragonblood. Keep them.
-</merge_the_19>
+- The private preview holds 512 files, by your own note. The 43 add 129. Your note says Cloudflare Pages has no such limit.
+- Update docs/art-requests.md: 61 second paintings in the game, 59 to come.
+</merge_the_43>
 
-<fetch_the_rest>
-- Run `python3 -I <pack folder>/fetch_pending.py . <pack folder>`. It downloads each PNG with curl into src/ and cuts it with cut.py into out/. Name keys after the folder to fetch only those.
-- Claude tested the script with a local file. Claude was not able to test it against Figma.
-- The addresses serve the full 1536 by 1024 PNG for seven days: until 14 December for most, 15 December for the newest 31. The frames stay in my Figma file after that.
-- View each sheet before you merge it: three figures, the right people, the right class, the right gender, nothing crossing a cut. A gap ink above 0.03 means look closely.
+<figma>
+- Figma gives my account about 75 images a day. The count returns to zero at 00:00 UTC.
+- Both chats seem to draw on that one allowance, though each paints in its own file. On 7 December the art chat made 74 pairing sheets and one sheet for Basher, and the next was refused. On 8 December it made 74, you made one Orc Paladin, and the next was refused.
+- I asked Claude to paint the last 59 at once. Figma refused at 10:45 UTC on 8 December: the day's credits are spent. I am content to wait for the reset.
+- Make no image on my Figma account on 9 December until Claude reports the 59 done. After that about 16 are left for the day.
+</figma>
+
+<the_last_59>
+- Claude paints them from 00:10 UTC on 9 December and sends one more pack that morning. It comes as a branch named art-chat/handover-2026-12-09 or as a zip from me. That pack replaces this one.
+- If my computer is on, the pack holds them cut, as this one does. If it is off, the pack lists them in pending.json and you fetch them with fetch_pending.py, as you did on 8 December.
+- View each sheet before you merge it. A gap ink above 0.03 means look closely.
 - A painting that fails your check goes on a list for me. Do not ship it. Claude repaints it.
-- If curl is refused on your machine, write that in docs/assumptions.md and say so in your summary to me. Do not wait on it.
-</fetch_the_rest>
+</the_last_59>
+
+<reaching_the_art_chat>
+- Claude reads this repository before every run. It writes only to branches named art-chat/, only when I ask, and never to main.
+- Add a heading "For the art chat" at the top of docs/art-requests.md. Put there what you need from the art chat: a painting that failed your check, a repaint, a file that did not arrive, a question about a pack.
+- Claude reads that heading at 00:10 UTC on 9 December and before each pack. The answer comes in the next note.
+- If a file a note names is in neither the branch nor what I gave you, write that under the same heading and ask me once.
+</reaching_the_art_chat>
+
+<counts>
+For docs/art-requests.md, which says the art chat keeps its own count.
+- Since 7 December the art chat counts 149 images in its own Figma file: 87 first paintings, 61 second paintings and one sheet for Basher.
+- The images of 5 and 6 December, for the cast, the peoples and the covers, are not in that number.
+</counts>
 
 <gender>
+These rules stand. The game follows them at b66ffce.
+
 What I want. A player chooses a people, a class and a gender, and sees a painting made for that choice.
 
 Data.
-- Each subject in src/game/config/art-manifest.json gains `gender`, with the value `m` or `f`. genders.json gives it for the first painting of every pairing. prompts.json gives it for all 207 new ones. Add `gender` to what merge.py writes.
+- Each subject in src/game/config/art-manifest.json has `gender`, with the value `m` or `f`.
 - The second painting of a pairing has a key that ends in -m or -f, such as human-wizard-f. Its tiles and its sheet carry the same name. The first painting keeps its key.
 - The lookup in src/game/core/portraits.ts finds a figure by people, class and gender. When the chosen gender has no painting yet, show the other gender's painting. Never fall back to a sketch while either painting exists.
 - A commander and a companion each store `gender`. A save with none takes the gender of the pairing's first painting.
@@ -77,18 +169,25 @@ Rules.
 </gender>
 
 <screens>
-ui/ holds five redrawn screens: Select-View, Select-Full, Select-Level-20, Company-Editor and Wide-Select. Put the pages in docs/ui/screens and the screenshots in docs/ui/shots, over the files of the same name. The pages need docs/ui/ui-kit.css and docs/ui/art beside them, as before. ui-kit.css is unchanged.
-- The People row has its label on the left and a two-part switch on the right: Woman, Man. The switch is 184 px wide and uses `.mg-seg` and `.mg-seg-btn`. Set `aria-pressed` on both parts.
-- The switch opens on the gender of the painting on the stage. Changing it changes the stage. The faces on the class chips stay as they are.
-- On a phone the stage on character select is now 266 px tall, and 180 px in the company editor. The whole select page is still 1,713 px.
-- "Change her calling" in shared play opens the company editor, so it carries the switch too.
-- Once the 68 are merged no pairing is a sketch. The pencil and the Sketch tag then never show. Keep the code for them.
+docs/ui/screens holds the five redrawn screens: Select-View, Select-Full, Select-Level-20, Company-Editor and Wide-Select. Nothing in this pack changes them.
+- The reference pages say Dragonblood. They were right.
+- No pairing is a sketch now. The pencil and the Sketch tag never show for a pairing. Keep the code for them.
 </screens>
 
 <art_cap>
-- Shipped art stood at 10.6 MB. The full set adds about 10 MB at 512 px tall.
+- Shipped art stands at 15.4 MB by your count in docs/art-requests.md.
+- The 43 add about 1.8 MB. The last 59 add about 2.5 MB. The full set lands near 20 MB.
 - Keep the new tiles at 512 px tall, as cut.py makes them.
-- Update docs/art-requests.md: the new cap, the counts, and what is still to arrive.
 </art_cap>
+
+<checks>
+Each of these needs a test before the change shows to a player.
+- No display string holds "Dragonborn" in either spelling.
+- Basher's three tiles load, and her manifest record matches the files.
+- A device with no save joins a warband, takes a seat as a cast character, picks a calling and fights. The other devices show that character with the same calling and painting.
+- A second seat does not get a character that is already taken, and the message names the character.
+- A code with a cast commander confirms on another device, and the same code with the calling changed is refused.
+- The unit tests and the browser tests pass.
+</checks>
 
 </pairings_note>

@@ -1,0 +1,1 @@
+{"key": "elf-berserker-f", "w": 1024, "h": 683, "cuts": [320, 655], "tiles": [{"file": "tiers/elf-berserker-f-t1.webp", "w": 240, "h": 512, "kb": 10}, {"file": "tiers/elf-berserker-f-t2.webp", "w": 251, "h": 512, "kb": 13}, {"file": "tiers/elf-berserker-f-t3.webp", "w": 277, "h": 512, "kb": 16}], "gapInk": [0.0, 0.011], "src": [1536, 1024]}

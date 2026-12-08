@@ -1,0 +1,1 @@
+{"key": "elf-ranger-m", "w": 1024, "h": 683, "cuts": [295, 631], "tiles": [{"file": "tiers/elf-ranger-m-t1.webp", "w": 221, "h": 512, "kb": 8}, {"file": "tiers/elf-ranger-m-t2.webp", "w": 252, "h": 512, "kb": 10}, {"file": "tiers/elf-ranger-m-t3.webp", "w": 295, "h": 512, "kb": 16}], "gapInk": [0.0, 0.0], "src": [1536, 1024]}

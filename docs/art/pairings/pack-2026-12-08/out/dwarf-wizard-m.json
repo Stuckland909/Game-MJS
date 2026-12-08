@@ -1,0 +1,1 @@
+{"key": "dwarf-wizard-m", "w": 1024, "h": 683, "cuts": [300, 633], "tiles": [{"file": "tiers/dwarf-wizard-m-t1.webp", "w": 225, "h": 512, "kb": 9}, {"file": "tiers/dwarf-wizard-m-t2.webp", "w": 250, "h": 512, "kb": 12}, {"file": "tiers/dwarf-wizard-m-t3.webp", "w": 293, "h": 512, "kb": 20}], "gapInk": [0.0, 0.0], "src": [1536, 1024]}
