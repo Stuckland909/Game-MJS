@@ -76,6 +76,19 @@
 .mg-select-show, .mg-select-class, .mg-select-people, .mg-select-path { display: flex; flex-direction: column; gap: 8px; }
 .mg-select-show { gap: 14px; }
 .mg-select-title { display: flex; flex-direction: column; gap: 6px; }
+.mg-select-name { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* What a commander holds, drawn beside the portrait. See hand.ts. */
+.mg-inhand { display: flex; align-items: center; gap: 12px; }
+.mg-inhand-tiles { display: flex; gap: 6px; flex: none; }
+.mg-inhand-tile { width: 48px; height: 48px; flex: none; background: #e9d6b1; border: 2px solid var(--brass-dim); border-radius: 8px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.mg-inhand-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mg-inhand-label { font-family: var(--mono); font-size: 16px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brass); }
+.mg-inhand-name { font-size: 18px; line-height: 1.3; }
+.mg-inhand--compact { display: inline-flex; gap: 6px; flex: none; }
+.mg-inhand--compact .mg-inhand-tile { width: 44px; height: 44px; }
+.hero-art { flex-direction: column; align-items: center; gap: 10px; }
+.gear-now { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 8px 0; }
+.gear-now .picture { margin: 0; }
 .mg-select-stage { height: 266px; flex: none; }
 .mg-people-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .mg-gender { flex: none; width: 184px; }

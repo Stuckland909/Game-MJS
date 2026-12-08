@@ -23,6 +23,7 @@ import quotes from '../config/quotes.json';
 import { bookOne, chronicler, content as baseContent, duelMission, dungeons, findMission, gameData, missions, roster, tutorialMission } from '../config';
 import { isSkirmish, skirmishId } from '../core/skirmish';
 import { renderBoard } from './board';
+import { inHand } from './hand';
 import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, refitDraft, sheetSummary, viewCreator, type Draft } from './creator';
 import { badge } from './crest';
 import { viewCampaign, viewMarch } from './campaign';
@@ -3288,7 +3289,7 @@ function viewSheet(): string {
       : (cls.specs ?? []).map((sp) => `<li class="muted"><strong>${esc(sp.name)}.</strong> ${esc(sp.blurb)}${sp.available ? '' : ' <span class="pill">Coming in the next expansion</span>'}</li>`).join('');
   return `<section class="screen narrow">
     <div class="slot-head">${badge(b.colour, b.crest, 'crest small-crest')}<div><h2 style="margin:0">${esc(styled(p))}</h2><p class="muted" style="margin:0">${esc(calling(sheet))}${pathLine(sheet) ? `. ${esc(pathLine(sheet))}` : ''}</p></div></div>
-    <div class="sheet-top">${portrait ? `<div class="hero-art">${portrait}</div>` : ''}<div>
+    <div class="sheet-top"><div class="hero-art">${portrait}${inHand(sheet.weapon, sheet.offhand)}</div><div>
     <p>${esc(xpLine)}</p>
     ${sheet.name === DEFAULT_NAME && typeof personal.playerNote === 'string' && personal.playerNote ? `<p class="card-note"><em>The Chronicler: ${esc(personal.playerNote)}</em></p>` : ''}
     <div class="xpbar" role="img" aria-label="${esc(xpLine)}"><span style="width:${level >= LEVEL_CAP ? 100 : Math.round((100 * into) / XP_PER_LEVEL)}%"></span></div>

@@ -215,3 +215,43 @@ test('character select says which callings a people takes to, and what a kindred
   // The people's own skill is named where the people is chosen.
   await expect(page.locator('.mg-select-people')).toContainText('Once a battle, Swift Stride hastens you for 2 turns.');
 });
+
+test('a small drawing beside the portrait follows the weapon in hand', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?e2e&art=on');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.locator('[data-action="quick-start"]').click();
+  // Character select says what the commander starts with.
+  const held = page.locator('.mg-select-name .mg-inhand');
+  await expect(held).toHaveAttribute('aria-label', 'In hand: Staff, in both hands');
+  await page.locator('[data-action="pick-look"][data-id="becks"]').click();
+  await expect(held).toHaveAttribute('aria-label', 'In hand: Axe');
+  // Each drawing is as large as a touch target and sits inside the screen.
+  const box = await held.locator('svg').first().boundingBox();
+  expect(box!.width).toBeGreaterThanOrEqual(44);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await page.locator('.mg-select [data-action="title"]').click();
+  await begin(page);
+  await page.evaluate(() => (window as unknown as { __mg: { become: (c: string, l: number, s?: string) => void } }).__mg.become('warrior', 1));
+  await page.goto('/?e2e&art=on');
+  await page.locator('button[data-action="sheet"]').last().click();
+  const onSheet = page.locator('.hero-art .mg-inhand');
+  const before = (await onSheet.locator('.mg-inhand-name').textContent()) ?? '';
+  expect(before.length).toBeGreaterThan(2);
+  // Change the gear, and the drawing changes with it. The painting stays as painted.
+  const painting = await page.locator('.hero-art .picture img').getAttribute('src');
+  await page.locator('[data-action="refit"]').click();
+  await page.locator('[data-action="cr-weapon"][data-id="axe"]').click();
+  await page.locator('[data-action="cr-offhand"][data-id="shield"]').click();
+  await expect(page.locator('.gear-now .mg-inhand-name')).toHaveText('Axe and shield');
+  await expect(page.locator('.gear-now .mg-inhand svg')).toHaveCount(2);
+  await page.locator('[data-action="cr-weapon"][data-id="greataxe"]').click();
+  await expect(page.locator('.gear-now .mg-inhand-name')).toHaveText('Two-handed axe');
+  await expect(page.locator('.gear-now .mg-inhand svg')).toHaveCount(1);
+  await page.locator('[data-action="cr-next"]').click();
+  await page.locator('[data-action="cr-next"]').click();
+  await expect(onSheet.locator('.mg-inhand-name')).toHaveText('Two-handed axe');
+  await expect(page.locator('.hero-art .picture img')).toHaveAttribute('src', painting!);
+  expect(errors).toEqual([]);
+});

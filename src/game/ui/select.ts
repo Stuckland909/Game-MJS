@@ -1,7 +1,9 @@
 import { gameData } from '../config';
+import { callingSheet } from '../core/calling';
 import { kinOf } from '../core/character';
 import { GENDERS, TIER_IDS, type Gender, type Portrait, type TierId } from '../core/portraits';
 import { bigButton, dock, icon, portrait, roleTag } from './kit';
+import { inHand } from './hand';
 import { figureList, type Figure } from './muster';
 import { castUrl, crestCard, figureTile, genderPainted, heroPicture, paintedOn } from './portrait';
 import { esc } from './text';
@@ -132,13 +134,15 @@ export function viewSelect(v: SelectView): string {
       return `<button class="mg-option${on ? ' is-on' : ''}" data-action="pick-spec" data-id="${esc(s.id)}" aria-pressed="${on}"${s.available ? '' : ' disabled'}><span class="mg-radio"></span><span class="mg-option-words"><span class="mg-option-name">${esc(s.name)}${s.available ? '' : ' <span class="mg-tag">Coming in the next expansion</span>'}</span><span class="mg-option-sub">${esc(s.blurb)}</span></span></button>`;
     })
     .join('');
+  // What this commander starts with in hand. The painting cannot change, so a small drawing says it.
+  const held = callingSheet(gameData, 'Commander', { raceId: race.id, classId: cls.id, ...(spec ? { specId: spec.id } : {}) });
   const sub = `${title}${spec ? `, ${spec.name} path` : ''}`;
   return `<section class="mg-screen mg-select">
     <header class="mg-bar"><button class="mg-icon-btn" data-action="title" aria-label="Back">${icon('back')}</button><h1 class="mg-bar-title">Who will you be?</h1></header>
     <main class="mg-body mg-select-body">
       <div class="mg-select-show">
         ${stage}${wideTrio}
-        <div class="mg-select-title"><h2 class="mg-h2">${esc(title)}</h2><p class="mg-p">${esc(cls.blurb)}</p></div>
+        <div class="mg-select-title"><div class="mg-select-name"><h2 class="mg-h2">${esc(title)}</h2>${held ? inHand(held.weapon, held.offhand, { compact: true }) : ''}</div><p class="mg-p">${esc(cls.blurb)}</p></div>
       </div>
       <section class="mg-select-class"><p class="mg-label" id="pick-class-label">Class</p><div class="mg-rail mg-class-rail" data-keep="select-classes" role="group" aria-labelledby="pick-class-label">${classRail(figures, f.look, (x) => heroPicture({ name: '', raceId: race.id, classId: x.classId, specId: undefined, xp: 0, look: race.id === x.raceId ? x.look : undefined, gender: v.gender }, 't1'))}</div></section>
       <section class="mg-select-people" id="pick-race"><div class="mg-people-head"><p class="mg-label">People</p>${genderSwitch('pick-gender', v.gender)}</div><div class="mg-chips">${people}</div>

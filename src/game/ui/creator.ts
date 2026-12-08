@@ -1,4 +1,5 @@
 import { gameData } from '../config';
+import { inHand } from './hand';
 import { classTile, heroPicture, pictureCard, raceTile } from './portrait';
 import { TIER_IDS } from '../core/portraits';
 import {
@@ -422,8 +423,11 @@ function stepGear(d: Draft): string {
         .map((w) => card('cr-offhand', w.id, w.id === s.offhand, `Second weapon: ${w.name.toLowerCase()}`, esc(cap(modsText(w.mods))), { disabled: weapon?.hands === 2 }))
         .join('')
     : '';
+  const face = pictureCard(heroPicture({ ...s, name: s.name || 'Your commander' }), { name: s.name || 'Your commander', classId: s.classId, cls: 'sm', caption: '' });
   return `<h2>Arm yourself</h2>
     <p>Heavier armour protects more and acts later. Each class has its limits.</p>
+    <div class="gear-now">${face}${inHand(s.weapon, s.offhand)}</div>
+    <p class="muted">The painting keeps the weapon it was painted with. The drawing beside it follows what you choose here.</p>
     <h3>Armour</h3><div class="cards">${armour}</div>
     ${barred(gameData.gear.armour.filter((a) => !allowed.armour.includes(a.id)).map((a) => a.name.toLowerCase()))}
     <h3>Weapon</h3><div class="cards">${weapons}</div>

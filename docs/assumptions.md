@@ -857,3 +857,14 @@ Matt said yes to trimming the Dark Elf.
 - After the change, on mission 1 over 200 battles: Wizard 55.5% normal and 35.5% hard, Warrior 71.5% and 63.5%, Paladin 55% and 40.5%, Rogue 49% and 34%. That sits with the Elf and the Orc.
 - The win-rate targets are tuned for the ready Human. Other peoples still drift a few points outside them in places, as before.
 - The Ranger talent that is also called Light Step is a different thing and is unchanged.
+
+## The weapon in hand (8 December 2026)
+
+Matt said yes to the small picture that follows the equipped weapon.
+
+- A painting has its weapon painted in and stays as painted. A new painting for each loadout would cost Figma credits and space, so the game draws the loadout instead.
+- `src/game/ui/hand.ts` holds a built-in drawing for each of the 14 weapons, the three shields and the tome. Nothing is fetched and no image file ships.
+- It shows in three places: on character select beside the title (what the commander starts with), on the commander's sheet under the portrait, and at the top of the gear step, where it changes as a weapon or an off-hand item is chosen.
+- A two-handed weapon draws alone. A second weapon leans the other way. A gear id the game does not know draws nothing.
+- Companions do not show it. Their gear is set by their calling and a player does not choose it.
+- Screenshots: `docs/ui/shots/In-Hand.png` (phone) and `docs/ui/shots/In-Hand-Wide.png`.
