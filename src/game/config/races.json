@@ -478,5 +478,58 @@
     "damagePct": 2
    }
   }
+ },
+ {
+  "id": "gnome",
+  "name": "Gnome",
+  "blurb": "Small folk of the western moors, quick with a blessing and quicker with an opinion. They keep dogs, grudges and a great many things in their pockets.",
+  "lean": {
+   "spi": 1,
+   "pre": 1
+  },
+  "freeLean": 0,
+  "trait": {
+   "id": "deep-pockets",
+   "name": "Deep Pockets",
+   "desc": "Healing and shields +3%. A Gnome always has something useful to hand. Once a battle, Pocket Tonic heals you for 8.",
+   "mods": {
+    "healPct": 3
+   },
+   "grants": {
+    "id": "pocket-tonic",
+    "name": "Pocket Tonic",
+    "desc": "Once a battle. A swig of something from an inside pocket. You heal 8.",
+    "target": "self",
+    "range": 0,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "heal",
+      "amount": 8
+     }
+    ],
+    "charges": 1
+   }
+  },
+  "beast": "Moor Badger",
+  "forms": [
+   "Moor Badger",
+   "Moor Pony",
+   "Tor Giant"
+  ],
+  "kin": {
+   "name": "Hearth-wise",
+   "desc": "Healing and shields +2%.",
+   "classes": [
+    "cleric",
+    "priest",
+    "druid",
+    "witch-doctor"
+   ],
+   "mods": {
+    "healPct": 2
+   }
+  },
+  "reserved": true
  }
 ]

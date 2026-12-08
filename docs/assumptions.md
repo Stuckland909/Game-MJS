@@ -874,7 +874,7 @@ Matt said yes to the small picture that follows the equipped weapon.
 Matt had the branch `art-chat/handover-2026-12-08` merged and told me to follow the new `docs/PAIRINGS.md`. The update of 7 December arrived with it, as `docs/UPDATE-2026-12-07.md`. Earlier entries in this file say the update never arrived. They stand as a record of that day.
 
 - **Dragonblood.** The people is now called Dragonblood wherever a player or a reader sees it. This replaces Dragonborn and Dragonborne, and overrides answer 5 of Matt's thirteen answers. The id stays `dragonborn` and the file stays `races/dragonborn.webp`, so saves, codes and art load as before. No new rules version. Older lines in this file and in `docs/ART-BRIEF.md` keep the old spelling as a record. `tests/game/core/dragonblood.test.ts` fails if the old name shows again.
-- **Basher's painting.** Her three tiles and her sheet are the repaint of 7 December: a gnome, a round shield at every tier and two Shih Tzus. Bandit is the black and white dog with the dark mask. Sapphire is the gold and white dog with the blue bow. That assignment is the art chat's, and Matt may swap it. Her head points were set by hand for the second and third tiles, where the raised mace misled the finder.
+- **Basher's painting.** Her three tiles and her sheet are the repaint of 7 December: a gnome, a round shield at every tier and two Shih Tzus. Sapphire is the black and white dog with the dark mask. Bandit is the gold and white dog with the blue bow. Matt swapped the names on 8 December, so this is the reverse of the art chat's first assignment. Her head points were set by hand for the second and third tiles, where the raised mace misled the finder.
 - **The 43.** All 43 second paintings of the hand-over are in the game. I viewed each one and each face the class rail cuts from it. None failed. 61 of 120 second paintings are in, and 59 are to come.
 - **Tests that leaned on a pairing painted once.** The Orc Paladin is now painted twice, so the fallback is tested on a manifest with one painting taken away. Ety as an Elf Ranger now wears the Elf Ranger painted as a man, which is the rule of 8 December at work.
 - **The pack folder** `docs/art/pairings/pack-2026-12-08` is removed after the merge, as the note says. Its `prompts.json` was the same file as `docs/art/pairings/prompts.json`.
@@ -899,7 +899,7 @@ Matt had the branch `art-chat/handover-2026-12-08` merged and told me to follow 
 - Seat lists in the warband and the unit tray now show each seat's painting. Duels and co-op show each commander's painting in the tray.
 - Nothing here sits behind a switch. All of it passed the unit and browser tests on 8 December.
 
-### Basher's seat stays shut
+### Basher's seat stays shut (replaced the same day, see the next section)
 
 The note asks for Basher to command as her own Gnome Cleric, a War Chaplain. The rules hold no Gnome people and no War Chaplain path. A commander is built from a sheet, and a sheet needs both. Adding a people touches the creator, the company editor, the art lookup and the balance runs, and there was no safe way to do that before the tag. The note allows for this, so her seat stays shut and she comes along as a companion. This is flagged to Matt and listed for the art chat.
 
@@ -927,4 +927,17 @@ The note asks for Basher to command as her own Gnome Cleric, a War Chaplain. The
 - Most of the gap between a ready commander and a family one comes from the people, not the gift. That is the same drift the peoples and callings section records.
 - Becks does worse with her gift in the bot's hands on mission 4. The bot charges with Shield Charge and is cut off. A person picks the moment. No number was changed for it.
 - No gift was tuned. The numbers are close enough for a game played together against a field that already musters stronger for more commanders.
+
+## Gnome, Basher's seat and the dogs (8 December 2026, later)
+
+Matt asked for the Gnome people and the War Chaplain path, and for the dogs' names to be swapped.
+
+- **War Chaplain was already in the rules.** It is one of the three Cleric paths. I was wrong to say it was missing. Only the people was missing.
+- **Gnome is a people held in reserve.** It is in `races.json` with `reserved: true`. The rules know it, and no picker lists it. The eight peoples a player can pick are unchanged, so no painting, beast or form is missing for anyone.
+- **Why not open it to players.** A ninth people needs a tile, a beast, three forms and a painting for each of 15 classes. None of that art exists, and Figma's daily count is spoken for until the last 59 second paintings are in. Opening Gnome to players is a job for after the release.
+- **What a Gnome is in the rules.** Spirit +1 and Presence +1. The trait is Deep Pockets: healing and shields +3%, and once a battle Pocket Tonic heals 8. The kindred edge is Hearth-wise: healing and shields +2% for a Cleric, Priest, Druid or Witch Doctor. These numbers are mine. The beast and form names (Moor Badger, Moor Pony, Tor Giant) are placeholders with no units behind them.
+- **Basher's seat is open.** She commands in the warband, co-op, the duel by post and pass and play as a Gnome Cleric of the War Chaplain path, at the battle's level. Nobody chooses for her: there is no "Change this calling" on her card, and a code that gives her any other calling is refused.
+- **What she keeps.** Her name, her title "Proper Mad", her circle token, her own painting, Blissfully Unaware, Yappers, and Set the Dogs On 'Em as her gift. The rest of her kit is the Cleric's. As a companion she is the ready-made unit she always was.
+- **Strength.** 100 battles a cell with the bot, normal then hard. A ready Human War Chaplain: mission 1 67 and 81, mission 4 54 and 14, mission 8 23 and 8. A Gnome one: 68 and 80, 54 and 16, 26 and 9. Basher herself: 67 and 71, 42 and 5, 23 and 11. Gnome is level with Human. The bot does a little worse with the dogs than without, because it spends turns on them that a healer needs. No number was changed. The low Cleric numbers on missions 4 and 8 are the class's own and were there before.
+- **The dogs.** Sapphire is the black and white dog with the dark mask. Bandit is the gold and white dog with the blue bow. Nothing in the game says which is which, so no game text changed. The World Bible and this file now say it Matt's way. The art chat's notes keep their wording as a record.
 

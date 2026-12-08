@@ -66,6 +66,8 @@ export const raceSchema = z.object({
   forms: z.array(z.string()).length(3),
   /** Unit templates for the forms that are built, in the same order as forms. */
   formIds: z.array(z.string()).max(3).optional(),
+  /** A people the rules hold that no player can pick yet. One of the cast may belong to it. */
+  reserved: z.boolean().optional(),
 });
 export type Race = z.infer<typeof raceSchema>;
 
@@ -259,8 +261,12 @@ export interface GameData {
   backgrounds: Background[];
   gear: Gear;
   loot: Loot;
+  /** Peoples the rules hold that no player can pick yet. A picker never lists them. */
+  reservedRaces?: readonly Race[];
   /** The companions who choose their own race and class at the start of a game. Absent in tests that need none. */
   family?: readonly FamilyDef[];
+  /** Ready-made companions who can also command in shared play, each under the one calling the game holds for them. Nobody chooses for them. */
+  readyCast?: readonly FamilyDef[];
   /** How strong a companion of each class is when a player picks that class for one of the family: 1 is a commander's own strength. */
   companionStrength?: Readonly<Record<string, number>>;
 }
@@ -386,7 +392,7 @@ export function bondChoices(data: GameData, sheet: Sheet): BondChoice[] {
   };
   for (const b of spec.bonds ?? []) add({ id: b.id, level: b.level, kind: 'spec' });
   if (spec.tames) {
-    const beast = data.races.find((r) => r.id === sheet.raceId)?.beastId;
+    const beast = raceOf(data, sheet.raceId)?.beastId;
     if (beast) add({ id: beast, level: SPEC_LEVEL, kind: 'race' });
     for (const w of data.wild ?? []) add({ id: w.id, level: w.level, kind: 'wild', ...(w.dragon ? { dragon: true } : {}) });
   }
@@ -421,10 +427,15 @@ export function allowedGear(data: GameData, sheet: Sheet): { armour: string[]; w
   return { armour, weapons: spec?.weapons ?? cls.weapons ?? [], offhands: spec?.offhands ?? cls.offhands ?? ['none'], dualWield: spec?.dualWield ?? false };
 }
 
+/** A people by id: one a player can pick, or one the rules hold in reserve. */
+export function raceOf(data: GameData, id: string | undefined): Race | undefined {
+  return data.races.find((r) => r.id === id) ?? data.reservedRaces?.find((r) => r.id === id);
+}
+
 /** Every reason a sheet breaks the rules. An empty list means it is legal. */
 export function validateSheet(data: GameData, sheet: Sheet): string[] {
   const errors: string[] = [];
-  const race = data.races.find((r) => r.id === sheet.raceId);
+  const race = raceOf(data, sheet.raceId);
   const cls = data.classes.find((c) => c.id === sheet.classId);
   if (!race) errors.push('Unknown race.');
   if (!cls) errors.push('Unknown class.');
@@ -604,7 +615,7 @@ export function scaleTemplate(t: UnitTemplate, level: number, hpMult = 1, damage
 
 /** Everything the sheet works out to: the numbers the creator shows and the battle uses. */
 export function derive(data: GameData, sheet: Sheet): Derived {
-  const race = find(data.races, sheet.raceId, 'race');
+  const race = find([...data.races, ...(data.reservedRaces ?? [])], sheet.raceId, 'race');
   const cls = classOf(data, sheet);
   const spec = specOf(data, sheet);
   const level = levelOf(sheet);

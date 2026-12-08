@@ -40,8 +40,8 @@ test('a warband of three plays one battle on three devices by passing links', as
   // The picker opens on this device's own commander, in the seat that carries his name.
   await expect(a.locator('.mg-seat[data-id="cast:mark"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(a.locator('.mg-seat')).toHaveCount(8);
-  // Basher is ready-made and comes as a companion, so that seat stays shut.
-  await expect(a.locator('.mg-seat[data-id="cast:basher"]')).toBeDisabled();
+  // Basher is ready-made, and her seat is open too: she commands as the Gnome Cleric she is.
+  await expect(a.locator('.mg-seat[data-id="cast:basher"]')).toBeEnabled();
   await a.getByRole('button', { name: '3 players' }).click();
   // Three players put the host's companion in the fourth place.
   await expect(a.locator('.mg-dock [data-action="band-go"]')).toBeDisabled();

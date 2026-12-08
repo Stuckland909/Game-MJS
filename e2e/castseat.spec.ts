@@ -222,3 +222,46 @@ test('pass and play: two of the family face each other, and one person cannot si
   await expect(page.locator('.mg-unit', { hasText: 'Kenny' }).first().locator('img')).toHaveAttribute('src', /kenny-t2/);
   expect(errors).toEqual([]);
 });
+
+test('Basher takes a seat as the Gnome Cleric she is, and nobody chooses a calling for her', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  const a = await phone(browser, errors);
+  const b = await phone(browser, errors);
+  const invite = await host(a, 2);
+
+  await b.goto(e2e(invite));
+  await b.locator('.mg-seat[data-id="cast:basher"]').click();
+  await expect(b.locator('.mg-who-card')).toContainText('Gnome Cleric, War Chaplain path. Keeps Set the Dogs On');
+  await expect(b.getByRole('button', { name: 'Change this calling' })).toHaveCount(0);
+  await expect(b.locator('.mg-seat[data-id="cast:basher"] img')).toHaveAttribute('src', /basher-t1/);
+  // She cannot also come along as a companion.
+  await expect(b.locator('button[data-action="band-mate"]', { hasText: /^Basher / })).toBeDisabled();
+  await b.locator('button[data-action="band-mate"]', { hasText: /^Jus / }).click();
+  await expect(b.locator('.mg-dock [data-action="band-go"]')).toContainText('Take the seat as Basher');
+  expect(await noSideScroll(b)).toBe(true);
+  await b.locator('.mg-dock [data-action="band-go"]').click();
+  await expect(b.getByRole('heading', { name: 'Everyone is here' })).toBeVisible();
+  const fromBasher = await b.locator('#post-link').inputValue();
+
+  // On her own device she has the dogs and the Cleric's kit.
+  await b.getByRole('button', { name: 'Give orders for turn 1' }).click();
+  const mine = b.locator('.mg-unit', { hasText: 'Basher' });
+  await expect(mine.locator('img')).toHaveAttribute('src', /basher-t1/);
+  await mine.click();
+  await expect(b.locator('#app')).toContainText('Set the Dogs On');
+  await expect(b.locator('#app')).toContainText('Salve');
+
+  // Mark's device reads the same commander from the link.
+  await a.goto(e2e(fromBasher));
+  await expect(a.locator('.orders-list li', { hasText: "under Basher's command" })).toHaveCount(2);
+  await sealWithBot(a);
+  const line = a.locator('.band-seats li', { hasText: 'Basher' });
+  await expect(line).toContainText('Gnome Cleric');
+  await expect(line.locator('img')).toHaveAttribute('src', /basher-t1/);
+  const fromMark = await a.locator('#post-link').inputValue();
+  await b.goto(e2e(fromMark));
+  await sealWithBot(b);
+  await expect(b.locator('#app')).toContainText(/turn 2/i);
+  expect(errors).toEqual([]);
+});

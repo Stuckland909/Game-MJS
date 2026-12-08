@@ -112,6 +112,14 @@
     "afterWin": "Proper job. Told 'ee I'd sort 'un dreckly.",
     "hold": "Giss on. I never stood still in me life.",
     "surrender": "Leave 'un be, you two. He's had enough."
+   },
+   "gift": {
+    "ability": "basher-dogs"
+   },
+   "starter": {
+    "raceId": "gnome",
+    "classId": "cleric",
+    "specId": "war-chaplain"
    }
   },
   {

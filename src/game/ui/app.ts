@@ -1,9 +1,9 @@
 import { planOrders } from '../core/ai';
-import { applyCallings, callingSheet, callingsFor, callingTitle, castCommander, mergeCallings, readyCalling, soundParty, specsOf, unchosen, validCalling, companionTraits, type Calling, type Callings, starterOf, withStarters } from '../core/calling';
+import { applyCallings, callingSheet, callingsFor, callingTitle, castCommander, castDef, fixedCalling, mergeCallings, readyCalling, soundParty, specsOf, unchosen, validCalling, companionTraits, type Calling, type Callings, starterOf, withStarters } from '../core/calling';
 import { spokenLines, winLine, type Voice } from '../core/voice';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { kinOf, buildBattle, HERO_TEMPLATE_ID, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { kinOf, buildBattle, HERO_TEMPLATE_ID, raceOf, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
@@ -226,7 +226,7 @@ const banner = (): { colour: string; crest: string } => {
 
 /** "Human Wizard" or, once specialised, "Human Arcane Wizard". */
 function calling(sheet: Sheet): string {
-  const race = gameData.races.find((r) => r.id === sheet.raceId);
+  const race = raceOf(gameData, sheet.raceId);
   const cls = classOf(gameData, sheet);
   const spec = specOf(gameData, sheet);
   return `${race?.name ?? ''} ${spec ? `${spec.name} ` : ''}${cls.name}`.trim();
@@ -262,7 +262,7 @@ function chroniclerVars(): Record<string, string> {
   const sheet = listenerSheet();
   return {
     name: heroName(),
-    race: gameData.races.find((r) => r.id === sheet.raceId)?.name ?? '',
+    race: raceOf(gameData, sheet.raceId)?.name ?? '',
     class: classOf(gameData, sheet).name,
     title: (p && !app.practice ? shownTitle(p) : undefined) ?? 'Commander',
     from: personal.from,
@@ -946,7 +946,7 @@ function duellist(i: 0 | 1): Duellist | undefined {
   if (id.startsWith(CAST)) {
     // One of the family commands as themselves, under the calling this device holds for them.
     const c = castSeats().find((x) => x.id === id.slice(CAST.length));
-    const sheet = c?.calling ? callingSheet(gameData, c.name, c.calling, level) : undefined;
+    const sheet = c?.calling ? callingSheet(gameData, c.name, c.calling, level, !!c.fixed) : undefined;
     if (!c?.calling || !sheet) return undefined;
     const cast = c.companion ? { id: c.companion, k: c.calling } : undefined;
     return { name: c.name, sheet, party: party.filter((t) => t !== c.companion), callings: callingsFor(callingsOf(), party.filter((t) => t !== c.companion)), ...(cast ? { cast, hero: castCommander(gameData, baseContent, cast.id, sheet) } : {}) };
@@ -1365,6 +1365,8 @@ interface CastSeat {
   picture: (level: number) => Portrait;
   classId?: string | undefined;
   zoom?: number | undefined;
+  /** The calling is the game's, not the player's: no one changes it. */
+  fixed?: boolean | undefined;
 }
 
 /** The eight seats, in the order the family is listed: the commander, the six who choose, then the ready-made. */
@@ -1407,7 +1409,9 @@ function castSeats(): CastSeat[] {
     .filter((c) => c.personal && !c.chooses)
     .map((c): CastSeat => {
       const name = baseContent.templates[c.templateId]?.name ?? c.id;
-      return { id: c.templateId, name, role: baseContent.templates[c.templateId]?.role ?? 'damage', picture: (level) => companionPicture(c, name, level), classId: c.classId, zoom: 1.9 };
+      // A ready-made companion with a calling of their own commands under it. Nobody chooses for them.
+      const k = fixedCalling(gameData, c.templateId);
+      return { id: c.templateId, name, role: k ? roleOf(k.classId, k.specId) : (baseContent.templates[c.templateId]?.role ?? 'damage'), ...(k ? { calling: k, companion: c.templateId, fixed: true } : {}), picture: (level) => companionPicture(c, name, level), classId: c.classId, zoom: 1.9 };
     });
   return [mark, ...six, ...fixed];
 }
@@ -1464,7 +1468,7 @@ function bandSeatFor(name: string): WarbandSeat | undefined {
   if (s.hero.startsWith(SLOT)) sheet = slots().slots[Number(s.hero.slice(SLOT.length))]?.sheet;
   else if (s.hero.startsWith(CAST)) {
     const c = castSeats().find((x) => x.id === s.hero.slice(CAST.length));
-    sheet = c?.saved ?? (c?.calling ? callingSheet(gameData, c.name, c.calling, level) : undefined);
+    sheet = c?.saved ?? (c?.calling ? callingSheet(gameData, c.name, c.calling, level, !!c.fixed) : undefined);
     // One of the family commands as themselves. The calling travels with the seat, and every device builds the commander from it.
     if (sheet && c?.companion && c.calling) cast = { id: c.companion, k: c.calling };
   } else {
@@ -1548,14 +1552,14 @@ function viewBandScreen(): string {
   const cast = castSeats();
   const chosen = s.hero.startsWith(CAST) ? cast.find((c) => c.id === s.hero.slice(CAST.length)) : undefined;
   const myName = bandMyName();
-  const raceName = (id: string | undefined): string => gameData.races.find((r) => r.id === id)?.name ?? '';
+  const raceName = (id: string | undefined): string => raceOf(gameData, id)?.name ?? '';
   const className = (id: string | undefined): string => gameData.classes.find((c) => c.id === id)?.name ?? '';
   const pathName = (classId: string | undefined, specId: string | undefined): string => (classId && specId ? (specsOf(gameData, classId).find((x) => x.id === specId)?.name ?? '') : '');
   // A seat another device has taken shows that player's choice, not this device's.
   const claimed = (c: CastSeat): { picture: Portrait; classId: string } | undefined => {
     const k = (join?.game.pl ?? []).find((p) => p?.c?.id === c.id)?.c?.k;
     const entry = roster.find((x) => x.templateId === c.id);
-    return k && entry ? { picture: companionPicture(entry, c.name, level, k), classId: k.classId } : undefined;
+    return k && entry ? { picture: castPicture(entry, c.name, level, k), classId: k.classId } : undefined;
   };
   const seats: WhoSeat[] = cast.map((c) => ({
     id: c.id,
@@ -1578,10 +1582,10 @@ function viewBandScreen(): string {
     sub = chosen.saved ? `${calling(chosen.saved)}, level ${levelOf(chosen.saved)}` : `${raceName(k?.raceId)} ${className(k?.classId)}${path ? `, ${path}` : ''}`.trim();
     const entry = chosen.companion ? roster.find((x) => x.templateId === chosen.companion) : undefined;
     const title = entry ? companionWords(entry).trait : '';
-    const giftId = gameData.family?.find((f) => f.id === chosen.companion)?.gift?.ability;
+    const giftId = chosen.companion ? castDef(gameData, chosen.companion)?.gift?.ability : undefined;
     const gift = giftId ? baseContent.templates[chosen.companion ?? '']?.abilities.find((a) => a.id === giftId)?.name : undefined;
     const line = chosen.saved ? `${sub}. Your saved commander.` : `${title ? `${title}. ` : ''}${raceName(k?.raceId)} ${className(k?.classId)}${path ? `, ${path} path` : ''}.${gift ? ` Keeps ${gift}.` : ''}`;
-    card = { name: chosen.name, role: chosen.role, line, change: chosen.companion && !musterLocked() ? chosen.companion : undefined };
+    card = { name: chosen.name, role: chosen.role, line, change: chosen.companion && !chosen.fixed && !musterLocked() ? chosen.companion : undefined };
   } else if (s.hero.startsWith(SLOT)) {
     const sheet = slots().slots[Number(s.hero.slice(SLOT.length))]?.sheet;
     if (sheet) {
@@ -3297,7 +3301,7 @@ function viewSheet(): string {
   const sheet = p.sheet;
   const d = derive(gameData, sheet);
   const level = d.level;
-  const race = gameData.races.find((r) => r.id === sheet.raceId);
+  const race = raceOf(gameData, sheet.raceId);
   const cls = classOf(gameData, sheet);
   const b = bannerOf(sheet);
   const locked = !!loadBattle();
@@ -3795,7 +3799,7 @@ function companyView(): CompanyView {
   const p = activeProfile();
   const hero = listenerSheet();
   const level = levelOf(hero);
-  const raceName = (id: string | undefined): string => gameData.races.find((r) => r.id === id)?.name ?? '';
+  const raceName = (id: string | undefined): string => raceOf(gameData, id)?.name ?? '';
   const className = (id: string | undefined): string => gameData.classes.find((c) => c.id === id)?.name ?? '';
   const six = roster.filter((c) => c.chooses);
   const cards = six.map((c) => {
@@ -3974,10 +3978,13 @@ function fallenPicker(game: GameState, u: Unit): string {
   return `<div class="row">${fallen.map((f) => `<button class="small" data-action="target-fallen" data-id="${esc(f.id)}">Raise ${esc(f.name)}</button>`).join('')}</div>`;
 }
 
+/** One of the cast as a commander. One who chooses wears the calling's painting. A ready-made one wears their own. */
+const castPicture = (c: (typeof roster)[number], name: string, level: number, k: Pick<Calling, 'raceId' | 'classId' | 'gender' | 'look' | 'specId'>): Portrait => (c.chooses ? companionPicture(c, name, level, k) : companionPicture(c, name, level));
+
 /** The picture a warband seat's commander goes by, on every device alike: one of the family under the calling the seat carries, or the seat's own commander. */
 function seatPicture(seat: WarbandSeat, level: number): { picture: Portrait; classId: string } {
   const me = seat.c ? roster.find((x) => x.templateId === seat.c!.id) : undefined;
-  if (seat.c && me) return { picture: companionPicture(me, seat.n, level, seat.c.k), classId: seat.c.k.classId };
+  if (seat.c && me) return { picture: castPicture(me, seat.n, level, seat.c.k), classId: seat.c.k.classId };
   return { picture: heroPicture(seat.sh), classId: seat.sh.classId };
 }
 
@@ -4009,7 +4016,7 @@ function unitFace(u: Unit): { picture: Portrait; classId: string | undefined } {
     // A duel or co-op: each commander wears their own painting, on both devices.
     const d = u.templateId === HERO_TEMPLATE_ID ? app.duel.players[0] : u.templateId === RIVAL_TEMPLATE_ID ? app.duel.players[1] : undefined;
     const me = d?.cast ? roster.find((x) => x.templateId === d.cast!.id) : undefined;
-    if (d?.cast && me) return { picture: companionPicture(me, d.name, levelOf(d.sheet), d.cast.k), classId: d.cast.k.classId };
+    if (d?.cast && me) return { picture: castPicture(me, d.name, levelOf(d.sheet), d.cast.k), classId: d.cast.k.classId };
     if (d) return { picture: heroPicture(d.sheet), classId: d.sheet.classId };
   }
   if (app.duel || app.practice) return { picture: crest, classId: undefined };
@@ -4296,11 +4303,11 @@ function viewDuelSetup(): string {
   const saved = slots().slots.map((p, i) => (p ? { id: `${SLOT}${i}`, label: `${p.sheet.name}, ${calling(p.sheet)}, level ${levelOf(p.sheet)}` } : undefined)).filter((x) => !!x);
   const ready = gameData.classes.filter((c) => c.available).map((c) => ({ id: `${READY}${c.id}`, label: `Ready ${c.name}` }));
   // The family stand first. A save on this device that carries the first seat's name is that seat.
-  const raceName = (id: string): string => gameData.races.find((r) => r.id === id)?.name ?? '';
+  const raceName = (id: string): string => raceOf(gameData, id)?.name ?? '';
   const className = (id: string): string => gameData.classes.find((c) => c.id === id)?.name ?? '';
   const family = castSeats()
     .filter((c) => !!c.calling)
-    .map((c) => (c.saved ? { id: `${SLOT}${slots().active}`, label: `${c.name}, ${calling(c.saved)}, level ${levelOf(c.saved)}`, who: c.id, name: c.name, change: undefined } : { id: `${CAST}${c.id}`, label: `${c.name}, ${raceName(c.calling!.raceId)} ${className(c.calling!.classId)}`, who: c.id, name: c.name, change: c.companion }));
+    .map((c) => (c.saved ? { id: `${SLOT}${slots().active}`, label: `${c.name}, ${calling(c.saved)}, level ${levelOf(c.saved)}`, who: c.id, name: c.name, change: undefined } : { id: `${CAST}${c.id}`, label: `${c.name}, ${raceName(c.calling!.raceId)} ${className(c.calling!.classId)}`, who: c.id, name: c.name, change: c.fixed ? undefined : c.companion }));
   const others = saved.filter((h) => !family.some((f) => f.id === h.id)).map((h) => ({ ...h, name: '' }));
   const classes = ready.map((h) => ({ ...h, name: '' }));
   // One of each on a side: the partner's commander and companion in co-op, and the other player's commander on a shared device.

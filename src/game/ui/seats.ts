@@ -17,7 +17,8 @@ function read(data: GameData): { last?: string; k: Callings } {
   const family = new Set((data.family ?? []).map((f) => f.id));
   const k: Callings = {};
   for (const [id, c] of Object.entries(parsed.data.k)) if (family.has(id) && readyCalling(data, c)) k[id] = c;
-  return { ...(parsed.data.last && family.has(parsed.data.last) ? { last: parsed.data.last } : {}), k };
+  const sat = parsed.data.last && (family.has(parsed.data.last) || (data.readyCast ?? []).some((f) => f.id === parsed.data.last));
+  return { ...(sat ? { last: parsed.data.last } : {}), k };
 }
 
 /** The callings this device remembers for the family in shared play. */
@@ -49,6 +50,6 @@ export function rememberSeatCalling(data: GameData, id: string, c: Calling): voi
 /** Remember who this device sat as, so the next game opens on the same seat. */
 export function rememberSeat(data: GameData, id: string): void {
   const now = read(data);
-  if (!(data.family ?? []).some((f) => f.id === id)) return;
+  if (![...(data.family ?? []), ...(data.readyCast ?? [])].some((f) => f.id === id)) return;
   store(STORE.cast, { v: 1, last: id, k: now.k });
 }

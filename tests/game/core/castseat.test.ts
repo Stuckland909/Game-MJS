@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chronicler, content, gameData, missions } from '../../../src/game/config';
-import { callingSheet, castCommander, starterOf, specsOf, type SeatCalling } from '../../../src/game/core/calling';
+import { callingSheet, castCommander, fixedCalling, starterOf, specsOf, validCalling, type SeatCalling } from '../../../src/game/core/calling';
 import { heroTemplate } from '../../../src/game/core/character';
 import { readyHero } from '../../../src/game/core/duel';
 import { RULES_VERSION } from '../../../src/game/core/game';
@@ -178,5 +178,64 @@ describe('one of the family as the commander in a duel or co-op by post', () => 
     expect(own.ok).toBe(false);
     if (!own.ok) expect(own.error).toContain('Becks is in that game twice');
     expect(sent({ ...g, pl: [{ ...toSeat(becks), sh: readyHero(gameData, 'wizard', 10, 'Becks') }, toSeat(izzee)] }).ok).toBe(false);
+  });
+});
+
+describe('Basher commands as the Gnome Cleric she is', () => {
+  const k = fixedCalling(gameData, 'basher')!;
+  const seat = (level: number, p: string[] = [], calling: SeatCalling = k): WarbandSeat => ({ n: 'Basher', sh: callingSheet(gameData, 'Basher', k, level, true)!, p, c: { id: 'basher', k: calling } });
+
+  it('the rules hold a Gnome people that no player can pick', () => {
+    expect(gameData.races.some((r) => r.id === 'gnome')).toBe(false);
+    expect(gameData.reservedRaces?.map((r) => r.id)).toEqual(['gnome']);
+    expect(k).toEqual({ raceId: 'gnome', classId: 'cleric', specId: 'war-chaplain' });
+    // A calling for one of the six cannot name it, and nor can a sheet made the ordinary way.
+    expect(validCalling(gameData, { raceId: 'gnome', classId: 'cleric', specId: 'war-chaplain' })).toBe(false);
+    expect(callingSheet(gameData, 'Becks', k, 1)).toBeUndefined();
+    // The trait and the kindred edge are small and both are on the healing side.
+    const gnome = gameData.reservedRaces![0]!;
+    expect(gnome.trait.grants?.charges).toBe(1);
+    expect(gnome.kin?.classes).toContain('cleric');
+  });
+
+  it('her commander is a War Chaplain at full strength with her title, her token, her dogs and her own nature', () => {
+    for (const level of [1, 6, 12, 20]) {
+      const sheet = callingSheet(gameData, 'Basher', k, level, true)!;
+      const plain = heroTemplate(gameData, sheet);
+      const made = castCommander(gameData, content, 'basher', sheet);
+      expect(made.name).toBe('Basher');
+      expect(made.title).toBe('Proper Mad');
+      expect(made.shape).toBe('circle');
+      expect(made.maxHp).toBe(plain.maxHp);
+      expect(made.abilities.some((a) => a.id === 'basher-basher-dogs')).toBe(true);
+      expect(made.abilities.length).toBe(plain.abilities.length + 1);
+      expect(made.passives).toEqual(expect.arrayContaining(['unaware', 'yappers']));
+      // The path opens at level 10, as it does for any Cleric.
+      expect(made.abilities.some((a) => a.id === 'sunburst')).toBe(level >= 10);
+    }
+  });
+
+  it('a warband code with her in a seat confirms, and one that changes her calling or her commander is refused', () => {
+    const g = game([ready('Mark', 'wizard', ['ethan']), seat(m1.level, ['justine'])]);
+    const read = posted(g);
+    expect(read.ok).toBe(true);
+    const battle = warbandBattle(deps, g)!;
+    expect(battle.content.templates[seatTemplateId(1)]!.title).toBe('Proper Mad');
+    // Nobody chooses for her: any other calling is refused, and so is a calling with anything added.
+    for (const other of [{ raceId: 'human', classId: 'cleric', specId: 'war-chaplain' }, { raceId: 'gnome', classId: 'cleric', specId: 'mender' }, { ...k, gender: 'f' as const }]) {
+      const forged = posted({ ...g, pl: [g.pl[0]!, { ...g.pl[1]!, c: { id: 'basher', k: other } }] });
+      expect(forged.ok, JSON.stringify(other)).toBe(false);
+    }
+    expect(posted({ ...g, pl: [g.pl[0]!, { ...g.pl[1]!, sh: readyHero(gameData, 'cleric', m1.level, 'Basher') }] }).ok).toBe(false);
+    // One of each holds for her as well.
+    const twice = posted(game([ready('Mark', 'wizard', ['basher']), seat(m1.level, ['justine'])]));
+    expect(twice.ok).toBe(false);
+    if (!twice.ok) expect(twice.error).toBe('Basher is in that game twice: once as a commander and once as a companion.');
+  });
+
+  it('as a companion she is the ready-made unit she always was', () => {
+    const g = game([ready('Mark', 'wizard', ['basher']), castSeat('becks', starter('becks'), ['justine'])]);
+    const battle = warbandBattle(deps, g)!;
+    expect(battle.content.templates.basher!.abilities.map((a) => a.id)).toEqual(content.templates.basher!.abilities.map((a) => a.id));
   });
 });

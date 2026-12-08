@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { fitGear, heroTemplate, levelOf, scaleTemplate, sheetSchema, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
+import { fitGear, heroTemplate, levelOf, raceOf, scaleTemplate, sheetSchema, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
 import { readyHero } from './duel';
 import type { Content } from './game';
 import type { MissionData } from './schemas';
@@ -72,8 +72,9 @@ export function specsOf(data: GameData, classId: string): Spec[] {
 }
 
 /** A level 1 sheet of a race and class, built as the ready heroes are. Undefined when the game has no such race or class, or the calling names a specialisation or a trait it may not. */
-export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'raceId' | 'classId' | 'look' | 'gender' | 'specId' | 'traits'>, level = 1): Sheet | undefined {
-  const race = data.races.find((r) => r.id === c.raceId);
+export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'raceId' | 'classId' | 'look' | 'gender' | 'specId' | 'traits'>, level = 1, reserved = false): Sheet | undefined {
+  // A people held in reserve makes a sheet only for the one of the cast the game holds it for.
+  const race = reserved ? raceOf(data, c.raceId) : data.races.find((r) => r.id === c.raceId);
   const cls = data.classes.find((x) => x.id === c.classId);
   if (!race || !cls || !cls.available) return undefined;
   if (c.specId && !specsOf(data, c.classId).some((s) => s.id === c.specId)) return undefined;
@@ -103,7 +104,7 @@ export function readyCalling(data: GameData, c: Calling | undefined): boolean {
 
 /** "Orc Druid, Guardian": the people, the class and the specialisation of a calling, in words. */
 export function callingTitle(data: GameData, c: Pick<Calling, 'raceId' | 'classId' | 'specId'>): string {
-  const race = data.races.find((r) => r.id === c.raceId)?.name ?? '';
+  const race = raceOf(data, c.raceId)?.name ?? '';
   const cls = data.classes.find((x) => x.id === c.classId);
   const spec = cls?.specs?.find((s) => s.id === c.specId)?.name;
   return `${race} ${cls?.name ?? ''}`.trim() + (spec ? `, ${spec}` : '');
@@ -157,7 +158,7 @@ export function chosenTemplate(data: GameData, base: UnitTemplate, def: FamilyDe
  */
 export function castCommander(data: GameData, base: Content, id: string, sheet: Sheet): UnitTemplate {
   const hero = heroTemplate(data, sheet);
-  const def = data.family?.find((f) => f.id === id);
+  const def = castDef(data, id);
   const unit = base.templates[id];
   if (!def || !unit) return hero;
   const gift = giftOf(scaleTemplate(unit, levelOf(sheet)), def, hero.abilities);
@@ -182,12 +183,25 @@ export type SeatCalling = Pick<Calling, 'raceId' | 'classId' | 'look' | 'gender'
 export const castSeatSchema = z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), k: callingSchema.omit({ name: true }).strict() });
 export type CastSeat = z.infer<typeof castSeatSchema>;
 
+/** The record of one of the cast who can command in shared play: one of the six who choose, or a ready-made companion with a calling of their own. */
+export function castDef(data: GameData, id: string): FamilyDef | undefined {
+  return data.family?.find((f) => f.id === id) ?? data.readyCast?.find((f) => f.id === id);
+}
+
+/** The one calling a ready-made companion commands under. Nobody chooses it, so a seat must carry exactly this. */
+export function fixedCalling(data: GameData, id: string): SeatCalling | undefined {
+  const s = data.readyCast?.find((f) => f.id === id)?.starter;
+  return s ? { raceId: s.raceId, classId: s.classId, ...(s.look ? { look: s.look } : {}), specId: s.specId } : undefined;
+}
+
 /** Why a seat's claim to be one of the family does not stand. Undefined when it does. */
 export function castSeatProblem(data: GameData, base: Content, name: string, sheet: Sheet, c: CastSeat, level: number): string | undefined {
-  const who = data.family?.some((f) => f.id === c.id) ? base.templates[c.id] : undefined;
+  const who = castDef(data, c.id) ? base.templates[c.id] : undefined;
   if (!who || who.name !== name) return 'A seat in that code names someone this game does not know.';
-  const made = readyCalling(data, c.k) ? callingSheet(data, name, c.k, level) : undefined;
-  if (!made || JSON.stringify(sheetSchema.parse(made)) !== JSON.stringify(sheet)) return `${name} in that code is not the commander the calling makes. The code was changed after it was made.`;
+  const fixed = fixedCalling(data, c.id);
+  const same = !!fixed && c.k.raceId === fixed.raceId && c.k.classId === fixed.classId && c.k.specId === fixed.specId && c.k.look === fixed.look && !c.k.gender && !c.k.traits;
+  const made = fixed ? (same ? callingSheet(data, name, fixed, level, true) : undefined) : readyCalling(data, c.k) ? callingSheet(data, name, c.k, level) : undefined;
+  if (!made || JSON.stringify(sheetSchema.parse(made)) !== JSON.stringify(sheetSchema.parse(sheet))) return `${name} in that code is not the commander the calling makes. The code was changed after it was made.`;
   return undefined;
 }
 

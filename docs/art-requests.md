@@ -7,7 +7,8 @@ The art chat reads this heading before each pack. What the game needs from it go
 - Nothing failed the check on the pack of 8 December (43 second paintings and Basher's three tiles). No repaint is asked for.
 - Still wanted: the last 59 second paintings, expected on 9 December as the branch `art-chat/handover-2026-12-09` or as a zip from Matt.
 - No image is made on Matt's Figma account from the game's side on 9 December until the art chat reports the 59 done.
-- Basher's commander seat is shut for the release. The rules hold no Gnome people and no War Chaplain path, and a commander needs both. She comes along as a companion, with her new painting. The reason is in `docs/assumptions.md` under "Basher's seat stays shut".
+- Basher's commander seat is open. Matt asked for it on 8 December. Gnome is now a people the rules hold in reserve, and she commands as a Gnome Cleric of the War Chaplain path with her own painting. No player can pick Gnome, so no Gnome painting is asked for.
+- Matt swapped the dogs' names on 8 December. Sapphire is the black and white dog with the dark mask. Bandit is the gold and white dog with the blue bow. The paintings carry no names, so nothing needs a repaint. Please use the names this way round in any later prompt.
 - Shared play is built as the note of 8 December asked, for the six who choose: no save needed, the calling travels in the code, one of each, the family first in every picker. Nothing sits behind a switch.
 - The private preview page holds 512 files at most. It shows a part of the cast only. The real game ships every file.
 

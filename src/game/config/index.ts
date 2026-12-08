@@ -55,7 +55,9 @@ export const content: Content = {
 
 /** Everything the character creator and the character sheet draw on. */
 export const gameData: GameData = {
-  races: z.array(raceSchema).parse(racesRaw),
+  // A player picks from the peoples that are not held in reserve.
+  races: z.array(raceSchema).parse(racesRaw).filter((r) => !r.reserved),
+  reservedRaces: z.array(raceSchema).parse(racesRaw).filter((r) => r.reserved),
   // The first nine classes share one file. Each later class has a file of its own under classes/.
   classes: z.array(classSchema).parse([...classesRaw, druidRaw, rogueRaw, clericRaw, paladinRaw, monkRaw, berserkerRaw]),
   traits: z.array(traitSchema).parse(traitsRaw),
@@ -67,6 +69,12 @@ export const gameData: GameData = {
     .array(companionSchema)
     .parse(companionsRaw.roster)
     .filter((c) => c.chooses)
+    .map((c) => ({ id: c.templateId, gift: c.gift, starter: c.starter })),
+  // A ready-made companion with a calling of their own can command in shared play. Nobody chooses for them.
+  readyCast: z
+    .array(companionSchema)
+    .parse(companionsRaw.roster)
+    .filter((c) => !c.chooses && !!c.starter)
     .map((c) => ({ id: c.templateId, gift: c.gift, starter: c.starter })),
   companionStrength: z.object({ _note: z.string().optional(), strength: z.record(z.string().max(30), z.number().min(0.3).max(2)) }).parse(callingsRaw).strength,
 };
