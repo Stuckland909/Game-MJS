@@ -9,7 +9,9 @@ import type { Difficulty } from '../../../src/game/core/types';
 const CLASS_ID = 'paladin';
 const cls = gameData.classes.find((c) => c.id === CLASS_ID)!;
 const specIds = (cls.specs ?? []).map((s) => s.id);
-const idsOf = (s: Sheet): string[] => derive(gameData, s).abilities.map((a) => a.id);
+// Every people adds one skill of its own. These tests look at what the class gives.
+const folk = new Set(gameData.races.map((r) => r.trait.grants?.id));
+const idsOf = (s: Sheet): string[] => derive(gameData, s).abilities.map((a) => a.id).filter((id) => !folk.has(id));
 
 /** The bot loop from scripts/bot.ts: a competent bot in the player's seat, the enemy planner opposite. */
 function playOut(sheet: Sheet, missionId: string, difficulty: Difficulty, seed: number): string {

@@ -91,6 +91,7 @@ for (const [id, s] of Object.entries(artManifest.subjects)) {
   if (!gameData.races.some((r) => r.id === s.race)) throw new Error(`Art subject ${id} names an unknown race: ${s.race}`);
   if (!gameData.classes.some((c) => c.id === s.class)) throw new Error(`Art subject ${id} names an unknown class: ${s.class}`);
 }
+for (const r of gameData.races) for (const c of r.kin?.classes ?? []) if (!gameData.classes.some((x) => x.id === c)) throw new Error(`${r.name} names an unknown kindred calling: ${c}`);
 for (const id of Object.keys(artManifest.races)) if (!gameData.races.some((r) => r.id === id)) throw new Error(`The art manifest holds a tile for an unknown race: ${id}`);
 
 /** Switches for work that ships dark until it passes its checks. */

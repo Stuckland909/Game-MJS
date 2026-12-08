@@ -22,6 +22,8 @@ function bestDamage(content: Content, u: Unit): { amount: number; range: number 
     if (ab.target !== 'enemy') continue;
     const dmg = ab.effects.reduce((s, e) => s + (e.kind === 'damage' ? e.amount : e.kind === 'dot' ? e.amount * e.turns : 0), 0);
     if (dmg > amount) amount = dmg;
+    // A once-a-battle skill that does no harm, such as a silence, is no reason to stand back.
+    if (ab.charges !== undefined && dmg === 0) continue;
     range = Math.max(range, ab.range);
   }
   return { amount, range };

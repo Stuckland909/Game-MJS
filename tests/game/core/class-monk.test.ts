@@ -11,7 +11,9 @@ const specIds = (monk.specs ?? []).map((s) => s.id);
 const firstMission = missions[0]!;
 const highMission = missions.find((m) => m.level >= 10)!;
 
-const abilityIds = (sheet: Sheet): string[] => derive(gameData, sheet).abilities.map((a) => a.id);
+// Every people adds one skill of its own. These tests look at what the class gives.
+const folk = new Set(gameData.races.map((r) => r.trait.grants?.id));
+const abilityIds = (sheet: Sheet): string[] => derive(gameData, sheet).abilities.map((a) => a.id).filter((id) => !folk.has(id));
 
 /** One bot-versus-bot battle, as scripts/bot.ts plays it. */
 function fight(sheet: Sheet, mission: typeof firstMission, diff: Difficulty, seed: number): string {

@@ -17,7 +17,9 @@ const priest = (over: Partial<Sheet> = {}): Sheet => {
   fitGear(gameData, s);
   return { ...s, ...(over.armour ? { armour: over.armour } : {}) };
 };
-const ids = (s: Sheet): string[] => derive(gameData, s).abilities.map((a) => a.id);
+// Every people adds one skill of its own. These tests look at what the class gives.
+const folk = new Set(gameData.races.map((r) => r.trait.grants?.id));
+const ids = (s: Sheet): string[] => derive(gameData, s).abilities.map((a) => a.id).filter((id) => !folk.has(id));
 
 describe('Priest', () => {
   it('is playable from level 1 with a heal, a cleanse and a holy attack', () => {
@@ -52,7 +54,7 @@ describe('Priest', () => {
     expect(allowedGear(gameData, priest({ xp: 1400, specId: 'crusader' })).armour).toEqual(['mail', 'plate']);
     expect(at10.offhand).toBe('large-shield');
     expect(gameData.gear.weapons.find((w) => w.id === at10.weapon)?.hands).toBe(1);
-    const abilities = derive(gameData, priest({ xp: L20, specId: 'crusader' })).abilities;
+    const abilities = derive(gameData, priest({ xp: L20, specId: 'crusader' })).abilities.filter((a) => !folk.has(a.id));
     expect(abilities.map((a) => a.id)).not.toContain('mend');
     const heals = abilities.filter((a) => a.effects.some((e) => e.kind === 'heal'));
     expect(heals.map((a) => a.target)).toEqual(['self']);

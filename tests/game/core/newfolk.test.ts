@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import personal from '../../../src/game/config/personal.json';
 import { chronicler, content, gameData, missions, roster } from '../../../src/game/config';
 import { planOrders } from '../../../src/game/core/ai';
-import { buildBattle, derive, quickStartSheet, validateSheet, type Sheet } from '../../../src/game/core/character';
+import { buildBattle, derive, kinOf, quickStartSheet, validateSheet, type GameData, type Sheet } from '../../../src/game/core/character';
 import { createGame, resolveTurn } from '../../../src/game/core/game';
 
 const hero = (raceId: string, over: Partial<Sheet> = {}): Sheet => ({ ...quickStartSheet('Mark'), raceId, freeLean: [], ...over });
@@ -96,5 +96,78 @@ describe('Basher', () => {
       s = r.state;
     }
     expect(['victory', 'defeat']).toContain(s.outcome);
+  });
+});
+
+describe('Kindred callings and the skill each people carries', () => {
+  const classIds = gameData.classes.map((c) => c.id);
+
+  it('gives every people a list of kindred callings that exist and a small edge in them', () => {
+    for (const race of gameData.races) {
+      const kin = race.kin!;
+      expect(kin, race.id).toBeDefined();
+      for (const c of kin.classes) expect(classIds, `${race.id} ${c}`).toContain(c);
+      expect(new Set(kin.classes).size).toBe(kin.classes.length);
+      // Small on purpose: a reason to choose, never a reason to feel forced.
+      for (const [k, v] of Object.entries(kin.mods)) expect(Math.abs(v as number), `${race.id} ${k}`).toBeLessThanOrEqual(k === 'defence' ? 0.03 : 4);
+      expect(kin.name.length).toBeGreaterThan(2);
+      expect(kin.desc).toMatch(/\.$/);
+    }
+    // A Human is at home anywhere. Every other people takes to four or five callings.
+    expect(gameData.races.find((r) => r.id === 'human')!.kin!.classes).toHaveLength(classIds.length);
+    for (const race of gameData.races.filter((r) => r.id !== 'human')) expect([4, 5], race.id).toContain(race.kin!.classes.length);
+  });
+
+  it('gives every class at least two peoples besides the Human who take to it', () => {
+    for (const c of classIds) {
+      const folk = gameData.races.filter((r) => r.id !== 'human' && r.kin!.classes.includes(c));
+      expect(folk.length, c).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('adds the edge to a hero of a kindred calling and to no other', () => {
+    const without: GameData = { ...gameData, races: gameData.races.map((r) => ({ ...r, kin: undefined })) };
+    const martial: Partial<Sheet> = { stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, traits: ['hardy', 'fighting-fit'], backgroundId: 'soldier', armour: 'leather', weapon: 'sword', offhand: 'none' };
+    const dwarfWarrior = hero('dwarf', { ...martial, classId: 'warrior' });
+    expect(validateSheet(gameData, dwarfWarrior)).toEqual([]);
+    expect(kinOf(gameData.races.find((r) => r.id === 'dwarf'), 'warrior')?.name).toBe('Forge-hard');
+    expect(derive(gameData, dwarfWarrior).defence).toBeCloseTo(derive(without, dwarfWarrior).defence + 0.03, 5);
+    // A Dwarf Wizard is no kin of the forge, and gains nothing from it.
+    const dwarfWizard = hero('dwarf');
+    expect(kinOf(gameData.races.find((r) => r.id === 'dwarf'), 'wizard')).toBeUndefined();
+    expect(derive(gameData, dwarfWizard).defence).toBeCloseTo(derive(without, dwarfWizard).defence, 5);
+    // A Forgeborn Warrior is built for it: more HP.
+    const forged = hero('forgeborn', { ...martial, classId: 'warrior' });
+    expect(derive(gameData, forged).maxHp).toBeGreaterThan(derive(without, forged).maxHp);
+    // A Human gains a little in any calling.
+    expect(derive(gameData, hero('human', { freeLean: ['int', 'vig'] })).maxHp).toBeGreaterThanOrEqual(derive(without, hero('human', { freeLean: ['int', 'vig'] })).maxHp);
+  });
+
+  it('gives every people one skill of its own, used once a battle, that no other people and no class carries', () => {
+    const ids = gameData.races.map((r) => r.trait.grants!.id);
+    expect(new Set(ids).size).toBe(gameData.races.length);
+    const classAbilities = new Set(gameData.classes.flatMap((c) => [...(c.abilities ?? []), ...(c.specs ?? []).flatMap((s) => s.abilities ?? [])].map((a) => a.ability.id)));
+    for (const race of gameData.races) {
+      const skill = race.trait.grants!;
+      expect(skill.charges, race.id).toBe(1);
+      expect(skill.desc, race.id).toMatch(/^Once a battle\./);
+      expect(classAbilities.has(skill.id), skill.id).toBe(false);
+      // The trait's own words name the skill, so the player reads of it where the people is chosen.
+      expect(race.trait.desc, race.id).toContain(skill.name);
+      const carried = derive(gameData, hero(race.id, race.freeLean ? { freeLean: ['int', 'vig'] } : {})).abilities.filter((a) => ids.includes(a.id));
+      expect(carried.map((a) => a.id), race.id).toEqual([skill.id]);
+    }
+  });
+
+  it('lets the skills do what they say in a battle', () => {
+    const kinds = (id: string): string[] => gameData.races.find((r) => r.id === id)!.trait.grants!.effects.map((e) => e.kind);
+    expect(kinds('human')).toEqual(['cleanse']);
+    expect(kinds('elf')).toEqual(['haste']);
+    expect(kinds('dwarf')).toEqual(['dr']);
+    expect(kinds('starborn')).toEqual(['silence']);
+    expect(kinds('forgeborn')).toEqual(['shield']);
+    expect(kinds('dragonborn')).toEqual(['damage']);
+    expect(kinds('dark-elf')).toEqual(['stealth']);
+    expect(kinds('orc')).toEqual(['damage', 'knockback']);
   });
 });

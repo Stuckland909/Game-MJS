@@ -57,7 +57,7 @@ describe('the Berserker, a class made for Becks', () => {
     expect(artManifest.subjects['becks']).toMatchObject({ race: 'human', class: 'berserker', spec: null });
     const def = gameData.family!.find((f) => f.id === 'becks')!;
     const built = chosenTemplate(gameData, content.templates['becks']!, def, { raceId: 'human', classId: 'berserker', specId: 'shieldbreaker' })!;
-    expect(built.abilities.map((a) => a.name)).toEqual(['Hew', 'Shield Shove', 'Reckless Blow', 'Shield Charge']);
+    expect(built.abilities.map((a) => a.name)).toEqual(['Hew', 'Shield Shove', 'Reckless Blow', 'Shake It Off', 'Shield Charge']);
     expect(strengthOf(gameData, 'berserker').hp).toBeGreaterThan(0.5);
   });
 

@@ -8,7 +8,9 @@ import type { Difficulty } from '../../../src/game/core/types';
 
 const druid = gameData.classes.find((c) => c.id === 'druid')!;
 const specs = ['shifter', 'grovekeeper', 'tempest'];
-const abilityIds = (sheet: Sheet): string[] => derive(gameData, sheet).abilities.map((a) => a.id);
+// Every people adds one skill of its own. These tests look at what the class gives.
+const folk = new Set(gameData.races.map((r) => r.trait.grants?.id));
+const abilityIds = (sheet: Sheet): string[] => derive(gameData, sheet).abilities.map((a) => a.id).filter((id) => !folk.has(id));
 
 /** The first mission whose enemies are level 10 or more. */
 const lateMission = missions.find((m) => m.level >= 10)!;

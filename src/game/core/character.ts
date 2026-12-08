@@ -58,6 +58,8 @@ export const raceSchema = z.object({
   freeLean: z.number().int().min(0),
   /** A trait may also grant one ability that every member of the race carries, whatever the class. */
   trait: z.object({ id: z.string(), name: z.string(), desc: z.string(), passive: z.string().optional(), mods: modsSchema.optional(), grants: abilitySchema.optional() }),
+  /** Kindred callings: the classes this people takes to, and the small edge a hero of one of them carries. */
+  kin: z.object({ name: z.string(), desc: z.string(), classes: z.array(z.string()).min(1), mods: modsSchema }).optional(),
   beast: z.string(),
   /** The unit a Naturalist of this race may keep from the start, once it is built. */
   beastId: z.string().optional(),
@@ -66,6 +68,11 @@ export const raceSchema = z.object({
   formIds: z.array(z.string()).max(3).optional(),
 });
 export type Race = z.infer<typeof raceSchema>;
+
+/** The people's kindred edge, when the class is one of its kindred callings. */
+export function kinOf(race: Race | undefined, classId: string | undefined): Race['kin'] {
+  return race?.kin && classId && race.kin.classes.includes(classId) ? race.kin : undefined;
+}
 
 const perkSchema = z.object({ text: z.string(), mods: modsSchema.optional(), passive: z.string().optional() });
 export const traitSchema = z.object({ id: z.string(), name: z.string(), personal: z.boolean().optional(), benefit: perkSchema, cost: perkSchema });
@@ -606,6 +613,7 @@ export function derive(data: GameData, sheet: Sheet): Derived {
   const passives: string[] = [...(spec?.passives ?? [])];
 
   addMods(total, race.trait.mods);
+  addMods(total, kinOf(race, cls.id)?.mods);
   if (race.trait.passive) passives.push(race.trait.passive);
   for (const id of sheet.traits) {
     const t = data.traits.find((x) => x.id === id);
@@ -647,7 +655,7 @@ export function derive(data: GameData, sheet: Sheet): Derived {
     abilities = [...abilities, ...(choice.grants ?? [])];
   }
 
-  // What the race itself grants: the Dragonborne breathe fire once a battle.
+  // What the race itself grants: one skill a battle, whatever the class.
   if (race.trait.grants) abilities = [...abilities, race.trait.grants];
 
   // Shape-changers gain one form of their race at each form level. Only forms that are built appear.

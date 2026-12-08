@@ -8,10 +8,26 @@
   "trait": {
    "id": "resolve",
    "name": "Resolve",
-   "desc": "Morale loss is halved.",
-   "passive": "resolve"
+   "desc": "Morale loss is halved. Once a battle, Shake It Off lifts one poison, burn or curse from you.",
+   "passive": "resolve",
+   "grants": {
+    "id": "shake-it-off",
+    "name": "Shake It Off",
+    "desc": "Once a battle. A breath, a word and back to it. Shake off one poison, burn or curse.",
+    "target": "self",
+    "range": 0,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "cleanse",
+      "amount": 1
+     }
+    ],
+    "charges": 1
+   }
   },
-  "beast": "Warhound", "beastId": "warhound",
+  "beast": "Warhound",
+  "beastId": "warhound",
   "forms": [
    "Warhound",
    "Bear",
@@ -21,7 +37,31 @@
    "form-warhound",
    "form-bear",
    "form-griffin"
-  ]
+  ],
+  "kin": {
+   "name": "Adaptable",
+   "desc": "HP +2%.",
+   "classes": [
+    "wizard",
+    "spellcaster",
+    "warrior",
+    "priest",
+    "witch-doctor",
+    "warlock",
+    "titan",
+    "warden",
+    "ranger",
+    "berserker",
+    "cleric",
+    "druid",
+    "monk",
+    "paladin",
+    "rogue"
+   ],
+   "mods": {
+    "hpPct": 2
+   }
+  }
  },
  {
   "id": "elf",
@@ -35,12 +75,28 @@
   "trait": {
    "id": "keen-sight",
    "name": "Keen Sight",
-   "desc": "Sees one hex further through the fog.",
+   "desc": "Sees one hex further through the fog. Once a battle, Swift Stride hastens you for 2 turns.",
    "mods": {
     "vision": 1
+   },
+   "grants": {
+    "id": "swift-stride",
+    "name": "Swift Stride",
+    "desc": "Once a battle. You are hastened for 2 turns and act before slower folk.",
+    "target": "self",
+    "range": 0,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "haste",
+      "turns": 2
+     }
+    ],
+    "charges": 1
    }
   },
-  "beast": "Hawk", "beastId": "sky-hawk",
+  "beast": "Hawk",
+  "beastId": "sky-hawk",
   "forms": [
    "Stag",
    "Great Owl",
@@ -50,7 +106,22 @@
    "form-stag",
    "form-great-owl",
    "form-elder-oak"
-  ]
+  ],
+  "kin": {
+   "name": "Old Craft",
+   "desc": "Damage +2% and healing +2%.",
+   "classes": [
+    "ranger",
+    "druid",
+    "wizard",
+    "spellcaster",
+    "rogue"
+   ],
+   "mods": {
+    "damagePct": 2,
+    "healPct": 2
+   }
+  }
  },
  {
   "id": "dwarf",
@@ -64,10 +135,27 @@
   "trait": {
    "id": "stoneblood",
    "name": "Stoneblood",
-   "desc": "Cannot be knocked back.",
-   "passive": "stoneblood"
+   "desc": "Cannot be knocked back. Once a battle, Stoneform turns aside 30% of all damage for 2 turns.",
+   "passive": "stoneblood",
+   "grants": {
+    "id": "stoneform",
+    "name": "Stoneform",
+    "desc": "Once a battle. Skin like the mountain: you take 30% less damage for 2 turns.",
+    "target": "self",
+    "range": 0,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "dr",
+      "percent": 30,
+      "turns": 2
+     }
+    ],
+    "charges": 1
+   }
   },
-  "beast": "Boar", "beastId": "tusked-boar",
+  "beast": "Boar",
+  "beastId": "tusked-boar",
   "forms": [
    "Boar",
    "Cave Bear",
@@ -77,7 +165,20 @@
    "form-boar",
    "form-cave-bear",
    "form-stone-golem"
-  ]
+  ],
+  "kin": {
+   "name": "Forge-hard",
+   "desc": "Armour +3%.",
+   "classes": [
+    "titan",
+    "warrior",
+    "cleric",
+    "paladin"
+   ],
+   "mods": {
+    "defence": 0.03
+   }
+  }
  },
  {
   "id": "starborn",
@@ -91,10 +192,26 @@
   "trait": {
    "id": "void-touched",
    "name": "Void-touched",
-   "desc": "The first spell of each battle carries no cooldown.",
-   "passive": "void-touched"
+   "desc": "The first spell of each battle carries no cooldown. Once a battle, Void Hush silences an enemy within 3 hexes for 1 turn.",
+   "passive": "void-touched",
+   "grants": {
+    "id": "void-hush",
+    "name": "Void Hush",
+    "desc": "Once a battle. The quiet between the stars: an enemy within 3 hexes is silenced for 1 turn.",
+    "target": "enemy",
+    "range": 3,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "silence",
+      "turns": 1
+     }
+    ],
+    "charges": 1
+   }
   },
-  "beast": "Star Lynx", "beastId": "star-lynx",
+  "beast": "Star Lynx",
+  "beastId": "star-lynx",
   "forms": [
    "Star Lynx",
    "Void Ray",
@@ -104,7 +221,21 @@
    "form-star-lynx",
    "form-void-ray",
    "form-nebula-wyrm"
-  ]
+  ],
+  "kin": {
+   "name": "Star-lore",
+   "desc": "Spell damage +3% and healing +3%.",
+   "classes": [
+    "wizard",
+    "spellcaster",
+    "warlock",
+    "priest"
+   ],
+   "mods": {
+    "spellPct": 3,
+    "healPct": 3
+   }
+  }
  },
  {
   "id": "forgeborn",
@@ -119,10 +250,27 @@
   "trait": {
    "id": "self-repair",
    "name": "Self-repair",
-   "desc": "Regains 2 HP at the end of each turn.",
-   "passive": "regen"
+   "desc": "Regains 2 HP at the end of each turn. Once a battle, Iron Shell shields you for 2 turns.",
+   "passive": "regen",
+   "grants": {
+    "id": "iron-shell",
+    "name": "Iron Shell",
+    "desc": "Once a battle. Plates lock shut. A shield holds for 2 turns.",
+    "target": "self",
+    "range": 0,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "shield",
+      "amount": 8,
+      "turns": 2
+     }
+    ],
+    "charges": 1
+   }
   },
-  "beast": "Clockwork Hound", "beastId": "clockwork-hound",
+  "beast": "Clockwork Hound",
+  "beastId": "clockwork-hound",
   "forms": [
    "Scout Drone",
    "Siege Walker",
@@ -132,7 +280,20 @@
    "form-scout-drone",
    "form-siege-walker",
    "form-titan-frame"
-  ]
+  ],
+  "kin": {
+   "name": "Built for It",
+   "desc": "HP +4%.",
+   "classes": [
+    "titan",
+    "warden",
+    "warrior",
+    "monk"
+   ],
+   "mods": {
+    "hpPct": 4
+   }
+  }
  },
  {
   "id": "dragonborn",
@@ -146,11 +307,27 @@
   "trait": {
    "id": "scaled-hide",
    "name": "Scaled Hide",
-   "desc": "Armour +5%, for scales turn a blade that skin would not. Once a battle, a breath of fire burns an enemy within 2 hexes and every enemy next to it.",
+   "desc": "Armour +5%, for scales turn a blade that skin would not. Once a battle, Dragon Breath burns an enemy within 2 hexes and every enemy next to it.",
    "mods": {
     "defence": 0.05
    },
-      "grants": {"id": "dragon-breath", "name": "Dragon Breath", "desc": "Once a battle. A breath of fire: 7 fire damage to an enemy within 2 hexes and to every enemy next to it.", "target": "enemy", "range": 2, "cooldown": 0, "effects": [{"kind": "damage", "amount": 7, "dtype": "fire"}], "area": 1, "charges": 1}
+   "grants": {
+    "id": "dragon-breath",
+    "name": "Dragon Breath",
+    "desc": "Once a battle. A breath of fire burns an enemy within 2 hexes and every enemy next to it.",
+    "target": "enemy",
+    "range": 2,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 7,
+      "dtype": "fire"
+     }
+    ],
+    "area": 1,
+    "charges": 1
+   }
   },
   "beast": "Ember Drakeling",
   "beastId": "ember-drakeling",
@@ -163,7 +340,22 @@
    "form-drakeling",
    "form-wyvern",
    "form-elder-drake"
-  ]
+  ],
+  "kin": {
+   "name": "Old Blood",
+   "desc": "HP +2% and healing +4%.",
+   "classes": [
+    "paladin",
+    "berserker",
+    "warden",
+    "cleric",
+    "monk"
+   ],
+   "mods": {
+    "hpPct": 2,
+    "healPct": 4
+   }
+  }
  },
  {
   "id": "dark-elf",
@@ -177,9 +369,24 @@
   "trait": {
    "id": "light-step",
    "name": "Light Step",
-   "desc": "Initiative +1. A Dark Elf has moved before the enemy has decided to.",
+   "desc": "Initiative +1. A Dark Elf has moved before the enemy has decided to. Once a battle, Shadow Cloak hides you for 2 turns.",
    "mods": {
     "initiative": 1
+   },
+   "grants": {
+    "id": "shadow-cloak",
+    "name": "Shadow Cloak",
+    "desc": "Once a battle. You step out of sight for 2 turns. Only an enemy beside you can strike at you.",
+    "target": "self",
+    "range": 0,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "stealth",
+      "turns": 2
+     }
+    ],
+    "charges": 1
    }
   },
   "beast": "Dusk Bat",
@@ -193,7 +400,21 @@
    "form-dusk-bat",
    "form-shadow-panther",
    "form-loom-spider"
-  ]
+  ],
+  "kin": {
+   "name": "Night-schooled",
+   "desc": "Damage +3%.",
+   "classes": [
+    "rogue",
+    "warlock",
+    "witch-doctor",
+    "priest",
+    "ranger"
+   ],
+   "mods": {
+    "damagePct": 3
+   }
+  }
  },
  {
   "id": "orc",
@@ -207,9 +428,29 @@
   "trait": {
    "id": "battle-fury",
    "name": "Battle Fury",
-   "desc": "Physical damage +5%. An Orc hits as if it were personal.",
+   "desc": "Physical damage +5%. An Orc hits as if it were personal. Once a battle, Shoulder Slam strikes an enemy beside you and throws it back a hex.",
    "mods": {
     "physPct": 5
+   },
+   "grants": {
+    "id": "shoulder-slam",
+    "name": "Shoulder Slam",
+    "desc": "Once a battle. A blow to an enemy beside you that throws it back 1 hex.",
+    "target": "enemy",
+    "range": 1,
+    "cooldown": 0,
+    "effects": [
+     {
+      "kind": "damage",
+      "amount": 5,
+      "dtype": "physical"
+     },
+     {
+      "kind": "knockback",
+      "hexes": 1
+     }
+    ],
+    "charges": 1
    }
   },
   "beast": "Ridge Wolf",
@@ -223,6 +464,21 @@
    "form-ridge-wolf",
    "form-aurochs",
    "form-hill-troll"
-  ]
+  ],
+  "kin": {
+   "name": "War-bred",
+   "desc": "HP +2% and damage +2%.",
+   "classes": [
+    "berserker",
+    "warrior",
+    "witch-doctor",
+    "ranger",
+    "druid"
+   ],
+   "mods": {
+    "hpPct": 2,
+    "damagePct": 2
+   }
+  }
  }
 ]

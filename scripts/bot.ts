@@ -1,7 +1,7 @@
 /**
  * Bot-versus-bot win rates. A competent bot takes the player's seat.
  * Targets: easy 80%+, normal 55-70%, hard 35-50%.
- * Usage: npm run bot [-- runs] [m3] [--class=ranger,titan] [--diff=normal,hard] [--specs] [--parties] [--offset=1000] [--company=close]
+ * Usage: npm run bot [-- runs] [m3] [--class=ranger,titan] [--diff=normal,hard] [--specs] [--parties] [--offset=1000] [--company=close] [--race=dwarf]
  * --company fields the family under a set of callings, as a player would choose them at the start. Without it the ready-made units fight.
  */
 import { planOrders } from '../src/game/core/ai';
@@ -76,6 +76,14 @@ const heroes: [string, Sheet, string[] | undefined, string | undefined][] = [
 function heroAt(base: Sheet, level: number, specId?: string): Sheet {
   // The ready commander of the class: the same one the tuning and the duel setup use.
   const s = readyHero(gameData, base.classId, level, 'Mark', specId);
+  // --race fields the same build as another people. Only a Human has free stat points to place.
+  const raceId = process.argv.slice(2).find((x) => x.startsWith('--race='))?.split('=')[1];
+  if (raceId && raceId !== s.raceId) {
+    const race = gameData.races.find((r) => r.id === raceId);
+    if (!race) throw new Error(`Unknown people: ${raceId}`);
+    s.raceId = raceId;
+    s.freeLean = s.freeLean.slice(0, race.freeLean);
+  }
   const problems = validateSheet(gameData, s);
   if (problems.length) throw new Error(`Bot hero breaks the rules: ${problems.join(' ')}`);
   return s;
