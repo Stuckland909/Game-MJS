@@ -53,6 +53,11 @@ const socket = (path: string): Promise<{ ws: WebSocket; got: string[] }> =>
     ws.addEventListener('error', () => reject(new Error(`socket refused: ${path.split('?')[0]}`)));
   });
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+/** Wait for something to arrive, for 8 seconds at most. A fixed pause fails on a slow line. */
+const until = async (ok: () => boolean, ms = 8000): Promise<void> => {
+  const end = Date.now() + ms;
+  while (!ok() && Date.now() < end) await wait(50);
+};
 
 const health = await call('GET', '/api/health');
 check('health', health.status === 200 && health.json.rules === RULES_VERSION);
@@ -92,17 +97,19 @@ const duel = pack({ k: 'd', note: 'smoke' });
 one.ws.send(duel);
 await wait(700);
 const two = await socket(`/api/room/${room}?t=${tb}`);
-await wait(700);
+const seats = (n: number): string => JSON.stringify({ t: 'seats', n });
+await until(() => two.got.includes(duel) && one.got.includes(seats(2)));
 check('a late joiner gets the newest code', two.got.includes(duel));
 check('both seats are counted', one.got.some((m) => m === JSON.stringify({ t: 'seats', n: 2 })));
 const reply = pack({ k: 'd', note: 'reply' });
 two.ws.send(reply);
-await wait(700);
+await until(() => one.got.includes(reply));
 check('a code passes to the other seat at once', one.got.includes(reply));
 let closed = false;
 two.ws.addEventListener('close', () => (closed = true));
 two.ws.send('not a code');
-await wait(700);
+await until(() => closed);
+await wait(300);
 check('anything else closes the socket', closed && !one.got.includes('not a code'));
 one.ws.close();
 
@@ -120,14 +127,16 @@ const s3 = await socket(`/api/room/${band}?t=${tc}`);
 s1.ws.send(w('one'));
 s2.ws.send(w('two'));
 s3.ws.send(w('three'));
-await wait(900);
+await until(() => s1.got.includes(w('two')) && s1.got.includes(w('three')) && s2.got.includes(w('one')) && s2.got.includes(w('three')) && s3.got.includes(w('one')) && s3.got.includes(w('two')));
+// A short pause: the room stores a code a moment after it passes it on.
+await wait(500);
 const s4 = await socket(`/api/room/${band}?t=${td}`);
-await wait(900);
+await until(() => s1.got.includes(seats(4)) && [w('one'), w('two'), w('three')].every((x) => s4.got.includes(x)));
 check('a fourth seat is counted', s1.got.some((m) => m === JSON.stringify({ t: 'seats', n: 4 })));
 check('a warband code passes to every other seat', s1.got.includes(w('two')) && s1.got.includes(w('three')) && s2.got.includes(w('one')) && s3.got.includes(w('two')) && !s1.got.includes(w('one')));
 check('a late fourth seat gets the three newest codes', [w('one'), w('two'), w('three')].every((x) => s4.got.includes(x)));
 s4.ws.send(w('four'));
-await wait(700);
+await until(() => [s1, s2, s3].every((x) => x.got.includes(w('four'))));
 check('and its own code reaches the other three', [s1, s2, s3].every((x) => x.got.includes(w('four'))));
 for (const x of [s1, s2, s3, s4]) x.ws.close();
 
