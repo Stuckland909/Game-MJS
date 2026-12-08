@@ -11,21 +11,21 @@ Check each step against Cloudflare's current pages. Commands and menus change.
 3. Make the database: `npx wrangler d1 create marks-gambit`. Copy the `database_id` it prints into `server/wrangler.jsonc`.
 4. Make the tables: `npm run schema:remote`.
 5. Make a secret of 40 or more random characters and keep it out of the repository: `openssl rand -base64 48 | npx wrangler secret put TOKEN_SECRET`.
-6. In `server/wrangler.jsonc`, set `ALLOWED_ORIGINS` to the game's address, for example `https://marks-gambit.pages.dev`. No trailing slash. Several addresses are divided by commas.
+6. In `server/wrangler.jsonc`, set `ALLOWED_ORIGINS` to the game's address, for example `https://marks-gambit.<account>.workers.dev`. No trailing slash. Several addresses are divided by commas.
 7. `server/wrangler.jsonc` is set for the free plan and holds no CPU setting. On the paid plan only, add the `"limits"` line that its comment gives.
 8. Deploy: `npm run deploy`. Note the address it prints, for example `https://marks-gambit-online.<account>.workers.dev`.
-9. Check it from the repository root: `npx vite-node server/smoke.ts https://marks-gambit-online.<account>.workers.dev https://marks-gambit.pages.dev`. All 20 lines should say ok. The script registers four players, and registration is limited to 5 an hour for one address, so run it once an hour at most. On the free plan expect "a real win is replayed and stored" to fail.
+9. Check it from the repository root: `npx vite-node server/smoke.ts https://marks-gambit-online.<account>.workers.dev https://marks-gambit.<account>.workers.dev`. All 20 lines should say ok. The script registers four players, and registration is limited to 5 an hour for one address, so run it once an hour at most. On the free plan expect "a real win is replayed and stored" to fail.
 
 ## Turn the game's side on
 
-1. In the Cloudflare dashboard, open the Pages project, then Settings, then Environment variables.
-2. Add `VITE_ONLINE_API` with the Worker's address. No trailing slash.
-3. Redeploy. The play by post screen now shows the Online panel in place of the "Coming in the next expansion" card. With the address alone the panel offers live rooms, and the online board stays marked "Coming in the next expansion". This is the free plan setup.
-4. For the online board, on the Workers Paid plan only: add `VITE_ONLINE_BOARD` with the value `on` and redeploy.
+1. The site's build command `npm run build:site` (in the top `package.json`) sets `VITE_ONLINE_API` to the Worker's address, with no trailing slash. Change the address there if the Worker's address changes.
+2. Set the site's build command to `npm run build:site` in the Cloudflare dashboard (see `deploy.md`).
+3. Push to `main` or redeploy. The play by post screen now shows the Online panel in place of the "Coming in the next expansion" card. With the address alone the panel offers live rooms, and the online board stays marked "Coming in the next expansion". This is the free plan setup.
+4. For the online board, on the Workers Paid plan only: add `VITE_ONLINE_BOARD` with the value `on` under the site's Settings, Build, Build variables and secrets, then redeploy.
 
 ## Turn it off
 
-Remove `VITE_ONLINE_API` from the Pages project and redeploy. The game then makes no request to the server. To stop the server too: `npx wrangler delete` in `server/`.
+Set the site's build command back to `npm run build` and redeploy. The game then makes no request to the server. To stop the server too: `npx wrangler delete` in `server/`.
 
 ## Try it on this machine first
 

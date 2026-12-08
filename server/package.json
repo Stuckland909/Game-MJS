@@ -10,7 +10,7 @@
     "schema:remote": "wrangler d1 execute marks-gambit --remote --file=schema.sql",
     "predeploy": "npm --prefix .. install --no-audit --no-fund",
     "deploy": "wrangler deploy",
-    "deploy:site": "cd .. && VITE_ONLINE_API=https://marks-gambit-online.mstuckey2727.workers.dev npm run build && cd server && wrangler --cwd .. pages deploy dist --project-name marks-gambit --branch main"
+    "deploy:site": "cd .. && npm run build:site && cd server && wrangler --cwd .. deploy"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",

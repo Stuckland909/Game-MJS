@@ -10,7 +10,7 @@
   // See docs/stage3/DESIGN.md before you deploy.
   "vars": {
     // The address the game is served from. Replace it with the Pages address.
-    "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173"
+    "ALLOWED_ORIGINS": "https://marks-gambit.mstuckey2727.workers.dev,http://localhost:5173,http://localhost:4173"
   },
   "d1_databases": [
     {

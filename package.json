@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:site": "VITE_ONLINE_API=https://marks-gambit-online.mstuckey2727.workers.dev npm run build",
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
