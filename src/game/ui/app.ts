@@ -1,9 +1,9 @@
 import { planOrders } from '../core/ai';
-import { applyCallings, callingSheet, callingsFor, callingTitle, mergeCallings, readyCalling, soundParty, specsOf, unchosen, validCalling, companionTraits, type Calling, type Callings, starterOf, withStarters } from '../core/calling';
+import { applyCallings, callingSheet, callingsFor, callingTitle, castCommander, mergeCallings, readyCalling, soundParty, specsOf, unchosen, validCalling, companionTraits, type Calling, type Callings, starterOf, withStarters } from '../core/calling';
 import { spokenLines, winLine, type Voice } from '../core/voice';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { kinOf, buildBattle, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { kinOf, buildBattle, HERO_TEMPLATE_ID, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
@@ -13,7 +13,7 @@ import { dispatchFor, weekId, type Dispatch } from '../core/dispatch';
 import { confirmScore, coopSeat, encodeScore, kindOf, LINK_KEY, pack, packOrders, POST_PREFIX, postBattle, readPostGame, replayPost, stepPost, toSeat, fromSeat, unpack, unpackOrders, type PostBattle, type PostDeps, type PostGame } from '../core/post';
 import { DIFFICULTY_MULTIPLIER, objectiveMet, scoreBattle, type ScoreBreakdown } from '../core/score';
 import { STYLE_NAMES, styleOf } from '../core/style';
-import { buildDuel, COOP_PARTY_SIZE, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
+import { buildDuel, COOP_PARTY_SIZE, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, RIVAL_TEMPLATE_ID, type Duellist } from '../core/duel';
 import { compare, gearOf, rollDrops, rollSpoils, takeGear, tierOdds, wear, type Drop } from '../core/loot';
 import { awardCoop, coopKey, coopOnly, type CoopAward } from '../core/coop';
 import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
@@ -182,10 +182,12 @@ interface App {
 let content: Content = baseContent;
 
 /** The company's callings. Each of the six stands ready: a choice made, or the starter. */
+/** A commander is being picked for a game played together: the warband's seat picker, or the page for a duel or co-op. */
+const sharedPick = (): boolean => !!app.bandSetup || app.screen === 'duel-setup';
 const callingsOf = (): Callings | undefined => {
   const p = activeProfile();
   // At the seat picker a device needs no save. What it last played each of the family as stands first, then the save's choices, then the starters.
-  if (app.bandSetup) return withStarters(gameData, { ...(p?.callings ?? {}), ...seatCallings(gameData) });
+  if (sharedPick()) return withStarters(gameData, { ...(p?.callings ?? {}), ...seatCallings(gameData) });
   return p ? withStarters(gameData, p.callings) : undefined;
 };
 let fielded: { key: string; content: Content } | undefined;
@@ -212,7 +214,7 @@ function waitingNote(): string {
 }
 /** A battle or a delve in hand fixes the company as it stands. */
 /** A save's company stands still while its battle is in hand. A calling picked at the seat picker is kept on the device, not in the save, so it is free. */
-const musterLocked = (): boolean => !app.bandSetup && (!!activeProfile()?.battle || !!activeProfile()?.dungeon);
+const musterLocked = (): boolean => !sharedPick() && (!!activeProfile()?.battle || !!activeProfile()?.dungeon);
 
 const DEFAULT_NAME = typeof personal.playerName === 'string' && personal.playerName ? personal.playerName : 'Mark';
 const heroName = (): string => (app.duel ? app.duel.players[app.duel.turn].name : (activeProfile()?.sheet.name ?? DEFAULT_NAME));
@@ -893,8 +895,12 @@ const SLOT = 'slot:';
 const CAST = 'cast:';
 
 function openDuelSetup(mode: 'local' | 'duel' | 'coop' = 'local', join?: PostGame): void {
+  // The page is open from here on, so the family can be picked on a device with no save.
+  app.screen = 'duel-setup';
   const active = activeProfile() ? `${SLOT}${slots().active}` : `${READY}wizard`;
-  const mine = activeProfile() ? active : `${READY}warrior`;
+  // A device with no save that has sat as one of the family before opens on them again.
+  const last = lastSeat(gameData);
+  const mine = activeProfile() ? active : last ? `${CAST}${last}` : `${READY}warrior`;
   // The usual parties, less anyone who has yet to choose. Free places go to whoever stands next on the roster.
   const can = fieldRoster().map((c) => c.templateId);
   const fill = (want: string[], size: number, taken: string[]): string[] => [...want.filter((t) => can.includes(t)), ...can.filter((t) => !want.includes(t) && !taken.includes(t))].slice(0, size);
@@ -902,6 +908,17 @@ function openDuelSetup(mode: 'local' | 'duel' | 'coop' = 'local', join?: PostGam
   const parties: [string[], string[]] = [firstParty, mode === 'coop' ? fill(['becks'], 1, firstParty) : fill(['becks', 'izzee', 'maren'], 3, firstParty)];
   if (!app.duelSetup || app.duelSetup.mode !== mode || mode !== 'local') {
     app.duelSetup = { level: 10, heroes: [active, mode === 'local' ? `${READY}warrior` : mine], parties, mode, ...(join ? { join } : {}), ...(mode === 'coop' ? { missionId: join?.m ?? missions[0]!.id } : {}) };
+  }
+  // One of each in co-op: a player who answers does not bring the partner's commander or companion.
+  const theirs = mode === 'coop' && join?.pl[0] ? [...(join.pl[0].c ? [join.pl[0].c.id] : []), ...join.pl[0].p] : [];
+  if (theirs.length && app.duelSetup.join === join) {
+    app.duelSetup.parties[1] = fill(app.duelSetup.parties[1].filter((t) => !theirs.includes(t)), 1, theirs);
+    if (theirs.includes(app.duelSetup.heroes[1].slice(CAST.length))) app.duelSetup.heroes[1] = activeProfile() ? active : `${READY}warrior`;
+  }
+  // A commander does not also march in their own party: another of the company takes the place.
+  for (const i of [0, 1] as const) {
+    const id = app.duelSetup.heroes[i].startsWith(CAST) ? app.duelSetup.heroes[i].slice(CAST.length) : '';
+    if (id && app.duelSetup.parties[i].includes(id)) app.duelSetup.parties[i] = fill(app.duelSetup.parties[i].filter((t) => t !== id), mode === 'coop' ? 1 : 3, [id, ...app.duelSetup.parties[i === 0 ? 1 : 0]]);
   }
   app.duel = undefined;
   app.screen = 'duel-setup';
@@ -923,10 +940,18 @@ function duellist(i: 0 | 1): Duellist | undefined {
     const p = slots().slots[Number(id.slice(SLOT.length))];
     return p ? { name: p.sheet.name, sheet: p.sheet, party, callings } : undefined;
   }
-  const cls = gameData.classes.find((c) => c.available && c.id === id.slice(READY.length));
   const name = i === 0 ? 'Player One' : 'Player Two';
   // In co-op a ready commander arrives at the mission's own level.
   const level = setup.mode === 'coop' ? (missions.find((m) => m.id === setup.missionId)?.level ?? setup.level) : setup.level;
+  if (id.startsWith(CAST)) {
+    // One of the family commands as themselves, under the calling this device holds for them.
+    const c = castSeats().find((x) => x.id === id.slice(CAST.length));
+    const sheet = c?.calling ? callingSheet(gameData, c.name, c.calling, level) : undefined;
+    if (!c?.calling || !sheet) return undefined;
+    const cast = c.companion ? { id: c.companion, k: c.calling } : undefined;
+    return { name: c.name, sheet, party: party.filter((t) => t !== c.companion), callings: callingsFor(callingsOf(), party.filter((t) => t !== c.companion)), ...(cast ? { cast, hero: castCommander(gameData, baseContent, cast.id, sheet) } : {}) };
+  }
+  const cls = gameData.classes.find((c) => c.available && c.id === id.slice(READY.length));
   return cls ? { name, sheet: readyHero(gameData, cls.id, level, name), party, callings } : undefined;
 }
 
@@ -969,6 +994,7 @@ function startPost(): void {
   const seat = setupSeat();
   const me = duellist(seat);
   if (!me || me.party.length !== setupSize()) return;
+  if (me.cast) rememberSeat(gameData, me.cast.id);
   if (setup.join) {
     enterPost({ ...setup.join, pl: [setup.join.pl[0]!, toSeat(me)] }, 1);
     return;
@@ -2334,7 +2360,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       const starter = starterOf(gameData, who);
       if (!app.muster || musterLocked() || !starter) break;
       delete app.muster.draft[who];
-      if (app.bandSetup) {
+      if (sharedPick()) {
         rememberSeatCalling(gameData, who, starter);
         break;
       }
@@ -2848,7 +2874,7 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (app.bandSetup) openCreator();
       break;
     case 'band-calling':
-      if (app.bandSetup && !musterLocked() && roster.some((c) => c.chooses && c.templateId === data.id)) app.muster = { draft: {}, open: data.id, tier: 't1', opening: true };
+      if (sharedPick() && !musterLocked() && roster.some((c) => c.chooses && c.templateId === data.id)) app.muster = { draft: {}, open: data.id, tier: 't1', opening: true };
       break;
     case 'band-mate': {
       const s = app.bandSetup;
@@ -2891,7 +2917,11 @@ function handleAction(action: string, data: DOMStringMap): void {
       const setup = app.duelSetup;
       const i = data.p === '1' ? 1 : 0;
       if (!setup || !data.id) break;
-      if (action === 'duel-hero') setup.heroes[i] = data.id;
+      if (action === 'duel-hero') {
+        setup.heroes[i] = data.id;
+        // A commander does not also march in their own party.
+        if (data.id.startsWith(CAST)) setup.parties[i] = setup.parties[i].filter((t) => t !== data.id!.slice(CAST.length));
+      } else if (setup.heroes[i] === `${CAST}${data.id}`) break;
       else if (setup.parties[i].includes(data.id)) setup.parties[i] = setup.parties[i].filter((t) => t !== data.id);
       else if (setupSize() === 1 && fieldRoster().some((c) => c.templateId === data.id)) setup.parties[i] = [data.id];
       else if (setup.parties[i].length < setupSize() && fieldRoster().some((c) => c.templateId === data.id)) setup.parties[i] = [...setup.parties[i], data.id];
@@ -3739,7 +3769,7 @@ function commitMuster(who: string): void {
   const p = activeProfile();
   const d = app.muster?.draft[who];
   if (!d || !d.raceId || !d.classId) return;
-  if (app.bandSetup) {
+  if (sharedPick()) {
     // From the seat picker: the choice is this device's own, for shared play, and no save is touched.
     rememberSeatCalling(gameData, who, { raceId: d.raceId, classId: d.classId, ...(d.look ? { look: d.look } : {}), ...(d.gender ? { gender: d.gender } : {}), ...(d.specId ? { specId: d.specId } : {}), ...(d.traits?.length === 2 ? { traits: [...d.traits] } : {}) });
     return;
@@ -3974,6 +4004,13 @@ function unitFace(u: Unit): { picture: Portrait; classId: string | undefined } {
     if (!c) return { picture: crest, classId: undefined };
     const k = g.pl.find((p) => p?.p.includes(u.templateId))?.y?.[u.templateId] ?? starterOf(gameData, u.templateId);
     return { picture: companionPicture(c, u.name, level, k), classId: c.chooses ? k?.classId : c.classId };
+  }
+  if (app.duel && u.isHero) {
+    // A duel or co-op: each commander wears their own painting, on both devices.
+    const d = u.templateId === HERO_TEMPLATE_ID ? app.duel.players[0] : u.templateId === RIVAL_TEMPLATE_ID ? app.duel.players[1] : undefined;
+    const me = d?.cast ? roster.find((x) => x.templateId === d.cast!.id) : undefined;
+    if (d?.cast && me) return { picture: companionPicture(me, d.name, levelOf(d.sheet), d.cast.k), classId: d.cast.k.classId };
+    if (d) return { picture: heroPicture(d.sheet), classId: d.sheet.classId };
   }
   if (app.duel || app.practice) return { picture: crest, classId: undefined };
   const hero = listenerSheet();
@@ -4258,19 +4295,41 @@ function viewDuelSetup(): string {
   const seats: (0 | 1)[] = mode === 'local' ? [0, 1] : [setupSeat()];
   const saved = slots().slots.map((p, i) => (p ? { id: `${SLOT}${i}`, label: `${p.sheet.name}, ${calling(p.sheet)}, level ${levelOf(p.sheet)}` } : undefined)).filter((x) => !!x);
   const ready = gameData.classes.filter((c) => c.available).map((c) => ({ id: `${READY}${c.id}`, label: `Ready ${c.name}` }));
+  // The family stand first. A save on this device that carries the first seat's name is that seat.
+  const raceName = (id: string): string => gameData.races.find((r) => r.id === id)?.name ?? '';
+  const className = (id: string): string => gameData.classes.find((c) => c.id === id)?.name ?? '';
+  const family = castSeats()
+    .filter((c) => !!c.calling)
+    .map((c) => (c.saved ? { id: `${SLOT}${slots().active}`, label: `${c.name}, ${calling(c.saved)}, level ${levelOf(c.saved)}`, who: c.id, name: c.name, change: undefined } : { id: `${CAST}${c.id}`, label: `${c.name}, ${raceName(c.calling!.raceId)} ${className(c.calling!.classId)}`, who: c.id, name: c.name, change: c.companion }));
+  const others = saved.filter((h) => !family.some((f) => f.id === h.id)).map((h) => ({ ...h, name: '' }));
+  const classes = ready.map((h) => ({ ...h, name: '' }));
+  // One of each on a side: the partner's commander and companion in co-op, and the other player's commander on a shared device.
+  const partner = mode === 'coop' ? setup.join?.pl[0] : undefined;
+  const heldBy = (i: 0 | 1): Set<string> => {
+    const out = new Set<string>();
+    if (partner) for (const n of [partner.n, ...partner.p.map((t) => baseContent.templates[t]?.name ?? t)]) out.add(n.toLowerCase());
+    if (mode === 'local') {
+      const other = family.find((f) => f.id === setup.heroes[i === 0 ? 1 : 0]);
+      if (other) out.add(other.name.toLowerCase());
+    }
+    return out;
+  };
   const panel = (i: 0 | 1): string => {
     const full = size > 1 && setup.parties[i].length >= size;
+    const held = heldBy(i);
+    const me = family.find((f) => f.id === setup.heroes[i]);
     return `<div class="panel"><h3>${mode !== 'local' ? 'Your party' : i === 0 ? 'Player one' : 'Player two'}</h3>
       <p><strong>Commander.</strong></p>
-      <div class="row wrap" role="group" aria-label="Commander for player ${i + 1}">${[...saved, ...ready]
-        .map((h) => `<button class="small" data-action="duel-hero" data-p="${i}" data-id="${esc(h.id)}" aria-pressed="${setup.heroes[i] === h.id}">${esc(h.label)}</button>`)
-        .join('')}</div>
+      <div class="row wrap" role="group" aria-label="Commander for player ${i + 1}">${[...family, ...others, ...classes]
+        .map((h) => `<button class="small" data-action="duel-hero" data-p="${i}" data-id="${esc(h.id)}" aria-pressed="${setup.heroes[i] === h.id}"${h.name && held.has(h.name.toLowerCase()) ? ' disabled' : ''}>${esc(h.label)}</button>`)
+        .join('')}</div>${me?.change && !musterLocked() ? `<p style="margin:8px 0 0"><button class="mg-link" data-action="band-calling" data-id="${esc(me.change)}">Change this calling</button></p>` : ''}
       <p><strong>${size === 1 ? 'Companion.</strong> Pick one.' : `Companions.</strong> Pick three. ${setup.parties[i].length} of ${size} chosen.`}</p>
       <div class="row wrap" role="group" aria-label="Companions for player ${i + 1}">${fieldRoster()
         .map((c) => {
           const on = setup.parties[i].includes(c.templateId);
           const t = fieldBase().templates[c.templateId];
-          return `<button class="small" data-action="duel-mate" data-p="${i}" data-id="${esc(c.templateId)}" aria-pressed="${on}" ${!on && full ? 'disabled' : ''}>${esc(t?.name ?? c.templateId)} <span class="muted">(${esc(t?.role ?? '')})</span></button>`;
+          const commanding = setup.heroes[i] === `${CAST}${c.templateId}` || (mode === 'coop' && (partner?.c?.id === c.templateId || !!partner?.p.includes(c.templateId)));
+          return `<button class="small" data-action="duel-mate" data-p="${i}" data-id="${esc(c.templateId)}" aria-pressed="${on}" ${(!on && full) || commanding ? 'disabled' : ''}>${esc(t?.name ?? c.templateId)} <span class="muted">(${esc(t?.role ?? '')})</span></button>`;
         })
         .join('')}</div>${waitingNote() ? `<p class="muted waiting-note">${esc(waitingNote())}</p>` : ''}</div>`;
   };
@@ -4303,13 +4362,14 @@ function viewDuelSetup(): string {
           .map((l) => `<button class="small" data-action="duel-level" data-value="${l}" aria-pressed="${setup.level === l}">Level ${l}</button>`)
           .join('')}</div><p class="muted">A saved commander fights at its own level. Companions on both sides fight at the higher of the two.</p></div>`;
   const go = mode === 'local' ? 'Begin the duel' : setup.join ? 'Take the field' : mode === 'coop' ? 'Make the link' : 'Seal the challenge';
+  const editor = app.muster?.open ? companyView().editor : undefined;
   return `<section class="screen narrow"><h2>${esc(title)}</h2>
     <p>${esc(intro)}</p>
     ${levels}
     ${seats.map(panel).join('')}
     <p class="muted">${mode === 'coop' ? 'A co-op win gives experience, the gear the enemy drops and one piece of warband spoils that no solo battle gives. It gives no score.' : 'A duel gives no experience, no score and no gear.'}</p>
     <div class="row" style="margin-top:14px"><button class="primary" data-action="duel-start" ${ok ? '' : 'disabled'}>${go}</button><button data-action="${mode === 'local' ? 'title' : 'post'}">Back</button></div>
-  </section>`;
+  </section>${editor ? companyEditor(editor) : ''}`;
 }
 
 /** The screen between two players. It shows nothing of the field. */

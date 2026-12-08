@@ -3,7 +3,11 @@ import { chronicler, content, gameData, missions } from '../../../src/game/confi
 import { callingSheet, castCommander, starterOf, specsOf, type SeatCalling } from '../../../src/game/core/calling';
 import { heroTemplate } from '../../../src/game/core/character';
 import { readyHero } from '../../../src/game/core/duel';
-import { type PostDeps, unpack } from '../../../src/game/core/post';
+import { RULES_VERSION } from '../../../src/game/core/game';
+import { fromSeat, pack, postBattle, readPostGame, replayPost, toSeat, type PostDeps, type PostGame, unpack } from '../../../src/game/core/post';
+import { duelMission } from '../../../src/game/config';
+import { levelOf } from '../../../src/game/core/character';
+import type { Duellist } from '../../../src/game/core/duel';
 import { claimWarband, packWarband, readWarband, startWarband, warbandBattle, seatTemplateId, type WarbandGame, type WarbandSeat } from '../../../src/game/core/warband';
 
 const deps: PostDeps = { base: content, data: gameData, missions, gambits: chronicler.gambits };
@@ -106,5 +110,73 @@ describe('the commander a cast seat fields', () => {
     expect(becks.title).toBe('Shieldmaiden');
     expect(becks.abilities.some((a) => a.id === 'becks-shield-charge')).toBe(true);
     expect(battle.opts.party?.filter((p) => p.name === 'Becks').length).toBe(1);
+  });
+});
+
+describe('one of the family as the commander in a duel or co-op by post', () => {
+  /** A player who sits as one of the family, as the setup page makes them. */
+  const castPlayer = (id: string, level: number, party: string[], k: SeatCalling = starter(id)): Duellist => {
+    const name = content.templates[id]!.name;
+    const sheet = callingSheet(gameData, name, k, level)!;
+    return { name, sheet, party, cast: { id, k }, hero: castCommander(gameData, content, id, sheet) };
+  };
+  const mark = (level: number, party: string[]): Duellist => ({ name: 'Mark', sheet: readyHero(gameData, 'wizard', level, 'Mark'), party });
+  const sent = (g: PostGame): ReturnType<typeof readPostGame> => {
+    const u = unpack(pack(g));
+    if (!u.ok) throw new Error(u.error);
+    return readPostGame(deps, u.payload);
+  };
+
+  it('co-op: the code confirms on the other device, which fields the same commander with the title and the gift', () => {
+    const becks = castPlayer('becks', m1.level, ['justine']);
+    const g: PostGame = { k: 'c', r: RULES_VERSION, s: 99, m: m1.id, d: 'easy', pl: [toSeat(mark(m1.level, ['kenny'])), toSeat(becks)], l: [], f: 1 };
+    const read = sent(g);
+    expect(read.ok).toBe(true);
+    if (!read.ok) return;
+    expect(fromSeat(read.game.pl[1]!, deps).hero).toEqual(becks.hero);
+    const b = postBattle(deps, duelMission, read.game)!;
+    const start = replayPost(b, read.game).state;
+    const unit = start.units.find((u) => u.name === 'Becks')!;
+    expect(unit.isHero).toBe(true);
+    expect(b.content.templates[unit.templateId]!.title).toBe('Shieldmaiden');
+    expect(b.content.templates[unit.templateId]!.abilities.some((a) => a.id === 'becks-shield-charge')).toBe(true);
+    expect(start.units.filter((u) => u.name === 'Becks').length).toBe(1);
+  });
+
+  it('co-op: refuses a changed calling, the same person as a commander and a companion, and the same person twice', () => {
+    const becks = castPlayer('becks', m1.level, ['justine']);
+    const base: PostGame = { k: 'c', r: RULES_VERSION, s: 99, m: m1.id, d: 'easy', pl: [toSeat(mark(m1.level, ['kenny'])), toSeat(becks)], l: [], f: 1 };
+    const forged = sent({ ...base, pl: [base.pl[0]!, { ...base.pl[1]!, c: { id: 'becks', k: { raceId: 'elf', classId: 'wizard', specId: specsOf(gameData, 'wizard')[0]!.id } } }] });
+    expect(forged.ok).toBe(false);
+    if (!forged.ok) expect(forged.error).toContain('Becks in that code is not the commander the calling makes');
+    // The mission sets the level in co-op: a family commander from a higher level is not the one the calling makes here.
+    expect(sent({ ...base, pl: [base.pl[0]!, toSeat(castPlayer('becks', m1.level + 5, ['justine']))] }).ok).toBe(false);
+    const both = sent({ ...base, pl: [toSeat(mark(m1.level, ['becks'])), base.pl[1]!] });
+    expect(both.ok).toBe(false);
+    if (!both.ok) expect(both.error).toBe('Becks is in that game twice: once as a commander and once as a companion.');
+    const twice = sent({ ...base, pl: [toSeat(castPlayer('becks', m1.level, ['kenny'])), base.pl[1]!] });
+    expect(twice.ok).toBe(false);
+    if (!twice.ok) expect(twice.error).toContain('Becks is in that game twice');
+  });
+
+  it('a duel: takes a family commander at the level the sheet shows, on either side, and refuses a changed calling', () => {
+    const becks = castPlayer('becks', 10, ['justine', 'ethan', 'kenny']);
+    const izzee = castPlayer('izzee', 10, ['matt', 'kenny', 'maren']);
+    const g: PostGame = { k: 'd', r: RULES_VERSION, s: 4242, pl: [toSeat(becks), toSeat(izzee)], l: [], f: 1 };
+    const read = sent(g);
+    expect(read.ok).toBe(true);
+    if (!read.ok) return;
+    expect(levelOf(read.game.pl[0]!.sh)).toBe(10);
+    const b = postBattle(deps, duelMission, read.game)!;
+    const start = replayPost(b, read.game).state;
+    const heroes = start.units.filter((u) => u.isHero);
+    expect(heroes.map((u) => u.name).sort()).toEqual(['Becks', 'Izzee']);
+    for (const u of heroes) expect(b.content.templates[u.templateId]!.abilities.some((a) => a.id.startsWith(`${u.name.toLowerCase()}-`))).toBe(true);
+    // Two sides: the other player's Becks may stand across the field, but not in her own party.
+    expect(sent({ ...g, pl: [toSeat(becks), toSeat({ ...izzee, party: ['becks', 'kenny', 'maren'] })] }).ok).toBe(true);
+    const own = sent({ ...g, pl: [toSeat({ ...becks, party: ['becks', 'ethan', 'kenny'] }), toSeat(izzee)] });
+    expect(own.ok).toBe(false);
+    if (!own.ok) expect(own.error).toContain('Becks is in that game twice');
+    expect(sent({ ...g, pl: [{ ...toSeat(becks), sh: readyHero(gameData, 'wizard', 10, 'Becks') }, toSeat(izzee)] }).ok).toBe(false);
   });
 });

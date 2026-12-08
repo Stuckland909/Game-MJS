@@ -3,7 +3,7 @@ import { planOrders } from './ai';
 import { isActive } from './board';
 import { buildBattle, derive, FORM_PREFIX, HERO_TEMPLATE_ID, heroTemplate, sheetSchema, validateSheet } from './character';
 import { RULES_VERSION, createGame, resolveTurn, type Content, type GameOptions, type PartyMember } from './game';
-import { applyCallings, callingSchema, callingSheet, callingsSchema, castCommander, mergeCallings, readyCalling } from './calling';
+import { applyCallings, callingsSchema, castCommander, castSeatProblem, castSeatSchema, mergeCallings } from './calling';
 import { callingsOk, pack, packOrders, packedTurn, unpackOrders, type PackedOrder, type PostDeps } from './post';
 import type { MissionData } from './schemas';
 import type { Difficulty, GameEvent, GameState, Order, Unit } from './types';
@@ -25,12 +25,8 @@ const MAX_TURNS = 60;
 export const FIRST_NAME = /^\p{L}[\p{L}\p{N}' -]{0,19}$/u;
 const nameSchema = z.string().min(1).max(20).regex(FIRST_NAME);
 
-/**
- * A seat one of the family sits in as a commander: who, and the calling picked on the device of the person playing them.
- * The sheet beside it must be the one that calling makes at the mission's level, so a seat cannot claim a calling and field another.
- */
-const castSchema = z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), k: callingSchema.omit({ name: true }).strict() });
-const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1), y: callingsSchema.optional(), c: castSchema.optional() });
+/** A seat. `c` marks one of the family in it as a commander, built at the mission's level from the calling it carries. */
+const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1), y: callingsSchema.optional(), c: castSeatSchema.optional() });
 export type WarbandSeat = z.infer<typeof seatSchema>;
 
 const seatKey = z.string().regex(/^[0-3]$/);
@@ -114,12 +110,8 @@ export function readWarband(deps: PostDeps, payload: unknown): WarbandCheck {
     if (seat.n !== g.nm[i]) return { ok: false, error: 'A seat in that code does not carry its own name.' };
     const problems = validateSheet(deps.data, seat.sh);
     if (problems.length) return { ok: false, error: `A commander in that code breaks the rules: ${problems[0]}` };
-    if (seat.c) {
-      const who = deps.data.family?.some((f) => f.id === seat.c!.id) ? deps.base.templates[seat.c.id] : undefined;
-      if (!who || who.name !== seat.n) return { ok: false, error: 'A seat in that code names someone this game does not know.' };
-      const made = readyCalling(deps.data, seat.c.k) ? callingSheet(deps.data, seat.n, seat.c.k, level) : undefined;
-      if (!made || !same(sheetSchema.parse(made), seat.sh)) return { ok: false, error: `${seat.n} in that code is not the commander the calling makes. The code was changed after it was made.` };
-    }
+    const wrong = seat.c ? castSeatProblem(deps.data, deps.base, seat.n, seat.sh, seat.c, level) : undefined;
+    if (wrong) return { ok: false, error: wrong };
     // A companion who shares a commander's name would stand on the field as a second one of them, whoever the commander is.
     const twice = seat.p.map((id) => deps.base.templates[id]?.name).find((name) => !!name && g.nm.some((x) => x.toLowerCase() === name.toLowerCase()));
     if (twice) return { ok: false, error: `${twice} is in that game twice: once as a commander and once as a companion.` };

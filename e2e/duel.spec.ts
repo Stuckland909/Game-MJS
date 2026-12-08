@@ -11,9 +11,11 @@ test('pass and play: two players seal in turn behind a hand-over screen', async 
   await page.getByRole('button', { name: /Pass and play/ }).click();
   await expect(page.getByRole('heading', { name: 'Pass and play' })).toBeVisible();
 
-  // No one has chosen for the family on this device, so none of them can be picked, and the screen says why.
-  await expect(page.locator('button[data-action="duel-mate"][data-id="justine"]')).toHaveCount(0);
-  await expect(page.locator('.waiting-note').first()).toContainText('Jus, Ety, Matt, Becks, Izzee and Kenny choose their callings at the start of a campaign.');
+  // A device with no save can still pick the family: each comes under a starter calling until someone changes it here.
+  await expect(page.locator('button[data-action="duel-mate"][data-id="justine"]')).toHaveCount(2);
+  await expect(page.locator('.waiting-note')).toHaveCount(0);
+  // The family stand first in the commander row, ahead of the ready commanders.
+  await expect(page.locator('button[data-action="duel-hero"][data-p="0"]').first()).toHaveAttribute('data-id', 'cast:mark');
 
   // Player two swaps a companion. The duel waits until both parties are full.
   const start = page.getByRole('button', { name: 'Begin the duel' });

@@ -1,7 +1,7 @@
 import LZString from 'lz-string';
 import { z } from 'zod';
 import { planOrders } from './ai';
-import { applyCallings, callingsSchema, mergeCallings, validCalling, type Callings } from './calling';
+import { applyCallings, callingsSchema, castCommander, castSeatProblem, castSeatSchema, mergeCallings, validCalling, type Callings } from './calling';
 import { buildBattle, levelOf, sheetSchema, validateSheet, validParty, type GameData, type Sheet } from './character';
 import { dispatchFor } from './dispatch';
 import { buildCoop, buildDuel, COOP_PARTY_SIZE, DUEL_PARTY_SIZE, type Duellist } from './duel';
@@ -210,7 +210,8 @@ export function confirmScore(deps: PostDeps, payload: unknown): ScoreCheck {
 
 /* ---------- duel and co-op by post ---------- */
 
-const seatSchema = z.object({ n: z.string().min(1).max(20), sh: sheetSchema, p: z.array(z.string().max(40)).max(DUEL_PARTY_SIZE), y: callingsSchema.optional() });
+/** A seat. `c` marks one of the family in it as the commander, built from the calling it carries. */
+const seatSchema = z.object({ n: z.string().min(1).max(20), sh: sheetSchema, p: z.array(z.string().max(40)).max(DUEL_PARTY_SIZE), y: callingsSchema.optional(), c: castSeatSchema.optional() });
 
 /**
  * A game in the post. It carries both parties, the seed and every sealed turn so far,
@@ -232,8 +233,15 @@ const postGameSchema = z.object({
 });
 export type PostGame = z.infer<typeof postGameSchema>;
 
-export const toSeat = (d: Duellist): PostGame['pl'][number] => ({ n: d.name, sh: d.sheet, p: d.party, ...(d.callings ? { y: d.callings } : {}) });
-export const fromSeat = (p: PostGame['pl'][number]): Duellist => ({ name: p.n, sheet: p.sh, party: p.p, ...(p.y ? { callings: p.y } : {}) });
+export const toSeat = (d: Duellist): PostGame['pl'][number] => ({ n: d.name, sh: d.sheet, p: d.party, ...(d.callings ? { y: d.callings } : {}), ...(d.cast ? { c: d.cast } : {}) });
+/** The player a seat describes. With the game's rules in hand, one of the family comes with the commander their calling makes. */
+export const fromSeat = (p: PostGame['pl'][number], deps?: Pick<PostDeps, 'data' | 'base'>): Duellist => ({
+  name: p.n,
+  sheet: p.sh,
+  party: p.p,
+  ...(p.y ? { callings: p.y } : {}),
+  ...(p.c ? { cast: p.c, ...(deps ? { hero: castCommander(deps.data, deps.base, p.c.id, p.sh) } : {}) } : {}),
+});
 
 /** Every calling in a code must name a real race and an available class. */
 export function callingsOk(deps: Pick<PostDeps, 'data'>, k: Callings | undefined): boolean {
@@ -255,6 +263,18 @@ export function readPostGame(deps: PostDeps, payload: unknown): PostCheck {
     const known = seat.p.every((id) => !!deps.base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
     if (seat.p.length !== size || new Set(seat.p).size !== size || !known) return { ok: false, error: 'A party in that code does not fit the game.' };
     if (!callingsOk(deps, seat.y)) return { ok: false, error: 'A companion in that code has a calling this game does not know.' };
+    // One of the family as the commander: a duel takes them at the level the sheet shows, co-op at the mission's.
+    const level = g.k === 'c' ? (deps.missions.find((m) => m.id === g.m)?.level ?? 1) : levelOf(seat.sh);
+    const wrong = seat.c ? castSeatProblem(deps.data, deps.base, seat.n, seat.sh, seat.c, level) : undefined;
+    if (wrong) return { ok: false, error: wrong };
+  }
+  // One of each on a side. In a duel the two parties are two sides, so only a seat's own party counts. In co-op both seats share one.
+  const [one, two] = g.pl;
+  if (g.k === 'c' && one?.c && two?.c && one.c.id === two.c.id) return { ok: false, error: `${one.n} is in that game twice. One of the two players needs to pick someone else.` };
+  for (const seat of g.pl) {
+    if (!seat.c) continue;
+    const parties = g.k === 'c' ? g.pl.flatMap((x) => x.p) : seat.p;
+    if (parties.includes(seat.c.id)) return { ok: false, error: `${seat.n} is in that game twice: once as a commander and once as a companion.` };
   }
   if (g.k === 'c' && (!g.d || !deps.missions.some((m) => m.id === g.m))) return { ok: false, error: 'That game is for a mission this game does not know.' };
   if (g.pl.length < 2 && (g.l.length > 0 || g.q)) return { ok: false, error: 'The code does not hold a valid game.' };
@@ -275,10 +295,10 @@ export function postBattle(deps: PostDeps, duelMission: MissionData, g: PostGame
   if (!a || !b) return undefined;
   // Both devices build the same units: the callings travel in the code, and the challenger's word stands where two differ.
   const base = applyCallings(deps.base, deps.data, mergeCallings([a.y, b.y]));
-  if (g.k === 'd') return { kind: 'duel', mission: duelMission, difficulty: 'easy', ...buildDuel(base, deps.data, duelMission, fromSeat(a), fromSeat(b)) };
+  if (g.k === 'd') return { kind: 'duel', mission: duelMission, difficulty: 'easy', ...buildDuel(base, deps.data, duelMission, fromSeat(a, deps), fromSeat(b, deps)) };
   const mission = deps.missions.find((m) => m.id === g.m);
   if (!mission || !g.d) return undefined;
-  return { kind: 'coop', mission, difficulty: g.d, ...buildCoop(base, deps.data, mission, fromSeat(a), fromSeat(b)) };
+  return { kind: 'coop', mission, difficulty: g.d, ...buildCoop(base, deps.data, mission, fromSeat(a, deps), fromSeat(b, deps)) };
 }
 
 /** In co-op, which player commands a unit: the first two of the party are the first player's, the next two the second's. A summoned unit follows its summoner. */

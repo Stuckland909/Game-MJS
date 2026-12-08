@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { fitGear, heroTemplate, levelOf, scaleTemplate, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
+import { fitGear, heroTemplate, levelOf, scaleTemplate, sheetSchema, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
 import { readyHero } from './duel';
 import type { Content } from './game';
 import type { MissionData } from './schemas';
@@ -173,6 +173,23 @@ export function castCommander(data: GameData, base: Content, id: string, sheet: 
 
 /** The calling a cast seat carries: no fighting name, since the seat sits under the character's own. */
 export type SeatCalling = Pick<Calling, 'raceId' | 'classId' | 'look' | 'gender' | 'specId' | 'traits'>;
+
+/**
+ * A seat one of the family sits in as a commander, in any game played together: who, and the calling picked on the
+ * device of the person playing them. The sheet beside it must be the one that calling makes, so a seat cannot claim
+ * a calling and field another.
+ */
+export const castSeatSchema = z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), k: callingSchema.omit({ name: true }).strict() });
+export type CastSeat = z.infer<typeof castSeatSchema>;
+
+/** Why a seat's claim to be one of the family does not stand. Undefined when it does. */
+export function castSeatProblem(data: GameData, base: Content, name: string, sheet: Sheet, c: CastSeat, level: number): string | undefined {
+  const who = data.family?.some((f) => f.id === c.id) ? base.templates[c.id] : undefined;
+  if (!who || who.name !== name) return 'A seat in that code names someone this game does not know.';
+  const made = readyCalling(data, c.k) ? callingSheet(data, name, c.k, level) : undefined;
+  if (!made || JSON.stringify(sheetSchema.parse(made)) !== JSON.stringify(sheet)) return `${name} in that code is not the commander the calling makes. The code was changed after it was made.`;
+  return undefined;
+}
 
 /** The ready-made units with every chosen companion rebuilt from its calling. The same content comes back when nothing is chosen. */
 export function applyCallings(base: Content, data: GameData, callings: Callings | undefined, strength?: Strength): Content {

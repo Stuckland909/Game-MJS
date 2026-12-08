@@ -1,5 +1,5 @@
 import { buildBattle, classOf, derive, fitGear, takeSpec, heroTemplate, HERO_TEMPLATE_ID, levelOf, openOptions, quickStartSheet, scaleTemplate, talentTiers, XP_PER_LEVEL, type GameData, type Sheet } from './character';
-import type { Callings } from './calling';
+import type { Callings, CastSeat } from './calling';
 import type { Content, GameOptions, PartyMember } from './game';
 import { isActive } from './board';
 import type { MissionData } from './schemas';
@@ -20,6 +20,10 @@ export interface Duellist {
   party: string[];
   /** The callings this player chose for the companions who choose. */
   callings?: Callings | undefined;
+  /** One of the family as the commander: who, and the calling the sheet was made from. It travels in a posted game. */
+  cast?: CastSeat | undefined;
+  /** The commander's unit where it is more than the sheet makes: one of the family keeps a title, a token and a gift. */
+  hero?: UnitTemplate | undefined;
 }
 
 const STURDY: Partial<Sheet> = { stats: { str: 8, agi: 5, vig: 7, int: 2, spi: 4, pre: 4 }, freeLean: ['str', 'vig'], traits: ['hardy', 'unshakeable-doggedness'], backgroundId: 'soldier' };
@@ -50,8 +54,8 @@ export function buildDuel(base: Content, data: GameData, mission: MissionData, f
   const level = Math.max(levelOf(first.sheet), levelOf(second.sheet));
   const templates: Record<string, UnitTemplate> = {};
   for (const [id, t] of Object.entries(base.templates)) templates[id] = scaleTemplate(t, level);
-  templates[HERO_TEMPLATE_ID] = heroTemplate(data, first.sheet);
-  templates[RIVAL_TEMPLATE_ID] = { ...heroTemplate(data, second.sheet), id: RIVAL_TEMPLATE_ID };
+  templates[HERO_TEMPLATE_ID] = { ...(first.hero ?? heroTemplate(data, first.sheet)), id: HERO_TEMPLATE_ID };
+  templates[RIVAL_TEMPLATE_ID] = { ...(second.hero ?? heroTemplate(data, second.sheet)), id: RIVAL_TEMPLATE_ID };
   const members = (d: Duellist, heroId: string): PartyMember[] => {
     const stats = derive(data, d.sheet);
     return [
@@ -94,7 +98,11 @@ export const COOP_ENEMY_HP_PCT = 15;
  */
 export function buildCoop(base: Content, data: GameData, mission: MissionData, first: Duellist, second: Duellist): { content: Content; opts: GameOptions } {
   const built = buildBattle(base, data, mission, first.sheet);
-  const templates = { ...built.content.templates, [RIVAL_TEMPLATE_ID]: { ...heroTemplate(data, second.sheet), id: RIVAL_TEMPLATE_ID } };
+  const templates = {
+    ...built.content.templates,
+    ...(first.hero ? { [HERO_TEMPLATE_ID]: { ...first.hero, id: HERO_TEMPLATE_ID } } : {}),
+    [RIVAL_TEMPLATE_ID]: { ...(second.hero ?? heroTemplate(data, second.sheet)), id: RIVAL_TEMPLATE_ID },
+  };
   const pair = (d: Duellist, heroId: string): PartyMember[] => {
     const stats = derive(data, d.sheet);
     const mate = d.party[0];

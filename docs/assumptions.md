@@ -880,3 +880,51 @@ Matt had the branch `art-chat/handover-2026-12-08` merged and told me to follow 
 - **The pack folder** `docs/art/pairings/pack-2026-12-08` is removed after the merge, as the note says. Its `prompts.json` was the same file as `docs/art/pairings/prompts.json`.
 - **Starters.** Nothing changed. The six starters already match the update.
 - **Figma.** No image is made from this session on 9 December until the art chat reports the last 59 done.
+
+## The family as commanders in shared play (8 December 2026)
+
+`docs/PAIRINGS.md` asked for the gaps in shared play to be closed. This is what was built and what was decided on the way.
+
+- A device needs no save to sit as one of the family. Jus, Ety, Matt, Becks, Izzee and Kenny each open on their starter calling. "Change this calling" opens the same editor the company screen uses.
+- The choice is kept on the device under `mg.cast.v1`, one calling for each character, with the last character played. It is not written to a save. A save's own choice for a companion stands until the player changes it from a shared play screen on that device.
+- The device's choice for a character holds whether that character is its commander or a companion in its party.
+- The choice travels in the code as `c: { id, k }` on the seat. Every device rebuilds the sheet from the calling and refuses the code if the two disagree. A warband and co-op build it at the mission's level. A duel builds it at the level the sheet shows.
+- Where two devices disagree, the word of the person playing that character stands: only that seat's code carries the calling.
+- A family commander is the calling's own commander at full strength, with the character's name, title, token shape and painting, and the gift as one more ability.
+- One of each. A character is in a battle once, as a commander or as a companion. A warband and co-op hold this across every seat. A duel has two sides, so it holds within each party only, as duels did before.
+- A second claim on a character is refused by name: "Someone else is playing Becks on another device, and the game keeps theirs. Pick someone else."
+- Order in the pickers: the family first, then saved commanders, then ready commanders. This holds in the warband, co-op by post, the duel by post and pass and play.
+- Ready commanders stay out of the warband picker, as before. The warband seats are the family and the device's saved commanders. Co-op, the duel by post and pass and play keep the ready commanders after the family.
+- A device with no save now sees the family as companions in duels and co-op as well, under their starters. Before this they were hidden until a campaign began.
+- Seat lists in the warband and the unit tray now show each seat's painting. Duels and co-op show each commander's painting in the tray.
+- Nothing here sits behind a switch. All of it passed the unit and browser tests on 8 December.
+
+### Basher's seat stays shut
+
+The note asks for Basher to command as her own Gnome Cleric, a War Chaplain. The rules hold no Gnome people and no War Chaplain path. A commander is built from a sheet, and a sheet needs both. Adding a people touches the creator, the company editor, the art lookup and the balance runs, and there was no safe way to do that before the tag. The note allows for this, so her seat stays shut and she comes along as a companion. This is flagged to Matt and listed for the art chat.
+
+### Strength, checked with the bot
+
+100 battles a cell, the bot playing, against a ready commander of the same class and path. "Ready" is the ready commander. "Calling" is the starter calling with no gift. "Family" adds the title and the gift. Win rate in percent, normal then hard.
+
+| Commander | Mission 1 | Mission 4 | Mission 8 |
+|---|---|---|---|
+| Jus, Elf Ranger: ready | 59, 58 | 83, 59 | 61, 35 |
+| Jus: calling | 73, 64 | 85, 78 | 85, 13 |
+| Jus: family | 77, 68 | 85, 78 | 85, 12 |
+| Ety, Human Warrior: ready | 63, 66 | 92, 76 | 76, 79 |
+| Ety: family | 79, 74 | 92, 76 | 76, 79 |
+| Matt, Starborn Warden: ready | 44, 54 | 68, 41 | 32, 11 |
+| Matt: family | 41, 64 | 67, 39 | 30, 19 |
+| Becks, Human Berserker: ready | 53, 38 | 94, 65 | 42, 23 |
+| Becks: family | 46, 46 | 75, 37 | 42, 24 |
+| Izzee, Dwarf Priest: ready | 42, 34 | 31, 24 | 82, 41 |
+| Izzee: family | 50, 49 | 31, 25 | 80, 47 |
+| Kenny, Forgeborn Titan: ready | 59, 55 | 86, 51 | 95, 81 |
+| Kenny: family | 72, 68 | 92, 61 | 96, 96 |
+
+- The gift is worth most at level 1, where a commander has few abilities: up to 16 points for Ety and 15 for Izzee. By mission 4 it is within the noise for most.
+- Most of the gap between a ready commander and a family one comes from the people, not the gift. That is the same drift the peoples and callings section records.
+- Becks does worse with her gift in the bot's hands on mission 4. The bot charges with Shield Charge and is cut off. A person picks the moment. No number was changed for it.
+- No gift was tuned. The numbers are close enough for a game played together against a field that already musters stronger for more commanders.
+

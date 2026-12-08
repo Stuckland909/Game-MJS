@@ -130,3 +130,95 @@ test('two devices that pick the same person: one keeps them, and the other is to
   await expect(c.locator('.mg-dock [data-action="band-go"]')).toContainText('Take the seat as Izzee');
   expect(errors).toEqual([]);
 });
+
+/** The link on the screen that shows a sealed code. */
+async function link(page: Page): Promise<string> {
+  return page.locator('#post-link').inputValue();
+}
+
+test('co-op by post: two devices with no save each command one of the family', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  const a = await phone(browser, errors);
+  const b = await phone(browser, errors);
+
+  await a.goto('/?e2e');
+  await a.getByRole('button', { name: 'Continue', exact: true }).click();
+  await a.getByRole('button', { name: /^Play together/ }).click();
+  await a.getByRole('button', { name: 'Share one command between two players' }).click();
+  await expect(a.getByRole('heading', { name: 'Co-op by post' })).toBeVisible();
+  // The family stand first. Becks sits as herself and picks her own calling, with no save on the device.
+  await expect(a.locator('button[data-action="duel-hero"]').first()).toHaveAttribute('data-id', 'cast:mark');
+  await a.locator('button[data-action="duel-hero"][data-id="cast:becks"]').click();
+  await expect(a.locator('button[data-action="duel-hero"][data-id="cast:becks"]')).toContainText('Becks, Human Berserker');
+  await expect(a.locator('button[data-action="duel-mate"][data-id="becks"]')).toBeDisabled();
+  await a.getByRole('button', { name: 'Change this calling' }).click();
+  const sheet = a.locator('.mg-company-sheet');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-action="muster-race"][data-id="orc"]').click();
+  await sheet.locator('[data-action="muster-class"][data-id="paladin"]').click();
+  await sheet.locator('[data-action="muster-spec"]').first().click();
+  await sheet.locator('.mg-dock [data-action="muster-close"]').click();
+  await expect(sheet).toHaveCount(0);
+  await expect(a.locator('button[data-action="duel-hero"][data-id="cast:becks"]')).toContainText('Becks, Orc Paladin');
+  await expect(a.locator('button[data-action="duel-mate"][data-id="kenny"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await noSideScroll(a)).toBe(true);
+  await a.getByRole('button', { name: 'Make the link' }).click();
+  const call = await link(a);
+
+  // Izzee answers. Becks and Kenny are in the game already, so neither can be picked again.
+  await b.goto(e2e(call));
+  await expect(b.getByRole('heading', { name: 'Becks asks you to share a command' })).toBeVisible();
+  await expect(b.locator('button[data-action="duel-hero"][data-id="cast:becks"]')).toBeDisabled();
+  await expect(b.locator('button[data-action="duel-hero"][data-id="cast:kenny"]')).toBeDisabled();
+  await expect(b.locator('button[data-action="duel-mate"][data-id="becks"]')).toBeDisabled();
+  await expect(b.locator('button[data-action="duel-mate"][data-id="kenny"]')).toBeDisabled();
+  await b.locator('button[data-action="duel-hero"][data-id="cast:izzee"]').click();
+  await expect(b.getByRole('button', { name: 'Take the field' })).toBeEnabled();
+  await b.getByRole('button', { name: 'Take the field' }).click();
+  await expect(b.locator('.orders-list li')).toHaveCount(4);
+  await expect(b.locator('.orders-list li', { hasText: "under Becks's command" })).toHaveCount(2);
+  await expect(b.locator('.mg-unit', { hasText: 'Izzee' }).locator('img')).toHaveAttribute('src', /izzee-t1/);
+  await sealWithBot(b);
+  await expect(b.getByRole('heading', { name: 'Sealed orders for turn 1, for Becks' })).toBeVisible();
+  const first = await link(b);
+
+  // Becks's device fields her as the Orc Paladin she chose, with her gift, and the turn resolves.
+  await a.goto(e2e(first));
+  await expect(a.locator('.orders-list li', { hasText: "under Izzee's command" })).toHaveCount(2);
+  const mine = a.locator('.mg-unit', { hasText: 'Becks' });
+  await expect(mine.locator('img')).toHaveAttribute('src', /orc-paladin-f-t1/);
+  await mine.click();
+  await expect(a.locator('#app')).toContainText('Shield Charge');
+  await sealWithBot(a);
+  await expect(a.getByRole('dialog', { name: 'Turn report' })).toBeVisible();
+  await a.locator('button[data-action="close-report"]').click();
+  await expect(a.locator('.turn')).toContainText('Turn 2 of');
+  expect(errors).toEqual([]);
+});
+
+test('pass and play: two of the family face each other, and one person cannot sit on both sides', async ({ browser }) => {
+  const errors: string[] = [];
+  const page = await phone(browser, errors);
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByRole('button', { name: /^Play together/ }).click();
+  await page.getByRole('button', { name: /Pass and play/ }).click();
+  await expect(page.getByRole('heading', { name: 'Pass and play' })).toBeVisible();
+  await page.locator('button[data-action="duel-hero"][data-p="0"][data-id="cast:kenny"]').click();
+  await expect(page.locator('button[data-action="duel-hero"][data-p="1"][data-id="cast:kenny"]')).toBeDisabled();
+  await page.locator('button[data-action="duel-hero"][data-p="1"][data-id="cast:becks"]').click();
+  await expect(page.locator('button[data-action="duel-hero"][data-p="0"][data-id="cast:becks"]')).toBeDisabled();
+  // A commander leaves their own party, so each side picks one more companion.
+  const start = page.getByRole('button', { name: 'Begin the duel' });
+  await expect(start).toBeDisabled();
+  await page.locator('button[data-action="duel-mate"][data-p="0"][data-id="matt"]').click();
+  await page.locator('button[data-action="duel-mate"][data-p="1"][data-id="osric"]').click();
+  await expect(start).toBeEnabled();
+  expect(await noSideScroll(page)).toBe(true);
+  await start.click();
+  await expect(page.getByRole('heading', { name: 'Pass the device to Kenny' })).toBeVisible();
+  await page.getByRole('button', { name: 'I am Kenny. Show me the field' }).click();
+  await expect(page.locator('.mg-unit', { hasText: 'Kenny' }).first().locator('img')).toHaveAttribute('src', /kenny-t2/);
+  expect(errors).toEqual([]);
+});

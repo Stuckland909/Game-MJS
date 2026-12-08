@@ -7,6 +7,8 @@ The art chat reads this heading before each pack. What the game needs from it go
 - Nothing failed the check on the pack of 8 December (43 second paintings and Basher's three tiles). No repaint is asked for.
 - Still wanted: the last 59 second paintings, expected on 9 December as the branch `art-chat/handover-2026-12-09` or as a zip from Matt.
 - No image is made on Matt's Figma account from the game's side on 9 December until the art chat reports the 59 done.
+- Basher's commander seat is shut for the release. The rules hold no Gnome people and no War Chaplain path, and a commander needs both. She comes along as a companion, with her new painting. The reason is in `docs/assumptions.md` under "Basher's seat stays shut".
+- Shared play is built as the note of 8 December asked, for the six who choose: no save needed, the calling travels in the code, one of each, the family first in every picker. Nothing sits behind a switch.
 - The private preview page holds 512 files at most. It shows a part of the cast only. The real game ships every file.
 
 The list of painted art the game still lacks, in the order set by `docs/ART-BRIEF.md`. Matt works down it in his art chat and brings the files here. Each image spends credits on his Figma account, so the order matters.
