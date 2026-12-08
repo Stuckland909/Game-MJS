@@ -4,9 +4,10 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
-  // Battles are fought again on the server. That costs more CPU than the free plan gives one request.
+  // This file is set for the free plan: live rooms only. The free plan refuses a CPU setting.
+  // The online board fights battles again on the server, which costs more CPU than the free plan gives one request.
+  // For the board, on the Workers Paid plan, add this line: "limits": { "cpu_ms": 2000 },
   // See docs/stage3/DESIGN.md before you deploy.
-  "limits": { "cpu_ms": 2000 },
   "vars": {
     // The address the game is served from. Replace it with the Pages address.
     "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173"

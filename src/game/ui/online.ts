@@ -3,7 +3,7 @@ import { kindOf, unpack } from '../core/post';
 import { esc } from './text';
 
 /**
- * Stage 3 in the game: the online board and live rooms. All of it sits behind one flag. The flag
+ * Stage 3 in the game: the online board and live rooms. All of it sits behind one flag, and the board behind a second. The flag
  * is the server's address, given at build time as VITE_ONLINE_API. With no address the game makes
  * no request, opens no socket and shows a card that says what is coming.
  *
@@ -14,6 +14,13 @@ const RAW = String((import.meta.env as Record<string, unknown>).VITE_ONLINE_API 
 /** Only https, or a server on this machine while developing. */
 export const ONLINE_API = /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(RAW) || /^http:\/\/localhost(:\d+)?$/.test(RAW) ? RAW : '';
 export const onlineOn = (): boolean => ONLINE_API !== '';
+/**
+ * The online board is a second switch: VITE_ONLINE_BOARD=on. The server fights each battle again before it
+ * takes a score, and that needs the Workers Paid plan. Live rooms run on the free plan, so the address alone
+ * turns on live rooms and leaves the board shut.
+ */
+const BOARD = String((import.meta.env as Record<string, unknown>).VITE_ONLINE_BOARD ?? '') === 'on';
+export const boardOn = (): boolean => onlineOn() && BOARD;
 
 const KEY = 'mg.online.v1';
 const FIRST_NAME = /^\p{L}[\p{L}' -]{0,19}$/u;
@@ -204,7 +211,7 @@ export function onlineAction(action: string, v: OnlineView): void {
       const name = field('online-name').trim();
       if (!FIRST_NAME.test(name)) return say('Give a first name of 1 to 20 letters.', false);
       state.busy = true;
-      void join(name).then((a) => a && say(`You are on the online board as ${a.name}.`, true));
+      void join(name).then((a) => a && say(boardOn() ? `You are on the online board as ${a.name}.` : `You are signed in for live rooms as ${a.name}.`, true));
       break;
     }
     case 'online-leave': {
@@ -213,12 +220,12 @@ export function onlineAction(action: string, v: OnlineView): void {
       closeRoom();
       void ask(z.object({ ok: z.literal(true) }), 'DELETE', '/api/me', undefined, me.token).then((r) => {
         if (r.ok) localStorage.removeItem(KEY);
-        say(r.ok ? 'Your name and your scores are removed from the online board.' : r.error, r.ok);
+        say(r.ok ? (boardOn() ? 'Your name and your scores are removed from the online board.' : 'Your name is removed from the server.') : r.error, r.ok);
       });
       break;
     }
     case 'online-send': {
-      if (!me || !v.outCode) return;
+      if (!me || !v.outCode || !boardOn()) return;
       state.busy = true;
       void ask(scoreSchema, 'POST', '/api/scores', { code: v.outCode }, me.token).then((r) =>
         say(r.ok ? `The server fought the battle again and confirmed ${r.data.total}. ${r.data.best ? 'It is your best there and is on the board.' : 'Your best there stands higher, so the board is unchanged.'}` : r.error, r.ok),
@@ -226,6 +233,7 @@ export function onlineAction(action: string, v: OnlineView): void {
       break;
     }
     case 'online-board': {
+      if (!boardOn()) return;
       const mission = v.missions.find((m) => m.id === field('online-mission'));
       const difficulty = z.enum(['easy', 'normal', 'hard']).catch('normal').parse(field('online-difficulty'));
       if (!mission) return;
@@ -269,12 +277,13 @@ export function viewOnline(v: OnlineView): string {
     const u = v.outCode ? unpack(v.outCode) : undefined;
     return u?.ok ? kindOf(u.payload) : undefined;
   })();
+  const board = boardOn();
   const who = me
-    ? `<p>You are on the online board as <strong>${esc(me.name)}</strong>. <button class="small" data-action="online-leave" ${dis}>Remove my name and scores</button></p>`
-    : `<p>The online board shows a first name, a commander and a score. It asks for nothing else and keeps nothing else.</p>
+    ? `<p>${board ? 'You are on the online board as' : 'You are signed in for live rooms as'} <strong>${esc(me.name)}</strong>. <button class="small" data-action="online-leave" ${dis}>${board ? 'Remove my name and scores' : 'Remove my name'}</button></p>`
+    : `<p>${board ? 'The online board shows a first name, a commander and a score.' : 'A live room shows a first name to the players in it.'} It asks for nothing else and keeps nothing else.</p>
        <label for="online-name"><strong>First name</strong></label>
        <div class="row"><input id="online-name" class="text-input" type="text" maxlength="20" autocomplete="given-name" value="${esc(FIRST_NAME.test(v.name) ? v.name : '')}"><button class="primary" data-action="online-join" ${dis}>Join</button></div>`;
-  const send = me && kind === 'score' ? `<p><button class="primary" data-action="online-send" ${dis}>Send the score above to the online board</button> The server fights the battle again before it accepts it.</p>` : '';
+  const send = board && me && kind === 'score' ? `<p><button class="primary" data-action="online-send" ${dis}>Send the score above to the online board</button> The server fights the battle again before it accepts it.</p>` : '';
   const b = state.board;
   const table = b
     ? `<h4>${esc(b.title)}, ${esc(b.difficulty)}</h4>${
@@ -293,13 +302,16 @@ export function viewOnline(v: OnlineView): string {
          <button class="small" data-action="online-room-leave">Leave the room</button>`
       : `<p>A live room carries each sealed turn of a duel, a shared command or a warband of up to four to the other players by itself, with no link to send.</p>
          <div class="row"><button data-action="online-room-new" ${dis}>Open a room</button><label for="online-room" class="sr-only">Room code</label><input id="online-room" class="text-input" type="text" maxlength="6" size="8" autocapitalize="characters" autocomplete="off" placeholder="Code"><button data-action="online-room-join" ${dis}>Join a room</button></div>`;
-  return `<div class="panel online"><h3>Online</h3>
-    ${who}${send}${msg}
-    <h4>The online board</h4>
+  const boardPart = board
+    ? `<h4>The online board</h4>
     <div class="row"><label for="online-mission" class="sr-only">Battle</label><select id="online-mission" class="text-input">${v.missions.map((m) => `<option value="${esc(m.id)}"${state.pick?.mission === m.id ? ' selected' : ''}>${esc(m.title)}</option>`).join('')}</select>
       <label for="online-difficulty" class="sr-only">Difficulty</label><select id="online-difficulty" class="text-input">${['easy', 'normal', 'hard'].map((d) => `<option value="${d}"${(state.pick?.difficulty ?? 'normal') === d ? ' selected' : ''}>${d.charAt(0).toUpperCase()}${d.slice(1)}</option>`).join('')}</select>
       <button data-action="online-board" ${dis}>Show</button></div>
-    ${table}
+    ${table}`
+    : '<h4>The online board</h4><p class="muted">Coming in the next expansion.</p>';
+  return `<div class="panel online"><h3>Online</h3>
+    ${who}${send}${msg}
+    ${boardPart}
     ${me ? `<h4>Live room</h4>${live}` : ''}
   </div>`;
 }

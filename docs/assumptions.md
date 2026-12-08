@@ -833,3 +833,17 @@ Matt asked for peoples that lean towards certain classes and that each carry a s
 - Character select, the company editor, the step by step creator and the commander's sheet show the kindred callings. On select and in the editor a star marks the peoples who take to the chosen class.
 - Matt, 8 December: "The class logo should change to match the race selected too". The class faces on character select and in the company editor now show the chosen people in each class, in the chosen gender where it is painted. This replaces the line in the pairings note that said the class chip faces stay.
 - Only 23 of 417 tiles held a head point, so most faces were framed by a default that sat low on short figures. `scripts/art/focus.py` now finds the head from each figure's outline and `thumbs.py` writes the points to the manifest. All 139 level 1 faces and the first 72 level 20 faces were checked by eye.
+
+## Free plan for live rooms (8 December 2026)
+
+Matt, 8 December: "Free, not paid!" Live rooms ship on the free Cloudflare plan and the online board stays shut.
+
+- `VITE_ONLINE_API` alone now turns on live rooms only. The online panel signs a player in with a first name, opens and joins rooms, and marks the online board "Coming in the next expansion".
+- The board is a second switch, `VITE_ONLINE_BOARD=on`, for the Workers Paid plan. The server fights each battle again before it takes a score, and that does not fit the free plan's CPU limit.
+- `server/wrangler.jsonc` no longer holds the `"limits"` line, since the free plan refuses it. Its comment gives the line for the paid plan.
+- Nothing is deployed. The Cloudflare steps in `docs/runbooks/stage3.md` are Matt's to run on his own account.
+
+## The private preview (8 December 2026)
+
+- The preview page holds 512 files at most. The game now has 524. The preview leaves out the three Elf second paintings (Druid, Spellcaster and Wizard as a woman, nine files) and the icon and manifest files. In the preview those three show a crest card when Woman is chosen. The game itself ships every file.
+- The 102 second paintings still to come will not fit in the preview. Cloudflare Pages has no such limit.
