@@ -3,7 +3,7 @@ import personal from '../../../src/game/config/personal.json';
 import { chronicler, content, gameData, missions, roster } from '../../../src/game/config';
 import { planOrders } from '../../../src/game/core/ai';
 import { buildBattle, derive, kinOf, quickStartSheet, validateSheet, type GameData, type Sheet } from '../../../src/game/core/character';
-import { createGame, resolveTurn } from '../../../src/game/core/game';
+import { createGame, initiative, resolveTurn } from '../../../src/game/core/game';
 
 const hero = (raceId: string, over: Partial<Sheet> = {}): Sheet => ({ ...quickStartSheet('Mark'), raceId, freeLean: [], ...over });
 
@@ -96,6 +96,25 @@ describe('Basher', () => {
       s = r.state;
     }
     expect(['victory', 'defeat']).toContain(s.outcome);
+  });
+});
+
+describe('Light Step', () => {
+  it('quickens a Dark Elf on the first turn of a battle and on no later turn', () => {
+    const mission = missions[0]!;
+    const built = (raceId: string) => {
+      const { content: c, opts } = buildBattle(content, gameData, mission, hero(raceId), ['justine', 'ethan', 'basher']);
+      const s = createGame(mission, c, 'normal', 7, opts);
+      return { c, mark: s.units.find((u) => u.name === 'Mark')! };
+    };
+    const dark = built('dark-elf');
+    expect(initiative(dark.c, dark.mark, 1)).toBe(initiative(dark.c, dark.mark, 2) + 1);
+    expect(initiative(dark.c, dark.mark, 2)).toBe(initiative(dark.c, dark.mark));
+    // The sheet shows no standing bonus: a Dark Elf and an Elf of the same build are as quick as each other.
+    expect(derive(gameData, hero('dark-elf')).initiative).toBe(derive(gameData, hero('elf')).initiative);
+    const elf = built('elf');
+    expect(initiative(elf.c, elf.mark, 1)).toBe(initiative(elf.c, elf.mark, 2));
+    expect(gameData.races.find((r) => r.id === 'dark-elf')!.trait.desc).toMatch(/^On the first turn of a battle, initiative \+1\./);
   });
 });
 

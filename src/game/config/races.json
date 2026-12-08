@@ -369,10 +369,8 @@
   "trait": {
    "id": "light-step",
    "name": "Light Step",
-   "desc": "Initiative +1. A Dark Elf has moved before the enemy has decided to. Once a battle, Shadow Cloak hides you for 2 turns.",
-   "mods": {
-    "initiative": 1
-   },
+   "desc": "On the first turn of a battle, initiative +1. A Dark Elf has moved before the enemy has decided to. Once a battle, Shadow Cloak hides you for 2 turns.",
+   "passive": "first-step",
    "grants": {
     "id": "shadow-cloak",
     "name": "Shadow Cloak",

@@ -847,3 +847,13 @@ Matt, 8 December: "Free, not paid!" Live rooms ship on the free Cloudflare plan 
 
 - The preview page holds 512 files at most. The game now has 524. The preview leaves out the three Elf second paintings (Druid, Spellcaster and Wizard as a woman, nine files) and the icon and manifest files. In the preview those three show a crest card when Woman is chosen. The game itself ships every file.
 - The 102 second paintings still to come will not fit in the preview. Cloudflare Pages has no such limit.
+
+## Light Step trimmed (8 December 2026)
+
+Matt said yes to trimming the Dark Elf.
+
+- The cause was the standing initiative +1. On mission 1 it put the hero ahead of a key enemy on every turn. The bot's Dark Elf won 78.5% as a Wizard and 80.5% as a Warrior on hard.
+- Light Step now gives initiative +1 on the first turn of a battle only (`first-step` passive, read in `initiative()` in `game.ts`). Shadow Cloak and the stat lean stand.
+- After the change, on mission 1 over 200 battles: Wizard 55.5% normal and 35.5% hard, Warrior 71.5% and 63.5%, Paladin 55% and 40.5%, Rogue 49% and 34%. That sits with the Elf and the Orc.
+- The win-rate targets are tuned for the ready Human. Other peoples still drift a few points outside them in places, as before.
+- The Ranger talent that is also called Light Step is a different thing and is unchanged.

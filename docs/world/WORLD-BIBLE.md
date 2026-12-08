@@ -404,7 +404,7 @@ The Chronicler says: "Basher has blessed the whole column twice, and the baggage
 ### Dark Elf
 "Elves who left the forests for the halls under the mountains. Quiet, patient, and at home where no lamp is lit." Added on 6 December 2026 at Matt's request.
 - Lean: Agility and Presence, one point each.
-- Trait **Light Step**: initiative +1. A Dark Elf has moved before the enemy has decided to.
+- Trait **Light Step**: initiative +1 on the first turn of a battle. A Dark Elf has moved before the enemy has decided to.
 - Starting beast: Dusk Bat, which "hears what the dark is hiding".
 - Forms: Dusk Bat, Shadow Panther, Loom Spider.
   - Dusk Bat (level 10): the fastest form in the game. Half the damage of its Needle Bite returns as health, and Shriek silences the target for a turn.

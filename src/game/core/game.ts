@@ -282,8 +282,10 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
   return state;
 }
 
-export function initiative(content: Content, u: Unit): number {
+export function initiative(content: Content, u: Unit, turn?: number): number {
   let i = template(content, u).initiative;
+  // Light Step: a Dark Elf is quicker off the mark on the first turn only.
+  if (turn === 1 && hasPassive(content, u, 'first-step')) i += 1;
   if (hasStatus(u, 'haste')) i += 3;
   if (hasStatus(u, 'slow')) i -= 3;
   return i;
@@ -1173,7 +1175,7 @@ export function resolveTurn(content: Content, prev: GameState, playerOrders: Ord
   const tiebreak = new Map(state.units.map((u) => [u.id, rng.next()]));
   const sequence = activeUnits(state)
     .slice()
-    .sort((a, b) => initiative(content, b) - initiative(content, a) || (tiebreak.get(b.id) ?? 0) - (tiebreak.get(a.id) ?? 0));
+    .sort((a, b) => initiative(content, b, state.turn) - initiative(content, a, state.turn) || (tiebreak.get(b.id) ?? 0) - (tiebreak.get(a.id) ?? 0));
 
   for (const u of sequence) {
     if (!isActive(u)) continue;
