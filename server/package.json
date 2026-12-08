@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit -p .",
     "schema:local": "wrangler d1 execute marks-gambit --local --file=schema.sql",
     "schema:remote": "wrangler d1 execute marks-gambit --remote --file=schema.sql",
+    "predeploy": "npm --prefix .. install --no-audit --no-fund",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

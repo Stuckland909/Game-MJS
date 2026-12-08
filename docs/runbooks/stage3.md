@@ -6,7 +6,7 @@ Check each step against Cloudflare's current pages. Commands and menus change.
 
 ## Once
 
-1. Install the tools: `cd server && npm install`.
+1. Install the tools in both folders: `npm install` in the main folder, then `cd server && npm install`. The Worker shares the game's rules, and those need `zod` and `lz-string` from the main folder. `npm run deploy` runs the main folder's install itself.
 2. Sign in: `npx wrangler login`.
 3. Make the database: `npx wrangler d1 create marks-gambit`. Copy the `database_id` it prints into `server/wrangler.jsonc`.
 4. Make the tables: `npm run schema:remote`.
