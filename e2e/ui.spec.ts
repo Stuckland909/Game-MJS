@@ -174,7 +174,9 @@ for (const size of [
     await expect(page.getByRole('heading', { name: 'Play together' })).toBeVisible();
     for (const action of ['band-new', 'post-new', 'duel-setup', 'dispatch']) await expect(page.locator(`.mg-together .mg-row[data-action="${action}"]`)).toHaveCount(1);
     await expect(page.getByLabel('Paste a link or a code')).toBeVisible();
-    await expect(page.locator('.mg-row--closed')).toBeDisabled();
+    // The plain build shows live rooms as a closed card. The live build shows the Online panel in its place.
+    if (process.env.E2E_LIVE) await expect(page.locator('.mg-screen .online #online-name')).toBeVisible();
+    else await expect(page.locator('.mg-row--closed')).toBeDisabled();
     expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
 
     await page.locator('[data-action="band-new"]').click();

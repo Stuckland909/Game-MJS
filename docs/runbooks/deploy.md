@@ -20,6 +20,9 @@ The site is a Worker that serves the built files in `dist`. The file `wrangler.j
 
 `npm run build:site` builds with the live rooms server's address set. `.node-version` holds the build to Node 22. If the workers.dev subdomain changes, change the address in `package.json` (`build:site`) and in `server/wrangler.jsonc` (`ALLOWED_ORIGINS`) to match.
 
+## Check the live site
+From the top folder: `E2E_LIVE=https://marks-gambit.<your subdomain>.workers.dev npx playwright test`. It runs the browser tests against the live address and builds nothing. One test is skipped, because it is for a build with live rooms switched off. The rooms server has its own check in `stage3.md`.
+
 ## If the repository does not show up
 
 - Cloudflare lists only the GitHub account you are signed in to and organisations you belong to. The repository belongs to the GitHub user Stuckland909, so the browser must be signed in to GitHub as Stuckland909. Signed in as anyone else, the list stays empty.

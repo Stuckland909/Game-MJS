@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test('with no server address the online features are a card and the game calls nothing', async ({ page }) => {
+  // The live site is built with the rooms server's address, so this check is for the plain build only.
+  test.skip(!!process.env.E2E_LIVE, 'the live build has live rooms switched on');
   const errors: string[] = [];
   const foreign: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
