@@ -74,4 +74,4 @@ export function featProgress(id: string, feats: Feats | undefined): string | und
 export const rareMounts = (data: GameData): Reward[] => data.loot.items.filter((r) => r.kind === 'mount' && r.rare === true);
 
 /** Gear that may drop or come as spoils. Rare mounts are earned, never found. */
-export const droppable = (data: GameData): Reward[] => data.loot.items.filter((r) => !r.rare);
+export const droppable = (data: GameData): Reward[] => data.loot.items.filter((r) => !r.rare && !r.coop);

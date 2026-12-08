@@ -15,6 +15,7 @@ import { DIFFICULTY_MULTIPLIER, objectiveMet, scoreBattle, type ScoreBreakdown }
 import { STYLE_NAMES, styleOf } from '../core/style';
 import { buildDuel, COOP_PARTY_SIZE, duelResult, DUEL_PARTY_SIZE, flipState, readyHero, type Duellist } from '../core/duel';
 import { compare, gearOf, rollDrops, rollSpoils, takeGear, tierOdds, wear, type Drop } from '../core/loot';
+import { awardCoop, coopKey, coopOnly, type CoopAward } from '../core/coop';
 import { gambitTurns, gambitWon, offeredGambit, shapeBattle, type Gambit } from '../core/wager';
 import { TERRAIN_CODES, type AbilityDef, type Difficulty, type Effect, type GameEvent, type GameState, type Order, type Unit } from '../core/types';
 import personal from '../config/personal.json';
@@ -27,8 +28,8 @@ import { badge } from './crest';
 import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
 import { artUrl, fieldFor, handStyle, mountPicture, titleArt } from './art';
-import { chroniclerImg, companionPicture, figureTile, heroPicture, installPictureFallback, pictureCard, warmCast } from './portrait';
-import { tierForLevel, type ChroniclerPose, type Portrait, type TierId } from '../core/portraits';
+import { castGender, chroniclerImg, companionPicture, figureTile, heroPicture, installPictureFallback, pictureCard, shownGender, warmCast } from './portrait';
+import { tierForLevel, type ChroniclerPose, type Gender, type Portrait, type TierId } from '../core/portraits';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
@@ -69,7 +70,7 @@ interface Report {
 interface App {
   /** A new game: the name typed and the figure picked. Nothing is picked until the player picks it. */
   /** Character select: the class figure, the people, the path and the name picked so far, and the level the stage previews. */
-  pick?: { slot: number; name: string; look?: string | undefined; raceId?: string | undefined; specId?: string | undefined; tier?: TierId | undefined };
+  pick?: { slot: number; name: string; look?: string | undefined; raceId?: string | undefined; specId?: string | undefined; tier?: TierId | undefined; gender?: Gender | undefined };
   /** The company chooses: the row that is open, and what is picked so far for each one, before it is enough to save. */
   muster?: { open?: string | undefined; draft: Record<string, MusterEdit>; tier?: TierId | undefined; opening?: boolean | undefined };
   /** Where the game goes once the company has chosen. */
@@ -148,6 +149,8 @@ interface App {
   };
   /** Play by post: a code ready to send, and the word on the last code opened. */
   post?: { out?: { title: string; about: string; code: string }; msg?: string; ok?: boolean; copied?: string; /** A warband game with no seat for this device: the message is followed by a next step. */ full?: boolean };
+  /** What the co-op battle just ended paid this device's commander. Kept by the game's key so it is worked out once. */
+  coopPaid?: { key: string; name?: string; award?: CoopAward; state: 'paid' | 'already' | 'no-commander' };
   /** Set while the battle in hand is the Weekly Dispatch: the week it belongs to. */
   dispatch?: string;
   /** How the dungeon room just fought left the delve: gone deeper, cleared or lost. */
@@ -663,7 +666,7 @@ function finishPick(): void {
   const specs = specsOf(gameData, f.classId);
   if (specs.length && !specs.some((x) => x.id === d.specId)) return;
   const raceId = d.raceId && gameData.races.some((r) => r.id === d.raceId) ? d.raceId : f.raceId;
-  const sheet = callingSheet(gameData, name, { raceId, classId: f.classId, ...(raceId === f.raceId ? { look: f.look } : {}), ...(d.specId ? { specId: d.specId } : {}) });
+  const sheet = callingSheet(gameData, name, { raceId, classId: f.classId, ...(raceId === f.raceId ? { look: f.look } : {}), ...(d.gender ? { gender: d.gender } : {}), ...(d.specId ? { specId: d.specId } : {}) });
   if (!sheet) return;
   writeProfile(d.slot, newProfile(sheet, Date.now()));
   app.pick = undefined;
@@ -1319,7 +1322,7 @@ interface CastSeat {
   name: string;
   role: string;
   /** What they fight as. Absent for someone the rules cannot seat as a commander. */
-  calling?: Pick<Calling, 'raceId' | 'classId' | 'look' | 'specId' | 'traits'> | undefined;
+  calling?: Pick<Calling, 'raceId' | 'classId' | 'look' | 'gender' | 'specId' | 'traits'> | undefined;
   /** This device's own saved commander, where it carries the seat's name. */
   saved?: Sheet | undefined;
   /** The companion this seat is, for the six who choose a calling. */
@@ -1359,7 +1362,7 @@ function castSeats(): CastSeat[] {
         id: c.templateId,
         name,
         role: fieldBase().templates[c.templateId]?.role ?? (k ? roleOf(k.classId, k.specId) : 'damage'),
-        calling: k ? { raceId: k.raceId, classId: k.classId, ...(k.look ? { look: k.look } : {}), ...(k.specId ? { specId: k.specId } : {}), ...(k.traits ? { traits: k.traits } : {}) } : undefined,
+        calling: k ? { raceId: k.raceId, classId: k.classId, ...(k.look ? { look: k.look } : {}), ...((k.gender ?? castGender(c)) ? { gender: k.gender ?? castGender(c) } : {}), ...(k.specId ? { specId: k.specId } : {}), ...(k.traits ? { traits: k.traits } : {}) } : undefined,
         companion: c.templateId,
         picture: (level) => companionPicture(c, name, level, k),
         classId: k?.classId,
@@ -2269,6 +2272,10 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (app.pick && f && specsOf(gameData, f.classId).some((x) => x.id === data.id)) app.pick.specId = data.id;
       break;
     }
+    case 'pick-gender':
+      // The switch changes the painting on the stage. It changes no number, no ability and no line of story.
+      if (app.pick && (data.id === 'm' || data.id === 'f')) app.pick.gender = data.id;
+      break;
     case 'pick-tier':
       if (app.pick && (data.id === 't1' || data.id === 't2' || data.id === 't3')) app.pick.tier = data.id;
       break;
@@ -2307,6 +2314,7 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'muster-race':
     case 'muster-class':
     case 'muster-spec':
+    case 'muster-gender':
     case 'muster-trait': {
       const who = data.who ?? '';
       const id = data.id ?? '';
@@ -2320,6 +2328,8 @@ function handleAction(action: string, data: DOMStringMap): void {
         d.classId = id;
         d.specId = specsOf(gameData, id)[0]?.id;
         d.look = undefined;
+      } else if (action === 'muster-gender' && (id === 'm' || id === 'f')) {
+        d.gender = id;
       } else if (action === 'muster-spec' && d.classId && specsOf(gameData, d.classId).some((x) => x.id === id)) {
         d.specId = id;
       } else if (action === 'muster-trait' && companionTraits(gameData).some((t) => t.id === id)) {
@@ -3001,6 +3011,7 @@ function render(): void {
               look: f.look,
               raceId: app.pick.raceId ?? f.raceId,
               specId: app.pick.specId,
+              gender: app.pick.gender ?? shownGender({ raceId: app.pick.raceId ?? f.raceId, classId: f.classId, look: (app.pick.raceId ?? f.raceId) === f.raceId ? f.look : undefined }),
               tier: app.pick.tier ?? 't1',
               note: chronNote(`<p>${esc(say('pick'))}</p>${typeof personal.chroniclerNote === 'string' && personal.chroniclerNote ? `<p class="card-note muted">${esc(personal.chroniclerNote)}</p>` : ''}`),
             })
@@ -3032,6 +3043,7 @@ function render(): void {
       html = viewHandover();
       break;
     case 'duel-end':
+      payCoop();
       html = viewDuelEnd();
       break;
     case 'band-setup':
@@ -3529,6 +3541,7 @@ function viewKit(p: Profile, locked: boolean): string {
   return `<div class="panel kit"><h3>Kit</h3>
     <p class="muted">Gear drops from defeated enemies and comes as spoils after a win. A boss always drops a piece. Tiers run ${gameData.loot.tiers.map((t) => t.name).join(', ')}.</p>
     ${viewOdds()}
+    <p class="muted coop-held">Warband spoils: ${coopOnly(gameData).filter((r) => owned[r.id] !== undefined).length} of ${coopOnly(gameData).length} held. Only a battle fought together gives them, and each win pays one.</p>
     <ul class="plain">${KIT_SLOTS.map(slotRow).join('')}</ul></div>`;
 }
 
@@ -3700,6 +3713,7 @@ function commitMuster(who: string): void {
     raceId: d.raceId,
     classId: d.classId,
     ...(d.look ? { look: d.look } : {}),
+    ...(d.gender ? { gender: d.gender } : {}),
     ...(d.specId ? { specId: d.specId } : {}),
     ...(name && name !== own ? { name } : {}),
     ...(d.traits?.length === 2 ? { traits: [...d.traits] } : {}),
@@ -3755,7 +3769,7 @@ function companyView(): CompanyView {
     const k = callingsOf()?.[open];
     const d = musterEdit(open);
     const tier = app.muster?.tier ?? 't1';
-    const pair = k ? { raceId: k.raceId, classId: k.classId, ...(k.look ? { look: k.look } : {}) } : undefined;
+    const pair = k ? { raceId: k.raceId, classId: k.classId, ...(k.look ? { look: k.look } : {}), ...(k.gender ? { gender: k.gender } : {}) } : undefined;
     const t = fieldBase().templates[open];
     const starter = starterOf(gameData, open);
     const picked = d.traits ?? k?.traits ?? [];
@@ -3775,6 +3789,8 @@ function companyView(): CompanyView {
       classes: figureList().map((f) => ({ id: f.classId, name: className(f.classId), picture: figureTile(f.look, 't1'), on: f.classId === k?.classId })),
       races: gameData.races.map((r) => ({ id: r.id, name: r.name, on: r.id === k?.raceId, sketch: sketchOf(r.id) })),
       specs: k ? specsOf(gameData, k.classId).map((x) => ({ id: x.id, name: x.name, on: x.id === k.specId })) : [],
+      gender: shownGender({ raceId: k?.raceId, classId: k?.classId, look: k?.look, gender: k?.gender ?? castGender(c) }),
+      raceId: k?.raceId ?? '',
       traits: companionTraits(gameData).map((x) => ({ id: x.id, name: x.name, body: `${x.benefit.text} ${x.cost.text}`, on: picked.includes(x.id) })),
       fightsAs: d.name ?? k?.name ?? w.name,
       gift: baseContent.templates[open]?.abilities.find((a) => a.id === c.gift?.ability)?.name ?? '',
@@ -4225,7 +4241,7 @@ function viewDuelSetup(): string {
     <p>${esc(intro)}</p>
     ${levels}
     ${seats.map(panel).join('')}
-    <p class="muted">${mode === 'coop' ? 'A co-op battle gives no experience, no score and no gear.' : 'A duel gives no experience, no score and no gear.'}</p>
+    <p class="muted">${mode === 'coop' ? 'A co-op win gives experience, the gear the enemy drops and one piece of warband spoils that no solo battle gives. It gives no score.' : 'A duel gives no experience, no score and no gear.'}</p>
     <div class="row" style="margin-top:14px"><button class="primary" data-action="duel-start" ${ok ? '' : 'disabled'}>${go}</button><button data-action="${mode === 'local' ? 'title' : 'post'}">Back</button></div>
   </section>`;
 }
@@ -4243,6 +4259,52 @@ function viewHandover(): string {
     <p class="muted">Turn ${d.state.turn} of ${d.state.maxTurns}. ${esc(waiting)}</p>
     <div class="stack"><button class="primary" data-action="duel-ready">I am ${esc(name)}. Show me the field</button><button class="ghost" data-action="menu">Leave the duel</button></div>
   </section>`;
+}
+
+/**
+ * A battle fought together has ended on this device: pay this device's own saved commander, once for the game.
+ * A win pays experience, the gear the defeated dropped and one piece of warband spoils. A defeat pays a little experience.
+ */
+function payCoop(): void {
+  const d = app.duel;
+  const mission = app.mission;
+  if (!d || !mission || d.state.outcome === 'ongoing') return;
+  const game = d.band && app.band ? { key: coopKey('w', app.band.game.id), seat: app.band.seat, players: app.band.game.n } : d.post?.kind === 'coop' ? { key: coopKey('c', d.post.game.s), seat: d.turn, players: 2 } : undefined;
+  if (!game || app.coopPaid?.key === game.key) return;
+  const p = activeProfile();
+  if (!p) {
+    app.coopPaid = { key: game.key, state: 'no-commander' };
+    return;
+  }
+  const paid = awardCoop(gameData, content, p, { ...game, mission, state: d.state, now: Date.now() });
+  if (!paid) {
+    app.coopPaid = { key: game.key, name: p.sheet.name, state: 'already' };
+    return;
+  }
+  writeProfile(slots().active, paid.profile);
+  app.coopPaid = { key: game.key, name: p.sheet.name, award: paid.award, state: 'paid' };
+}
+
+/** What the battle paid, on the end screen of a co-op battle. */
+function viewCoopSpoils(): string {
+  const c = app.coopPaid;
+  if (!c) return '';
+  if (c.state === 'no-commander') return `<div class="coop-spoils"><h3>Your spoils</h3><p>This device has no saved commander to carry them home. Make one on the main menu, and the next battle fought together pays experience and gear.</p></div>`;
+  if (c.state === 'already' || !c.award) return `<div class="coop-spoils"><h3>Your spoils</h3><p>This battle has already paid ${esc(c.name ?? 'your commander')}. A game pays once.</p></div>`;
+  const a = c.award;
+  const name = esc(c.name ?? 'Your commander');
+  const xp = `<p><strong>${name}</strong> gains ${a.xp.gained} experience${a.xp.after > a.xp.before ? ` and reaches level ${a.xp.after}` : ''}.${a.won ? '' : ' A lost field still teaches.'}</p>`;
+  const drops = a.drops.length
+    ? `<h3>Dropped gear</h3><ul class="plain drops">${a.drops
+        .map((x) => `<li>${mountPicture(x.id, 'thumb')}${gearLine(x.id, x.tier)}<br><span class="gear-kind">Dropped by ${esc(x.from)}${x.boss ? ', a boss' : ''}. ${esc(COMPARE_WORDS[x.status])}${x.status === 'new' || x.status === 'better' ? ' Kept.' : ''}</span></li>`)
+        .join('')}</ul>`
+    : '';
+  const item = a.prize ? gearOf(gameData, a.prize.id) : undefined;
+  const prize =
+    a.prize && item
+      ? `<h3>Warband spoils</h3><ul class="plain drops"><li class="coop-prize">${gearLine(a.prize.id, a.prize.tier)}<br><em>${esc(item.desc)}</em><br><span class="gear-kind">Only a battle fought together gives this. ${esc(COMPARE_WORDS[a.prize.status])}${a.prize.status === 'new' || a.prize.status === 'better' ? ' Kept.' : ''}</span></li></ul>`
+      : '';
+  return `<div class="coop-spoils"><h3>Your spoils</h3>${xp}${drops}${prize}${a.won ? '<p class="gear-kind">Each player keeps their own. Find the gear on your commander\'s sheet.</p>' : ''}</div>`;
 }
 
 function viewBandEnd(d: NonNullable<App['duel']>): string {
@@ -4275,7 +4337,7 @@ function viewBandEnd(d: NonNullable<App['duel']>): string {
       ${rows}
       <tr><td>The enemy: still standing</td><td>${standing('enemy')}</td></tr>
     </table>
-    <p class="muted" style="color:#6b5330">A co-op battle gives no experience, no score and no gear.</p>
+    ${viewCoopSpoils()}
   </div>
   ${shareBox({ title: 'Send the result to the others', about: 'Post this link to the group so every device shows the end of the battle.', link: linkFor(bandCode()), code: bandCode(), ...(app.post?.copied ? { copied: app.post.copied } : {}), canShare: typeof navigator.share === 'function' })}
   <div class="row" style="margin-top:14px"><button data-action="band-new">Start a new warband game</button><button data-action="menu">Main menu</button></div>
@@ -4311,6 +4373,7 @@ function viewDuelEnd(): string {
           : `<tr><td>${esc(d.players[0].name)}: still standing</td><td>${standing('player')}</td></tr><tr><td>${esc(d.players[1].name)}: still standing</td><td>${standing('enemy')}</td></tr>`
       }
     </table>
+    ${coop ? viewCoopSpoils() : ''}
     ${post?.unsent ? `<p class="muted" style="color:#6b5330">${esc(other)} has not seen the last turn yet. Send the result so their game shows it.</p>` : ''}
     <div class="row" style="margin-top:10px">${buttons}</div>
   </div></section>`;

@@ -1,7 +1,7 @@
-import type { Portrait, TierId } from '../core/portraits';
+import type { Gender, Portrait, TierId } from '../core/portraits';
 import { TIER_IDS } from '../core/portraits';
 import { bigButton, dock, icon, portrait, roleTag } from './kit';
-import { stageFigure } from './select';
+import { genderNote, genderSwitch, stageFigure } from './select';
 import { esc } from './text';
 
 /** One of the six who choose, as a card. */
@@ -32,6 +32,9 @@ export interface CompanyEditor {
   classes: { id: string; name: string; picture: Portrait; on: boolean }[];
   races: { id: string; name: string; on: boolean; sketch: boolean }[];
   specs: { id: string; name: string; on: boolean }[];
+  /** The gender the switch shows, and the people it is shown for. */
+  gender: Gender;
+  raceId: string;
   traits: { id: string; name: string; body: string; on: boolean }[];
   /** The name fought under, as typed. */
   fightsAs: string;
@@ -91,7 +94,7 @@ export function companyEditor(e: CompanyEditor): string {
         </div>
         <p class="mg-small">${esc(e.facts)}</p>
         <section><p class="mg-label">Class</p><div class="mg-rail" data-keep="company-classes">${classes}</div></section>
-        <section><p class="mg-label">People</p><div class="mg-rail" data-keep="company-races">${races}</div></section>
+        <section><div class="mg-people-head"><p class="mg-label">People</p>${genderSwitch('muster-gender', e.gender, e.id)}</div><div class="mg-rail" data-keep="company-races">${races}</div>${genderNote(e.raceId, e.classId, e.gender)}</section>
         <section><p class="mg-label">Path</p><div class="mg-rail" data-keep="company-specs">${specs}</div></section>
         ${e.gift ? `<p class="mg-small">Whatever ${esc(e.name)} becomes, ${esc(e.name)} keeps ${esc(e.gift)}.</p>` : ''}
         <section class="mg-field"><label class="mg-label" for="muster-name-${who}">The name ${esc(e.name)} fights under</label>

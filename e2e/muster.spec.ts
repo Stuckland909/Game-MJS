@@ -47,7 +47,7 @@ test('the commander is stored when the player begins, and the company starts rea
   await expect(page.locator('#muster-justine')).toContainText('Scout path');
   await expect(page.locator('#muster-becks')).toContainText('Human Berserker');
   await expect(page.locator('.mg-company-fixed')).toContainText('Basher');
-  await expect(page.locator('.mg-company-fixed')).toContainText('Gnome Cleric.');
+  await expect(page.locator('.mg-company-fixed')).toContainText('Gnome Cleric, War Chaplain.');
   const go = page.locator('.mg-company > .mg-dock .mg-btn--primary');
   await expect(go).toBeEnabled();
   await expect(go).toContainText('March');

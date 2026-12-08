@@ -6,6 +6,8 @@ import {
   classPicture,
   companionPortrait,
   figurePicture,
+  genderOf,
+  gendersPainted,
   heroPortrait,
   paintedChoices,
   racePicture,
@@ -13,6 +15,7 @@ import {
   tierForLevel,
   TIER_IDS,
   type ChroniclerPose,
+  type Gender,
   type PaintedChoice,
   type Portrait,
   type TierId,
@@ -160,8 +163,15 @@ export function installPictureFallback(root: HTMLElement): void {
   );
 }
 
-type HeroLike = Pick<Sheet, 'name' | 'raceId' | 'classId' | 'specId' | 'xp' | 'look'>;
-const who = (s: HeroLike) => ({ name: s.name, raceId: s.raceId, classId: s.classId, specId: s.specId, look: s.look });
+type HeroLike = Pick<Sheet, 'name' | 'raceId' | 'classId' | 'specId' | 'xp' | 'look' | 'gender'>;
+const who = (s: HeroLike) => ({ name: s.name, raceId: s.raceId, classId: s.classId, specId: s.specId, look: s.look, gender: s.gender });
+
+/** The gender a people and class shows as: the one chosen, or the one of the figure picked, or the one first painted. */
+export const shownGender = (w: { raceId?: string | undefined; classId?: string | undefined; look?: string | undefined; gender?: Gender | undefined }): Gender => genderOf(artManifest, w) ?? 'm';
+/** True when the gender chosen has a painting of its own for this people and class. */
+export const genderPainted = (raceId: string | undefined, classId: string | undefined, gender: Gender): boolean => gendersPainted(artManifest, raceId, classId).includes(gender);
+/** The gender of one of the family, taken from their own painting: the figure their starter names. */
+export const castGender = (c: Companion): Gender | undefined => (c.starter?.look ? artManifest.subjects[c.starter.look]?.gender : undefined);
 
 /** The hero's picture at the tier their level has earned, or at a named tier. */
 export function heroPicture(sheet: HeroLike, tier: TierId = tierForLevel(levelOf(sheet))): Portrait {
@@ -173,7 +183,8 @@ export function heroPicture(sheet: HeroLike, tier: TierId = tierForLevel(levelOf
  * A companion who chooses shows the figure picked for them. Before that there is nothing to show but a crest card.
  */
 export function companionPicture(c: Companion, name: string, level: number, calling?: Calling): Portrait {
-  const who = c.chooses ? { name, raceId: calling?.raceId, classId: calling?.classId, look: calling?.look } : { name, raceId: c.raceId, classId: c.classId, specId: c.specId };
+  // One of the family keeps their own gender under any calling, unless the player chose another.
+  const who = c.chooses ? { name, raceId: calling?.raceId, classId: calling?.classId, look: calling?.look, gender: calling?.gender ?? castGender(c) } : { name, raceId: c.raceId, classId: c.classId, specId: c.specId };
   return companionPortrait(artManifest, gameData.classes, who, tierForLevel(level));
 }
 

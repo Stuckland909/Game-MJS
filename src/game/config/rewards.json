@@ -428,9 +428,289 @@
         "spellPct": 5
       }
     },
-    {"id": "olophant", "name": "Olophant", "kind": "mount", "rare": true, "minLevel": 15, "desc": "A tusked war beast as tall as a gatehouse. It walks through a shield wall the way you walk through long grass.", "feat": "Win Desperate Ground, the seventh mission, on hard.", "mods": {"move": 1, "hpPct": 5, "defence": 0.02, "initiative": -1}, "carry": 3, "abilities": [{"id": "mount-trample", "name": "Trample", "desc": "The Olophant charges through. Heavy physical damage, and the target is thrown back one hex.", "target": "enemy", "range": 1, "cooldown": 3, "effects": [{"kind": "damage", "amount": 9, "dtype": "physical"}, {"kind": "knockback", "hexes": 1}]}, {"id": "mount-tusk-wall", "name": "Tusk Wall", "desc": "The Olophant stands over an ally beside you. They take 30% less damage for 2 turns.", "target": "ally", "range": 1, "cooldown": 4, "effects": [{"kind": "dr", "percent": 30, "turns": 2}]}]},
-    {"id": "momma-bear", "name": "Momma Bear", "kind": "mount", "rare": true, "minLevel": 15, "desc": "She carries you because she has decided to. Everyone in the company is her cub, and she counts them after every fight.", "feat": "Win four different campaign missions on hard without losing anyone.", "mods": {"move": 1, "hpPct": 4, "healPct": 4}, "carry": 2, "abilities": [{"id": "mount-maul", "name": "Maul", "desc": "Claws and weight. Physical damage, and the wound bleeds for 2 turns.", "target": "enemy", "range": 1, "cooldown": 2, "effects": [{"kind": "damage", "amount": 7, "dtype": "physical"}, {"kind": "dot", "amount": 2, "turns": 2, "dtype": "physical"}]}, {"id": "mount-stand-over", "name": "Stand Over", "desc": "She puts herself between an ally and the enemy. A shield of 9 for 2 turns, and one poison, burn or curse is lifted.", "target": "ally", "range": 2, "cooldown": 4, "effects": [{"kind": "shield", "amount": 9, "turns": 2}, {"kind": "cleanse", "amount": 1}]}]},
-    {"id": "draco", "name": "Draco", "kind": "mount", "rare": true, "minLevel": 15, "desc": "A young fire drake, saddle-broken in name only. Fast in the air, thin in the hide, and proud of both.", "feat": "Finish the campaign. Then, at level 18 or above, win a hard skirmish without losing anyone.", "mods": {"move": 2, "damagePct": 4, "defence": -0.03}, "carry": 1, "abilities": [{"id": "mount-fire-breath", "name": "Fire Breath", "desc": "A gout of flame from the saddle. Fire damage, and the target burns for 2 turns.", "target": "enemy", "range": 3, "cooldown": 3, "effects": [{"kind": "damage", "amount": 8, "dtype": "fire"}, {"kind": "dot", "amount": 2, "turns": 2, "dtype": "fire"}]}, {"id": "mount-wing-cover", "name": "Wing Cover", "desc": "Draco sweeps low over an ally. They are hasted for 2 turns behind a shield of 5.", "target": "ally", "range": 2, "cooldown": 4, "effects": [{"kind": "haste", "turns": 2}, {"kind": "shield", "amount": 5, "turns": 2}]}]},
-    {"id": "basilisk", "name": "Basilisk", "kind": "mount", "rare": true, "minLevel": 15, "desc": "Eight legs, a cold temper and a stare that stops a charge. It tolerates one rider and has never blinked first.", "feat": "Win the Chronicler's wager on hard in three different campaign missions.", "mods": {"move": 1, "damagePct": 3, "initiative": 1}, "carry": 2, "abilities": [{"id": "mount-stone-gaze", "name": "Stone Gaze", "desc": "The Basilisk meets the target's eye. Earth damage, and the target is stunned for a turn.", "target": "enemy", "range": 2, "cooldown": 4, "effects": [{"kind": "damage", "amount": 4, "dtype": "earth"}, {"kind": "stun", "turns": 1}]}, {"id": "mount-stone-skin", "name": "Stone Skin", "desc": "A shed scale hardens over an ally. A ward of stone soaks 8 damage for 2 turns.", "target": "ally", "range": 2, "cooldown": 4, "effects": [{"kind": "ward", "substance": "stone", "amount": 8, "turns": 2}]}]}
+    {
+      "id": "olophant",
+      "name": "Olophant",
+      "kind": "mount",
+      "rare": true,
+      "minLevel": 15,
+      "desc": "A tusked war beast as tall as a gatehouse. It walks through a shield wall the way you walk through long grass.",
+      "feat": "Win Desperate Ground, the seventh mission, on hard.",
+      "mods": {
+        "move": 1,
+        "hpPct": 5,
+        "defence": 0.02,
+        "initiative": -1
+      },
+      "carry": 3,
+      "abilities": [
+        {
+          "id": "mount-trample",
+          "name": "Trample",
+          "desc": "The Olophant charges through. Heavy physical damage, and the target is thrown back one hex.",
+          "target": "enemy",
+          "range": 1,
+          "cooldown": 3,
+          "effects": [
+            {
+              "kind": "damage",
+              "amount": 9,
+              "dtype": "physical"
+            },
+            {
+              "kind": "knockback",
+              "hexes": 1
+            }
+          ]
+        },
+        {
+          "id": "mount-tusk-wall",
+          "name": "Tusk Wall",
+          "desc": "The Olophant stands over an ally beside you. They take 30% less damage for 2 turns.",
+          "target": "ally",
+          "range": 1,
+          "cooldown": 4,
+          "effects": [
+            {
+              "kind": "dr",
+              "percent": 30,
+              "turns": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "momma-bear",
+      "name": "Momma Bear",
+      "kind": "mount",
+      "rare": true,
+      "minLevel": 15,
+      "desc": "She carries you because she has decided to. Everyone in the company is her cub, and she counts them after every fight.",
+      "feat": "Win four different campaign missions on hard without losing anyone.",
+      "mods": {
+        "move": 1,
+        "hpPct": 4,
+        "healPct": 4
+      },
+      "carry": 2,
+      "abilities": [
+        {
+          "id": "mount-maul",
+          "name": "Maul",
+          "desc": "Claws and weight. Physical damage, and the wound bleeds for 2 turns.",
+          "target": "enemy",
+          "range": 1,
+          "cooldown": 2,
+          "effects": [
+            {
+              "kind": "damage",
+              "amount": 7,
+              "dtype": "physical"
+            },
+            {
+              "kind": "dot",
+              "amount": 2,
+              "turns": 2,
+              "dtype": "physical"
+            }
+          ]
+        },
+        {
+          "id": "mount-stand-over",
+          "name": "Stand Over",
+          "desc": "She puts herself between an ally and the enemy. A shield of 9 for 2 turns, and one poison, burn or curse is lifted.",
+          "target": "ally",
+          "range": 2,
+          "cooldown": 4,
+          "effects": [
+            {
+              "kind": "shield",
+              "amount": 9,
+              "turns": 2
+            },
+            {
+              "kind": "cleanse",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "draco",
+      "name": "Draco",
+      "kind": "mount",
+      "rare": true,
+      "minLevel": 15,
+      "desc": "A young fire drake, saddle-broken in name only. Fast in the air, thin in the hide, and proud of both.",
+      "feat": "Finish the campaign. Then, at level 18 or above, win a hard skirmish without losing anyone.",
+      "mods": {
+        "move": 2,
+        "damagePct": 4,
+        "defence": -0.03
+      },
+      "carry": 1,
+      "abilities": [
+        {
+          "id": "mount-fire-breath",
+          "name": "Fire Breath",
+          "desc": "A gout of flame from the saddle. Fire damage, and the target burns for 2 turns.",
+          "target": "enemy",
+          "range": 3,
+          "cooldown": 3,
+          "effects": [
+            {
+              "kind": "damage",
+              "amount": 8,
+              "dtype": "fire"
+            },
+            {
+              "kind": "dot",
+              "amount": 2,
+              "turns": 2,
+              "dtype": "fire"
+            }
+          ]
+        },
+        {
+          "id": "mount-wing-cover",
+          "name": "Wing Cover",
+          "desc": "Draco sweeps low over an ally. They are hasted for 2 turns behind a shield of 5.",
+          "target": "ally",
+          "range": 2,
+          "cooldown": 4,
+          "effects": [
+            {
+              "kind": "haste",
+              "turns": 2
+            },
+            {
+              "kind": "shield",
+              "amount": 5,
+              "turns": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "basilisk",
+      "name": "Basilisk",
+      "kind": "mount",
+      "rare": true,
+      "minLevel": 15,
+      "desc": "Eight legs, a cold temper and a stare that stops a charge. It tolerates one rider and has never blinked first.",
+      "feat": "Win the Chronicler's wager on hard in three different campaign missions.",
+      "mods": {
+        "move": 1,
+        "damagePct": 3,
+        "initiative": 1
+      },
+      "carry": 2,
+      "abilities": [
+        {
+          "id": "mount-stone-gaze",
+          "name": "Stone Gaze",
+          "desc": "The Basilisk meets the target's eye. Earth damage, and the target is stunned for a turn.",
+          "target": "enemy",
+          "range": 2,
+          "cooldown": 4,
+          "effects": [
+            {
+              "kind": "damage",
+              "amount": 4,
+              "dtype": "earth"
+            },
+            {
+              "kind": "stun",
+              "turns": 1
+            }
+          ]
+        },
+        {
+          "id": "mount-stone-skin",
+          "name": "Stone Skin",
+          "desc": "A shed scale hardens over an ally. A ward of stone soaks 8 damage for 2 turns.",
+          "target": "ally",
+          "range": 2,
+          "cooldown": 4,
+          "effects": [
+            {
+              "kind": "ward",
+              "substance": "stone",
+              "amount": 8,
+              "turns": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warband-knot",
+      "name": "Warband Knot",
+      "kind": "charm",
+      "coop": true,
+      "desc": "Two cords tied by two hands. It holds for as long as both keep pulling.",
+      "mods": {
+        "companionHpPct": 6,
+        "hpPct": 3
+      }
+    },
+    {
+      "id": "shared-canteen",
+      "name": "Shared Canteen",
+      "kind": "charm",
+      "coop": true,
+      "desc": "Passed down the line and never quite empty. Somebody always leaves a mouthful.",
+      "mods": {
+        "startItem": "potion",
+        "companionHpPct": 4
+      }
+    },
+    {
+      "id": "second-watch-bell",
+      "name": "Second Watch Bell",
+      "kind": "charm",
+      "coop": true,
+      "desc": "Rung by the one who takes over the watch. Whoever carries it sleeps better and wakes faster.",
+      "mods": {
+        "initiative": 1,
+        "defence": 0.03
+      }
+    },
+    {
+      "id": "signal-mirrors",
+      "name": "Twin Signal Mirrors",
+      "kind": "relic",
+      "coop": true,
+      "desc": "One mirror is no use to anyone. Two, a hill apart, can move a whole line at once.",
+      "mods": {
+        "vision": 1,
+        "damagePct": 3
+      }
+    },
+    {
+      "id": "muster-roll",
+      "name": "The Muster Roll",
+      "kind": "relic",
+      "coop": true,
+      "desc": "Every name that answered the call, in more than one hand. Nobody on it fights alone.",
+      "mods": {
+        "damagePct": 4,
+        "healPct": 4
+      }
+    },
+    {
+      "id": "joined-standard",
+      "name": "Joined Standard",
+      "kind": "relic",
+      "coop": true,
+      "desc": "Two banners sewn into one down the middle. The enemy counts the colours and thinks again.",
+      "mods": {
+        "enemyMorale": -1,
+        "companionHpPct": 5
+      }
+    }
   ]
 }

@@ -48,6 +48,8 @@ export const profileSchema = z.object({
   dungeon: runSchema.optional(),
   /** Progress toward the rare mounts. */
   feats: featsSchema.optional(),
+  /** Battles fought together that have already paid this commander, so no game pays twice. */
+  coop: z.array(z.string().regex(/^[wc][a-z0-9]{1,20}$/)).max(40).optional(),
   /** Where the party stands on the travel map, and the days it has marched. */
   travel: travelSchema.optional(),
   battle: battleSaveSchema.optional(),

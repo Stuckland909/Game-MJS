@@ -19,6 +19,8 @@ export const callingSchema = z.object({
   classId: slug,
   /** The painted figure picked, where the pick was made from a picture. */
   look: slug.optional(),
+  /** The gender chosen: a man or a woman. It picks the painting and nothing else. */
+  gender: z.enum(['m', 'f']).optional(),
   /** The specialisation chosen at the start. A companion is not ready to march until one is named. */
   specId: slug.optional(),
   /** The name the companion fights under, where it is not their own. Plain text. */
@@ -70,7 +72,7 @@ export function specsOf(data: GameData, classId: string): Spec[] {
 }
 
 /** A level 1 sheet of a race and class, built as the ready heroes are. Undefined when the game has no such race or class, or the calling names a specialisation or a trait it may not. */
-export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'raceId' | 'classId' | 'look' | 'specId' | 'traits'>, level = 1): Sheet | undefined {
+export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'raceId' | 'classId' | 'look' | 'gender' | 'specId' | 'traits'>, level = 1): Sheet | undefined {
   const race = data.races.find((r) => r.id === c.raceId);
   const cls = data.classes.find((x) => x.id === c.classId);
   if (!race || !cls || !cls.available) return undefined;
@@ -79,6 +81,7 @@ export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'rac
   s.freeLean = s.freeLean.slice(0, race.freeLean);
   fitGear(data, s);
   if (c.look) s.look = c.look;
+  if (c.gender) s.gender = c.gender;
   if (c.specId) s.path = c.specId;
   if (c.traits) {
     const open = companionTraits(data);

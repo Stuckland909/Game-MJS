@@ -1,8 +1,8 @@
 import { gameData } from '../config';
-import { TIER_IDS, type Portrait, type TierId } from '../core/portraits';
+import { GENDERS, TIER_IDS, type Gender, type Portrait, type TierId } from '../core/portraits';
 import { bigButton, dock, icon, portrait, roleTag } from './kit';
 import { figureList, type Figure } from './muster';
-import { castUrl, crestCard, figureTile, heroPicture, paintedOn } from './portrait';
+import { castUrl, crestCard, figureTile, genderPainted, heroPicture, paintedOn } from './portrait';
 import { esc } from './text';
 
 /**
@@ -16,6 +16,8 @@ export interface SelectView {
   look: string;
   raceId: string;
   specId: string | undefined;
+  /** The gender the switch shows: the one chosen, or the one of the painting on the stage. */
+  gender: Gender;
   /** The level the stage previews. It changes the picture only. */
   tier: TierId;
   /** The Chronicler's words for this screen, already escaped. */
@@ -32,6 +34,20 @@ export function stageFigure(p: Portrait, drawn: number, top: number, o: { name: 
   const w = Math.round((p.w * drawn) / p.h);
   const x = (p.focus ?? DEFAULT_FOCUS)[0];
   return `<img src="${url}" alt="${esc(p.alt)}" width="${w}" height="${drawn}" style="width:${w}px;height:${drawn}px;left:calc(50% - ${Math.round(x * w)}px);top:${top}px" ${o.eager ? 'fetchpriority="high" ' : 'loading="lazy" '}decoding="async">${crestCard(o.name, o.classId, true)}`;
+}
+
+export const GENDER_WORD: Record<Gender, string> = { f: 'Woman', m: 'Man' };
+
+/** The two-part switch beside the People label: Woman, Man. It changes the painting and nothing else. */
+export function genderSwitch(action: string, on: Gender, who = ''): string {
+  return `<div class="mg-seg mg-gender" role="group" aria-label="Figure">${GENDERS.map((g) => `<button class="mg-seg-btn${g === on ? ' is-on' : ''}" data-action="${action}" data-id="${g}"${who ? ` data-who="${esc(who)}"` : ''} aria-pressed="${g === on}">${GENDER_WORD[g]}</button>`).join('')}</div>`;
+}
+
+/** What to say under the people when the gender chosen has no painting yet, or the people are constructs. */
+export function genderNote(raceId: string, classId: string, gender: Gender): string {
+  if (!genderPainted(raceId, classId, gender)) return `<p class="mg-small mg-gender-note">This painting as a ${GENDER_WORD[gender].toLowerCase()} is still to come. The other one shows until then.</p>`;
+  if (raceId === 'forgeborn') return '<p class="mg-small mg-gender-note">The Forgeborn are built, not born. Woman shows the slim frame and Man the broad frame.</p>';
+  return '';
 }
 
 const paintedTag = (p: Portrait): string => (p.kind === 'art' ? `<span class="mg-tag mg-tag--paper">${p.sketch ? 'Sketch' : 'Painted'}</span>` : '');
@@ -53,7 +69,7 @@ export function viewSelect(v: SelectView): string {
   const cls = gameData.classes.find((c) => c.id === f.classId)!;
   const race = gameData.races.find((r) => r.id === v.raceId) ?? gameData.races[0]!;
   const title = `${race.name} ${cls.name}`;
-  const who = (raceId: string) => ({ name: v.name || 'Your commander', raceId, classId: cls.id, specId: undefined, xp: 0, look: raceId === f.raceId ? f.look : undefined });
+  const who = (raceId: string) => ({ name: v.name || 'Your commander', raceId, classId: cls.id, specId: undefined, xp: 0, look: raceId === f.raceId ? f.look : undefined, gender: v.gender });
   const shown = heroPicture(who(race.id), v.tier);
   const trio = TIER_IDS.map((t) => heroPicture(who(race.id), t));
   const specs = cls.specs ?? [];
@@ -97,8 +113,8 @@ export function viewSelect(v: SelectView): string {
         <div class="mg-select-title"><h2 class="mg-h2">${esc(title)}</h2><p class="mg-p">${esc(cls.blurb)}</p></div>
       </div>
       <section class="mg-select-class"><p class="mg-label" id="pick-class-label">Class</p><div class="mg-rail mg-class-rail" data-keep="select-classes" role="group" aria-labelledby="pick-class-label">${classRail(figures, f.look)}</div></section>
-      <section class="mg-select-people" id="pick-race"><p class="mg-label">People</p><div class="mg-chips">${people}</div>
-        <p class="mg-small"><strong class="mg-strong">${esc(race.trait.name)}.</strong> ${esc(race.trait.desc)}</p>${sketchNote}</section>
+      <section class="mg-select-people" id="pick-race"><div class="mg-people-head"><p class="mg-label">People</p>${genderSwitch('pick-gender', v.gender)}</div><div class="mg-chips">${people}</div>
+        <p class="mg-small"><strong class="mg-strong">${esc(race.trait.name)}.</strong> ${esc(race.trait.desc)}</p>${genderNote(race.id, cls.id, v.gender)}${sketchNote}</section>
       <section class="mg-select-path" id="pick-spec"><p class="mg-label">Path</p><p class="mg-small">You declare it now and take it up at level 10.</p>${paths}</section>
       <section class="mg-field mg-select-name"><label class="mg-label" for="pick-name">Your name</label>
         <input class="mg-input" id="pick-name" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" value="${esc(v.name)}"></section>

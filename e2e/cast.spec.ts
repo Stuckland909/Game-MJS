@@ -45,10 +45,26 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
   await page.locator('button[data-action="pick-race"][data-id="dragonborn"]').click();
   expect(await loaded(page, '.mg-select-trio .mg-stage img')).toBe(3);
   await expect(page.locator('.mg-select-trio .mg-stage--sketch')).toHaveCount(0);
-  // An Orc Paladin is not painted: the stand-in is a sketch and the people chip says so.
+  // An Orc Paladin has a painting of his own. No people shows as a sketch.
   await page.locator('button[data-action="pick-race"][data-id="orc"]').click();
-  await expect(page.locator('.mg-select-trio .mg-stage--sketch')).toHaveCount(3);
-  await expect(page.getByText('Not painted yet for this class. It shows as a sketch.')).toBeVisible();
+  await expect(page.locator('.mg-select-trio .mg-stage--sketch')).toHaveCount(0);
+  await expect(page.locator('.mg-chip-mark')).toHaveCount(0);
+  await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /orc-paladin-t1/);
+  // The switch opens on the gender of the painting on the stage. The Orc Paladin is painted as a man so far.
+  const man = page.locator('button[data-action="pick-gender"][data-id="m"]');
+  const woman = page.locator('button[data-action="pick-gender"][data-id="f"]');
+  await expect(man).toHaveAttribute('aria-pressed', 'true');
+  await woman.click();
+  await expect(woman).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('This painting as a woman is still to come. The other one shows until then.')).toBeVisible();
+  await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /orc-paladin-t1/);
+  // A Human Wizard is painted twice. The switch changes the figure on the stage, and the choice holds across peoples.
+  await page.locator('button[data-action="pick-look"][data-id="mark"]').click();
+  await page.locator('button[data-action="pick-race"][data-id="human"]').click();
+  await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /human-wizard-f-t1/);
+  await expect(page.locator('.mg-gender-note')).toHaveCount(0);
+  await man.click();
+  await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /mark-t1/);
   await wellFormed(page);
 
   await page.getByRole('button', { name: 'Build a commander step by step' }).click();
@@ -69,13 +85,12 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
   await expect(page.locator('button[data-action="cr-class"] > .picture.sketch')).toHaveCount(0);
   const strip = page.locator('button[data-action="cr-class"][data-id="druid"] .tier-strip .picture');
   await expect(strip).toHaveCount(3);
-  // An Orc Druid is painted: full colour. An Orc Wizard is not: three ledger sketches, and the card says so.
+  // An Orc Druid is painted, and so is an Orc Wizard: full colour, no sketches.
   await expect(page.locator('button[data-action="cr-class"][data-id="druid"] .tier-strip .picture.sketch')).toHaveCount(0);
   await page.locator('button[data-action="cr-class"][data-id="wizard"]').click();
-  await expect(page.locator('button[data-action="cr-class"][data-id="wizard"] .tier-strip .picture.sketch')).toHaveCount(3);
-  await expect(page.locator('button[data-action="cr-class"][data-id="wizard"] .tier-note')).toContainText('no Orc Wizard is painted yet');
-  const filter = await page.locator('.tier-strip .picture.sketch img').first().evaluate((el) => getComputedStyle(el).filter);
-  expect(filter).toContain('grayscale');
+  await expect(page.locator('button[data-action="cr-class"][data-id="wizard"] .tier-strip .picture')).toHaveCount(3);
+  await expect(page.locator('button[data-action="cr-class"][data-id="wizard"] .tier-strip .picture.sketch')).toHaveCount(0);
+  await expect(page.locator('button[data-action="cr-class"][data-id="wizard"] .tier-strip .picture img').first()).toHaveAttribute('src', /orc-wizard-t1/);
   // The three tiers fit the card on any screen.
   const fits = await page.locator('button[data-action="cr-class"][data-id="wizard"]').evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
   expect(fits).toBe(true);
@@ -118,6 +133,8 @@ test('the party shows each companion as the figure picked, and a ready-made comp
   await expect(page.locator('button.party-card .picture')).toHaveCount(14);
   expect(await loaded(page, 'button.party-card .picture img')).toBe(14);
   await expect(page.locator('button.party-card .picture.sketch')).toHaveCount(7);
+  const filter = await page.locator('button.party-card .picture.sketch img').first().evaluate((el) => getComputedStyle(el).filter);
+  expect(filter).toContain('grayscale');
   await expect(page.locator('button.party-card .picture.bare')).toHaveCount(0);
   await wellFormed(page);
 });

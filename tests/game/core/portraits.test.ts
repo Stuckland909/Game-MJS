@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { artManifest, roster as companions, content, gameData } from '../../../src/game/config';
 import manifestRaw from '../../../src/game/config/art-manifest.json';
-import { artManifestSchema, classPicture, companionPortrait, heroPortrait, racePicture, shippedFiles, tierForLevel, TIER_IDS, type Portrait } from '../../../src/game/core/portraits';
+import { artManifestSchema, classPicture, companionPortrait, genderOf, gendersPainted, heroPortrait, pairingGender, racePicture, shippedFiles, tierForLevel, TIER_IDS, type Portrait } from '../../../src/game/core/portraits';
 import { castFiles, castUrl, chroniclerImg, companionPicture, crestCard, figures, figureTile, heroPicture, missingCastFiles, pictureCard, setPainted } from '../../../src/game/ui/portrait';
 import { quickStartSheet } from '../../../src/game/core/character';
 
@@ -37,8 +37,8 @@ describe('the art manifest and the files', () => {
   it('names only files the build holds, and the build holds only files it names', () => {
     expect(missingCastFiles()).toEqual([]);
     expect(castFiles()).toEqual([...shippedFiles(artManifest)].sort());
-    // 34 figures at three tiers, 48 small copies of the tall tiles, 8 peoples and 4 of the Chronicler.
-    expect(castFiles().length).toBe(162);
+    // 139 figures at three tiers, 48 small copies of the tall tiles, 8 peoples and 4 of the Chronicler.
+    expect(castFiles().length).toBe(477);
   });
 
   it('names no file twice', () => {
@@ -92,26 +92,53 @@ describe('finding a hero a picture', () => {
     expect(art(heroPortrait(artManifest, classes, { name: 'Mark', raceId: 'human', classId: 'wizard' }, 't1'))).toMatchObject({ file: 'tiers/mark-t1.webp', sketch: false });
   });
 
-  it('shows the class and specialisation on another race as a sketch', () => {
-    expect(art(look('elf', 'wizard', 'arcane'))).toMatchObject({ file: 'tiers/mark-t2.webp', sketch: true, step: 2 });
+  it('shows the class on a people with no painting as a sketch', () => {
+    expect(art(look('gnome', 'wizard', 'arcane'))).toMatchObject({ file: 'tiers/mark-t2.webp', sketch: true, step: 2 });
+    expect(art(look('gnome', 'wizard', 'elemental'))).toMatchObject({ file: 'tiers/mark-t2.webp', sketch: true, step: 3 });
   });
 
-  it('shows the class in another specialisation as a sketch', () => {
-    expect(art(look('human', 'wizard', 'elemental'))).toMatchObject({ file: 'tiers/mark-t2.webp', sketch: true, step: 3 });
-    expect(art(look('orc', 'warrior', 'tank'))).toMatchObject({ file: 'tiers/ety-t2.webp', sketch: true, step: 3 });
+  it('shows a painting of the same people and class in full colour, whatever the specialisation', () => {
+    expect(art(look('human', 'wizard', 'elemental'))).toMatchObject({ file: 'tiers/mark-t2.webp', sketch: false, step: 3 });
+    expect(art(look('orc', 'warrior', 'tank'))).toMatchObject({ file: 'tiers/orc-warrior-t2.webp', sketch: false, step: 1 });
+    expect(art(look('orc', 'paladin'))).toMatchObject({ file: 'tiers/orc-paladin-t2.webp', sketch: false, step: 1 });
   });
 
   it('counts art painted with no specialisation as exact for every specialisation on the painted race', () => {
     for (const s of ['shifter', 'grovekeeper', 'tempest']) expect(art(look('orc', 'druid', s))).toMatchObject({ file: 'tiers/druid-t2.webp', sketch: false, step: 1 });
-    expect(art(look('human', 'druid', 'shifter'))).toMatchObject({ file: 'tiers/druid-t2.webp', sketch: true, step: 2 });
+    expect(art(look('human', 'druid', 'shifter'))).toMatchObject({ file: 'tiers/human-druid-t2.webp', sketch: false, step: 1 });
+  });
+
+  it('shows the painting of the gender chosen, and the other one while that gender is not painted', () => {
+    const as = (raceId: string, classId: string, gender?: 'm' | 'f', extra: { look?: string } = {}) => art(heroPortrait(artManifest, classes, { name: 'Hero', raceId, classId, gender, ...extra }, 't1'));
+    // A Human Wizard is painted twice. With no gender named, the first painting shows.
+    expect(as('human', 'wizard').subject).toBe('mark');
+    expect(as('human', 'wizard', 'm').subject).toBe('mark');
+    expect(as('human', 'wizard', 'f')).toMatchObject({ subject: 'human-wizard-f', sketch: false, step: 1 });
+    // The figure picked gives way to the gender chosen, once that gender is painted.
+    expect(as('human', 'wizard', 'f', { look: 'mark' }).subject).toBe('human-wizard-f');
+    expect(as('human', 'wizard', undefined, { look: 'human-wizard-f' }).subject).toBe('human-wizard-f');
+    // An Orc Paladin is painted once so far, as a man. A woman shows him, in colour, until hers arrives.
+    expect(gendersPainted(artManifest, 'orc', 'paladin')).toEqual(['m']);
+    expect(as('orc', 'paladin', 'f')).toMatchObject({ subject: 'orc-paladin', sketch: false });
+    expect(pairingGender(artManifest, 'elf', 'ranger')).toBe('f');
+    expect(genderOf(artManifest, { raceId: 'orc', classId: 'paladin', gender: 'f' })).toBe('f');
+  });
+
+  it('paints every people and class at least once, and never twice in one gender', () => {
+    for (const r of gameData.races) for (const c of classes) {
+      const g = Object.values(artManifest.subjects).filter((s) => !s.reserved && s.race === r.id && s.class === c.id).map((s) => s.gender);
+      expect(g.length, `${r.id} ${c.id}`).toBeGreaterThanOrEqual(1);
+      expect(new Set(g).size, `${r.id} ${c.id}`).toBe(g.length);
+    }
   });
 
   it('paints a pairing of its own in full colour, whatever the specialisation, and lends it to no other people', () => {
     for (const s of [undefined, 'tank', 'berserker']) expect(art(look('dwarf', 'warrior', s))).toMatchObject({ file: 'tiers/dwarf-warrior-t2.webp', sketch: false, step: 1 });
     expect(art(look('orc', 'warlock'))).toMatchObject({ file: 'tiers/orc-warlock-t2.webp', sketch: false });
-    // An Elf Warrior is not painted: the class's first figure stands in, never the Dwarf.
-    expect(art(look('elf', 'warrior')).subject).toBe('ety');
-    expect(art(look('elf', 'warrior')).sketch).toBe(true);
+    expect(art(look('elf', 'warrior'))).toMatchObject({ subject: 'elf-warrior', sketch: false });
+    // On a people with no painting the class's first figure stands in, never the Dwarf.
+    expect(art(look('gnome', 'warrior')).subject).toBe('ety');
+    expect(art(look('gnome', 'warrior')).sketch).toBe(true);
   });
 
   it('never paints a class with a look made for one character alone', () => {
@@ -138,16 +165,16 @@ describe('finding a hero a picture', () => {
       if (p.kind === 'art') {
         expect(castUrl(p.file), p.file).toBeTruthy();
         if (p.sketch) sketch++; else exact++;
-        expect(p.sketch).toBe(p.step !== 1);
       }
     }
+    // Every people and class has a painting of its own, so no hero a player can build is a sketch.
     expect(exact).toBeGreaterThan(0);
-    expect(sketch).toBeGreaterThan(exact);
+    expect(sketch).toBe(0);
   });
 });
 
 describe('finding a companion a picture', () => {
-  const pic = (id: string, level = 1, calling?: { raceId: string; classId: string; look?: string }) => {
+  const pic = (id: string, level = 1, calling?: { raceId: string; classId: string; look?: string; gender?: 'm' | 'f' }) => {
     const c = companions.find((x) => x.id === id)!;
     return companionPicture(c, content.templates[c.templateId]!.name, level, calling);
   };
@@ -183,10 +210,14 @@ describe('finding a companion a picture', () => {
     for (const id of ['maren', 'osric', 'brannoc', 'garrow']) expect(art(pic(id)).sketch, id).toBe(true);
   });
 
-  it('shows a picked figure whose race or class no longer matches the calling as a stand-in, never in colour', () => {
+  it('drops a picked figure whose race or class no longer matches the calling, and keeps the person\'s own gender', () => {
+    // Jus is painted as a woman. As an Elf Wizard she shows the woman's painting, not the figure once picked.
     const p = pic('justine', 1, { raceId: 'elf', classId: 'wizard', look: 'druid' });
-    expect(art(p).file).toBe('tiers/mark-t1.webp');
-    expect(art(p).sketch).toBe(true);
+    expect(art(p)).toMatchObject({ file: 'tiers/elf-wizard-f-t1.webp', sketch: false });
+    // Kenny is painted on the broad frame. As a Forgeborn Paladin he shows the broad frame, the second painted.
+    expect(art(pic('kenny', 1, { raceId: 'forgeborn', classId: 'paladin' })).subject).toBe('forgeborn-paladin-m');
+    // A gender chosen in the editor wins over the person's own.
+    expect(art(pic('kenny', 1, { raceId: 'forgeborn', classId: 'paladin', gender: 'f' })).subject).toBe('forgeborn-paladin');
   });
 
   it('gives every companion on the roster a picture or a crest card', () => {
@@ -212,7 +243,7 @@ describe('the picture card', () => {
     expect(own).toContain('alt="Mark as a novice wizard in a plain navy robe with a wooden staff"');
     expect(own).not.toContain('sketch');
     expect(own).toContain('Novice wizard');
-    const standIn = pictureCard(heroPicture({ ...quickStartSheet('Mark'), raceId: 'elf' }), { name: 'Mark', classId: 'wizard' });
+    const standIn = pictureCard(heroPicture({ ...quickStartSheet('Mark'), raceId: 'gnome' }), { name: 'Mark', classId: 'wizard' });
     expect(standIn).toContain('class="picture sketch');
     expect(standIn).toContain('>Sketch<');
     setPainted(undefined);

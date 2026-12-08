@@ -133,7 +133,7 @@ export function viewBandSetup(v: SetupView): string {
     ${mission}
     ${names}
     ${mine}
-    <p class="muted">A co-op battle gives no experience, no score and no gear. The enemy musters stronger for a larger warband.</p>
+    <p class="muted">A co-op win gives experience, the gear the enemy drops and one piece of warband spoils that no solo battle gives. The enemy musters stronger for a larger warband.</p>
     ${v.msg ? `<p class="warn-line" role="status">${esc(v.msg)}</p>` : ''}
     ${!v.ok && v.need ? `<p class="muted" role="status">${esc(v.need)}</p>` : ''}
     <div class="row" style="margin-top:14px"><button class="primary" data-action="band-go" ${v.ok ? '' : 'disabled'}>${esc(v.go)}</button><button data-action="post">Back</button></div>

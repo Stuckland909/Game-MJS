@@ -2,27 +2,32 @@
 
 The list of painted art the game still lacks, in the order set by `docs/ART-BRIEF.md`. Matt works down it in his art chat and brings the files here. Each image spends credits on his Figma account, so the order matters.
 
-Kept by hand after each art pack. The numbers below come from the lookup in `src/game/core/portraits.ts` on 6 December 2026, manifest version 2.
+Kept by hand after each art pack. The numbers below come from the lookup in `src/game/core/portraits.ts` on 8 December 2026, after the pairings pack of that day. `docs/PAIRINGS.md` is the note that came with it.
 
 ## Where the game stands
 
-Counted on the evening of 6 December 2026 with the lookup in `src/game/core/portraits.ts`. The game has 8 peoples and 15 classes.
+Counted on 8 December 2026. The game has 8 peoples and 15 classes.
 
-- **Painted and exact.** 33 of the 120 race and class pairs. 81 of the 360 race, class and specialisation combinations.
-- **Stand-ins for a hero.** The other 279 combinations show a ledger sketch. No hero falls through to a race tile or a crest card.
-- **Choosing at the start.** The player picks the commander's class from one painted figure a class, then may change the people. A pairing that is painted shows in full colour. One that is not shows as a sketch and the screen says so. The six who choose (Jus, Ety, Matt, Becks, Izzee, Kenny) pick a people and a class from lists, and wear the painting of that pairing where there is one.
-- **Roster of fourteen.** Basher is in full colour in her own painting, which no one else may wear. The seven ready-made companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) borrow the art of their class as a ledger sketch. **Stand-ins in use on the roster: 7.**
-- **Painted on 6 December.** One plain Human Cleric in the afternoon. Eighteen pairings in the evening: Elf Spellcaster, Dwarf Warrior, Starborn Priest, Forgeborn Witch Doctor, Dragonborne Warlock, Dark Elf Titan, Orc Warden, Human Ranger, Elf Druid, Dwarf Rogue, Dark Elf Monk, Orc Berserker, Dwarf Wizard, Forgeborn Warrior, Dragonborne Priest, Dark Elf Witch Doctor, Orc Warlock and Human Titan. Each is one image on Matt's Figma account, made with the brief's prompt wording, viewed before it shipped, and painted with no specialisation so it stays in colour whatever is taken.
-- **Why it stopped at eighteen.** Figma refused further images that evening: the account's AI credits were spent. Seven refused calls made no image. The allowance resets at midnight UTC.
-- **Images made on Matt's Figma account so far: 56.**
+- **First paintings: 120 of 120.** Every people and class has a painting of its own at three tiers. No hero a player can build shows a sketch.
+- **Second paintings, for the other gender: 18 of 120.** In the game: Human Wizard, Elf Spellcaster, Dwarf Warrior, Starborn Priest, Forgeborn Witch Doctor, Dragonborne Warlock, Dark Elf Titan, Orc Warden, Human Ranger, Elf Druid, Dwarf Rogue, Starborn Cleric, Forgeborn Paladin, Dragonborne Monk, Dark Elf Berserker, Elf Wizard, Dwarf Spellcaster, Starborn Warrior.
+- **Still to arrive: 102 second paintings.** Matt's art chat paints them. Until one arrives, the switch shows the other gender's painting in full colour and says so.
+- **The switch.** Character select and the company editor carry Woman and Man beside the People label. It changes the picture and the alt text and nothing else.
+- **Roster of fourteen.** Basher is in full colour in her own painting, which no one else may wear. The six who choose wear the painting of their calling in their own gender. The seven ready-made companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) have no people, so they still borrow the art of their class as a ledger sketch. **Stand-ins in use on the roster: 7.**
+- **Checked by eye on 8 December:** all 105 sheets of the pack. None failed. Three cuts run close and were accepted: Starborn Berserker (third axe tip), Dragonborne Warden (tail tip on the first two tiles), Dark Elf Warden (ward edge).
+- **Images made from this session on Matt's first Figma file: 57.** The 57th is an Orc Paladin, made on 8 December at Matt's word before the pack arrived. The pack held one too, and the pack's ships. The art chat's own count for its 105 paintings is kept in that chat.
 
-## The 87 pairings still to paint
+## Adding the paintings still to come
 
-The prompts are ready, in the order they should be painted, in `docs/art/pairing-prompts.json`. The order spreads the work so that every people and every class gains a painting early. The first three: **Starborn Cleric, Forgeborn Paladin, Dragonborne Monk.**
+The second painting of a pairing has a key that ends in `-m` or `-f`, such as `human-wizard-f`. Its entry in `prompts.json` names the gender.
 
-To add one: generate the image at 1536 by 1024 from its prompt, save it as a PNG, then run `python3 -I scripts/art/cut.py <image> <key> <outdir>` and `python3 -I scripts/art/merge.py . <dir holding prompts.json and out/> <key>`. `cut.py` finds the two gaps between the three figures and writes three WebP tiles 512 px tall. `merge.py` copies them in and adds the manifest entry. Then raise the file count in `tests/game/core/portraits.test.ts` by three.
+1. Fetch and cut: `python3 -I <pack folder>/fetch_pending.py . <pack folder> <key> ...` reads the download addresses in the pack's `pending.json`, downloads each PNG and runs `scripts/art/cut.py`, which writes three WebP tiles 512 px tall and a record of the cuts.
+2. Look at each sheet: three figures, the right people, class and gender, nothing important across a cut. A gap ink above 0.03 means look closely. A painting that fails goes on a list for Matt and is not shipped.
+3. Merge: `python3 -I scripts/art/merge.py . <pack folder> <key> ...` copies the tiles and writes the subject, with its gender, into `src/game/config/art-manifest.json`.
+4. Raise the file count in `tests/game/core/portraits.test.ts` by three for each painting merged.
 
-**The 12 MB limit.** Shipped art stands at 10.6 MB. A new pairing costs about 50 KB at 512 px tall. About 25 more pairings fit under 12 MB. All 87 need about 4.4 MB, which takes the total to about 15 MB. That is Matt's call: lift the limit, or shrink the first cast from 1024 px tall to 768.
+`docs/art/pairings/` keeps the pack's `prompts.json`, `genders.json` and `fetch_pending.py`. A new pack brings its own `pending.json` with fresh addresses. The addresses last seven days and are not kept in the repo.
+
+**The cap is 24 MB,** raised from 12 MB by the pairings note. Shipped art stands at 15.4 MB. A painting costs about 45 KB at 512 px tall, so the 102 to come add about 4.6 MB and the full set lands near 20 MB. Pictures still load only when shown.
 
 **Specialisation paintings.** None were made this round. Race and class pairings came first because every player meets them at the start. A specialisation shows from level 10.
 

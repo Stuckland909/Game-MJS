@@ -116,6 +116,7 @@ export function viewPick(o: { name: string; look: string | undefined; raceId: st
 
 /** What has been picked for one of the family so far. It becomes a calling once it names a people and a class. */
 export interface MusterEdit {
+  gender?: 'm' | 'f' | undefined;
   raceId?: string | undefined;
   classId?: string | undefined;
   specId?: string | undefined;

@@ -58,10 +58,10 @@ describe('gear tiers', () => {
       expect(m.rewards, m.id).toHaveLength(3);
       for (const id of m.rewards!) expect(gearOf(gameData, id), id).toBeDefined();
     }
-    // Every piece that can drop is found on exactly one field. Rare mounts are earned, never found.
+    // Every piece that can drop is found on exactly one field. Rare mounts are earned, never found. Warband spoils come from co-op alone.
     const all = missions.flatMap((m) => m.rewards ?? []);
     expect(new Set(all).size).toBe(all.length);
-    expect(all.length).toBe(loot.items.filter((r) => !r.rare).length);
+    expect(all.length).toBe(loot.items.filter((r) => !r.rare && !r.coop).length);
   });
 });
 

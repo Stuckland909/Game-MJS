@@ -71,7 +71,9 @@
 .mg-select-show, .mg-select-class, .mg-select-people, .mg-select-path { display: flex; flex-direction: column; gap: 8px; }
 .mg-select-show { gap: 14px; }
 .mg-select-title { display: flex; flex-direction: column; gap: 6px; }
-.mg-select-stage { height: 296px; flex: none; }
+.mg-select-stage { height: 266px; flex: none; }
+.mg-people-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mg-gender { flex: none; width: 184px; }
 .mg-select-foot { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .mg-select-foot .mg-seg { align-self: stretch; }
 .mg-tier-name { font-weight: 600; }
@@ -83,13 +85,14 @@
 
 @media (min-width: 900px) {
   .mg-select { height: 100dvh; min-height: 0; }
-  .mg-select-body { display: grid; grid-template-columns: 300px minmax(0, 1fr) 360px; grid-template-rows: auto auto 1fr; grid-template-areas: 'class show path' 'class people name' 'class people more'; gap: 14px 24px; padding: 0 24px 12px; overflow: hidden; }
+  .mg-select-body { display: grid; grid-template-columns: 300px minmax(0, 1fr) 360px; grid-template-rows: auto auto 1fr; grid-template-areas: 'class show path' 'class people name' 'class people .'; gap: 14px 24px; padding: 0 24px 12px; overflow: hidden; }
   .mg-select-class { grid-area: class; min-height: 0; }
   .mg-select-show { grid-area: show; }
   .mg-select-people { grid-area: people; }
   .mg-select-path { grid-area: path; }
   .mg-select-name { grid-area: name; }
-  .mg-select-more { grid-area: more; }
+  /* The dock sits under the name, so the link to the long way round moves up into the bar. */
+  .mg-select-more { position: absolute; top: 4px; right: 24px; }
   .mg-select-stage { display: none; }
   .mg-select-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .mg-stage--whole { height: 372px; }
@@ -181,7 +184,7 @@
 .mg-sheet-head .mg-h2, .mg-sheet-head .mg-small { margin: 0; }
 .mg-sheet-body { overflow-y: auto; gap: 14px; padding-top: 2px; }
 .mg-sheet-body > section { display: flex; flex-direction: column; gap: 6px; }
-.mg-company-stage { height: 216px; flex: none; }
+.mg-company-stage { height: 180px; flex: none; }
 .mg-company-sheet .mg-rail .mg-chip { flex: none; }
 .mg-company-sheet .mg-dock { position: static; }
 .mg-company-traits { display: flex; flex-direction: column; gap: 8px; }
@@ -322,3 +325,8 @@
 .mg-newlook-card .mg-label { margin: 0; }
 .mg-debrief .score-table td:first-child { width: 100%; }
 .mg-debrief .mg-paper.dispatch, .mg-brief .mg-paper.dispatch { width: auto; max-width: none; margin: 0; }
+
+/* Co-op spoils on the end screen of a battle fought together. */
+.coop-spoils { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(107, 83, 48, 0.35); }
+.coop-spoils h3 { margin: 10px 0 4px; }
+.coop-spoils .coop-prize { border-left: 3px solid #b8892f; padding-left: 10px; }

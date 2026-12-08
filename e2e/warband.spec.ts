@@ -150,8 +150,15 @@ test('a warband of three plays one battle on three devices by passing links', as
   // Every device lands on the same ending. Fourth-wall check: nothing in it is a score.
   for (const p of pages) {
     await expect(p.getByRole('heading', { name: /^The field is (won|lost)$/ })).toBeVisible();
-    await expect(p.getByText('A co-op battle gives no experience, no score and no gear.')).toBeVisible();
+    await expect(p.locator('.coop-spoils')).toBeVisible();
   }
+  // Each device pays its own saved commander, once. Mark's device holds one: experience, and on a win a piece of warband spoils.
+  await expect(a.locator('.coop-spoils')).toContainText(/Mark gains (100|40) experience/);
+  const wonIt = (await a.getByRole('heading', { name: 'The field is won' }).count()) > 0;
+  await expect(a.locator('.coop-spoils .coop-prize')).toHaveCount(wonIt ? 1 : 0);
+  if (wonIt) await expect(a.locator('.coop-spoils')).toContainText('Only a battle fought together gives this.');
+  // A device with no saved commander is told how to keep the next one.
+  for (const p of pages) await expect(p.locator('.coop-spoils')).toContainText(/gains (100|40) experience|no saved commander/);
   const heads = await Promise.all(pages.map((p) => p.getByRole('heading', { name: /^The field is (won|lost)$/ }).innerText()));
   expect(new Set(heads).size).toBe(1);
   expect(await noSideScroll(a)).toBe(true);

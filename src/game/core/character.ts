@@ -182,6 +182,8 @@ export const rewardSchema = z.object({
   abilities: z.array(abilitySchema).max(2).optional(),
   /** How the mount is earned, in the game's own words. */
   feat: z.string().optional(),
+  /** Warband spoils: a piece only a battle fought together gives. No solo table may name it. */
+  coop: z.boolean().optional(),
 });
 export type Reward = z.infer<typeof rewardSchema>;
 
@@ -296,6 +298,8 @@ export const sheetSchema = z.object({
   bond: z.string().max(40).optional(),
   /** The painted figure the player chose to look like. It shows only while it paints the sheet's race and class. */
   look: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(30).optional(),
+  /** The gender chosen: a man or a woman. It picks the painting and changes no number, no ability and no line of story. */
+  gender: z.enum(['m', 'f']).optional(),
   kit: z.partialRecord(z.enum(KIT_SLOTS), z.object({ id: z.string().max(40), tier: z.number().int().min(0).max(2) })).optional(),
 });
 export type Sheet = z.infer<typeof sheetSchema>;

@@ -437,7 +437,7 @@ Matt asked for the clash screen and the game's visuals to be massively improved,
 - The invite always goes out once by link or code, even with a room. A room cannot start a game on a device that has not seen the invite.
 - A long game stays under 30,000 characters of code in the tests. A message app that cuts a long link short is no loss, because the code box and the Copy the code button carry the same game.
 - The end screen uses the existing `chronicler.coop` lines, which say "Two commanders". I did not rewrite them, as asked. They read a little off for three or four players.
-- A co-op battle gives no experience, no score and no gear. Nothing about it goes on the Hall of Commanders or the online board.
+- (Changed on 8 December 2026, see "Co-op spoils" below.) A co-op battle gave no experience, no score and no gear. Nothing about it goes on the Hall of Commanders or the online board.
 - The first-person clash and the tutorial hints are not offered in a warband, as in the other posted games.
 - Tested: unit tests for merging, clashes, stale orders, tampered codes, four devices replaying to the same field, and a fallen seat. One Playwright test plays a three-seat game in three browser contexts, passing links. A four-seat game was also played through the real server on Cloudflare's local runtime, with no pasting after the invite. That check is not in the repository's suite because it needs the server running. `server/smoke.ts` now covers a four-seat room, and the run needs registration slots, so run it once an hour at most.
 
@@ -709,7 +709,7 @@ Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit pi
 - **The editor sheet** changes class, people and path. A new class keeps the people and takes the first path. **The name fought under and the two traits stay,** below the path. The design does not show them. They are built features from Matt's answers of 6 December, so the design gave way.
 - **Back to starter** returns one person to the starter and drops the name and the traits.
 - **Basher's row** reads "Gnome Cleric. Bandit and Sapphire come too." The second sentence is a draft line from the brief. It is in `personal.json` as `company`, for Matt to reword.
-- **Basher's path, War Chaplain,** is not shown or applied yet. A ready-made companion has no path in the rules. It needs the update note to say what it changes.
+- (Settled on 8 December 2026: the pairings note makes it final, and her card now reads "Gnome Cleric, War Chaplain".) **Basher's path, War Chaplain,** was not shown or applied. A ready-made companion has no path in the rules. It needs the update note to say what it changes.
 - **March** opens the first briefing after a new commander. From the home screen it opens the next mission, or the battle in hand.
 - **During a battle** the cards cannot be changed, as before.
 - **A rail or a sheet keeps its scroll** when a tap redraws the screen.
@@ -764,3 +764,48 @@ Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit pi
 - **The other rebuilt screens** take a centred column on a wide screen: the hub, the seat picker, the briefing, the turn report, the debrief and the new look. The brief gives no wide design for them.
 - **The battle and the company page** keep the wide rules from steps 4 and 5.
 
+
+## The pairings note (8 December 2026)
+
+`docs/PAIRINGS.md` is Matt's note of 8 December. Where it disagrees with an older file, it wins.
+
+### What still has not arrived
+
+- **`docs/UPDATE-2026-12-07.md` is still missing.** The pairings note follows it and says its campaign starters stand. The starters in the game are the ones from the Company reference page of the UI pack, as recorded above. If the update lists different ones, they need the file.
+- **"Dragonblood".** The alt texts in the pack say Dragonblood and are kept as given, as the note asks. Everywhere else the people are still the Dragonborne, for the same reason as before.
+
+### The paintings
+
+- **All 105 new paintings are in:** the 19 in the pack, the 68 first paintings fetched from Figma and the 18 second paintings. `curl` reached Figma from this machine with no trouble.
+- **Every sheet was looked at before it was merged:** three figures, the right people, the right class, the right gender, nothing important across a cut. None failed. Three cuts run close and were accepted under the note's own rule: the Starborn Berserker's third axe loses its tip, the Dragonborne Warden's tail tip is clipped on the first two tiles, and the Dark Elf Warden's ward loses an edge.
+- **The Orc Paladin was painted twice.** Matt asked this session for one on 8 December before the pack arrived, and the pack held one too. The pack's painting ships. The other stays in the Figma file unused.
+- **Shipped art stands at 15.4 MB** against the new cap of 24 MB.
+- **A ready-made companion still shows a sketch.** Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Nettle have a class and no people, so they borrow the class figure as a ledger sketch, as before. No hero a player can build is a sketch. The pencil and the Sketch tag stay in the code.
+
+### Gender
+
+- **The manifest names a gender for every painting,** m or f. The 34 older paintings took theirs from `genders.json` in the pack. Basher's own painting is f, from the words the game uses for her.
+- **The lookup** takes the gender chosen, then the gender of the figure picked on an older save, then the gender of the pairing's first painting. With the chosen gender unpainted it shows the other painting in full colour.
+- **A painting of the hero's own people and class is never a sketch,** whatever the path. Before, a path the painting did not show turned it into a sketch.
+- **The switch** sits beside the People label on character select and in the company editor: Woman, Man, 184 px wide. It opens on the gender of the painting on the stage. Once tapped, the choice holds while the player changes class or people.
+- **When the gender chosen has no painting yet** a line under the people says so: "This painting as a woman is still to come. The other one shows until then." The note asks that the other painting shows. The line is an addition, so the switch never looks broken.
+- **The Forgeborn** get one more line under the people: "The Forgeborn are built, not born. Woman shows the slim frame and Man the broad frame." The switch keeps its two words.
+- **The family.** Each of the six keeps the gender of their own painting under any calling: Jus, Becks and Izzee show the woman's painting, Ety, Matt and Kenny the man's. The game's words give no gender for five of them, so the painting decides, as the note says. The switch in the editor overrides it.
+- **The step by step creator has no switch yet.** A commander built there shows the first painting of the pairing. The sheet has no control to change it afterwards. Both are small additions.
+- **Stage heights** on a phone are 266 px on character select and 180 px in the company editor, as the redrawn screens show.
+- **On a wide screen** "Build a commander step by step" moved into the top bar. The switch made the People block taller, and the link ended up under the Begin button at 1280 by 720.
+
+## Co-op spoils (8 December 2026)
+
+Matt on 8 December: co-op should give gear, experience and other items, with some that cannot be got solo.
+
+- **Who is paid.** Each device pays its own saved commander, the one in the active save slot, whichever seat the player took. A device with no saved commander is told to make one.
+- **A game pays once.** The save remembers the last 40 co-op games it was paid for. The warband game is known by its id and the two-player game by its seed.
+- **A win pays** 100 experience (the same as a repeat solo win), the gear the defeated enemies dropped by the usual odds, and one piece of warband spoils.
+- **A defeat pays** 40 experience, the same as a solo defeat, and no gear.
+- **Warband spoils** are six new pieces: three charms (Warband Knot, Shared Canteen, Second Watch Bell) and three relics (Twin Signal Mirrors, The Muster Roll, Joined Standard). No mission, dungeon or skirmish table may name one. The game refuses to start if one does, and a test checks it.
+- **Balance.** No number on a warband piece is higher than the best solo piece gives for the same thing. They are different, not stronger.
+- **The roll.** Each seat rolls its own piece from the battle's seed, so two players rarely get the same one, and a piece the commander lacks is preferred. The tier uses the odds of the solo spoils. A warband of three or four rolls the tier once more.
+- **Not paid:** score, titles, campaign progress, rare mounts and tamed beasts. A duel still pays nothing.
+- **The kit panel** on the commander's sheet counts the warband spoils held, out of six.
+- **Level 10 and level 20 reached in co-op.** The end screen names the new level. The page that presents a new look does not open after a co-op battle. The commander's sheet shows the new figure.

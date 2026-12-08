@@ -142,7 +142,7 @@ export function viewWho(v: WhoView): string {
       <nav class="mg-foot-links"><button class="mg-link" data-action="band-saved" aria-expanded="${v.showSaved}">Bring a saved commander</button><button class="mg-link" data-action="band-build">Build one</button></nav>
       ${saved}
       ${mates}
-      <p class="mg-small">A co-op battle gives no experience, no score and no gear. The enemy musters stronger for a larger warband.</p>
+      <p class="mg-small">A co-op win gives experience, the gear the enemy drops and one piece of warband spoils that no solo battle gives. The enemy musters stronger for a larger warband.</p>
       ${v.msg ? `<p class="warn-line" role="status">${esc(v.msg)}</p>` : ''}
       ${!v.ok && v.need ? `<p class="mg-small" role="status">${esc(v.need)}</p>` : ''}
     </main>

@@ -205,6 +205,531 @@
    "file": "sheets/human-titan.jpg",
    "w": 1024,
    "h": 683
+  },
+  "starborn-cleric": {
+   "file": "sheets/starborn-cleric.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-paladin": {
+   "file": "sheets/forgeborn-paladin.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-monk": {
+   "file": "sheets/dragonborn-monk.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-berserker": {
+   "file": "sheets/dark-elf-berserker.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-wizard": {
+   "file": "sheets/elf-wizard.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-spellcaster": {
+   "file": "sheets/dwarf-spellcaster.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-warrior": {
+   "file": "sheets/starborn-warrior.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-priest": {
+   "file": "sheets/forgeborn-priest.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-witch-doctor": {
+   "file": "sheets/dragonborn-witch-doctor.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-warlock": {
+   "file": "sheets/dark-elf-warlock.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-titan": {
+   "file": "sheets/orc-titan.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-warden": {
+   "file": "sheets/human-warden.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-druid": {
+   "file": "sheets/dwarf-druid.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-rogue": {
+   "file": "sheets/starborn-rogue.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-cleric": {
+   "file": "sheets/forgeborn-cleric.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-warden": {
+   "file": "sheets/elf-warden.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-ranger": {
+   "file": "sheets/dwarf-ranger.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-druid": {
+   "file": "sheets/starborn-druid.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-rogue": {
+   "file": "sheets/forgeborn-rogue.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-cleric": {
+   "file": "sheets/dragonborn-cleric.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-paladin": {
+   "file": "sheets/dark-elf-paladin.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-monk": {
+   "file": "sheets/orc-monk.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-wizard": {
+   "file": "sheets/starborn-wizard.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-spellcaster": {
+   "file": "sheets/forgeborn-spellcaster.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-warrior": {
+   "file": "sheets/dragonborn-warrior.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-priest": {
+   "file": "sheets/dark-elf-priest.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-witch-doctor": {
+   "file": "sheets/orc-witch-doctor.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-warlock": {
+   "file": "sheets/human-warlock.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-titan": {
+   "file": "sheets/elf-titan.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-warden": {
+   "file": "sheets/dwarf-warden.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-ranger": {
+   "file": "sheets/starborn-ranger.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-druid": {
+   "file": "sheets/forgeborn-druid.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-rogue": {
+   "file": "sheets/dragonborn-rogue.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-cleric": {
+   "file": "sheets/dark-elf-cleric.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-paladin": {
+   "file": "sheets/orc-paladin.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-berserker": {
+   "file": "sheets/elf-berserker.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-wizard": {
+   "file": "sheets/forgeborn-wizard.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-spellcaster": {
+   "file": "sheets/dragonborn-spellcaster.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-warrior": {
+   "file": "sheets/dark-elf-warrior.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-priest": {
+   "file": "sheets/orc-priest.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-witch-doctor": {
+   "file": "sheets/human-witch-doctor.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-titan": {
+   "file": "sheets/dwarf-titan.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-ranger": {
+   "file": "sheets/forgeborn-ranger.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-druid": {
+   "file": "sheets/dragonborn-druid.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-cleric": {
+   "file": "sheets/orc-cleric.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-paladin": {
+   "file": "sheets/human-paladin.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-monk": {
+   "file": "sheets/elf-monk.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-berserker": {
+   "file": "sheets/dwarf-berserker.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-wizard": {
+   "file": "sheets/dragonborn-wizard.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-spellcaster": {
+   "file": "sheets/dark-elf-spellcaster.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-warrior": {
+   "file": "sheets/orc-warrior.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-priest": {
+   "file": "sheets/human-priest.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-witch-doctor": {
+   "file": "sheets/elf-witch-doctor.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-warlock": {
+   "file": "sheets/dwarf-warlock.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-titan": {
+   "file": "sheets/starborn-titan.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-warden": {
+   "file": "sheets/forgeborn-warden.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-ranger": {
+   "file": "sheets/dragonborn-ranger.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-druid": {
+   "file": "sheets/dark-elf-druid.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-rogue": {
+   "file": "sheets/orc-rogue.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-paladin": {
+   "file": "sheets/elf-paladin.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-monk": {
+   "file": "sheets/dwarf-monk.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-berserker": {
+   "file": "sheets/starborn-berserker.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-wizard": {
+   "file": "sheets/dark-elf-wizard.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-spellcaster": {
+   "file": "sheets/orc-spellcaster.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-priest": {
+   "file": "sheets/elf-priest.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-warlock": {
+   "file": "sheets/starborn-warlock.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-warden": {
+   "file": "sheets/dragonborn-warden.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-ranger": {
+   "file": "sheets/dark-elf-ranger.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-rogue": {
+   "file": "sheets/human-rogue.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-cleric": {
+   "file": "sheets/elf-cleric.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-paladin": {
+   "file": "sheets/dwarf-paladin.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-monk": {
+   "file": "sheets/starborn-monk.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-berserker": {
+   "file": "sheets/forgeborn-berserker.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-wizard": {
+   "file": "sheets/orc-wizard.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-spellcaster": {
+   "file": "sheets/human-spellcaster.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-warrior": {
+   "file": "sheets/elf-warrior.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-witch-doctor": {
+   "file": "sheets/starborn-witch-doctor.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-warlock": {
+   "file": "sheets/forgeborn-warlock.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-titan": {
+   "file": "sheets/dragonborn-titan.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-warden": {
+   "file": "sheets/dark-elf-warden.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-ranger": {
+   "file": "sheets/orc-ranger.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-druid": {
+   "file": "sheets/human-druid.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-rogue": {
+   "file": "sheets/elf-rogue.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-cleric": {
+   "file": "sheets/dwarf-cleric.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-paladin": {
+   "file": "sheets/starborn-paladin.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-monk": {
+   "file": "sheets/forgeborn-monk.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-berserker": {
+   "file": "sheets/dragonborn-berserker.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-wizard-f": {
+   "file": "sheets/human-wizard-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-spellcaster-f": {
+   "file": "sheets/elf-spellcaster-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-warrior-m": {
+   "file": "sheets/dwarf-warrior-m.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-priest-f": {
+   "file": "sheets/starborn-priest-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-witch-doctor-f": {
+   "file": "sheets/forgeborn-witch-doctor-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-warlock-f": {
+   "file": "sheets/dragonborn-warlock-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-titan-m": {
+   "file": "sheets/dark-elf-titan-m.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "orc-warden-f": {
+   "file": "sheets/orc-warden-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "human-ranger-m": {
+   "file": "sheets/human-ranger-m.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-druid-f": {
+   "file": "sheets/elf-druid-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-rogue-m": {
+   "file": "sheets/dwarf-rogue-m.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-cleric-f": {
+   "file": "sheets/starborn-cleric-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "forgeborn-paladin-m": {
+   "file": "sheets/forgeborn-paladin-m.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dragonborn-monk-f": {
+   "file": "sheets/dragonborn-monk-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dark-elf-berserker-m": {
+   "file": "sheets/dark-elf-berserker-m.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "elf-wizard-f": {
+   "file": "sheets/elf-wizard-f.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "dwarf-spellcaster-m": {
+   "file": "sheets/dwarf-spellcaster-m.jpg",
+   "w": 1024,
+   "h": 683
+  },
+  "starborn-warrior-f": {
+   "file": "sheets/starborn-warrior-f.jpg",
+   "w": 1024,
+   "h": 683
   }
  },
  "subjects": {
@@ -213,6 +738,7 @@
    "race": "human",
    "class": "wizard",
    "spec": "arcane",
+   "gender": "m",
    "sheet": "sheets/mark.jpg",
    "cuts": [
     464,
@@ -283,6 +809,7 @@
    "race": "elf",
    "class": "ranger",
    "spec": "scout",
+   "gender": "f",
    "sheet": "sheets/jus.jpg",
    "cuts": [
     474,
@@ -345,6 +872,7 @@
    "race": "human",
    "class": "warrior",
    "spec": "soldier",
+   "gender": "m",
    "sheet": "sheets/ety.jpg",
    "cuts": [
     478,
@@ -407,6 +935,7 @@
    "race": "starborn",
    "class": "warden",
    "spec": "aegis",
+   "gender": "m",
    "sheet": "sheets/ally.jpg",
    "cuts": [
     382,
@@ -469,6 +998,7 @@
    "race": "human",
    "class": "berserker",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/becks.jpg",
    "cuts": [
     482,
@@ -539,6 +1069,7 @@
    "race": "dwarf",
    "class": "priest",
    "spec": "angelic",
+   "gender": "f",
    "sheet": "sheets/izzee.jpg",
    "cuts": [
     452,
@@ -601,6 +1132,7 @@
    "race": "forgeborn",
    "class": "titan",
    "spec": "groundbreaker",
+   "gender": "m",
    "sheet": "sheets/kenny.jpg",
    "cuts": [
     398,
@@ -663,6 +1195,7 @@
    "race": "starborn",
    "class": "spellcaster",
    "spec": "chronomancer",
+   "gender": "f",
    "sheet": "sheets/spellcaster.jpg",
    "cuts": [
     362,
@@ -725,6 +1258,7 @@
    "race": "dwarf",
    "class": "witch-doctor",
    "spec": "hexer",
+   "gender": "m",
    "sheet": "sheets/witchdoctor.jpg",
    "cuts": [
     446,
@@ -787,6 +1321,7 @@
    "race": "elf",
    "class": "warlock",
    "spec": "desolation",
+   "gender": "m",
    "sheet": "sheets/warlock.jpg",
    "cuts": [
     384,
@@ -849,6 +1384,7 @@
    "race": "human",
    "class": "cleric",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/basher.jpg",
    "cuts": [
     464,
@@ -916,6 +1452,7 @@
    "race": "human",
    "class": "cleric",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/cleric.jpg",
    "cuts": [
     420,
@@ -978,6 +1515,7 @@
    "race": "orc",
    "class": "druid",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/druid.jpg",
    "cuts": [
     430,
@@ -1044,6 +1582,7 @@
    "race": "dark-elf",
    "class": "rogue",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/rogue.jpg",
    "cuts": [
     452,
@@ -1114,6 +1653,7 @@
    "race": "dragonborn",
    "class": "paladin",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/paladin.jpg",
    "cuts": [
     434,
@@ -1176,6 +1716,7 @@
    "race": "human",
    "class": "monk",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/monk.jpg",
    "cuts": [
     468,
@@ -1242,6 +1783,7 @@
    "race": "elf",
    "class": "spellcaster",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/elf-spellcaster.jpg",
    "cuts": [
     280,
@@ -1282,6 +1824,7 @@
    "race": "dwarf",
    "class": "warrior",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/dwarf-warrior.jpg",
    "cuts": [
     328,
@@ -1322,6 +1865,7 @@
    "race": "starborn",
    "class": "priest",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/starborn-priest.jpg",
    "cuts": [
     324,
@@ -1362,6 +1906,7 @@
    "race": "forgeborn",
    "class": "witch-doctor",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/forgeborn-witch-doctor.jpg",
    "cuts": [
     327,
@@ -1402,6 +1947,7 @@
    "race": "dragonborn",
    "class": "warlock",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/dragonborn-warlock.jpg",
    "cuts": [
     309,
@@ -1442,6 +1988,7 @@
    "race": "dark-elf",
    "class": "titan",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/dark-elf-titan.jpg",
    "cuts": [
     339,
@@ -1482,6 +2029,7 @@
    "race": "orc",
    "class": "warden",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/orc-warden.jpg",
    "cuts": [
     300,
@@ -1522,6 +2070,7 @@
    "race": "human",
    "class": "ranger",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/human-ranger.jpg",
    "cuts": [
     304,
@@ -1562,6 +2111,7 @@
    "race": "elf",
    "class": "druid",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/elf-druid.jpg",
    "cuts": [
     295,
@@ -1602,6 +2152,7 @@
    "race": "dwarf",
    "class": "rogue",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/dwarf-rogue.jpg",
    "cuts": [
     321,
@@ -1642,6 +2193,7 @@
    "race": "dark-elf",
    "class": "monk",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/dark-elf-monk.jpg",
    "cuts": [
     315,
@@ -1682,6 +2234,7 @@
    "race": "orc",
    "class": "berserker",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/orc-berserker.jpg",
    "cuts": [
     331,
@@ -1722,6 +2275,7 @@
    "race": "dwarf",
    "class": "wizard",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/dwarf-wizard.jpg",
    "cuts": [
     313,
@@ -1762,6 +2316,7 @@
    "race": "forgeborn",
    "class": "warrior",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/forgeborn-warrior.jpg",
    "cuts": [
     328,
@@ -1802,6 +2357,7 @@
    "race": "dragonborn",
    "class": "priest",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/dragonborn-priest.jpg",
    "cuts": [
     320,
@@ -1842,6 +2398,7 @@
    "race": "dark-elf",
    "class": "witch-doctor",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/dark-elf-witch-doctor.jpg",
    "cuts": [
     335,
@@ -1882,6 +2439,7 @@
    "race": "orc",
    "class": "warlock",
    "spec": null,
+   "gender": "m",
    "sheet": "sheets/orc-warlock.jpg",
    "cuts": [
     287,
@@ -1922,6 +2480,7 @@
    "race": "human",
    "class": "titan",
    "spec": null,
+   "gender": "f",
    "sheet": "sheets/human-titan.jpg",
    "cuts": [
     337,
@@ -1954,6 +2513,4311 @@
      "tier": "t3",
      "label": "Mountain-breaker",
      "alt": "A Human mountain-breaker: heavy plate pauldrons and greaves of iron and stone, a colossal maul with a glowing teal core, and small cracks in the ground at the feet"
+    }
+   ]
+  },
+  "starborn-cleric": {
+   "character": null,
+   "race": "starborn",
+   "class": "cleric",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-cleric.jpg",
+   "cuts": [
+    306,
+    656
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-cleric-t1.webp",
+     "w": 229,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "A Starborn novice cleric, a man: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield"
+    },
+    {
+     "file": "tiers/starborn-cleric-t2.webp",
+     "w": 262,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "A Starborn cleric, a man: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain"
+    },
+    {
+     "file": "tiers/starborn-cleric-t3.webp",
+     "w": 276,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "A Starborn high cleric, a man: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+    }
+   ]
+  },
+  "forgeborn-paladin": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "paladin",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/forgeborn-paladin.jpg",
+   "cuts": [
+    282,
+    646
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-paladin-t1.webp",
+     "w": 211,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Squire",
+     "alt": "A Forgeborn squire, a construct: a quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword"
+    },
+    {
+     "file": "tiers/forgeborn-paladin-t2.webp",
+     "w": 273,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Paladin",
+     "alt": "A Forgeborn paladin, a construct: full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax sea"
+    },
+    {
+     "file": "tiers/forgeborn-paladin-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Grand paladin",
+     "alt": "A Forgeborn grand paladin, a construct: gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet"
+    }
+   ]
+  },
+  "dragonborn-monk": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "monk",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-monk.jpg",
+   "cuts": [
+    324,
+    648
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-monk-t1.webp",
+     "w": 243,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Novice monk",
+     "alt": "A Dragonblood novice monk, a man: a plain undyed linen tunic and trousers, a rope belt, cloth hand and foot wraps and a wooden quarterstaff"
+    },
+    {
+     "file": "tiers/dragonborn-monk-t2.webp",
+     "w": 243,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Monk",
+     "alt": "A Dragonblood monk, a man: layered sand and charcoal robes with a wide ochre sash, bound forearms and shins, brass rings on both wrists, a brass-capped staff and a swirl of pale wind around the leading hand"
+    },
+    {
+     "file": "tiers/dragonborn-monk-t3.webp",
+     "w": 282,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Grandmaster",
+     "alt": "A Dragonblood grandmaster, a man: flowing robes with the sash ends streaming, brass rings around the forearms, ribbons of wind around the fists and feet, softly glowing eyes and small stones lifting close around the figure"
+    }
+   ]
+  },
+  "dark-elf-berserker": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "berserker",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-berserker.jpg",
+   "cuts": [
+    314,
+    656
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-berserker-t1.webp",
+     "w": 235,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Raider",
+     "alt": "A Dark Elf raider, a woman: leather and fur with a wool tunic, a hand axe and a plain round wooden shield"
+    },
+    {
+     "file": "tiers/dark-elf-berserker-t2.webp",
+     "w": 256,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Berserker",
+     "alt": "A Dark Elf berserker, a woman: a mail shirt under a fur mantle, rust-red war paint across the eyes, a bearded axe and an iron-rimmed round shield painted rust red"
+    },
+    {
+     "file": "tiers/dark-elf-berserker-t3.webp",
+     "w": 276,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Warlord",
+     "alt": "A Dark Elf warlord, a woman: mail and heavy furs with bronze arm rings, a great round shield with a bronze boss and rust-red spirals, and a rune-etched axe with a faint ember glow"
+    }
+   ]
+  },
+  "elf-wizard": {
+   "character": null,
+   "race": "elf",
+   "class": "wizard",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-wizard.jpg",
+   "cuts": [
+    310,
+    646
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-wizard-t1.webp",
+     "w": 232,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Apprentice",
+     "alt": "An Elf apprentice, a man: a plain navy cloth robe with a rope belt, a satchel of scrolls and a plain wooden staff with a small brass ring at its head"
+    },
+    {
+     "file": "tiers/elf-wizard-t2.webp",
+     "w": 252,
+     "h": 512,
+     "kb": 10,
+     "tier": "t2",
+     "label": "Wizard",
+     "alt": "An Elf wizard, a man: navy and teal robes with brass clasps, a tall staff topped with a brass armillary sphere that holds a teal star, and a hexagonal ward sigil of teal light at one hand"
+    },
+    {
+     "file": "tiers/elf-wizard-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Archmage",
+     "alt": "An Elf archmage, a man: layered navy, teal and brass vestments with a high collar, the armillary staff blazing with a teal star, hexagonal wards of light and a small star chart of light turning around the figure"
+    }
+   ]
+  },
+  "dwarf-spellcaster": {
+   "character": null,
+   "race": "dwarf",
+   "class": "spellcaster",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-spellcaster.jpg",
+   "cuts": [
+    290,
+    634
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-spellcaster-t1.webp",
+     "w": 217,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Novice spellcaster",
+     "alt": "A Dwarf novice spellcaster, a woman: a plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain"
+    },
+    {
+     "file": "tiers/dwarf-spellcaster-t2.webp",
+     "w": 258,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Spellcaster",
+     "alt": "A Dwarf spellcaster, a woman: plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand"
+    },
+    {
+     "file": "tiers/dwarf-spellcaster-t3.webp",
+     "w": 292,
+     "h": 512,
+     "kb": 24,
+     "tier": "t3",
+     "label": "Master of hours",
+     "alt": "A Dwarf master of hours, a woman: plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head"
+    }
+   ]
+  },
+  "starborn-warrior": {
+   "character": null,
+   "race": "starborn",
+   "class": "warrior",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-warrior.jpg",
+   "cuts": [
+    342,
+    666
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-warrior-t1.webp",
+     "w": 256,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Recruit",
+     "alt": "A Starborn recruit, a man: a padded jack, a leather cap, a plain short sword and a small round wooden shield"
+    },
+    {
+     "file": "tiers/starborn-warrior-t2.webp",
+     "w": 243,
+     "h": 512,
+     "kb": 10,
+     "tier": "t2",
+     "label": "Warrior",
+     "alt": "A Starborn warrior, a man: a mail shirt under a teal tabard, a steel helm, a one-handed sword and a steel-rimmed shield"
+    },
+    {
+     "file": "tiers/starborn-warrior-t3.webp",
+     "w": 268,
+     "h": 512,
+     "kb": 13,
+     "tier": "t3",
+     "label": "Champion",
+     "alt": "A Starborn champion, a man: mail with plate shoulders and greaves, a rich teal and brass tabard, a crested helm held under one arm, a fine sword and a large emblazoned shield"
+    }
+   ]
+  },
+  "forgeborn-priest": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "priest",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/forgeborn-priest.jpg",
+   "cuts": [
+    316,
+    658
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-priest-t1.webp",
+     "w": 237,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Acolyte",
+     "alt": "A Forgeborn acolyte, a construct: a plain ivory cloth robe with a cord belt and a plain wooden staff topped with a small brass sun disc"
+    },
+    {
+     "file": "tiers/forgeborn-priest-t2.webp",
+     "w": 256,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Priest",
+     "alt": "A Forgeborn priest, a construct: ivory and gold vestments with a stole, a prayer book at the belt and a staff topped with a glowing sun disc"
+    },
+    {
+     "file": "tiers/forgeborn-priest-t3.webp",
+     "w": 274,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "High priest",
+     "alt": "A Forgeborn high priest, a construct: ornate ivory and gold vestments with a tall collar, a staff whose sun disc blazes with warm light, and a soft halo behind the head"
+    }
+   ]
+  },
+  "dragonborn-witch-doctor": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "witch-doctor",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-witch-doctor.jpg",
+   "cuts": [
+    336,
+    646
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-witch-doctor-t1.webp",
+     "w": 252,
+     "h": 512,
+     "kb": 16,
+     "tier": "t1",
+     "label": "Novice hexer",
+     "alt": "A Dragonblood novice hexer, a man: a patched leather coat, a string of knucklebone charms, a gnarled root staff and a clay curse-jar leaking green smoke"
+    },
+    {
+     "file": "tiers/dragonborn-witch-doctor-t2.webp",
+     "w": 232,
+     "h": 512,
+     "kb": 16,
+     "tier": "t2",
+     "label": "Hexer",
+     "alt": "A Dragonblood hexer, a man: a long coat stitched with hex sigils, a carved bogwood mask pushed up on the forehead, sealed jars and knotted cords at the belt, and a staff hung with green lanterns"
+    },
+    {
+     "file": "tiers/dragonborn-witch-doctor-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 20,
+     "tier": "t3",
+     "label": "Grand hexer",
+     "alt": "A Dragonblood grand hexer, a man: a mantle of dark leather and raven feathers, a full carved mask with glowing green eyes, curse sigils circling close to the figure and a staff crowned with a cage of witchfire"
+    }
+   ]
+  },
+  "dark-elf-warlock": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "warlock",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-warlock.jpg",
+   "cuts": [
+    292,
+    634
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-warlock-t1.webp",
+     "w": 219,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Novice warlock",
+     "alt": "A Dark Elf novice warlock, a woman: a plain black robe, a charred wand and a small worn tome. The fiend is cat size and sits at the heel"
+    },
+    {
+     "file": "tiers/dark-elf-warlock-t2.webp",
+     "w": 256,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Warlock",
+     "alt": "A Dark Elf warlock, a woman: black and ember robes with scorched hems and brass clasps, a ritual dagger and an open tome. The fiend is hound size and stands close beside the leg"
+    },
+    {
+     "file": "tiers/dark-elf-warlock-t3.webp",
+     "w": 292,
+     "h": 512,
+     "kb": 20,
+     "tier": "t3",
+     "label": "Lord of embers",
+     "alt": "A Dark Elf lord of embers, a woman: black robes veined with molten light, a crown of floating embers and an obsidian staff with a burning core. The fiend is as tall as the figure and stands close behind one shoulder"
+    }
+   ]
+  },
+  "orc-titan": {
+   "character": null,
+   "race": "orc",
+   "class": "titan",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-titan.jpg",
+   "cuts": [
+    332,
+    676
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-titan-t1.webp",
+     "w": 249,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Young titan",
+     "alt": "An Orc young titan, a man: a rough hide harness with rope bindings and a huge wooden club with iron bands"
+    },
+    {
+     "file": "tiers/orc-titan-t2.webp",
+     "w": 258,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Titan",
+     "alt": "An Orc titan, a man: an iron-banded leather harness with mail at the hips, heavy bracers and an enormous stone-headed maul"
+    },
+    {
+     "file": "tiers/orc-titan-t3.webp",
+     "w": 261,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Mountain-breaker",
+     "alt": "An Orc mountain-breaker, a man: heavy plate pauldrons and greaves of iron and stone, a colossal maul with a glowing teal core, and small cracks in the ground at the feet"
+    }
+   ]
+  },
+  "human-warden": {
+   "character": null,
+   "race": "human",
+   "class": "warden",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/human-warden.jpg",
+   "cuts": [
+    288,
+    646
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-warden-t1.webp",
+     "w": 216,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Watchman",
+     "alt": "A Human watchman, a woman: a quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace"
+    },
+    {
+     "file": "tiers/human-warden-t2.webp",
+     "w": 268,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Warden",
+     "alt": "A Human warden, a woman: indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace"
+    },
+    {
+     "file": "tiers/human-warden-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 14,
+     "tier": "t3",
+     "label": "High warden",
+     "alt": "A Human high warden, a woman: fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace"
+    }
+   ]
+  },
+  "dwarf-druid": {
+   "character": null,
+   "race": "dwarf",
+   "class": "druid",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-druid.jpg",
+   "cuts": [
+    286,
+    626
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-druid-t1.webp",
+     "w": 214,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Novice druid",
+     "alt": "A Dwarf novice druid, a woman: a rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder"
+    },
+    {
+     "file": "tiers/dwarf-druid-t2.webp",
+     "w": 255,
+     "h": 512,
+     "kb": 17,
+     "tier": "t2",
+     "label": "Druid",
+     "alt": "A Dwarf druid, a woman: a mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet"
+    },
+    {
+     "file": "tiers/dwarf-druid-t3.webp",
+     "w": 298,
+     "h": 512,
+     "kb": 25,
+     "tier": "t3",
+     "label": "Archdruid",
+     "alt": "A Dwarf archdruid, a woman: great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the fox"
+    }
+   ]
+  },
+  "starborn-rogue": {
+   "character": null,
+   "race": "starborn",
+   "class": "rogue",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-rogue.jpg",
+   "cuts": [
+    310,
+    650
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-rogue-t1.webp",
+     "w": 232,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Novice rogue",
+     "alt": "A Starborn novice rogue, a man: a patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks"
+    },
+    {
+     "file": "tiers/starborn-rogue-t2.webp",
+     "w": 255,
+     "h": 512,
+     "kb": 10,
+     "tier": "t2",
+     "label": "Rogue",
+     "alt": "A Starborn rogue, a man: fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives"
+    },
+    {
+     "file": "tiers/starborn-rogue-t3.webp",
+     "w": 280,
+     "h": 512,
+     "kb": 14,
+     "tier": "t3",
+     "label": "Master rogue",
+     "alt": "A Starborn master rogue, a man: midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke"
+    }
+   ]
+  },
+  "forgeborn-cleric": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "cleric",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/forgeborn-cleric.jpg",
+   "cuts": [
+    320,
+    664
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-cleric-t1.webp",
+     "w": 240,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "A Forgeborn novice cleric, a construct: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield"
+    },
+    {
+     "file": "tiers/forgeborn-cleric-t2.webp",
+     "w": 258,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "A Forgeborn cleric, a construct: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain"
+    },
+    {
+     "file": "tiers/forgeborn-cleric-t3.webp",
+     "w": 270,
+     "h": 512,
+     "kb": 14,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "A Forgeborn high cleric, a construct: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+    }
+   ]
+  },
+  "elf-warden": {
+   "character": null,
+   "race": "elf",
+   "class": "warden",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-warden.jpg",
+   "cuts": [
+    292,
+    650
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-warden-t1.webp",
+     "w": 219,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Watchman",
+     "alt": "An Elf watchman, a man: a quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace"
+    },
+    {
+     "file": "tiers/elf-warden-t2.webp",
+     "w": 268,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Warden",
+     "alt": "An Elf warden, a man: indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace"
+    },
+    {
+     "file": "tiers/elf-warden-t3.webp",
+     "w": 280,
+     "h": 512,
+     "kb": 14,
+     "tier": "t3",
+     "label": "High warden",
+     "alt": "An Elf high warden, a man: fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace"
+    }
+   ]
+  },
+  "dwarf-ranger": {
+   "character": null,
+   "race": "dwarf",
+   "class": "ranger",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-ranger.jpg",
+   "cuts": [
+    298,
+    632
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-ranger-t1.webp",
+     "w": 223,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Tracker",
+     "alt": "A Dwarf tracker, a woman: a plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife"
+    },
+    {
+     "file": "tiers/dwarf-ranger-t2.webp",
+     "w": 250,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Ranger",
+     "alt": "A Dwarf ranger, a woman: a forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer"
+    },
+    {
+     "file": "tiers/dwarf-ranger-t3.webp",
+     "w": 294,
+     "h": 512,
+     "kb": 20,
+     "tier": "t3",
+     "label": "Master ranger",
+     "alt": "A Dwarf master ranger, a woman: a long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm"
+    }
+   ]
+  },
+  "starborn-druid": {
+   "character": null,
+   "race": "starborn",
+   "class": "druid",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-druid.jpg",
+   "cuts": [
+    308,
+    646
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-druid-t1.webp",
+     "w": 231,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Novice druid",
+     "alt": "A Starborn novice druid, a man: a rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder"
+    },
+    {
+     "file": "tiers/starborn-druid-t2.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 16,
+     "tier": "t2",
+     "label": "Druid",
+     "alt": "A Starborn druid, a man: a mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet"
+    },
+    {
+     "file": "tiers/starborn-druid-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 22,
+     "tier": "t3",
+     "label": "Archdruid",
+     "alt": "A Starborn archdruid, a man: great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the fo"
+    }
+   ]
+  },
+  "forgeborn-rogue": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "rogue",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/forgeborn-rogue.jpg",
+   "cuts": [
+    326,
+    650
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-rogue-t1.webp",
+     "w": 244,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Novice rogue",
+     "alt": "A Forgeborn novice rogue, a construct: a patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks"
+    },
+    {
+     "file": "tiers/forgeborn-rogue-t2.webp",
+     "w": 243,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Rogue",
+     "alt": "A Forgeborn rogue, a construct: fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives"
+    },
+    {
+     "file": "tiers/forgeborn-rogue-t3.webp",
+     "w": 280,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Master rogue",
+     "alt": "A Forgeborn master rogue, a construct: midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke"
+    }
+   ]
+  },
+  "dragonborn-cleric": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "cleric",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-cleric.jpg",
+   "cuts": [
+    324,
+    660
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-cleric-t1.webp",
+     "w": 243,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "A Dragonblood novice cleric, a man: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield"
+    },
+    {
+     "file": "tiers/dragonborn-cleric-t2.webp",
+     "w": 252,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "A Dragonblood cleric, a man: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain"
+    },
+    {
+     "file": "tiers/dragonborn-cleric-t3.webp",
+     "w": 273,
+     "h": 512,
+     "kb": 18,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "A Dragonblood high cleric, a man: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+    }
+   ]
+  },
+  "dark-elf-paladin": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "paladin",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-paladin.jpg",
+   "cuts": [
+    300,
+    641
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-paladin-t1.webp",
+     "w": 225,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Squire",
+     "alt": "A Dark Elf squire, a woman: a quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword"
+    },
+    {
+     "file": "tiers/dark-elf-paladin-t2.webp",
+     "w": 256,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Paladin",
+     "alt": "A Dark Elf paladin, a woman: full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax seals"
+    },
+    {
+     "file": "tiers/dark-elf-paladin-t3.webp",
+     "w": 287,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Grand paladin",
+     "alt": "A Dark Elf grand paladin, a woman: gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet"
+    }
+   ]
+  },
+  "orc-monk": {
+   "character": null,
+   "race": "orc",
+   "class": "monk",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-monk.jpg",
+   "cuts": [
+    307,
+    644
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-monk-t1.webp",
+     "w": 230,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Novice monk",
+     "alt": "An Orc novice monk, a man: a plain undyed linen tunic and trousers, a rope belt, cloth hand and foot wraps and a wooden quarterstaff"
+    },
+    {
+     "file": "tiers/orc-monk-t2.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Monk",
+     "alt": "An Orc monk, a man: layered sand and charcoal robes with a wide ochre sash, bound forearms and shins, brass rings on both wrists, a brass-capped staff and a swirl of pale wind around the leading hand"
+    },
+    {
+     "file": "tiers/orc-monk-t3.webp",
+     "w": 285,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "Grandmaster",
+     "alt": "An Orc grandmaster, a man: flowing robes with the sash ends streaming, brass rings around the forearms, ribbons of wind around the fists and feet, softly glowing eyes and small stones lifting close around the figure"
+    }
+   ]
+  },
+  "starborn-wizard": {
+   "character": null,
+   "race": "starborn",
+   "class": "wizard",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-wizard.jpg",
+   "cuts": [
+    283,
+    639
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-wizard-t1.webp",
+     "w": 212,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Apprentice",
+     "alt": "A Starborn apprentice, a man: a plain navy cloth robe with a rope belt, a satchel of scrolls and a plain wooden staff with a small brass ring at its head"
+    },
+    {
+     "file": "tiers/starborn-wizard-t2.webp",
+     "w": 267,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Wizard",
+     "alt": "A Starborn wizard, a man: navy and teal robes with brass clasps, a tall staff topped with a brass armillary sphere that holds a teal star, and a hexagonal ward sigil of teal light at one hand"
+    },
+    {
+     "file": "tiers/starborn-wizard-t3.webp",
+     "w": 289,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Archmage",
+     "alt": "A Starborn archmage, a man: layered navy, teal and brass vestments with a high collar, the armillary staff blazing with a teal star, hexagonal wards of light and a small star chart of light turning around the figure"
+    }
+   ]
+  },
+  "forgeborn-spellcaster": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "spellcaster",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/forgeborn-spellcaster.jpg",
+   "cuts": [
+    291,
+    617
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-spellcaster-t1.webp",
+     "w": 218,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Novice spellcaster",
+     "alt": "A Forgeborn novice spellcaster, a construct: a plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain"
+    },
+    {
+     "file": "tiers/forgeborn-spellcaster-t2.webp",
+     "w": 245,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Spellcaster",
+     "alt": "A Forgeborn spellcaster, a construct: plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand"
+    },
+    {
+     "file": "tiers/forgeborn-spellcaster-t3.webp",
+     "w": 305,
+     "h": 512,
+     "kb": 22,
+     "tier": "t3",
+     "label": "Master of hours",
+     "alt": "A Forgeborn master of hours, a construct: plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head"
+    }
+   ]
+  },
+  "dragonborn-warrior": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "warrior",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-warrior.jpg",
+   "cuts": [
+    325,
+    668
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-warrior-t1.webp",
+     "w": 244,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Recruit",
+     "alt": "A Dragonblood recruit, a man: a padded jack, a leather cap, a plain short sword and a small round wooden shield"
+    },
+    {
+     "file": "tiers/dragonborn-warrior-t2.webp",
+     "w": 257,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Warrior",
+     "alt": "A Dragonblood warrior, a man: a mail shirt under a teal tabard, a steel helm, a one-handed sword and a steel-rimmed shield"
+    },
+    {
+     "file": "tiers/dragonborn-warrior-t3.webp",
+     "w": 267,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Champion",
+     "alt": "A Dragonblood champion, a man: mail with plate shoulders and greaves, a rich teal and brass tabard, a crested helm held under one arm, a fine sword and a large emblazoned shield"
+    }
+   ]
+  },
+  "dark-elf-priest": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "priest",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-priest.jpg",
+   "cuts": [
+    315,
+    648
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-priest-t1.webp",
+     "w": 236,
+     "h": 512,
+     "kb": 6,
+     "tier": "t1",
+     "label": "Acolyte",
+     "alt": "A Dark Elf acolyte, a woman: a plain ivory cloth robe with a cord belt and a plain wooden staff topped with a small brass sun disc"
+    },
+    {
+     "file": "tiers/dark-elf-priest-t2.webp",
+     "w": 250,
+     "h": 512,
+     "kb": 10,
+     "tier": "t2",
+     "label": "Priest",
+     "alt": "A Dark Elf priest, a woman: ivory and gold vestments with a stole, a prayer book at the belt and a staff topped with a glowing sun disc"
+    },
+    {
+     "file": "tiers/dark-elf-priest-t3.webp",
+     "w": 282,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "High priest",
+     "alt": "A Dark Elf high priest, a woman: ornate ivory and gold vestments with a tall collar, a staff whose sun disc blazes with warm light, and a soft halo behind the head"
+    }
+   ]
+  },
+  "orc-witch-doctor": {
+   "character": null,
+   "race": "orc",
+   "class": "witch-doctor",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-witch-doctor.jpg",
+   "cuts": [
+    324,
+    647
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-witch-doctor-t1.webp",
+     "w": 243,
+     "h": 512,
+     "kb": 15,
+     "tier": "t1",
+     "label": "Novice hexer",
+     "alt": "An Orc novice hexer, a man: a patched leather coat, a string of knucklebone charms, a gnarled root staff and a clay curse-jar leaking green smoke"
+    },
+    {
+     "file": "tiers/orc-witch-doctor-t2.webp",
+     "w": 242,
+     "h": 512,
+     "kb": 16,
+     "tier": "t2",
+     "label": "Hexer",
+     "alt": "An Orc hexer, a man: a long coat stitched with hex sigils, a carved bogwood mask pushed up on the forehead, sealed jars and knotted cords at the belt, and a staff hung with green lanterns"
+    },
+    {
+     "file": "tiers/orc-witch-doctor-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 20,
+     "tier": "t3",
+     "label": "Grand hexer",
+     "alt": "An Orc grand hexer, a man: a mantle of dark leather and raven feathers, a full carved mask with glowing green eyes, curse sigils circling close to the figure and a staff crowned with a cage of witchfire"
+    }
+   ]
+  },
+  "human-warlock": {
+   "character": null,
+   "race": "human",
+   "class": "warlock",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/human-warlock.jpg",
+   "cuts": [
+    285,
+    640
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-warlock-t1.webp",
+     "w": 214,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Novice warlock",
+     "alt": "A Human novice warlock, a woman: a plain black robe, a charred wand and a small worn tome. The fiend is cat size and sits at the heel"
+    },
+    {
+     "file": "tiers/human-warlock-t2.webp",
+     "w": 266,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Warlock",
+     "alt": "A Human warlock, a woman: black and ember robes with scorched hems and brass clasps, a ritual dagger and an open tome. The fiend is hound size and stands close beside the leg"
+    },
+    {
+     "file": "tiers/human-warlock-t3.webp",
+     "w": 288,
+     "h": 512,
+     "kb": 21,
+     "tier": "t3",
+     "label": "Lord of embers",
+     "alt": "A Human lord of embers, a woman: black robes veined with molten light, a crown of floating embers and an obsidian staff with a burning core. The fiend is as tall as the figure and stands close behind one shoulder"
+    }
+   ]
+  },
+  "elf-titan": {
+   "character": null,
+   "race": "elf",
+   "class": "titan",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-titan.jpg",
+   "cuts": [
+    333,
+    673
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-titan-t1.webp",
+     "w": 250,
+     "h": 512,
+     "kb": 14,
+     "tier": "t1",
+     "label": "Young titan",
+     "alt": "An Elf young titan, a man: a rough hide harness with rope bindings and a huge wooden club with iron bands"
+    },
+    {
+     "file": "tiers/elf-titan-t2.webp",
+     "w": 255,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Titan",
+     "alt": "An Elf titan, a man: an iron-banded leather harness with mail at the hips, heavy bracers and an enormous stone-headed maul"
+    },
+    {
+     "file": "tiers/elf-titan-t3.webp",
+     "w": 263,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Mountain-breaker",
+     "alt": "An Elf mountain-breaker, a man: heavy plate pauldrons and greaves of iron and stone, a colossal maul with a glowing teal core, and small cracks in the ground at the feet"
+    }
+   ]
+  },
+  "dwarf-warden": {
+   "character": null,
+   "race": "dwarf",
+   "class": "warden",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-warden.jpg",
+   "cuts": [
+    292,
+    651
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-warden-t1.webp",
+     "w": 219,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Watchman",
+     "alt": "A Dwarf watchman, a woman: a quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace"
+    },
+    {
+     "file": "tiers/dwarf-warden-t2.webp",
+     "w": 269,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Warden",
+     "alt": "A Dwarf warden, a woman: indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace"
+    },
+    {
+     "file": "tiers/dwarf-warden-t3.webp",
+     "w": 280,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "High warden",
+     "alt": "A Dwarf high warden, a woman: fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace"
+    }
+   ]
+  },
+  "starborn-ranger": {
+   "character": null,
+   "race": "starborn",
+   "class": "ranger",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-ranger.jpg",
+   "cuts": [
+    307,
+    629
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-ranger-t1.webp",
+     "w": 230,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Tracker",
+     "alt": "A Starborn tracker, a man: a plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife"
+    },
+    {
+     "file": "tiers/starborn-ranger-t2.webp",
+     "w": 242,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Ranger",
+     "alt": "A Starborn ranger, a man: a forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer"
+    },
+    {
+     "file": "tiers/starborn-ranger-t3.webp",
+     "w": 296,
+     "h": 512,
+     "kb": 18,
+     "tier": "t3",
+     "label": "Master ranger",
+     "alt": "A Starborn master ranger, a man: a long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm"
+    }
+   ]
+  },
+  "forgeborn-druid": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "druid",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/forgeborn-druid.jpg",
+   "cuts": [
+    307,
+    637
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-druid-t1.webp",
+     "w": 230,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Novice druid",
+     "alt": "A Forgeborn novice druid, a construct: a rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder"
+    },
+    {
+     "file": "tiers/forgeborn-druid-t2.webp",
+     "w": 248,
+     "h": 512,
+     "kb": 18,
+     "tier": "t2",
+     "label": "Druid",
+     "alt": "A Forgeborn druid, a construct: a mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet"
+    },
+    {
+     "file": "tiers/forgeborn-druid-t3.webp",
+     "w": 290,
+     "h": 512,
+     "kb": 26,
+     "tier": "t3",
+     "label": "Archdruid",
+     "alt": "A Forgeborn archdruid, a construct: great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and"
+    }
+   ]
+  },
+  "dragonborn-rogue": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "rogue",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-rogue.jpg",
+   "cuts": [
+    311,
+    629
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-rogue-t1.webp",
+     "w": 233,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Novice rogue",
+     "alt": "A Dragonblood novice rogue, a man: a patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks"
+    },
+    {
+     "file": "tiers/dragonborn-rogue-t2.webp",
+     "w": 239,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Rogue",
+     "alt": "A Dragonblood rogue, a man: fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives"
+    },
+    {
+     "file": "tiers/dragonborn-rogue-t3.webp",
+     "w": 296,
+     "h": 512,
+     "kb": 18,
+     "tier": "t3",
+     "label": "Master rogue",
+     "alt": "A Dragonblood master rogue, a man: midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke"
+    }
+   ]
+  },
+  "dark-elf-cleric": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "cleric",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-cleric.jpg",
+   "cuts": [
+    305,
+    651
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-cleric-t1.webp",
+     "w": 229,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "A Dark Elf novice cleric, a woman: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield"
+    },
+    {
+     "file": "tiers/dark-elf-cleric-t2.webp",
+     "w": 259,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "A Dark Elf cleric, a woman: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain"
+    },
+    {
+     "file": "tiers/dark-elf-cleric-t3.webp",
+     "w": 280,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "A Dark Elf high cleric, a woman: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+    }
+   ]
+  },
+  "orc-paladin": {
+   "character": null,
+   "race": "orc",
+   "class": "paladin",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-paladin.jpg",
+   "cuts": [
+    297,
+    624
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-paladin-t1.webp",
+     "w": 223,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Squire",
+     "alt": "An Orc squire, a man: a quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword"
+    },
+    {
+     "file": "tiers/orc-paladin-t2.webp",
+     "w": 245,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Paladin",
+     "alt": "An Orc paladin, a man: full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax seals"
+    },
+    {
+     "file": "tiers/orc-paladin-t3.webp",
+     "w": 300,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Grand paladin",
+     "alt": "An Orc grand paladin, a man: gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet"
+    }
+   ]
+  },
+  "elf-berserker": {
+   "character": null,
+   "race": "elf",
+   "class": "berserker",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-berserker.jpg",
+   "cuts": [
+    320,
+    668
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-berserker-t1.webp",
+     "w": 240,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Raider",
+     "alt": "An Elf raider, a man: leather and fur with a wool tunic, a hand axe and a plain round wooden shield"
+    },
+    {
+     "file": "tiers/elf-berserker-t2.webp",
+     "w": 261,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Berserker",
+     "alt": "An Elf berserker, a man: a mail shirt under a fur mantle, rust-red war paint across the eyes, a bearded axe and an iron-rimmed round shield painted rust red"
+    },
+    {
+     "file": "tiers/elf-berserker-t3.webp",
+     "w": 267,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "Warlord",
+     "alt": "An Elf warlord, a man: mail and heavy furs with bronze arm rings, a great round shield with a bronze boss and rust-red spirals, and a rune-etched axe with a faint ember glow"
+    }
+   ]
+  },
+  "forgeborn-wizard": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "wizard",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/forgeborn-wizard.jpg",
+   "cuts": [
+    301,
+    633
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-wizard-t1.webp",
+     "w": 226,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Apprentice",
+     "alt": "A Forgeborn apprentice, a construct: a plain navy cloth robe with a rope belt, a satchel of scrolls and a plain wooden staff with a small brass ring at its head"
+    },
+    {
+     "file": "tiers/forgeborn-wizard-t2.webp",
+     "w": 249,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Wizard",
+     "alt": "A Forgeborn wizard, a construct: navy and teal robes with brass clasps, a tall staff topped with a brass armillary sphere that holds a teal star, and a hexagonal ward sigil of teal light at one hand"
+    },
+    {
+     "file": "tiers/forgeborn-wizard-t3.webp",
+     "w": 293,
+     "h": 512,
+     "kb": 20,
+     "tier": "t3",
+     "label": "Archmage",
+     "alt": "A Forgeborn archmage, a construct: layered navy, teal and brass vestments with a high collar, the armillary staff blazing with a teal star, hexagonal wards of light and a small star chart of light turning around the figure"
+    }
+   ]
+  },
+  "dragonborn-spellcaster": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "spellcaster",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-spellcaster.jpg",
+   "cuts": [
+    305,
+    637
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-spellcaster-t1.webp",
+     "w": 229,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Novice spellcaster",
+     "alt": "A Dragonblood novice spellcaster, a man: a plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain"
+    },
+    {
+     "file": "tiers/dragonborn-spellcaster-t2.webp",
+     "w": 249,
+     "h": 512,
+     "kb": 17,
+     "tier": "t2",
+     "label": "Spellcaster",
+     "alt": "A Dragonblood spellcaster, a man: plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand"
+    },
+    {
+     "file": "tiers/dragonborn-spellcaster-t3.webp",
+     "w": 290,
+     "h": 512,
+     "kb": 27,
+     "tier": "t3",
+     "label": "Master of hours",
+     "alt": "A Dragonblood master of hours, a man: plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head"
+    }
+   ]
+  },
+  "dark-elf-warrior": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "warrior",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-warrior.jpg",
+   "cuts": [
+    324,
+    657
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-warrior-t1.webp",
+     "w": 243,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Recruit",
+     "alt": "A Dark Elf recruit, a woman: a padded jack, a leather cap, a plain short sword and a small round wooden shield"
+    },
+    {
+     "file": "tiers/dark-elf-warrior-t2.webp",
+     "w": 250,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Warrior",
+     "alt": "A Dark Elf warrior, a woman: a mail shirt under a teal tabard, a steel helm, a one-handed sword and a steel-rimmed shield"
+    },
+    {
+     "file": "tiers/dark-elf-warrior-t3.webp",
+     "w": 275,
+     "h": 512,
+     "kb": 14,
+     "tier": "t3",
+     "label": "Champion",
+     "alt": "A Dark Elf champion, a woman: mail with plate shoulders and greaves, a rich teal and brass tabard, a crested helm held under one arm, a fine sword and a large emblazoned shield"
+    }
+   ]
+  },
+  "orc-priest": {
+   "character": null,
+   "race": "orc",
+   "class": "priest",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-priest.jpg",
+   "cuts": [
+    323,
+    648
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-priest-t1.webp",
+     "w": 242,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Acolyte",
+     "alt": "An Orc acolyte, a man: a plain ivory cloth robe with a cord belt and a plain wooden staff topped with a small brass sun disc"
+    },
+    {
+     "file": "tiers/orc-priest-t2.webp",
+     "w": 244,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Priest",
+     "alt": "An Orc priest, a man: ivory and gold vestments with a stole, a prayer book at the belt and a staff topped with a glowing sun disc"
+    },
+    {
+     "file": "tiers/orc-priest-t3.webp",
+     "w": 282,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "High priest",
+     "alt": "An Orc high priest, a man: ornate ivory and gold vestments with a tall collar, a staff whose sun disc blazes with warm light, and a soft halo behind the head"
+    }
+   ]
+  },
+  "human-witch-doctor": {
+   "character": null,
+   "race": "human",
+   "class": "witch-doctor",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/human-witch-doctor.jpg",
+   "cuts": [
+    341,
+    644
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-witch-doctor-t1.webp",
+     "w": 256,
+     "h": 512,
+     "kb": 14,
+     "tier": "t1",
+     "label": "Novice hexer",
+     "alt": "A Human novice hexer, a woman: a patched leather coat, a string of knucklebone charms, a gnarled root staff and a clay curse-jar leaking green smoke"
+    },
+    {
+     "file": "tiers/human-witch-doctor-t2.webp",
+     "w": 227,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Hexer",
+     "alt": "A Human hexer, a woman: a long coat stitched with hex sigils, a carved bogwood mask pushed up on the forehead, sealed jars and knotted cords at the belt, and a staff hung with green lanterns"
+    },
+    {
+     "file": "tiers/human-witch-doctor-t3.webp",
+     "w": 285,
+     "h": 512,
+     "kb": 22,
+     "tier": "t3",
+     "label": "Grand hexer",
+     "alt": "A Human grand hexer, a woman: a mantle of dark leather and raven feathers, a full carved mask with glowing green eyes, curse sigils circling close to the figure and a staff crowned with a cage of witchfire"
+    }
+   ]
+  },
+  "dwarf-titan": {
+   "character": null,
+   "race": "dwarf",
+   "class": "titan",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-titan.jpg",
+   "cuts": [
+    332,
+    641
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-titan-t1.webp",
+     "w": 249,
+     "h": 512,
+     "kb": 14,
+     "tier": "t1",
+     "label": "Young titan",
+     "alt": "A Dwarf young titan, a woman: a rough hide harness with rope bindings and a huge wooden club with iron bands"
+    },
+    {
+     "file": "tiers/dwarf-titan-t2.webp",
+     "w": 232,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Titan",
+     "alt": "A Dwarf titan, a woman: an iron-banded leather harness with mail at the hips, heavy bracers and an enormous stone-headed maul"
+    },
+    {
+     "file": "tiers/dwarf-titan-t3.webp",
+     "w": 287,
+     "h": 512,
+     "kb": 22,
+     "tier": "t3",
+     "label": "Mountain-breaker",
+     "alt": "A Dwarf mountain-breaker, a woman: heavy plate pauldrons and greaves of iron and stone, a colossal maul with a glowing teal core, and small cracks in the ground at the feet"
+    }
+   ]
+  },
+  "forgeborn-ranger": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "ranger",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/forgeborn-ranger.jpg",
+   "cuts": [
+    293,
+    640
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-ranger-t1.webp",
+     "w": 220,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Tracker",
+     "alt": "A Forgeborn tracker, a construct: a plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife"
+    },
+    {
+     "file": "tiers/forgeborn-ranger-t2.webp",
+     "w": 260,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Ranger",
+     "alt": "A Forgeborn ranger, a construct: a forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer"
+    },
+    {
+     "file": "tiers/forgeborn-ranger-t3.webp",
+     "w": 288,
+     "h": 512,
+     "kb": 22,
+     "tier": "t3",
+     "label": "Master ranger",
+     "alt": "A Forgeborn master ranger, a construct: a long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm"
+    }
+   ]
+  },
+  "dragonborn-druid": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "druid",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-druid.jpg",
+   "cuts": [
+    309,
+    637
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-druid-t1.webp",
+     "w": 232,
+     "h": 512,
+     "kb": 14,
+     "tier": "t1",
+     "label": "Novice druid",
+     "alt": "A Dragonblood novice druid, a man: a rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder"
+    },
+    {
+     "file": "tiers/dragonborn-druid-t2.webp",
+     "w": 246,
+     "h": 512,
+     "kb": 20,
+     "tier": "t2",
+     "label": "Druid",
+     "alt": "A Dragonblood druid, a man: a mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet"
+    },
+    {
+     "file": "tiers/dragonborn-druid-t3.webp",
+     "w": 290,
+     "h": 512,
+     "kb": 27,
+     "tier": "t3",
+     "label": "Archdruid",
+     "alt": "A Dragonblood archdruid, a man: great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the"
+    }
+   ]
+  },
+  "orc-cleric": {
+   "character": null,
+   "race": "orc",
+   "class": "cleric",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-cleric.jpg",
+   "cuts": [
+    345,
+    667
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-cleric-t1.webp",
+     "w": 259,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "An Orc novice cleric, a man: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield"
+    },
+    {
+     "file": "tiers/orc-cleric-t2.webp",
+     "w": 241,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "An Orc cleric, a man: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain"
+    },
+    {
+     "file": "tiers/orc-cleric-t3.webp",
+     "w": 268,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "An Orc high cleric, a man: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+    }
+   ]
+  },
+  "human-paladin": {
+   "character": null,
+   "race": "human",
+   "class": "paladin",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/human-paladin.jpg",
+   "cuts": [
+    291,
+    652
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-paladin-t1.webp",
+     "w": 218,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Squire",
+     "alt": "A Human squire, a woman: a quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword"
+    },
+    {
+     "file": "tiers/human-paladin-t2.webp",
+     "w": 271,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Paladin",
+     "alt": "A Human paladin, a woman: full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax seals"
+    },
+    {
+     "file": "tiers/human-paladin-t3.webp",
+     "w": 279,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Grand paladin",
+     "alt": "A Human grand paladin, a woman: gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet"
+    }
+   ]
+  },
+  "elf-monk": {
+   "character": null,
+   "race": "elf",
+   "class": "monk",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-monk.jpg",
+   "cuts": [
+    307,
+    640
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-monk-t1.webp",
+     "w": 230,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Novice monk",
+     "alt": "An Elf novice monk, a man: a plain undyed linen tunic and trousers, a rope belt, cloth hand and foot wraps and a wooden quarterstaff"
+    },
+    {
+     "file": "tiers/elf-monk-t2.webp",
+     "w": 250,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Monk",
+     "alt": "An Elf monk, a man: layered sand and charcoal robes with a wide ochre sash, bound forearms and shins, brass rings on both wrists, a brass-capped staff and a swirl of pale wind around the leading hand"
+    },
+    {
+     "file": "tiers/elf-monk-t3.webp",
+     "w": 288,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "Grandmaster",
+     "alt": "An Elf grandmaster, a man: flowing robes with the sash ends streaming, brass rings around the forearms, ribbons of wind around the fists and feet, softly glowing eyes and small stones lifting close around the figure"
+    }
+   ]
+  },
+  "dwarf-berserker": {
+   "character": null,
+   "race": "dwarf",
+   "class": "berserker",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-berserker.jpg",
+   "cuts": [
+    325,
+    671
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-berserker-t1.webp",
+     "w": 244,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Raider",
+     "alt": "A Dwarf raider, a woman: leather and fur with a wool tunic, a hand axe and a plain round wooden shield"
+    },
+    {
+     "file": "tiers/dwarf-berserker-t2.webp",
+     "w": 259,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Berserker",
+     "alt": "A Dwarf berserker, a woman: a mail shirt under a fur mantle, rust-red war paint across the eyes, a bearded axe and an iron-rimmed round shield painted rust red"
+    },
+    {
+     "file": "tiers/dwarf-berserker-t3.webp",
+     "w": 265,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Warlord",
+     "alt": "A Dwarf warlord, a woman: mail and heavy furs with bronze arm rings, a great round shield with a bronze boss and rust-red spirals, and a rune-etched axe with a faint ember glow"
+    }
+   ]
+  },
+  "dragonborn-wizard": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "wizard",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-wizard.jpg",
+   "cuts": [
+    309,
+    651
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-wizard-t1.webp",
+     "w": 232,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Apprentice",
+     "alt": "A Dragonblood apprentice, a man: a plain navy cloth robe with a rope belt, a satchel of scrolls and a plain wooden staff with a small brass ring at its head"
+    },
+    {
+     "file": "tiers/dragonborn-wizard-t2.webp",
+     "w": 256,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Wizard",
+     "alt": "A Dragonblood wizard, a man: navy and teal robes with brass clasps, a tall staff topped with a brass armillary sphere that holds a teal star, and a hexagonal ward sigil of teal light at one hand"
+    },
+    {
+     "file": "tiers/dragonborn-wizard-t3.webp",
+     "w": 280,
+     "h": 512,
+     "kb": 23,
+     "tier": "t3",
+     "label": "Archmage",
+     "alt": "A Dragonblood archmage, a man: layered navy, teal and brass vestments with a high collar, the armillary staff blazing with a teal star, hexagonal wards of light and a small star chart of light turning around the figure"
+    }
+   ]
+  },
+  "dark-elf-spellcaster": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "spellcaster",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-spellcaster.jpg",
+   "cuts": [
+    292,
+    600
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-spellcaster-t1.webp",
+     "w": 219,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Novice spellcaster",
+     "alt": "A Dark Elf novice spellcaster, a woman: a plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain"
+    },
+    {
+     "file": "tiers/dark-elf-spellcaster-t2.webp",
+     "w": 231,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Spellcaster",
+     "alt": "A Dark Elf spellcaster, a woman: plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand"
+    },
+    {
+     "file": "tiers/dark-elf-spellcaster-t3.webp",
+     "w": 318,
+     "h": 512,
+     "kb": 24,
+     "tier": "t3",
+     "label": "Master of hours",
+     "alt": "A Dark Elf master of hours, a woman: plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head"
+    }
+   ]
+  },
+  "orc-warrior": {
+   "character": null,
+   "race": "orc",
+   "class": "warrior",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-warrior.jpg",
+   "cuts": [
+    328,
+    661
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-warrior-t1.webp",
+     "w": 246,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Recruit",
+     "alt": "An Orc recruit, a man: a padded jack, a leather cap, a plain short sword and a small round wooden shield"
+    },
+    {
+     "file": "tiers/orc-warrior-t2.webp",
+     "w": 250,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Warrior",
+     "alt": "An Orc warrior, a man: a mail shirt under a teal tabard, a steel helm, a one-handed sword and a steel-rimmed shield"
+    },
+    {
+     "file": "tiers/orc-warrior-t3.webp",
+     "w": 272,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Champion",
+     "alt": "An Orc champion, a man: mail with plate shoulders and greaves, a rich teal and brass tabard, a crested helm held under one arm, a fine sword and a large emblazoned shield"
+    }
+   ]
+  },
+  "human-priest": {
+   "character": null,
+   "race": "human",
+   "class": "priest",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/human-priest.jpg",
+   "cuts": [
+    311,
+    655
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-priest-t1.webp",
+     "w": 233,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Acolyte",
+     "alt": "A Human acolyte, a woman: a plain ivory cloth robe with a cord belt and a plain wooden staff topped with a small brass sun disc"
+    },
+    {
+     "file": "tiers/human-priest-t2.webp",
+     "w": 258,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Priest",
+     "alt": "A Human priest, a woman: ivory and gold vestments with a stole, a prayer book at the belt and a staff topped with a glowing sun disc"
+    },
+    {
+     "file": "tiers/human-priest-t3.webp",
+     "w": 277,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "High priest",
+     "alt": "A Human high priest, a woman: ornate ivory and gold vestments with a tall collar, a staff whose sun disc blazes with warm light, and a soft halo behind the head"
+    }
+   ]
+  },
+  "elf-witch-doctor": {
+   "character": null,
+   "race": "elf",
+   "class": "witch-doctor",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-witch-doctor.jpg",
+   "cuts": [
+    331,
+    657
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-witch-doctor-t1.webp",
+     "w": 248,
+     "h": 512,
+     "kb": 14,
+     "tier": "t1",
+     "label": "Novice hexer",
+     "alt": "An Elf novice hexer, a man: a patched leather coat, a string of knucklebone charms, a gnarled root staff and a clay curse-jar leaking green smoke"
+    },
+    {
+     "file": "tiers/elf-witch-doctor-t2.webp",
+     "w": 245,
+     "h": 512,
+     "kb": 17,
+     "tier": "t2",
+     "label": "Hexer",
+     "alt": "An Elf hexer, a man: a long coat stitched with hex sigils, a carved bogwood mask pushed up on the forehead, sealed jars and knotted cords at the belt, and a staff hung with green lanterns"
+    },
+    {
+     "file": "tiers/elf-witch-doctor-t3.webp",
+     "w": 275,
+     "h": 512,
+     "kb": 22,
+     "tier": "t3",
+     "label": "Grand hexer",
+     "alt": "An Elf grand hexer, a man: a mantle of dark leather and raven feathers, a full carved mask with glowing green eyes, curse sigils circling close to the figure and a staff crowned with a cage of witchfire"
+    }
+   ]
+  },
+  "dwarf-warlock": {
+   "character": null,
+   "race": "dwarf",
+   "class": "warlock",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-warlock.jpg",
+   "cuts": [
+    289,
+    645
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-warlock-t1.webp",
+     "w": 217,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Novice warlock",
+     "alt": "A Dwarf novice warlock, a woman: a plain black robe, a charred wand and a small worn tome. The fiend is cat size and sits at the heel"
+    },
+    {
+     "file": "tiers/dwarf-warlock-t2.webp",
+     "w": 267,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Warlock",
+     "alt": "A Dwarf warlock, a woman: black and ember robes with scorched hems and brass clasps, a ritual dagger and an open tome. The fiend is hound size and stands close beside the leg"
+    },
+    {
+     "file": "tiers/dwarf-warlock-t3.webp",
+     "w": 284,
+     "h": 512,
+     "kb": 22,
+     "tier": "t3",
+     "label": "Lord of embers",
+     "alt": "A Dwarf lord of embers, a woman: black robes veined with molten light, a crown of floating embers and an obsidian staff with a burning core. The fiend is as tall as the figure and stands close behind one shoulder"
+    }
+   ]
+  },
+  "starborn-titan": {
+   "character": null,
+   "race": "starborn",
+   "class": "titan",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-titan.jpg",
+   "cuts": [
+    327,
+    663
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-titan-t1.webp",
+     "w": 245,
+     "h": 512,
+     "kb": 13,
+     "tier": "t1",
+     "label": "Young titan",
+     "alt": "A Starborn young titan, a man: a rough hide harness with rope bindings and a huge wooden club with iron bands"
+    },
+    {
+     "file": "tiers/starborn-titan-t2.webp",
+     "w": 252,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Titan",
+     "alt": "A Starborn titan, a man: an iron-banded leather harness with mail at the hips, heavy bracers and an enormous stone-headed maul"
+    },
+    {
+     "file": "tiers/starborn-titan-t3.webp",
+     "w": 271,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Mountain-breaker",
+     "alt": "A Starborn mountain-breaker, a man: heavy plate pauldrons and greaves of iron and stone, a colossal maul with a glowing teal core, and small cracks in the ground at the feet"
+    }
+   ]
+  },
+  "forgeborn-warden": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "warden",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/forgeborn-warden.jpg",
+   "cuts": [
+    289,
+    679
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-warden-t1.webp",
+     "w": 217,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Watchman",
+     "alt": "A Forgeborn watchman, a construct: a quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace"
+    },
+    {
+     "file": "tiers/forgeborn-warden-t2.webp",
+     "w": 292,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Warden",
+     "alt": "A Forgeborn warden, a construct: indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace"
+    },
+    {
+     "file": "tiers/forgeborn-warden-t3.webp",
+     "w": 259,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "High warden",
+     "alt": "A Forgeborn high warden, a construct: fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace"
+    }
+   ]
+  },
+  "dragonborn-ranger": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "ranger",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-ranger.jpg",
+   "cuts": [
+    336,
+    655
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-ranger-t1.webp",
+     "w": 252,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Tracker",
+     "alt": "A Dragonblood tracker, a man: a plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife"
+    },
+    {
+     "file": "tiers/dragonborn-ranger-t2.webp",
+     "w": 239,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Ranger",
+     "alt": "A Dragonblood ranger, a man: a forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer"
+    },
+    {
+     "file": "tiers/dragonborn-ranger-t3.webp",
+     "w": 277,
+     "h": 512,
+     "kb": 20,
+     "tier": "t3",
+     "label": "Master ranger",
+     "alt": "A Dragonblood master ranger, a man: a long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm"
+    }
+   ]
+  },
+  "dark-elf-druid": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "druid",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-druid.jpg",
+   "cuts": [
+    277,
+    628
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-druid-t1.webp",
+     "w": 208,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Novice druid",
+     "alt": "A Dark Elf novice druid, a woman: a rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder"
+    },
+    {
+     "file": "tiers/dark-elf-druid-t2.webp",
+     "w": 263,
+     "h": 512,
+     "kb": 18,
+     "tier": "t2",
+     "label": "Druid",
+     "alt": "A Dark Elf druid, a woman: a mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet"
+    },
+    {
+     "file": "tiers/dark-elf-druid-t3.webp",
+     "w": 297,
+     "h": 512,
+     "kb": 25,
+     "tier": "t3",
+     "label": "Archdruid",
+     "alt": "A Dark Elf archdruid, a woman: great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the "
+    }
+   ]
+  },
+  "orc-rogue": {
+   "character": null,
+   "race": "orc",
+   "class": "rogue",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-rogue.jpg",
+   "cuts": [
+    328,
+    659
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-rogue-t1.webp",
+     "w": 246,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Novice rogue",
+     "alt": "An Orc novice rogue, a man: a patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks"
+    },
+    {
+     "file": "tiers/orc-rogue-t2.webp",
+     "w": 248,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Rogue",
+     "alt": "An Orc rogue, a man: fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives"
+    },
+    {
+     "file": "tiers/orc-rogue-t3.webp",
+     "w": 274,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Master rogue",
+     "alt": "An Orc master rogue, a man: midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke"
+    }
+   ]
+  },
+  "elf-paladin": {
+   "character": null,
+   "race": "elf",
+   "class": "paladin",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-paladin.jpg",
+   "cuts": [
+    297,
+    652
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-paladin-t1.webp",
+     "w": 223,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Squire",
+     "alt": "An Elf squire, a man: a quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword"
+    },
+    {
+     "file": "tiers/elf-paladin-t2.webp",
+     "w": 266,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Paladin",
+     "alt": "An Elf paladin, a man: full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax seals"
+    },
+    {
+     "file": "tiers/elf-paladin-t3.webp",
+     "w": 279,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Grand paladin",
+     "alt": "An Elf grand paladin, a man: gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet"
+    }
+   ]
+  },
+  "dwarf-monk": {
+   "character": null,
+   "race": "dwarf",
+   "class": "monk",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-monk.jpg",
+   "cuts": [
+    308,
+    623
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-monk-t1.webp",
+     "w": 231,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Novice monk",
+     "alt": "A Dwarf novice monk, a woman: a plain undyed linen tunic and trousers, a rope belt, cloth hand and foot wraps and a wooden quarterstaff"
+    },
+    {
+     "file": "tiers/dwarf-monk-t2.webp",
+     "w": 236,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Monk",
+     "alt": "A Dwarf monk, a woman: layered sand and charcoal robes with a wide ochre sash, bound forearms and shins, brass rings on both wrists, a brass-capped staff and a swirl of pale wind around the leading hand"
+    },
+    {
+     "file": "tiers/dwarf-monk-t3.webp",
+     "w": 301,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Grandmaster",
+     "alt": "A Dwarf grandmaster, a woman: flowing robes with the sash ends streaming, brass rings around the forearms, ribbons of wind around the fists and feet, softly glowing eyes and small stones lifting close around the figure"
+    }
+   ]
+  },
+  "starborn-berserker": {
+   "character": null,
+   "race": "starborn",
+   "class": "berserker",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-berserker.jpg",
+   "cuts": [
+    316,
+    647
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-berserker-t1.webp",
+     "w": 237,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Raider",
+     "alt": "A Starborn raider, a man: leather and fur with a wool tunic, a hand axe and a plain round wooden shield"
+    },
+    {
+     "file": "tiers/starborn-berserker-t2.webp",
+     "w": 248,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Berserker",
+     "alt": "A Starborn berserker, a man: a mail shirt under a fur mantle, rust-red war paint across the eyes, a bearded axe and an iron-rimmed round shield painted rust red"
+    },
+    {
+     "file": "tiers/starborn-berserker-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "Warlord",
+     "alt": "A Starborn warlord, a man: mail and heavy furs with bronze arm rings, a great round shield with a bronze boss and rust-red spirals, and a rune-etched axe with a faint ember glow"
+    }
+   ]
+  },
+  "dark-elf-wizard": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "wizard",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-wizard.jpg",
+   "cuts": [
+    300,
+    647
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-wizard-t1.webp",
+     "w": 225,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Apprentice",
+     "alt": "A Dark Elf apprentice, a woman: a plain navy cloth robe with a rope belt, a satchel of scrolls and a plain wooden staff with a small brass ring at its head"
+    },
+    {
+     "file": "tiers/dark-elf-wizard-t2.webp",
+     "w": 260,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Wizard",
+     "alt": "A Dark Elf wizard, a woman: navy and teal robes with brass clasps, a tall staff topped with a brass armillary sphere that holds a teal star, and a hexagonal ward sigil of teal light at one hand"
+    },
+    {
+     "file": "tiers/dark-elf-wizard-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Archmage",
+     "alt": "A Dark Elf archmage, a woman: layered navy, teal and brass vestments with a high collar, the armillary staff blazing with a teal star, hexagonal wards of light and a small star chart of light turning around the figure"
+    }
+   ]
+  },
+  "orc-spellcaster": {
+   "character": null,
+   "race": "orc",
+   "class": "spellcaster",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-spellcaster.jpg",
+   "cuts": [
+    279,
+    624
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-spellcaster-t1.webp",
+     "w": 209,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Novice spellcaster",
+     "alt": "An Orc novice spellcaster, a man: a plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain"
+    },
+    {
+     "file": "tiers/orc-spellcaster-t2.webp",
+     "w": 259,
+     "h": 512,
+     "kb": 16,
+     "tier": "t2",
+     "label": "Spellcaster",
+     "alt": "An Orc spellcaster, a man: plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand"
+    },
+    {
+     "file": "tiers/orc-spellcaster-t3.webp",
+     "w": 300,
+     "h": 512,
+     "kb": 26,
+     "tier": "t3",
+     "label": "Master of hours",
+     "alt": "An Orc master of hours, a man: plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head"
+    }
+   ]
+  },
+  "elf-priest": {
+   "character": null,
+   "race": "elf",
+   "class": "priest",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-priest.jpg",
+   "cuts": [
+    321,
+    653
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-priest-t1.webp",
+     "w": 241,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Acolyte",
+     "alt": "An Elf acolyte, a man: a plain ivory cloth robe with a cord belt and a plain wooden staff topped with a small brass sun disc"
+    },
+    {
+     "file": "tiers/elf-priest-t2.webp",
+     "w": 249,
+     "h": 512,
+     "kb": 10,
+     "tier": "t2",
+     "label": "Priest",
+     "alt": "An Elf priest, a man: ivory and gold vestments with a stole, a prayer book at the belt and a staff topped with a glowing sun disc"
+    },
+    {
+     "file": "tiers/elf-priest-t3.webp",
+     "w": 278,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "High priest",
+     "alt": "An Elf high priest, a man: ornate ivory and gold vestments with a tall collar, a staff whose sun disc blazes with warm light, and a soft halo behind the head"
+    }
+   ]
+  },
+  "starborn-warlock": {
+   "character": null,
+   "race": "starborn",
+   "class": "warlock",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-warlock.jpg",
+   "cuts": [
+    311,
+    647
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-warlock-t1.webp",
+     "w": 233,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Novice warlock",
+     "alt": "A Starborn novice warlock, a man: a plain black robe, a charred wand and a small worn tome. The fiend is cat size and sits at the heel"
+    },
+    {
+     "file": "tiers/starborn-warlock-t2.webp",
+     "w": 252,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Warlock",
+     "alt": "A Starborn warlock, a man: black and ember robes with scorched hems and brass clasps, a ritual dagger and an open tome. The fiend is hound size and stands close beside the leg"
+    },
+    {
+     "file": "tiers/starborn-warlock-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 20,
+     "tier": "t3",
+     "label": "Lord of embers",
+     "alt": "A Starborn lord of embers, a man: black robes veined with molten light, a crown of floating embers and an obsidian staff with a burning core. The fiend is as tall as the figure and stands close behind one shoulder"
+    }
+   ]
+  },
+  "dragonborn-warden": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "warden",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-warden.jpg",
+   "cuts": [
+    301,
+    639
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-warden-t1.webp",
+     "w": 226,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Watchman",
+     "alt": "A Dragonblood watchman, a man: a quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace"
+    },
+    {
+     "file": "tiers/dragonborn-warden-t2.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Warden",
+     "alt": "A Dragonblood warden, a man: indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace"
+    },
+    {
+     "file": "tiers/dragonborn-warden-t3.webp",
+     "w": 289,
+     "h": 512,
+     "kb": 18,
+     "tier": "t3",
+     "label": "High warden",
+     "alt": "A Dragonblood high warden, a man: fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace"
+    }
+   ]
+  },
+  "dark-elf-ranger": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "ranger",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-ranger.jpg",
+   "cuts": [
+    309,
+    629
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-ranger-t1.webp",
+     "w": 232,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Tracker",
+     "alt": "A Dark Elf tracker, a woman: a plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife"
+    },
+    {
+     "file": "tiers/dark-elf-ranger-t2.webp",
+     "w": 240,
+     "h": 512,
+     "kb": 10,
+     "tier": "t2",
+     "label": "Ranger",
+     "alt": "A Dark Elf ranger, a woman: a forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer"
+    },
+    {
+     "file": "tiers/dark-elf-ranger-t3.webp",
+     "w": 296,
+     "h": 512,
+     "kb": 18,
+     "tier": "t3",
+     "label": "Master ranger",
+     "alt": "A Dark Elf master ranger, a woman: a long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm"
+    }
+   ]
+  },
+  "human-rogue": {
+   "character": null,
+   "race": "human",
+   "class": "rogue",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/human-rogue.jpg",
+   "cuts": [
+    311,
+    648
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-rogue-t1.webp",
+     "w": 233,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Novice rogue",
+     "alt": "A Human novice rogue, a woman: a patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks"
+    },
+    {
+     "file": "tiers/human-rogue-t2.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Rogue",
+     "alt": "A Human rogue, a woman: fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives"
+    },
+    {
+     "file": "tiers/human-rogue-t3.webp",
+     "w": 282,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Master rogue",
+     "alt": "A Human master rogue, a woman: midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke"
+    }
+   ]
+  },
+  "elf-cleric": {
+   "character": null,
+   "race": "elf",
+   "class": "cleric",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-cleric.jpg",
+   "cuts": [
+    315,
+    652
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-cleric-t1.webp",
+     "w": 236,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "An Elf novice cleric, a man: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield"
+    },
+    {
+     "file": "tiers/elf-cleric-t2.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "An Elf cleric, a man: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain"
+    },
+    {
+     "file": "tiers/elf-cleric-t3.webp",
+     "w": 279,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "An Elf high cleric, a man: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+    }
+   ]
+  },
+  "dwarf-paladin": {
+   "character": null,
+   "race": "dwarf",
+   "class": "paladin",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-paladin.jpg",
+   "cuts": [
+    287,
+    640
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-paladin-t1.webp",
+     "w": 215,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Squire",
+     "alt": "A Dwarf squire, a woman: a quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword"
+    },
+    {
+     "file": "tiers/dwarf-paladin-t2.webp",
+     "w": 265,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Paladin",
+     "alt": "A Dwarf paladin, a woman: full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax seals"
+    },
+    {
+     "file": "tiers/dwarf-paladin-t3.webp",
+     "w": 288,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Grand paladin",
+     "alt": "A Dwarf grand paladin, a woman: gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet"
+    }
+   ]
+  },
+  "starborn-monk": {
+   "character": null,
+   "race": "starborn",
+   "class": "monk",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-monk.jpg",
+   "cuts": [
+    301,
+    645
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-monk-t1.webp",
+     "w": 226,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Novice monk",
+     "alt": "A Starborn novice monk, a man: a plain undyed linen tunic and trousers, a rope belt, cloth hand and foot wraps and a wooden quarterstaff"
+    },
+    {
+     "file": "tiers/starborn-monk-t2.webp",
+     "w": 258,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Monk",
+     "alt": "A Starborn monk, a man: layered sand and charcoal robes with a wide ochre sash, bound forearms and shins, brass rings on both wrists, a brass-capped staff and a swirl of pale wind around the leading hand"
+    },
+    {
+     "file": "tiers/starborn-monk-t3.webp",
+     "w": 284,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "Grandmaster",
+     "alt": "A Starborn grandmaster, a man: flowing robes with the sash ends streaming, brass rings around the forearms, ribbons of wind around the fists and feet, softly glowing eyes and small stones lifting close around the figure"
+    }
+   ]
+  },
+  "forgeborn-berserker": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "berserker",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/forgeborn-berserker.jpg",
+   "cuts": [
+    316,
+    655
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-berserker-t1.webp",
+     "w": 237,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Raider",
+     "alt": "A Forgeborn raider, a construct: leather and fur with a wool tunic, a hand axe and a plain round wooden shield"
+    },
+    {
+     "file": "tiers/forgeborn-berserker-t2.webp",
+     "w": 254,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Berserker",
+     "alt": "A Forgeborn berserker, a construct: a mail shirt under a fur mantle, rust-red war paint across the eyes, a bearded axe and an iron-rimmed round shield painted rust red"
+    },
+    {
+     "file": "tiers/forgeborn-berserker-t3.webp",
+     "w": 277,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Warlord",
+     "alt": "A Forgeborn warlord, a construct: mail and heavy furs with bronze arm rings, a great round shield with a bronze boss and rust-red spirals, and a rune-etched axe with a faint ember glow"
+    }
+   ]
+  },
+  "orc-wizard": {
+   "character": null,
+   "race": "orc",
+   "class": "wizard",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-wizard.jpg",
+   "cuts": [
+    324,
+    649
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-wizard-t1.webp",
+     "w": 243,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Apprentice",
+     "alt": "An Orc apprentice, a man: a plain navy cloth robe with a rope belt, a satchel of scrolls and a plain wooden staff with a small brass ring at its head"
+    },
+    {
+     "file": "tiers/orc-wizard-t2.webp",
+     "w": 244,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Wizard",
+     "alt": "An Orc wizard, a man: navy and teal robes with brass clasps, a tall staff topped with a brass armillary sphere that holds a teal star, and a hexagonal ward sigil of teal light at one hand"
+    },
+    {
+     "file": "tiers/orc-wizard-t3.webp",
+     "w": 281,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Archmage",
+     "alt": "An Orc archmage, a man: layered navy, teal and brass vestments with a high collar, the armillary staff blazing with a teal star, hexagonal wards of light and a small star chart of light turning around the figure"
+    }
+   ]
+  },
+  "human-spellcaster": {
+   "character": null,
+   "race": "human",
+   "class": "spellcaster",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/human-spellcaster.jpg",
+   "cuts": [
+    279,
+    631
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-spellcaster-t1.webp",
+     "w": 209,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Novice spellcaster",
+     "alt": "A Human novice spellcaster, a woman: a plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain"
+    },
+    {
+     "file": "tiers/human-spellcaster-t2.webp",
+     "w": 264,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Spellcaster",
+     "alt": "A Human spellcaster, a woman: plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand"
+    },
+    {
+     "file": "tiers/human-spellcaster-t3.webp",
+     "w": 295,
+     "h": 512,
+     "kb": 24,
+     "tier": "t3",
+     "label": "Master of hours",
+     "alt": "A Human master of hours, a woman: plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head"
+    }
+   ]
+  },
+  "elf-warrior": {
+   "character": null,
+   "race": "elf",
+   "class": "warrior",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-warrior.jpg",
+   "cuts": [
+    333,
+    671
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-warrior-t1.webp",
+     "w": 250,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Recruit",
+     "alt": "An Elf recruit, a man: a padded jack, a leather cap, a plain short sword and a small round wooden shield"
+    },
+    {
+     "file": "tiers/elf-warrior-t2.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Warrior",
+     "alt": "An Elf warrior, a man: a mail shirt under a teal tabard, a steel helm, a one-handed sword and a steel-rimmed shield"
+    },
+    {
+     "file": "tiers/elf-warrior-t3.webp",
+     "w": 265,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Champion",
+     "alt": "An Elf champion, a man: mail with plate shoulders and greaves, a rich teal and brass tabard, a crested helm held under one arm, a fine sword and a large emblazoned shield"
+    }
+   ]
+  },
+  "starborn-witch-doctor": {
+   "character": null,
+   "race": "starborn",
+   "class": "witch-doctor",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-witch-doctor.jpg",
+   "cuts": [
+    337,
+    644
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-witch-doctor-t1.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 15,
+     "tier": "t1",
+     "label": "Novice hexer",
+     "alt": "A Starborn novice hexer, a man: a patched leather coat, a string of knucklebone charms, a gnarled root staff and a clay curse-jar leaking green smoke"
+    },
+    {
+     "file": "tiers/starborn-witch-doctor-t2.webp",
+     "w": 230,
+     "h": 512,
+     "kb": 17,
+     "tier": "t2",
+     "label": "Hexer",
+     "alt": "A Starborn hexer, a man: a long coat stitched with hex sigils, a carved bogwood mask pushed up on the forehead, sealed jars and knotted cords at the belt, and a staff hung with green lanterns"
+    },
+    {
+     "file": "tiers/starborn-witch-doctor-t3.webp",
+     "w": 285,
+     "h": 512,
+     "kb": 20,
+     "tier": "t3",
+     "label": "Grand hexer",
+     "alt": "A Starborn grand hexer, a man: a mantle of dark leather and raven feathers, a full carved mask with glowing green eyes, curse sigils circling close to the figure and a staff crowned with a cage of witchfire"
+    }
+   ]
+  },
+  "forgeborn-warlock": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "warlock",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/forgeborn-warlock.jpg",
+   "cuts": [
+    297,
+    635
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-warlock-t1.webp",
+     "w": 223,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Novice warlock",
+     "alt": "A Forgeborn novice warlock, a construct: a plain black robe, a charred wand and a small worn tome. The fiend is cat size and sits at the heel"
+    },
+    {
+     "file": "tiers/forgeborn-warlock-t2.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Warlock",
+     "alt": "A Forgeborn warlock, a construct: black and ember robes with scorched hems and brass clasps, a ritual dagger and an open tome. The fiend is hound size and stands close beside the leg"
+    },
+    {
+     "file": "tiers/forgeborn-warlock-t3.webp",
+     "w": 292,
+     "h": 512,
+     "kb": 22,
+     "tier": "t3",
+     "label": "Lord of embers",
+     "alt": "A Forgeborn lord of embers, a construct: black robes veined with molten light, a crown of floating embers and an obsidian staff with a burning core. The fiend is as tall as the figure and stands close behind one shoulder"
+    }
+   ]
+  },
+  "dragonborn-titan": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "titan",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-titan.jpg",
+   "cuts": [
+    320,
+    657
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-titan-t1.webp",
+     "w": 240,
+     "h": 512,
+     "kb": 16,
+     "tier": "t1",
+     "label": "Young titan",
+     "alt": "A Dragonblood young titan, a man: a rough hide harness with rope bindings and a huge wooden club with iron bands"
+    },
+    {
+     "file": "tiers/dragonborn-titan-t2.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 18,
+     "tier": "t2",
+     "label": "Titan",
+     "alt": "A Dragonblood titan, a man: an iron-banded leather harness with mail at the hips, heavy bracers and an enormous stone-headed maul"
+    },
+    {
+     "file": "tiers/dragonborn-titan-t3.webp",
+     "w": 275,
+     "h": 512,
+     "kb": 21,
+     "tier": "t3",
+     "label": "Mountain-breaker",
+     "alt": "A Dragonblood mountain-breaker, a man: heavy plate pauldrons and greaves of iron and stone, a colossal maul with a glowing teal core, and small cracks in the ground at the feet"
+    }
+   ]
+  },
+  "dark-elf-warden": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "warden",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dark-elf-warden.jpg",
+   "cuts": [
+    288,
+    643
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-warden-t1.webp",
+     "w": 216,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Watchman",
+     "alt": "A Dark Elf watchman, a woman: a quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace"
+    },
+    {
+     "file": "tiers/dark-elf-warden-t2.webp",
+     "w": 266,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Warden",
+     "alt": "A Dark Elf warden, a woman: indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace"
+    },
+    {
+     "file": "tiers/dark-elf-warden-t3.webp",
+     "w": 286,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "High warden",
+     "alt": "A Dark Elf high warden, a woman: fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace"
+    }
+   ]
+  },
+  "orc-ranger": {
+   "character": null,
+   "race": "orc",
+   "class": "ranger",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/orc-ranger.jpg",
+   "cuts": [
+    300,
+    625
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-ranger-t1.webp",
+     "w": 225,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Tracker",
+     "alt": "An Orc tracker, a man: a plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife"
+    },
+    {
+     "file": "tiers/orc-ranger-t2.webp",
+     "w": 244,
+     "h": 512,
+     "kb": 10,
+     "tier": "t2",
+     "label": "Ranger",
+     "alt": "An Orc ranger, a man: a forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer"
+    },
+    {
+     "file": "tiers/orc-ranger-t3.webp",
+     "w": 299,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "Master ranger",
+     "alt": "An Orc master ranger, a man: a long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm"
+    }
+   ]
+  },
+  "human-druid": {
+   "character": null,
+   "race": "human",
+   "class": "druid",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/human-druid.jpg",
+   "cuts": [
+    279,
+    648
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-druid-t1.webp",
+     "w": 209,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Novice druid",
+     "alt": "A Human novice druid, a woman: a rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder"
+    },
+    {
+     "file": "tiers/human-druid-t2.webp",
+     "w": 277,
+     "h": 512,
+     "kb": 17,
+     "tier": "t2",
+     "label": "Druid",
+     "alt": "A Human druid, a woman: a mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet"
+    },
+    {
+     "file": "tiers/human-druid-t3.webp",
+     "w": 282,
+     "h": 512,
+     "kb": 22,
+     "tier": "t3",
+     "label": "Archdruid",
+     "alt": "A Human archdruid, a woman: great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the fox"
+    }
+   ]
+  },
+  "elf-rogue": {
+   "character": null,
+   "race": "elf",
+   "class": "rogue",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/elf-rogue.jpg",
+   "cuts": [
+    315,
+    647
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-rogue-t1.webp",
+     "w": 236,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Novice rogue",
+     "alt": "An Elf novice rogue, a man: a patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks"
+    },
+    {
+     "file": "tiers/elf-rogue-t2.webp",
+     "w": 249,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Rogue",
+     "alt": "An Elf rogue, a man: fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives"
+    },
+    {
+     "file": "tiers/elf-rogue-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "Master rogue",
+     "alt": "An Elf master rogue, a man: midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke"
+    }
+   ]
+  },
+  "dwarf-cleric": {
+   "character": null,
+   "race": "dwarf",
+   "class": "cleric",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dwarf-cleric.jpg",
+   "cuts": [
+    332,
+    647
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-cleric-t1.webp",
+     "w": 249,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "A Dwarf novice cleric, a woman: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield"
+    },
+    {
+     "file": "tiers/dwarf-cleric-t2.webp",
+     "w": 236,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "A Dwarf cleric, a woman: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain"
+    },
+    {
+     "file": "tiers/dwarf-cleric-t3.webp",
+     "w": 283,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "A Dwarf high cleric, a woman: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+    }
+   ]
+  },
+  "starborn-paladin": {
+   "character": null,
+   "race": "starborn",
+   "class": "paladin",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/starborn-paladin.jpg",
+   "cuts": [
+    303,
+    660
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-paladin-t1.webp",
+     "w": 227,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Squire",
+     "alt": "A Starborn squire, a man: a quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword"
+    },
+    {
+     "file": "tiers/starborn-paladin-t2.webp",
+     "w": 268,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Paladin",
+     "alt": "A Starborn paladin, a man: full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax seals"
+    },
+    {
+     "file": "tiers/starborn-paladin-t3.webp",
+     "w": 273,
+     "h": 512,
+     "kb": 18,
+     "tier": "t3",
+     "label": "Grand paladin",
+     "alt": "A Starborn grand paladin, a man: gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet"
+    }
+   ]
+  },
+  "forgeborn-monk": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "monk",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/forgeborn-monk.jpg",
+   "cuts": [
+    313,
+    649
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-monk-t1.webp",
+     "w": 235,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Novice monk",
+     "alt": "A Forgeborn novice monk, a construct: a plain undyed linen tunic and trousers, a rope belt, cloth hand and foot wraps and a wooden quarterstaff"
+    },
+    {
+     "file": "tiers/forgeborn-monk-t2.webp",
+     "w": 252,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Monk",
+     "alt": "A Forgeborn monk, a construct: layered sand and charcoal robes with a wide ochre sash, bound forearms and shins, brass rings on both wrists, a brass-capped staff and a swirl of pale wind around the leading hand"
+    },
+    {
+     "file": "tiers/forgeborn-monk-t3.webp",
+     "w": 281,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Grandmaster",
+     "alt": "A Forgeborn grandmaster, a construct: flowing robes with the sash ends streaming, brass rings around the forearms, ribbons of wind around the fists and feet, softly glowing eyes and small stones lifting close around the figure"
+    }
+   ]
+  },
+  "dragonborn-berserker": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "berserker",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dragonborn-berserker.jpg",
+   "cuts": [
+    331,
+    671
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-berserker-t1.webp",
+     "w": 248,
+     "h": 512,
+     "kb": 13,
+     "tier": "t1",
+     "label": "Raider",
+     "alt": "A Dragonblood raider, a man: leather and fur with a wool tunic, a hand axe and a plain round wooden shield"
+    },
+    {
+     "file": "tiers/dragonborn-berserker-t2.webp",
+     "w": 255,
+     "h": 512,
+     "kb": 17,
+     "tier": "t2",
+     "label": "Berserker",
+     "alt": "A Dragonblood berserker, a man: a mail shirt under a fur mantle, rust-red war paint across the eyes, a bearded axe and an iron-rimmed round shield painted rust red"
+    },
+    {
+     "file": "tiers/dragonborn-berserker-t3.webp",
+     "w": 265,
+     "h": 512,
+     "kb": 18,
+     "tier": "t3",
+     "label": "Warlord",
+     "alt": "A Dragonblood warlord, a man: mail and heavy furs with bronze arm rings, a great round shield with a bronze boss and rust-red spirals, and a rune-etched axe with a faint ember glow"
+    }
+   ]
+  },
+  "human-wizard-f": {
+   "character": null,
+   "race": "human",
+   "class": "wizard",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/human-wizard-f.jpg",
+   "cuts": [
+    309,
+    648
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-wizard-f-t1.webp",
+     "w": 232,
+     "h": 512,
+     "kb": 8,
+     "tier": "t1",
+     "label": "Apprentice",
+     "alt": "A Human apprentice, a woman: a plain navy cloth robe with a rope belt, a satchel of scrolls and a plain wooden staff with a small brass ring at its head"
+    },
+    {
+     "file": "tiers/human-wizard-f-t2.webp",
+     "w": 254,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Wizard",
+     "alt": "A Human wizard, a woman: navy and teal robes with brass clasps, a tall staff topped with a brass armillary sphere that holds a teal star, and a hexagonal ward sigil of teal light at one hand"
+    },
+    {
+     "file": "tiers/human-wizard-f-t3.webp",
+     "w": 282,
+     "h": 512,
+     "kb": 20,
+     "tier": "t3",
+     "label": "Archmage",
+     "alt": "A Human archmage, a woman: layered navy, teal and brass vestments with a high collar, the armillary staff blazing with a teal star, hexagonal wards of light and a small star chart of light turning around the figure"
+    }
+   ]
+  },
+  "elf-spellcaster-f": {
+   "character": null,
+   "race": "elf",
+   "class": "spellcaster",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/elf-spellcaster-f.jpg",
+   "cuts": [
+    269,
+    641
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-spellcaster-f-t1.webp",
+     "w": 202,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Novice spellcaster",
+     "alt": "An Elf novice spellcaster, a woman: a plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain"
+    },
+    {
+     "file": "tiers/elf-spellcaster-f-t2.webp",
+     "w": 279,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Spellcaster",
+     "alt": "An Elf spellcaster, a woman: plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand"
+    },
+    {
+     "file": "tiers/elf-spellcaster-f-t3.webp",
+     "w": 287,
+     "h": 512,
+     "kb": 23,
+     "tier": "t3",
+     "label": "Master of hours",
+     "alt": "An Elf master of hours, a woman: plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head"
+    }
+   ]
+  },
+  "dwarf-warrior-m": {
+   "character": null,
+   "race": "dwarf",
+   "class": "warrior",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dwarf-warrior-m.jpg",
+   "cuts": [
+    333,
+    669
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-warrior-m-t1.webp",
+     "w": 250,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Recruit",
+     "alt": "A Dwarf recruit, a man: a padded jack, a leather cap, a plain short sword and a small round wooden shield"
+    },
+    {
+     "file": "tiers/dwarf-warrior-m-t2.webp",
+     "w": 252,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Warrior",
+     "alt": "A Dwarf warrior, a man: a mail shirt under a teal tabard, a steel helm, a one-handed sword and a steel-rimmed shield"
+    },
+    {
+     "file": "tiers/dwarf-warrior-m-t3.webp",
+     "w": 266,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "Champion",
+     "alt": "A Dwarf champion, a man: mail with plate shoulders and greaves, a rich teal and brass tabard, a crested helm held under one arm, a fine sword and a large emblazoned shield"
+    }
+   ]
+  },
+  "starborn-priest-f": {
+   "character": null,
+   "race": "starborn",
+   "class": "priest",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/starborn-priest-f.jpg",
+   "cuts": [
+    321,
+    648
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-priest-f-t1.webp",
+     "w": 241,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Acolyte",
+     "alt": "A Starborn acolyte, a woman: a plain ivory cloth robe with a cord belt and a plain wooden staff topped with a small brass sun disc"
+    },
+    {
+     "file": "tiers/starborn-priest-f-t2.webp",
+     "w": 245,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Priest",
+     "alt": "A Starborn priest, a woman: ivory and gold vestments with a stole, a prayer book at the belt and a staff topped with a glowing sun disc"
+    },
+    {
+     "file": "tiers/starborn-priest-f-t3.webp",
+     "w": 282,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "High priest",
+     "alt": "A Starborn high priest, a woman: ornate ivory and gold vestments with a tall collar, a staff whose sun disc blazes with warm light, and a soft halo behind the head"
+    }
+   ]
+  },
+  "forgeborn-witch-doctor-f": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "witch-doctor",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/forgeborn-witch-doctor-f.jpg",
+   "cuts": [
+    336,
+    631
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-witch-doctor-f-t1.webp",
+     "w": 252,
+     "h": 512,
+     "kb": 15,
+     "tier": "t1",
+     "label": "Novice hexer",
+     "alt": "A Forgeborn novice hexer, a construct: a patched leather coat, a string of knucklebone charms, a gnarled root staff and a clay curse-jar leaking green smoke"
+    },
+    {
+     "file": "tiers/forgeborn-witch-doctor-f-t2.webp",
+     "w": 221,
+     "h": 512,
+     "kb": 17,
+     "tier": "t2",
+     "label": "Hexer",
+     "alt": "A Forgeborn hexer, a construct: a long coat stitched with hex sigils, a carved bogwood mask pushed up on the forehead, sealed jars and knotted cords at the belt, and a staff hung with green lanterns"
+    },
+    {
+     "file": "tiers/forgeborn-witch-doctor-f-t3.webp",
+     "w": 295,
+     "h": 512,
+     "kb": 24,
+     "tier": "t3",
+     "label": "Grand hexer",
+     "alt": "A Forgeborn grand hexer, a construct: a mantle of dark leather and raven feathers, a full carved mask with glowing green eyes, curse sigils circling close to the figure and a staff crowned with a cage of witchfire"
+    }
+   ]
+  },
+  "dragonborn-warlock-f": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "warlock",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dragonborn-warlock-f.jpg",
+   "cuts": [
+    273,
+    629
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-warlock-f-t1.webp",
+     "w": 205,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Novice warlock",
+     "alt": "A Dragonblood novice warlock, a woman: a plain black robe, a charred wand and a small worn tome. The fiend is cat size and sits at the heel"
+    },
+    {
+     "file": "tiers/dragonborn-warlock-f-t2.webp",
+     "w": 267,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Warlock",
+     "alt": "A Dragonblood warlock, a woman: black and ember robes with scorched hems and brass clasps, a ritual dagger and an open tome. The fiend is hound size and stands close beside the leg"
+    },
+    {
+     "file": "tiers/dragonborn-warlock-f-t3.webp",
+     "w": 296,
+     "h": 512,
+     "kb": 23,
+     "tier": "t3",
+     "label": "Lord of embers",
+     "alt": "A Dragonblood lord of embers, a woman: black robes veined with molten light, a crown of floating embers and an obsidian staff with a burning core. The fiend is as tall as the figure and stands close behind one shoulder"
+    }
+   ]
+  },
+  "dark-elf-titan-m": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "titan",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dark-elf-titan-m.jpg",
+   "cuts": [
+    311,
+    643
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-titan-m-t1.webp",
+     "w": 233,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Young titan",
+     "alt": "A Dark Elf young titan, a man: a rough hide harness with rope bindings and a huge wooden club with iron bands"
+    },
+    {
+     "file": "tiers/dark-elf-titan-m-t2.webp",
+     "w": 249,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Titan",
+     "alt": "A Dark Elf titan, a man: an iron-banded leather harness with mail at the hips, heavy bracers and an enormous stone-headed maul"
+    },
+    {
+     "file": "tiers/dark-elf-titan-m-t3.webp",
+     "w": 286,
+     "h": 512,
+     "kb": 18,
+     "tier": "t3",
+     "label": "Mountain-breaker",
+     "alt": "A Dark Elf mountain-breaker, a man: heavy plate pauldrons and greaves of iron and stone, a colossal maul with a glowing teal core, and small cracks in the ground at the feet"
+    }
+   ]
+  },
+  "orc-warden-f": {
+   "character": null,
+   "race": "orc",
+   "class": "warden",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/orc-warden-f.jpg",
+   "cuts": [
+    296,
+    655
+   ],
+   "tiers": [
+    {
+     "file": "tiers/orc-warden-f-t1.webp",
+     "w": 222,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Watchman",
+     "alt": "An Orc watchman, a woman: a quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace"
+    },
+    {
+     "file": "tiers/orc-warden-f-t2.webp",
+     "w": 269,
+     "h": 512,
+     "kb": 13,
+     "tier": "t2",
+     "label": "Warden",
+     "alt": "An Orc warden, a woman: indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace"
+    },
+    {
+     "file": "tiers/orc-warden-f-t3.webp",
+     "w": 277,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "High warden",
+     "alt": "An Orc high warden, a woman: fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace"
+    }
+   ]
+  },
+  "human-ranger-m": {
+   "character": null,
+   "race": "human",
+   "class": "ranger",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/human-ranger-m.jpg",
+   "cuts": [
+    313,
+    640
+   ],
+   "tiers": [
+    {
+     "file": "tiers/human-ranger-m-t1.webp",
+     "w": 235,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Tracker",
+     "alt": "A Human tracker, a man: a plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife"
+    },
+    {
+     "file": "tiers/human-ranger-m-t2.webp",
+     "w": 245,
+     "h": 512,
+     "kb": 10,
+     "tier": "t2",
+     "label": "Ranger",
+     "alt": "A Human ranger, a man: a forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer"
+    },
+    {
+     "file": "tiers/human-ranger-m-t3.webp",
+     "w": 288,
+     "h": 512,
+     "kb": 17,
+     "tier": "t3",
+     "label": "Master ranger",
+     "alt": "A Human master ranger, a man: a long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm"
+    }
+   ]
+  },
+  "elf-druid-f": {
+   "character": null,
+   "race": "elf",
+   "class": "druid",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/elf-druid-f.jpg",
+   "cuts": [
+    284,
+    625
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-druid-f-t1.webp",
+     "w": 213,
+     "h": 512,
+     "kb": 10,
+     "tier": "t1",
+     "label": "Novice druid",
+     "alt": "An Elf novice druid, a woman: a rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder"
+    },
+    {
+     "file": "tiers/elf-druid-f-t2.webp",
+     "w": 256,
+     "h": 512,
+     "kb": 17,
+     "tier": "t2",
+     "label": "Druid",
+     "alt": "An Elf druid, a woman: a mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet"
+    },
+    {
+     "file": "tiers/elf-druid-f-t3.webp",
+     "w": 299,
+     "h": 512,
+     "kb": 27,
+     "tier": "t3",
+     "label": "Archdruid",
+     "alt": "An Elf archdruid, a woman: great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the fox "
+    }
+   ]
+  },
+  "dwarf-rogue-m": {
+   "character": null,
+   "race": "dwarf",
+   "class": "rogue",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dwarf-rogue-m.jpg",
+   "cuts": [
+    327,
+    660
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-rogue-m-t1.webp",
+     "w": 245,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Novice rogue",
+     "alt": "A Dwarf novice rogue, a man: a patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks"
+    },
+    {
+     "file": "tiers/dwarf-rogue-m-t2.webp",
+     "w": 250,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Rogue",
+     "alt": "A Dwarf rogue, a man: fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives"
+    },
+    {
+     "file": "tiers/dwarf-rogue-m-t3.webp",
+     "w": 273,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Master rogue",
+     "alt": "A Dwarf master rogue, a man: midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke"
+    }
+   ]
+  },
+  "starborn-cleric-f": {
+   "character": null,
+   "race": "starborn",
+   "class": "cleric",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/starborn-cleric-f.jpg",
+   "cuts": [
+    312,
+    649
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-cleric-f-t1.webp",
+     "w": 234,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Novice cleric",
+     "alt": "A Starborn novice cleric, a woman: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield"
+    },
+    {
+     "file": "tiers/starborn-cleric-f-t2.webp",
+     "w": 253,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Cleric",
+     "alt": "A Starborn cleric, a woman: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain"
+    },
+    {
+     "file": "tiers/starborn-cleric-f-t3.webp",
+     "w": 281,
+     "h": 512,
+     "kb": 16,
+     "tier": "t3",
+     "label": "High cleric",
+     "alt": "A Starborn high cleric, a woman: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+    }
+   ]
+  },
+  "forgeborn-paladin-m": {
+   "character": null,
+   "race": "forgeborn",
+   "class": "paladin",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/forgeborn-paladin-m.jpg",
+   "cuts": [
+    301,
+    644
+   ],
+   "tiers": [
+    {
+     "file": "tiers/forgeborn-paladin-m-t1.webp",
+     "w": 226,
+     "h": 512,
+     "kb": 11,
+     "tier": "t1",
+     "label": "Squire",
+     "alt": "A Forgeborn squire, a construct: a quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword"
+    },
+    {
+     "file": "tiers/forgeborn-paladin-m-t2.webp",
+     "w": 257,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Paladin",
+     "alt": "A Forgeborn paladin, a construct: full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax sea"
+    },
+    {
+     "file": "tiers/forgeborn-paladin-m-t3.webp",
+     "w": 285,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Grand paladin",
+     "alt": "A Forgeborn grand paladin, a construct: gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet"
+    }
+   ]
+  },
+  "dragonborn-monk-f": {
+   "character": null,
+   "race": "dragonborn",
+   "class": "monk",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/dragonborn-monk-f.jpg",
+   "cuts": [
+    313,
+    669
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dragonborn-monk-f-t1.webp",
+     "w": 235,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Novice monk",
+     "alt": "A Dragonblood novice monk, a woman: a plain undyed linen tunic and trousers, a rope belt, cloth hand and foot wraps and a wooden quarterstaff"
+    },
+    {
+     "file": "tiers/dragonborn-monk-f-t2.webp",
+     "w": 267,
+     "h": 512,
+     "kb": 14,
+     "tier": "t2",
+     "label": "Monk",
+     "alt": "A Dragonblood monk, a woman: layered sand and charcoal robes with a wide ochre sash, bound forearms and shins, brass rings on both wrists, a brass-capped staff and a swirl of pale wind around the leading hand"
+    },
+    {
+     "file": "tiers/dragonborn-monk-f-t3.webp",
+     "w": 266,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Grandmaster",
+     "alt": "A Dragonblood grandmaster, a woman: flowing robes with the sash ends streaming, brass rings around the forearms, ribbons of wind around the fists and feet, softly glowing eyes and small stones lifting close around the figure"
+    }
+   ]
+  },
+  "dark-elf-berserker-m": {
+   "character": null,
+   "race": "dark-elf",
+   "class": "berserker",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dark-elf-berserker-m.jpg",
+   "cuts": [
+    323,
+    663
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dark-elf-berserker-m-t1.webp",
+     "w": 242,
+     "h": 512,
+     "kb": 12,
+     "tier": "t1",
+     "label": "Raider",
+     "alt": "A Dark Elf raider, a man: leather and fur with a wool tunic, a hand axe and a plain round wooden shield"
+    },
+    {
+     "file": "tiers/dark-elf-berserker-m-t2.webp",
+     "w": 255,
+     "h": 512,
+     "kb": 15,
+     "tier": "t2",
+     "label": "Berserker",
+     "alt": "A Dark Elf berserker, a man: a mail shirt under a fur mantle, rust-red war paint across the eyes, a bearded axe and an iron-rimmed round shield painted rust red"
+    },
+    {
+     "file": "tiers/dark-elf-berserker-m-t3.webp",
+     "w": 271,
+     "h": 512,
+     "kb": 18,
+     "tier": "t3",
+     "label": "Warlord",
+     "alt": "A Dark Elf warlord, a man: mail and heavy furs with bronze arm rings, a great round shield with a bronze boss and rust-red spirals, and a rune-etched axe with a faint ember glow"
+    }
+   ]
+  },
+  "elf-wizard-f": {
+   "character": null,
+   "race": "elf",
+   "class": "wizard",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/elf-wizard-f.jpg",
+   "cuts": [
+    309,
+    637
+   ],
+   "tiers": [
+    {
+     "file": "tiers/elf-wizard-f-t1.webp",
+     "w": 232,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Apprentice",
+     "alt": "An Elf apprentice, a woman: a plain navy cloth robe with a rope belt, a satchel of scrolls and a plain wooden staff with a small brass ring at its head"
+    },
+    {
+     "file": "tiers/elf-wizard-f-t2.webp",
+     "w": 246,
+     "h": 512,
+     "kb": 11,
+     "tier": "t2",
+     "label": "Wizard",
+     "alt": "An Elf wizard, a woman: navy and teal robes with brass clasps, a tall staff topped with a brass armillary sphere that holds a teal star, and a hexagonal ward sigil of teal light at one hand"
+    },
+    {
+     "file": "tiers/elf-wizard-f-t3.webp",
+     "w": 290,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Archmage",
+     "alt": "An Elf archmage, a woman: layered navy, teal and brass vestments with a high collar, the armillary staff blazing with a teal star, hexagonal wards of light and a small star chart of light turning around the figure"
+    }
+   ]
+  },
+  "dwarf-spellcaster-m": {
+   "character": null,
+   "race": "dwarf",
+   "class": "spellcaster",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/dwarf-spellcaster-m.jpg",
+   "cuts": [
+    288,
+    633
+   ],
+   "tiers": [
+    {
+     "file": "tiers/dwarf-spellcaster-m-t1.webp",
+     "w": 216,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Novice spellcaster",
+     "alt": "A Dwarf novice spellcaster, a man: a plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain"
+    },
+    {
+     "file": "tiers/dwarf-spellcaster-m-t2.webp",
+     "w": 259,
+     "h": 512,
+     "kb": 16,
+     "tier": "t2",
+     "label": "Spellcaster",
+     "alt": "A Dwarf spellcaster, a man: plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand"
+    },
+    {
+     "file": "tiers/dwarf-spellcaster-m-t3.webp",
+     "w": 293,
+     "h": 512,
+     "kb": 24,
+     "tier": "t3",
+     "label": "Master of hours",
+     "alt": "A Dwarf master of hours, a man: plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head"
+    }
+   ]
+  },
+  "starborn-warrior-f": {
+   "character": null,
+   "race": "starborn",
+   "class": "warrior",
+   "spec": null,
+   "gender": "f",
+   "sheet": "sheets/starborn-warrior-f.jpg",
+   "cuts": [
+    324,
+    659
+   ],
+   "tiers": [
+    {
+     "file": "tiers/starborn-warrior-f-t1.webp",
+     "w": 243,
+     "h": 512,
+     "kb": 9,
+     "tier": "t1",
+     "label": "Recruit",
+     "alt": "A Starborn recruit, a woman: a padded jack, a leather cap, a plain short sword and a small round wooden shield"
+    },
+    {
+     "file": "tiers/starborn-warrior-f-t2.webp",
+     "w": 251,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Warrior",
+     "alt": "A Starborn warrior, a woman: a mail shirt under a teal tabard, a steel helm, a one-handed sword and a steel-rimmed shield"
+    },
+    {
+     "file": "tiers/starborn-warrior-f-t3.webp",
+     "w": 274,
+     "h": 512,
+     "kb": 15,
+     "tier": "t3",
+     "label": "Champion",
+     "alt": "A Starborn champion, a woman: mail with plate shoulders and greaves, a rich teal and brass tabard, a crested helm held under one arm, a fine sword and a large emblazoned shield"
     }
    ]
   }

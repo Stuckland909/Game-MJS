@@ -25,6 +25,11 @@ const tierId = z.enum(['t1', 't2', 't3']);
 export type TierId = z.infer<typeof tierId>;
 export const TIER_IDS: readonly TierId[] = ['t1', 't2', 't3'];
 
+/** The painting shows a man or a woman. For the Forgeborn, constructs, m is the broad frame and f the slim one. */
+const genderId = z.enum(['m', 'f']);
+export type Gender = z.infer<typeof genderId>;
+export const GENDERS: readonly Gender[] = ['f', 'm'];
+
 const share = z.number().min(0).max(1);
 const tileSchema = imageSchema.extend({
   tier: tierId,
@@ -41,6 +46,7 @@ const subjectSchema = z.object({
   race: slug,
   class: slug,
   spec: slug.nullable(),
+  gender: genderId,
   sheet: sheetFile,
   /** The painting belongs to the character named and stands for no one else. */
   reserved: z.boolean().optional(),
@@ -122,6 +128,8 @@ export interface Who {
   specId?: string | undefined;
   /** The painted figure the player picked for this character. */
   look?: string | undefined;
+  /** The gender chosen. It picks between the two paintings of a people and class, and changes nothing else. */
+  gender?: Gender | undefined;
 }
 
 /** A painted figure a player may pick: its key in the manifest, and the race and class it paints. */
@@ -188,9 +196,38 @@ const crop = (t: ArtTile): { focus?: [number, number]; thumb?: { file: string; w
   ...(t.thumb ? { thumb: { file: t.thumb.file, w: t.thumb.w, h: t.thumb.h } } : {}),
 });
 
-function fromSubject(id: string, s: ArtSubject, tier: TierId, step: Exclude<ArtStep, 5>, name: string): Portrait {
+function fromSubject(id: string, s: ArtSubject, tier: TierId, step: Exclude<ArtStep, 5>, name: string, sketch = step !== 1): Portrait {
   const t = s.tiers[TIER_IDS.indexOf(tier)]!;
-  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, name), label: t.label, sketch: step !== 1, step, subject: id, ...crop(t) };
+  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, name), label: t.label, sketch, step, subject: id, ...crop(t) };
+}
+
+/** The second painting of a people and class carries its gender at the end of its key. The first keeps a key of its own. */
+const isSecond = (id: string): boolean => /-(m|f)$/.test(id);
+
+/** The paintings of one people and class that stand for anyone: the first painted, then the second. */
+function paintingsOf(m: ArtManifest, raceId: string | undefined, classId: string | undefined): [string, ArtSubject][] {
+  if (!raceId || !classId) return [];
+  return Object.entries(m.subjects)
+    .filter(([, s]) => !s.reserved && s.race === raceId && s.class === classId)
+    .sort(([a], [b]) => Number(isSecond(a)) - Number(isSecond(b)));
+}
+
+/** The gender of the first painting of a people and class. A save that names no gender takes this one. */
+export function pairingGender(m: ArtManifest, raceId: string | undefined, classId: string | undefined): Gender | undefined {
+  return paintingsOf(m, raceId, classId)[0]?.[1].gender;
+}
+
+/** The genders a people and class is painted in so far. */
+export function gendersPainted(m: ArtManifest, raceId: string | undefined, classId: string | undefined): Gender[] {
+  return [...new Set(paintingsOf(m, raceId, classId).map(([, s]) => s.gender))];
+}
+
+/** The gender a character shows as: the one chosen, or the one of the figure picked, or the one of the pairing's first painting. */
+export function genderOf(m: ArtManifest, who: Pick<Who, 'raceId' | 'classId' | 'look' | 'gender'>): Gender | undefined {
+  if (who.gender) return who.gender;
+  const s = who.look ? m.subjects[who.look] : undefined;
+  if (s && !s.reserved && s.race === who.raceId && s.class === who.classId) return s.gender;
+  return pairingGender(m, who.raceId, who.classId);
 }
 
 function fromRace(m: ArtManifest, raceId: string | undefined): Portrait {
@@ -210,13 +247,14 @@ function paintsClass(s: ArtSubject, classes: readonly ClassRef[]): boolean {
 /** Art painted with no specialisation counts for every specialisation of its class. A hero below level 10 has none yet. */
 const specFits = (s: ArtSubject, specId: string | undefined): boolean => s.spec === null || specId === undefined || s.spec === specId;
 
-function byClass(_m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: TierId): Portrait | undefined {
+function byClass(m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: TierId): Portrait | undefined {
   const ofClass = pool.filter(([, s]) => s.class === who.classId);
-  const exact = ofClass.find(([, s]) => who.raceId !== undefined && s.race === who.raceId && specFits(s, who.specId));
-  if (exact) return fromSubject(exact[0], exact[1], tier, 1, who.name);
-  // The same people in another specialisation is nearer than another people.
-  const sameRace = ofClass.find(([, s]) => who.raceId !== undefined && s.race === who.raceId);
-  if (sameRace) return fromSubject(sameRace[0], sameRace[1], tier, 3, who.name);
+  // A painting of the same people and class is the character's own: the gender chosen, or else the other one.
+  // It shows in full colour whatever the specialisation. Step 3 marks a specialisation the painting does not show.
+  const ofRace = ofClass.filter(([, s]) => who.raceId !== undefined && s.race === who.raceId).sort(([a], [b]) => Number(isSecond(a)) - Number(isSecond(b)));
+  const wanted = genderOf(m, who);
+  const own = ofRace.find(([, s]) => s.gender === wanted) ?? ofRace[0];
+  if (own) return fromSubject(own[0], own[1], tier, specFits(own[1], who.specId) ? 1 : 3, who.name, false);
   // On another people the class's own figure stands in: the one painted in the specialisation, or else the first painted.
   const standIn = ofClass.find(([, s]) => s.spec !== null && s.spec === who.specId) ?? ofClass[0];
   if (standIn) return fromSubject(standIn[0], standIn[1], tier, specFits(standIn[1], who.specId) ? 2 : 3, who.name);
@@ -237,13 +275,15 @@ export function heroPortrait(m: ArtManifest, classes: readonly ClassRef[], who: 
 
 /**
  * The figure the player picked, while it still paints the character's race and class.
- * It shows in full colour until a specialisation the figure does not show is taken. Then it shows as a sketch.
+ * It shows in full colour. A painting of the character's own people and class is never a sketch.
  */
 function pickedLook(m: ArtManifest, classes: readonly ClassRef[], who: Who, tier: TierId): Portrait | undefined {
   const s = who.look ? m.subjects[who.look] : undefined;
   if (!s || !who.look || s.reserved || s.class !== who.classId || s.race !== who.raceId) return undefined;
+  // A gender chosen wins over the figure picked, once that gender has a painting.
+  if (who.gender && s.gender !== who.gender && gendersPainted(m, who.raceId, who.classId).includes(who.gender)) return undefined;
   const fits = !paintsClass(s, classes) || specFits(s, who.specId);
-  return fromSubject(who.look, s, tier, fits ? 1 : 3, who.name);
+  return fromSubject(who.look, s, tier, fits ? 1 : 3, who.name, false);
 }
 
 /**
@@ -263,7 +303,8 @@ export function companionPortrait(m: ArtManifest, classes: readonly ClassRef[], 
     return fromSubject(id, s, tier, differs ? 3 : 1, who.name);
   }
   const picked = who.look ? m.subjects[who.look] : undefined;
-  if (picked && who.look && !picked.reserved && picked.class === who.classId && picked.race === who.raceId) return fromSubject(who.look, picked, tier, 1, who.name);
+  const other = who.gender && picked && picked.gender !== who.gender && gendersPainted(m, who.raceId, who.classId).includes(who.gender);
+  if (picked && who.look && !other && !picked.reserved && picked.class === who.classId && picked.race === who.raceId) return fromSubject(who.look, picked, tier, 1, who.name);
   if (!who.classId) return fromRace(m, who.raceId);
   const pool = Object.entries(m.subjects).filter(([, s]) => !s.reserved && paintsClass(s, classes));
   return byClass(m, pool, who, tier) ?? fromRace(m, who.raceId);
