@@ -7,7 +7,7 @@ import { createGame, initiative, resolveTurn } from '../../../src/game/core/game
 
 const hero = (raceId: string, over: Partial<Sheet> = {}): Sheet => ({ ...quickStartSheet('Mark'), raceId, freeLean: [], ...over });
 
-describe('Dragonborne, Dark Elf and Orc', () => {
+describe('Dragonblood, Dark Elf and Orc', () => {
   const NEW = ['dragonborn', 'dark-elf', 'orc'];
 
   it('are races a commander can be, each with a trait, a beast and three forms that exist', () => {

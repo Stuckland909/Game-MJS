@@ -22,7 +22,7 @@ Matt answered thirteen questions about the cast. Where an older entry in this do
 - **No one is given a people or a class.** Mark, Jus, Ety, Matt, Becks, Izzee and Kenny each choose a people, a class and a specialisation at the start of a game. Each may also choose a name to fight under and two traits. The story must not fix any of these.
 - **Matt is in the company.** He is the figure the art brief called the Ally. See section 5.
 - **Basher is a Gnome Cleric.** Her two dogs are Shih Tzus named Bandit and Sapphire.
-- **The people is spelled Dragonborne.** They now breathe fire once a battle.
+- **The people is called Dragonblood.** Matt's decision of 7 December 2026, which replaces Dragonborn and Dragonborne. The word is the same for one, for many and as a describing word. The id stays `dragonborn`. They breathe fire once a battle.
 - **There is a fifteenth class, the Berserker,** made for Becks. The Warrior specialisation that held the name is now the Reaver.
 - **The draft lines from the art brief are approved,** Basher's four among them, and her rule "Yappers".
 
@@ -389,8 +389,8 @@ The Chronicler says: "Basher has blessed the whole column twice, and the baggage
   - Siege Walker (level 14): a slow gun platform. Bolt Thrower fires a heavy bolt from long range, and Mortar burns every enemy within 1 hex of the target.
   - Titan Frame (level 20): "a steel fist on a driving rod". Shockwave throws the target back a hex and stuns it, and Plating cuts the damage it takes by 40% for 2 turns.
 
-### Dragonborne
-**Changed on the evening of 6 December 2026.** The final spelling is Dragonborne. Beside their scales they now carry **Dragon Breath**: once a battle, a breath of fire at an enemy within 2 hexes that also burns every enemy next to it.
+### Dragonblood
+**Changed on the evening of 6 December 2026, and renamed on 7 December.** The people is called Dragonblood. Beside their scales they now carry **Dragon Breath**: once a battle, a breath of fire at an enemy within 2 hexes that also burns every enemy next to it.
 
 "A proud people with drake blood in them. Scaled, broad in the shoulder, and slow to forget a slight." Added on 6 December 2026 at Matt's request.
 - Lean: Strength and Spirit, one point each.
@@ -938,12 +938,12 @@ Where the art pack and this document disagree on a character's race, class or sp
 **Changed on 6 December 2026.** The paintings of Mark, Jus, Ety, Kenny, Becks, Izzee and the Ally are no longer tied to those names. Each is now a figure any player may pick, for the commander or for any of the five family companions: a Human Wizard, an Elf Ranger, a Human Warrior with sword and shield, a Forgeborn Titan, a Human Warrior with axe and shield, a Dwarf Priest and a Starborn Warden. The bullets below record who each sheet was painted for. They no longer say who wears it. The one exception is Basher: her painting, with the two dogs, shows for Basher alone. A plain Human Cleric was painted on 6 December so that the Cleric class has a figure anyone may pick: a bearded field chaplain in white and cobalt with a silver eight-pointed star.
 
 - **Mark.** Painted as a Human Wizard of the Arcane school. A man in his early sixties with short silver-grey hair and a trimmed grey beard. A plain navy robe and a wooden staff at first. Navy and teal robes with a brass armillary staff and a hexagonal ward over his palm at level 10. Star-chart regalia with rings orbiting the staff at level 20. Agrees with the game.
-- **Jus.** Painted as an Elf Ranger, a Scout, with grey-green eyes and dark hair streaked with silver in a long braid, a green cloak, a bow and, later, a hawk. **This differs from the game**, where Jus is a Warrior and the party's tank. Open for Matt.
-- **Ety.** Painted as a Human Warrior, a Soldier: broad-shouldered, late twenties, short brown hair, light stubble and an easy grin, with sword and shield under a teal tabard that carries the party crest, a brass hexagon and star. **This differs from the game**, where Ety is a Ranger and a Marksman. Open for Matt.
+- **Jus.** Painted as an Elf Ranger, a Scout, with grey-green eyes and dark hair streaked with silver in a long braid, a green cloak, a bow and, later, a hawk. Answered on 7 December 2026: the painted starters stand, and Jus starts the campaign as an Elf Ranger, a Scout.
+- **Ety.** Painted as a Human Warrior, a Soldier: broad-shouldered, late twenties, short brown hair, light stubble and an easy grin, with sword and shield under a teal tabard that carries the party crest, a brass hexagon and star. **This differs from the game**, where Ety is a Ranger and a Marksman. Answered on 7 December 2026: the painted starters stand, and Ety starts the campaign as a Human Warrior, a Soldier.
 - **Kenny.** Painted as a Forgeborn Titan with a lantern for a head, a small door hanging open and nothing inside but warm light. He carries a club and always a wildflower. He grows larger and better made with each look. The game calls him a healer and names no race or class, so the painting adds to the game and contradicts nothing. Whether he is a Forgeborn in the story is open for Matt.
 - **Becks.** Painted as a Human shieldmaiden in a berserker's look: honey-blonde braids, a stripe of teal war paint across the eyes, an axe and a round shield at every tier. Agrees with the game.
 - **Izzee.** Painted as a Dwarf Priest of the Angelic school: short, stout and cheerful, with thick ginger braids, cloth only and a staff only. Agrees with the game, which says dwarf and healer.
-- **Basher.** Painted as a Human Cleric: a tiny, wiry old woman with a wild cloud of white hair and a huge grin, a blunt weapon far too big for her, and two tiny scruffy dogs at her heels, one sandy and one black and white. The dogs still have no names.
+- **Basher.** Repainted on 7 December 2026 as a Gnome Cleric: a tiny, wiry old woman with a wild cloud of white hair and a huge grin, a blunt weapon far too big for her, a round shield at every tier, and her two Shih Tzus at her heels. Bandit is black and white with a dark mask of fur across his eyes. Sapphire is gold and white with a sapphire-blue bow in her topknot. Which dog is which is the art chat's assignment, and Matt may swap it.
 - **The Ally.** Painted as a Starborn Warden of the Aegis school whose visor never opens. The art brief says he carries no name by Matt's choice, that he is Mark's closest ally, and that Becks is paired with him. **He is not in the game yet.** Who he is, and what the game calls him, is open for Matt.
 - **The Chronicler.** Now painted, which settles his look: a lean man in his seventies with a bald crown, wild white hair at the sides, a large white moustache and round brass spectacles. A long oxblood travelling coat over a navy waistcoat, a teal scarf, a quill behind his ear, a satchel of sealed dispatches and a campaign ledger under one arm. Section 3 calls the Chronicler "they". The painting shows a man.
 
@@ -971,7 +971,7 @@ The other roster companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Ne
 - Answered on 6 December 2026: the Ally is Matt, Mark's son. What Matt's own trait and line say is his to write.
 - The family's callings are the player's to choose, so the story must not fix them. Does Matt want the book to name a calling for any of them, or to leave each one open?
 - Do the trait titles "Shieldmaiden" and "Dwarf Healer" stay when Becks or Izzee is picked as something else?
-- Answered on 6 December 2026: Basher's dogs are Bandit and Sapphire, both Shih Tzus. Which dog is which in her painting, the sandy one or the dark one, is not stated.
+- Answered on 6 December 2026: Basher's dogs are Bandit and Sapphire, both Shih Tzus. Which dog is which was assigned by the art chat on 7 December: Bandit is the black and white one with the dark mask, and Sapphire is the gold and white one with the blue bow. Matt may swap it.
 
 ### Optional ideas (suggestions, not canon)
 - The Chronicler could be a figure whose own lost campaigns appear as short interludes between chapters.

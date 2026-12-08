@@ -73,7 +73,7 @@ describe('a name, a specialisation and traits', () => {
     expect(validCalling(gameData, { raceId: 'orc', classId: 'druid', specId: 'shifter' })).toBe(true);
     expect(validCalling(gameData, { raceId: 'orc', classId: 'druid', specId: 'arcane' })).toBe(false);
     expect(callingTitle(gameData, { raceId: 'orc', classId: 'druid', specId: 'grovekeeper' })).toBe('Orc Druid, Grovekeeper');
-    expect(callingTitle(gameData, { raceId: 'dragonborn', classId: 'paladin' })).toBe('Dragonborne Paladin');
+    expect(callingTitle(gameData, { raceId: 'dragonborn', classId: 'paladin' })).toBe('Dragonblood Paladin');
     for (const c of gameData.classes.filter((x) => x.available)) expect(specsOf(gameData, c.id).length, c.id).toBeGreaterThan(0);
   });
 

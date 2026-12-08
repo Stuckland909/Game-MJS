@@ -1,5 +1,14 @@
 # Art requests
 
+## For the art chat
+
+The art chat reads this heading before each pack. What the game needs from it goes here.
+
+- Nothing failed the check on the pack of 8 December (43 second paintings and Basher's three tiles). No repaint is asked for.
+- Still wanted: the last 59 second paintings, expected on 9 December as the branch `art-chat/handover-2026-12-09` or as a zip from Matt.
+- No image is made on Matt's Figma account from the game's side on 9 December until the art chat reports the 59 done.
+- The private preview page holds 512 files at most. It shows a part of the cast only. The real game ships every file.
+
 The list of painted art the game still lacks, in the order set by `docs/ART-BRIEF.md`. Matt works down it in his art chat and brings the files here. Each image spends credits on his Figma account, so the order matters.
 
 Kept by hand after each art pack. The numbers below come from the lookup in `src/game/core/portraits.ts` on 8 December 2026, after the pairings pack of that day. `docs/PAIRINGS.md` is the note that came with it.
@@ -9,12 +18,16 @@ Kept by hand after each art pack. The numbers below come from the lookup in `src
 Counted on 8 December 2026. The game has 8 peoples and 15 classes.
 
 - **First paintings: 120 of 120.** Every people and class has a painting of its own at three tiers. No hero a player can build shows a sketch.
-- **Second paintings, for the other gender: 18 of 120.** In the game: Human Wizard, Elf Spellcaster, Dwarf Warrior, Starborn Priest, Forgeborn Witch Doctor, Dragonborne Warlock, Dark Elf Titan, Orc Warden, Human Ranger, Elf Druid, Dwarf Rogue, Starborn Cleric, Forgeborn Paladin, Dragonborne Monk, Dark Elf Berserker, Elf Wizard, Dwarf Spellcaster, Starborn Warrior.
-- **Still to arrive: 102 second paintings.** Matt's art chat paints them. Until one arrives, the switch shows the other gender's painting in full colour and says so.
+- **Second paintings, for the other gender: 61 of 120.** 18 came in the first pack of 8 December and 43 in the art chat's hand-over of the same day.
+- **Still to arrive: 59 second paintings.** Matt's art chat paints them from 00:10 UTC on 9 December. Until one arrives, the switch shows the other gender's painting in full colour and says so.
 - **The switch.** Character select and the company editor carry Woman and Man beside the People label. It changes the picture and the alt text and nothing else.
 - **Roster of fourteen.** Basher is in full colour in her own painting, which no one else may wear. The six who choose wear the painting of their calling in their own gender. The seven ready-made companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) have no people, so they still borrow the art of their class as a ledger sketch. **Stand-ins in use on the roster: 7.**
-- **Checked by eye on 8 December:** all 105 sheets of the pack. None failed. Three cuts run close and were accepted: Starborn Berserker (third axe tip), Dragonborne Warden (tail tip on the first two tiles), Dark Elf Warden (ward edge).
-- **Images made from this session on Matt's first Figma file: 57.** The 57th is an Orc Paladin, made on 8 December at Matt's word before the pack arrived. The pack held one too, and the pack's ships. The art chat's own count for its 105 paintings is kept in that chat.
+- **Checked by eye on 8 December:** all 105 sheets of the first pack, then all 43 of the hand-over and Basher's three new tiles. None failed. Cuts that run close and were accepted: Starborn Berserker (third axe tip), Dragonblood Warden (tail tip on the first two tiles), Dark Elf Warden (ward edge), Dark Elf Witch Doctor as a man (a ring of runes loses an edge), Human Monk as a man (a sash end reaches the cut).
+- **Basher** was repainted on 7 December with her two Shih Tzus at every tier and a round shield at all three. Her tiles are 474, 466 and 596 px wide.
+- **Shipped art: 16.4 MB of the 24 MB cap**, in 643 files. The last 59 add about 2.5 MB.
+- **Images made from this session on Matt's first Figma file: 57.** The 57th is an Orc Paladin, made on 8 December at Matt's word before the pack arrived. The pack held one too, and the pack's ships.
+- **Images the art chat counts in its own Figma file since 7 December: 149.** 87 first paintings, 61 second paintings and one sheet for Basher. The images of 5 and 6 December are not in that number.
+- **Figma's allowance** is about 75 images a day for Matt's account, and both chats seem to draw on it. It returns to zero at 00:00 UTC.
 
 ## Adding the paintings still to come
 
@@ -52,7 +65,7 @@ Constant: as above.
 - t2 Transfigurer: navy and teal robes with brass trim, a staff carved with beast heads, and the ghost outline of a warhound at his side.
 - t3 Master of shapes: navy regalia with brass filigree, a staff crowned with a griffin, and one arm caught mid-change into a wing of feathers.
 
-**1c. Wizard, Arcane, on the other seven races.** Elf, Dwarf, Starborn, Forgeborn, Dragonborn, Dark Elf, Orc. One sheet each, built as Mark's sheet is built: the plain navy robe and wooden staff at t1, the navy and teal robes with the armillary staff and hex ward at t2, the star-chart regalia with orbiting rings at t3. The body and face follow the race tile already painted. These matter only if a player builds a Wizard who is not Human.
+**1c. Wizard, Arcane, on the other seven races.** Elf, Dwarf, Starborn, Forgeborn, Dragonblood, Dark Elf, Orc. One sheet each, built as Mark's sheet is built: the plain navy robe and wooden staff at t1, the navy and teal robes with the armillary staff and hex ward at t2, the star-chart regalia with orbiting rings at t3. The body and face follow the race tile already painted. These matter only if a player builds a Wizard who is not Human.
 
 ## 2. Companions
 

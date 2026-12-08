@@ -33,7 +33,7 @@ test('the commander is stored when the player begins, and the company starts rea
   await page.locator('button[data-action="pick-race"][data-id="dragonborn"]').click();
   await page.locator('button[data-action="pick-spec"][data-id="avenger"]').click();
   await expect(page.locator('button[data-action="pick-spec"][aria-pressed="true"]')).toHaveAttribute('data-id', 'avenger');
-  await expect(page.locator('button[data-action="pick-go"]')).toContainText('Dragonborne Paladin, Avenger path');
+  await expect(page.locator('button[data-action="pick-go"]')).toContainText('Dragonblood Paladin, Avenger path');
   await page.locator('button[data-action="pick-go"]').click();
 
   // The commander is written as picked. The company stands ready on its starters, and nothing is stored for them yet.

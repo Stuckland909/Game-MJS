@@ -868,3 +868,15 @@ Matt said yes to the small picture that follows the equipped weapon.
 - A two-handed weapon draws alone. A second weapon leans the other way. A gear id the game does not know draws nothing.
 - Companions do not show it. Their gear is set by their calling and a player does not choose it.
 - Screenshots: `docs/ui/shots/In-Hand.png` (phone) and `docs/ui/shots/In-Hand-Wide.png`.
+
+## The art chat's hand-over (8 December 2026)
+
+Matt had the branch `art-chat/handover-2026-12-08` merged and told me to follow the new `docs/PAIRINGS.md`. The update of 7 December arrived with it, as `docs/UPDATE-2026-12-07.md`. Earlier entries in this file say the update never arrived. They stand as a record of that day.
+
+- **Dragonblood.** The people is now called Dragonblood wherever a player or a reader sees it. This replaces Dragonborn and Dragonborne, and overrides answer 5 of Matt's thirteen answers. The id stays `dragonborn` and the file stays `races/dragonborn.webp`, so saves, codes and art load as before. No new rules version. Older lines in this file and in `docs/ART-BRIEF.md` keep the old spelling as a record. `tests/game/core/dragonblood.test.ts` fails if the old name shows again.
+- **Basher's painting.** Her three tiles and her sheet are the repaint of 7 December: a gnome, a round shield at every tier and two Shih Tzus. Bandit is the black and white dog with the dark mask. Sapphire is the gold and white dog with the blue bow. That assignment is the art chat's, and Matt may swap it. Her head points were set by hand for the second and third tiles, where the raised mace misled the finder.
+- **The 43.** All 43 second paintings of the hand-over are in the game. I viewed each one and each face the class rail cuts from it. None failed. 61 of 120 second paintings are in, and 59 are to come.
+- **Tests that leaned on a pairing painted once.** The Orc Paladin is now painted twice, so the fallback is tested on a manifest with one painting taken away. Ety as an Elf Ranger now wears the Elf Ranger painted as a man, which is the rule of 8 December at work.
+- **The pack folder** `docs/art/pairings/pack-2026-12-08` is removed after the merge, as the note says. Its `prompts.json` was the same file as `docs/art/pairings/prompts.json`.
+- **Starters.** Nothing changed. The six starters already match the update.
+- **Figma.** No image is made from this session on 9 December until the art chat reports the last 59 done.

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { artManifest, roster as companions, content, gameData } from '../../../src/game/config';
 import manifestRaw from '../../../src/game/config/art-manifest.json';
@@ -38,7 +40,7 @@ describe('the art manifest and the files', () => {
     expect(missingCastFiles()).toEqual([]);
     expect(castFiles()).toEqual([...shippedFiles(artManifest)].sort());
     // 139 figures at three tiers, 48 small copies of the tall tiles, 8 peoples and 4 of the Chronicler.
-    expect(castFiles().length).toBe(477);
+    expect(castFiles().length).toBe(606);
   });
 
   it('names no file twice', () => {
@@ -117,11 +119,25 @@ describe('finding a hero a picture', () => {
     // The figure picked gives way to the gender chosen, once that gender is painted.
     expect(as('human', 'wizard', 'f', { look: 'mark' }).subject).toBe('human-wizard-f');
     expect(as('human', 'wizard', undefined, { look: 'human-wizard-f' }).subject).toBe('human-wizard-f');
-    // An Orc Paladin is painted once so far, as a man. A woman shows him, in colour, until hers arrives.
-    expect(gendersPainted(artManifest, 'orc', 'paladin')).toEqual(['m']);
-    expect(as('orc', 'paladin', 'f')).toMatchObject({ subject: 'orc-paladin', sketch: false });
+    // An Orc Paladin is painted as a man and as a woman, and each choice shows its own.
+    expect(gendersPainted(artManifest, 'orc', 'paladin').sort()).toEqual(['f', 'm']);
+    expect(as('orc', 'paladin', 'f')).toMatchObject({ subject: 'orc-paladin-f', sketch: false });
+    expect(as('orc', 'paladin', 'm')).toMatchObject({ subject: 'orc-paladin', sketch: false });
     expect(pairingGender(artManifest, 'elf', 'ranger')).toBe('f');
     expect(genderOf(artManifest, { raceId: 'orc', classId: 'paladin', gender: 'f' })).toBe('f');
+  });
+
+  it('shows the other painting, in colour, while the gender chosen is still to be painted', () => {
+    // A manifest with one painting taken away stands for a pairing painted once.
+    const { 'orc-paladin-f': _gone, ...rest } = artManifest.subjects;
+    const once = { ...artManifest, subjects: rest };
+    const as = (gender?: 'm' | 'f') => art(heroPortrait(once, classes, { name: 'Hero', raceId: 'orc', classId: 'paladin', gender }, 't1'));
+    expect(gendersPainted(once, 'orc', 'paladin')).toEqual(['m']);
+    expect(as('f')).toMatchObject({ subject: 'orc-paladin', sketch: false });
+    expect(as('m')).toMatchObject({ subject: 'orc-paladin', sketch: false });
+    expect(as()).toMatchObject({ subject: 'orc-paladin', sketch: false });
+    // The choice is kept, so her own painting shows the day it arrives.
+    expect(genderOf(once, { raceId: 'orc', classId: 'paladin', gender: 'f' })).toBe('f');
   });
 
   it('paints every people and class at least once, and never twice in one gender', () => {
@@ -185,7 +201,9 @@ describe('finding a companion a picture', () => {
 
   it('shows a companion who chose as the figure picked, in full colour, at every tier', () => {
     expect(art(pic('justine', 1, { raceId: 'orc', classId: 'druid', look: 'druid' }))).toMatchObject({ file: 'tiers/druid-t1.webp', sketch: false });
-    expect(art(pic('ethan', 12, { raceId: 'elf', classId: 'ranger', look: 'jus' }))).toMatchObject({ file: 'tiers/jus-t2.webp', sketch: false });
+    expect(art(pic('justine', 12, { raceId: 'elf', classId: 'ranger', look: 'jus' }))).toMatchObject({ file: 'tiers/jus-t2.webp', sketch: false });
+    // Ety is a man. As an Elf Ranger he wears the Elf Ranger painted as a man, and not the figure picked, who is a woman.
+    expect(art(pic('ethan', 12, { raceId: 'elf', classId: 'ranger', look: 'jus' }))).toMatchObject({ file: 'tiers/elf-ranger-m-t2.webp', sketch: false });
     expect(art(pic('kenny', 20, { raceId: 'human', classId: 'cleric', look: 'cleric' }))).toMatchObject({ file: 'tiers/cleric-t3.webp', sketch: false });
   });
 
@@ -193,6 +211,30 @@ describe('finding a companion a picture', () => {
     const offered = figures();
     for (const c of classes.filter((x) => x.available)) expect(offered.some((f) => f.classId === c.id), c.id).toBe(true);
     for (const f of offered) for (const t of TIER_IDS) expect(castUrl(art(figureTile(f.look, t)).file), `${f.look} ${t}`).toBeTruthy();
+  });
+
+  it('holds Basher\'s three repainted tiles, and her record matches the files', () => {
+    const b = artManifest.subjects.basher!;
+    expect(b.cuts).toEqual([474, 940]);
+    for (const t of b.tiers) {
+      const path = fileURLToPath(new URL(`../../../src/game/art/cast/${t.file}`, import.meta.url));
+      const bytes = readFileSync(path);
+      // A lossy WebP: RIFF, WEBP, then a VP8 chunk that states the picture's width and height.
+      expect(bytes.subarray(0, 4).toString('latin1')).toBe('RIFF');
+      expect(bytes.subarray(8, 16).toString('latin1')).toBe('WEBPVP8 ');
+      expect(bytes.readUInt16LE(26) & 0x3fff, t.file).toBe(t.w);
+      expect(bytes.readUInt16LE(28) & 0x3fff, t.file).toBe(t.h);
+      expect(Math.abs(bytes.length / 1024 - t.kb), t.file).toBeLessThan(3);
+      expect(bytes.length).toBeLessThan(200 * 1024);
+      expect(castUrl(t.file), t.file).toBeTruthy();
+      expect(t.focus, t.file).toBeDefined();
+      expect(t.thumb, t.file).toBeDefined();
+    }
+    expect(b.tiers.map((t) => t.w)).toEqual([474, 466, 596]);
+    // Both dogs are named in every alt text.
+    for (const t of b.tiers) expect(t.alt).toMatch(/Bandit and Sapphire/);
+    expect(b.reserved).toBe(true);
+    expect(b.gender).toBe('f');
   });
 
   it('keeps the painting of Basher and her dogs for Basher alone', () => {

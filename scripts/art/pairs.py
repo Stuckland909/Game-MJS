@@ -9,7 +9,7 @@ RACES = {
  'dwarf': ('Dwarf', 'A dwarf: about two thirds of human height, broad and stocky, with thick braids and heavy boots.'),
  'starborn': ('Starborn', 'A tall person with deep indigo skin, small glowing freckles like constellations, silver-white hair and softly glowing pale eyes.'),
  'forgeborn': ('Forgeborn', 'A living construct of human height: a body of brass and copper plates with visible joints and rivets, a glowing teal core in the chest, and a sculpted metal face with round lens eyes. Clothing and gear are worn over the metal body.'),
- 'dragonborn': ('Dragonborne', 'A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble.'),
+ 'dragonborn': ('Dragonblood', 'A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble.'),
  'dark-elf': ('Dark Elf', 'A tall, slender elf with very long pointed ears, smooth ash-grey skin, long straight white hair, pale silver eyes and fine silver markings on the cheekbones. Poised and watchful.'),
  'orc': ('Orc', 'An orc: taller than a human and far wider, heavily muscled, with grey-green skin, two short tusks rising from the lower jaw, a heavy brow and black hair in a topknot. Calm, proud and steady, never savage.'),
 }
