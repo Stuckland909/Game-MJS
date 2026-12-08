@@ -318,7 +318,7 @@ function stepRace(d: Draft): string {
         r.id,
         r.id === s.raceId,
         r.name,
-        `${esc(r.blurb)}<br><strong>${esc(leanText(r.lean, r.freeLean))}.</strong><br><strong>${esc(r.trait.name)}:</strong> ${esc(r.trait.desc)}<br><span class="muted">Starting beast: ${esc(r.beast)}. Forms: ${esc(r.forms.join(', '))}.</span>`,
+        `${esc(r.blurb)}<br><strong>${esc(leanText(r.lean, r.freeLean))}.</strong><br><strong>${esc(r.trait.name)}:</strong> ${esc(r.trait.desc)}<br>${r.kin ? `<strong>${esc(r.kin.name)}:</strong> ${esc(r.kin.classes.length >= gameData.classes.length ? `at home in every calling. ${r.kin.desc}` : `${r.kin.desc.replace(/\.$/, '')} as a ${r.kin.classes.map((id) => gameData.classes.find((c) => c.id === id)?.name ?? '').join(', ')}.`)}<br>` : ''}<span class="muted">Starting beast: ${esc(r.beast)}. Forms: ${esc(r.forms.join(', '))}.</span>`,
         { art: pictureCard(raceTile(r.id), { name: r.name, cls: 'sm', caption: '', inline: true }) },
       ),
     )

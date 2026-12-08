@@ -3,7 +3,7 @@ import { applyCallings, callingSheet, callingsFor, callingTitle, mergeCallings, 
 import { spokenLines, winLine, type Voice } from '../core/voice';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { buildBattle, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { kinOf, buildBattle, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
@@ -3307,6 +3307,7 @@ function viewSheet(): string {
       <div class="row"><button class="small" data-action="reset-talents" data-all="yes" ${locked || !Object.keys(sheet.talents).length ? 'disabled' : ''}>Reset all talents (free)</button></div></div>
     <div class="panel"><h3>Who ${esc(sheet.name)} is</h3><ul class="plain">
       <li><strong>${esc(race?.name ?? '')}: ${esc(race?.trait.name ?? '')}.</strong> ${esc(race?.trait.desc ?? '')}</li>
+      ${kinOf(race, sheet.classId) ? `<li><strong>Kindred calling: ${esc(race?.kin?.name ?? '')}.</strong> ${esc(race?.kin?.desc ?? '')}</li>` : ''}
       ${traits}
       <li><strong>Background: ${esc(bg?.name ?? '')}.</strong> ${esc(bg?.perk ?? '')}</li>
       <li><strong>Gear.</strong> ${esc(gearName(sheet.armour))}, ${esc(gearName(sheet.weapon).toLowerCase())}${sheet.offhand === 'none' ? '' : `, ${esc(gearName(sheet.offhand).toLowerCase())}`}.</li>
@@ -3786,7 +3787,7 @@ function companyView(): CompanyView {
       stage: companionPicture(c, w.name, tier === 't1' ? 1 : tier === 't2' ? 10 : 20, pair),
       tier,
       facts: t ? `${ROLE_WORDS[t.role] ?? ''}. ${t.abilities.map((a) => a.name).join(', ')}.` : '',
-      classes: figureList().map((f) => ({ id: f.classId, name: className(f.classId), picture: figureTile(f.look, 't1'), on: f.classId === k?.classId })),
+      classes: figureList().map((f) => ({ id: f.classId, name: className(f.classId), picture: k ? companionPicture(c, w.name, 1, { raceId: k.raceId, classId: f.classId, ...(k.gender ? { gender: k.gender } : {}) }) : figureTile(f.look, 't1'), on: f.classId === k?.classId })),
       races: gameData.races.map((r) => ({ id: r.id, name: r.name, on: r.id === k?.raceId, sketch: sketchOf(r.id) })),
       specs: k ? specsOf(gameData, k.classId).map((x) => ({ id: x.id, name: x.name, on: x.id === k.specId })) : [],
       gender: shownGender({ raceId: k?.raceId, classId: k?.classId, look: k?.look, gender: k?.gender ?? castGender(c) }),

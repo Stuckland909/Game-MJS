@@ -19,6 +19,7 @@ import {
   type PaintedChoice,
   type Portrait,
   type TierId,
+  GENDERS,
 } from '../core/portraits';
 import { esc } from './text';
 
@@ -204,6 +205,9 @@ export function chroniclerImg(pose: ChroniclerPose, cls = ''): string {
   return `<img class="chron-art chron-${pose} ${cls}" src="${url}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async">`;
 }
 
+/** The people character select opens on. */
+const OPENING_PEOPLE = 'human';
+
 /**
  * Warms the offline cache after the first paint: the hero's three tiles, the companions' tiles,
  * the Chronicler files and the race tiles, and the figures on offer while anyone has yet to choose. The service worker keeps each as it loads.
@@ -228,7 +232,13 @@ export function warmCast(hero: HeroLike | undefined, companions: { c: Companion;
   if (!hero || companions.some(({ c, calling }) => c.chooses && !calling)) {
     // One figure a class is shown there: the first painted.
     const seen = new Set<string>();
-    for (const f of figures()) if (!seen.has(f.classId) && seen.add(f.classId)) add(figureTile(f.look, 't1'));
+    for (const f of figures()) {
+      if (seen.has(f.classId)) continue;
+      seen.add(f.classId);
+      add(figureTile(f.look, 't1'));
+      // Character select opens on a Human, and its class faces show the chosen people in each class.
+      for (const gender of GENDERS) add(heroPicture({ name: '', raceId: OPENING_PEOPLE, classId: f.classId, specId: undefined, xp: 0, look: f.raceId === OPENING_PEOPLE ? f.look : undefined, gender }, 't1'));
+    }
   }
   for (const pose of ['figure', 'head-wry', 'head-stern', 'props'] as const) files.add(chroniclerPicture(artManifest, pose).file);
   for (const id of Object.keys(artManifest.races)) add(raceTile(id));

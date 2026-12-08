@@ -23,6 +23,7 @@ The second painting of a pairing has a key that ends in `-m` or `-f`, such as `h
 1. Fetch and cut: `python3 -I <pack folder>/fetch_pending.py . <pack folder> <key> ...` reads the download addresses in the pack's `pending.json`, downloads each PNG and runs `scripts/art/cut.py`, which writes three WebP tiles 512 px tall and a record of the cuts.
 2. Look at each sheet: three figures, the right people, class and gender, nothing important across a cut. A gap ink above 0.03 means look closely. A painting that fails goes on a list for Matt and is not shipped.
 3. Merge: `python3 -I scripts/art/merge.py . <pack folder> <key> ...` copies the tiles and writes the subject, with its gender, into `src/game/config/art-manifest.json`.
+   Then find the heads: `python3 -I scripts/art/focus.py . /tmp/focus.json` and `python3 -I scripts/art/thumbs.py . /tmp/focus.json`. The faces on the class rail are framed from these points, so look at them before they ship.
 4. Raise the file count in `tests/game/core/portraits.test.ts` by three for each painting merged.
 
 `docs/art/pairings/` keeps the pack's `prompts.json`, `genders.json` and `fetch_pending.py`. A new pack brings its own `pending.json` with fresh addresses. The addresses last seven days and are not kept in the repo.

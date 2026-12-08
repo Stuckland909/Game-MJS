@@ -58,6 +58,11 @@
 .mg-strong { color: var(--text); }
 .mg-chip-mark { display: flex; color: var(--muted); }
 .mg-chip.is-on .mg-chip-mark { color: #d7f5ef; }
+.mg-chip-kin { color: var(--brass); }
+.mg-kin { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); }
+.mg-kin svg { margin-top: 3px; }
+.mg-kin.is-on { color: inherit; }
+.mg-kin.is-on svg { color: var(--brass); fill: currentColor; }
 .mg-option-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .mg-option-name { font-weight: 600; }
 .mg-option-sub { font-size: 16px; line-height: 1.35; color: var(--muted); }

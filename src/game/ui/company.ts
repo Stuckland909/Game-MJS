@@ -1,7 +1,7 @@
 import type { Gender, Portrait, TierId } from '../core/portraits';
 import { TIER_IDS } from '../core/portraits';
 import { bigButton, dock, icon, portrait, roleTag } from './kit';
-import { genderNote, genderSwitch, stageFigure } from './select';
+import { genderNote, genderSwitch, kinChipMark, kinNote, stageFigure } from './select';
 import { esc } from './text';
 
 /** One of the six who choose, as a card. */
@@ -74,7 +74,7 @@ export function companyEditor(e: CompanyEditor): string {
     .map((c) => `<button class="mg-pick${c.on ? ' is-on' : ''}" data-action="muster-class" data-who="${who}" data-id="${esc(c.id)}" aria-pressed="${c.on}">${portrait(c.picture, { w: 76, h: 96, zoom: 1.75, head: 0.38, name: c.name, classId: c.id, decorative: true })}<span>${esc(c.name)}</span></button>`)
     .join('');
   const races = e.races
-    .map((r) => `<button class="mg-chip${r.on ? ' is-on' : ''}" data-action="muster-race" data-who="${who}" data-id="${esc(r.id)}" aria-pressed="${r.on}">${esc(r.name)}${r.sketch ? `<span class="mg-chip-mark" title="Shown as a sketch">${icon('pencil', 16, 'sketch')}</span>` : ''}</button>`)
+    .map((r) => `<button class="mg-chip${r.on ? ' is-on' : ''}" data-action="muster-race" data-who="${who}" data-id="${esc(r.id)}" aria-pressed="${r.on}">${esc(r.name)}${kinChipMark(r.id, e.classId)}${r.sketch ? `<span class="mg-chip-mark" title="Shown as a sketch">${icon('pencil', 16, 'sketch')}</span>` : ''}</button>`)
     .join('');
   const specs = e.specs.map((s) => `<button class="mg-chip${s.on ? ' is-on' : ''}" data-action="muster-spec" data-who="${who}" data-id="${esc(s.id)}" aria-pressed="${s.on}">${esc(s.name)}</button>`).join('');
   const picked = e.traits.filter((t) => t.on).length;
@@ -94,7 +94,7 @@ export function companyEditor(e: CompanyEditor): string {
         </div>
         <p class="mg-small">${esc(e.facts)}</p>
         <section><p class="mg-label">Class</p><div class="mg-rail" data-keep="company-classes">${classes}</div></section>
-        <section><div class="mg-people-head"><p class="mg-label">People</p>${genderSwitch('muster-gender', e.gender, e.id)}</div><div class="mg-rail" data-keep="company-races">${races}</div>${genderNote(e.raceId, e.classId, e.gender)}</section>
+        <section><div class="mg-people-head"><p class="mg-label">People</p>${genderSwitch('muster-gender', e.gender, e.id)}</div><div class="mg-rail" data-keep="company-races">${races}</div>${kinNote(e.raceId, e.classId)}${genderNote(e.raceId, e.classId, e.gender)}</section>
         <section><p class="mg-label">Path</p><div class="mg-rail" data-keep="company-specs">${specs}</div></section>
         ${e.gift ? `<p class="mg-small">Whatever ${esc(e.name)} becomes, ${esc(e.name)} keeps ${esc(e.gift)}.</p>` : ''}
         <section class="mg-field"><label class="mg-label" for="muster-name-${who}">The name ${esc(e.name)} fights under</label>

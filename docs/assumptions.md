@@ -809,3 +809,27 @@ Matt on 8 December: co-op should give gear, experience and other items, with som
 - **Not paid:** score, titles, campaign progress, rare mounts and tamed beasts. A duel still pays nothing.
 - **The kit panel** on the commander's sheet counts the warband spoils held, out of six.
 - **Level 10 and level 20 reached in co-op.** The end screen names the new level. The page that presents a new look does not open after a co-op battle. The commander's sheet shows the new figure.
+
+## Peoples and callings (8 December 2026)
+
+Matt asked for peoples that lean towards certain classes and that each carry a skill of their own, so that a people is chosen for a reason and not only for its painting.
+
+- Each people already had a stat lean and a trait. Both stand as they were.
+- Each people now has kindred callings in `races.json` (`kin`). A hero of a kindred calling gains a small edge, named for the people. A Human is at home in every calling (HP +2%). Every other people takes to four or five callings. Every class has at least two peoples besides the Human who take to it.
+  - Elf, Old Craft: Ranger, Druid, Wizard, Spellcaster, Rogue. Damage +2% and healing +2%.
+  - Dwarf, Forge-hard: Titan, Warrior, Cleric, Paladin. Armour +3%.
+  - Starborn, Star-lore: Wizard, Spellcaster, Warlock, Priest. Spell damage +3% and healing +3%.
+  - Forgeborn, Built for It: Titan, Warden, Warrior, Monk. HP +4%.
+  - Dragonborne, Old Blood: Paladin, Berserker, Warden, Cleric, Monk. HP +2% and healing +4%.
+  - Dark Elf, Night-schooled: Rogue, Warlock, Witch Doctor, Priest, Ranger. Damage +3%.
+  - Orc, War-bred: Berserker, Warrior, Witch Doctor, Ranger, Druid. HP +2% and damage +2%.
+- No edge is larger than 4%, or 3% of armour. Any people may still take any class. At level 1 an edge of 2% often rounds to nothing. It tells at higher levels.
+- Each people now carries one skill, used once a battle, whatever the class. The Dragonborne already had Dragon Breath. The new ones: Human, Shake It Off (lifts one poison, burn or curse). Elf, Swift Stride (haste for 2 turns). Dwarf, Stoneform (30% less damage for 2 turns). Starborn, Void Hush (silences an enemy within 3 hexes for 1 turn). Forgeborn, Iron Shell (a shield for 2 turns). Dark Elf, Shadow Cloak (hidden for 2 turns). Orc, Shoulder Slam (a blow that throws an enemy back a hex).
+- The family carry these too, since each of them has a people.
+- The Human skill was first a heal. With it the bot's Human Wizard won 54.5% of mission 1 on hard, against a target of 35 to 50. The cleanse brings it back to 43.5%. The other five numbers checked for the Human on mission 1 moved by one and a half points at most.
+- The bot now takes `--race=<people>`, which fields the ready commander as another people.
+- The bot's planner no longer stands a unit back at the range of a once-a-battle skill that does no harm. Without that a melee Starborn stood three hexes off because of Void Hush and lost. No unit that existed before carries such a skill, so no older number moves.
+- Peoples were never tuned against each other and are not level now. On mission 1 the bot's Dark Elf wins far more than the others (hard: Wizard 78%, Warrior 80%), and did so before this change. By mission 4 the Dark Elf sits with the rest (hard: Wizard 37%, Warrior 48%). The targets are measured with the ready Human, and on missions 1 and 8 this change moves the Human by two points at most. The Dark Elf on mission 1 is on the list for Matt.
+- Character select, the company editor, the step by step creator and the commander's sheet show the kindred callings. On select and in the editor a star marks the peoples who take to the chosen class.
+- Matt, 8 December: "The class logo should change to match the race selected too". The class faces on character select and in the company editor now show the chosen people in each class, in the chosen gender where it is painted. This replaces the line in the pairings note that said the class chip faces stay.
+- Only 23 of 417 tiles held a head point, so most faces were framed by a default that sat low on short figures. `scripts/art/focus.py` now finds the head from each figure's outline and `thumbs.py` writes the points to the manifest. All 139 level 1 faces and the first 72 level 20 faces were checked by eye.

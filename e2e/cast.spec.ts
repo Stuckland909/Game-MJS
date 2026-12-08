@@ -48,7 +48,7 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
   // An Orc Paladin has a painting of his own. No people shows as a sketch.
   await page.locator('button[data-action="pick-race"][data-id="orc"]').click();
   await expect(page.locator('.mg-select-trio .mg-stage--sketch')).toHaveCount(0);
-  await expect(page.locator('.mg-chip-mark')).toHaveCount(0);
+  await expect(page.locator('.mg-chip-mark:not(.mg-chip-kin)')).toHaveCount(0);
   await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /orc-paladin-t1/);
   // The switch opens on the gender of the painting on the stage. The Orc Paladin is painted as a man so far.
   const man = page.locator('button[data-action="pick-gender"][data-id="m"]');
@@ -188,4 +188,30 @@ test('the pictures a new player chooses from are there with the network off', as
   await begin(page);
   expect(await loaded(page, '.chronicler .chron-figure')).toBe(1);
   await context.setOffline(false);
+});
+
+test('character select says which callings a people takes to, and what a kindred hero gains', async ({ page }) => {
+  await page.goto('/?e2e&art=on');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.locator('[data-action="quick-start"]').click();
+  const kin = page.locator('.mg-select-people .mg-kin');
+  // A Human is at home in any calling.
+  await expect(kin).toContainText('Adaptable. At home in every calling. HP +2%.');
+  await page.locator('[data-action="pick-look"][data-id="paladin"]').click();
+  await page.locator('[data-action="pick-race"][data-id="dwarf"]').click();
+  await expect(kin).toHaveClass(/is-on/);
+  await expect(kin).toContainText('Forge-hard. Paladin is a kindred calling. Armour +3%.');
+  // The peoples who take to the chosen class wear a star on their chips.
+  await expect(page.locator('[data-action="pick-race"][data-id="dwarf"] .mg-chip-kin')).toHaveCount(1);
+  await expect(page.locator('[data-action="pick-race"][data-id="dragonborn"] .mg-chip-kin')).toHaveCount(1);
+  await expect(page.locator('[data-action="pick-race"][data-id="elf"] .mg-chip-kin')).toHaveCount(0);
+  // The class faces follow the people chosen: a Dwarf sees Dwarves, and the Paladin's face is no longer the Dragonborne.
+  await expect(page.locator('[data-action="pick-look"][data-id="paladin"] img')).toHaveAttribute('src', /dwarf-paladin-t1/);
+  await expect(page.locator('[data-action="pick-look"][data-id="rogue"] img')).toHaveAttribute('src', /dwarf-rogue-t1/);
+  await page.locator('[data-action="pick-race"][data-id="elf"]').click();
+  await expect(kin).not.toHaveClass(/is-on/);
+  await expect(page.locator('[data-action="pick-look"][data-id="paladin"] img')).toHaveAttribute('src', /elf-paladin-t1/);
+  await expect(kin).toContainText('Kindred callings: Ranger, Druid, Wizard, Spellcaster, Rogue. In one of them: Damage +2% and healing +2%.');
+  // The people's own skill is named where the people is chosen.
+  await expect(page.locator('.mg-select-people')).toContainText('Once a battle, Swift Stride hastens you for 2 turns.');
 });

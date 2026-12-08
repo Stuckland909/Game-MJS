@@ -1,4 +1,5 @@
 import { gameData } from '../config';
+import { kinOf } from '../core/character';
 import { GENDERS, TIER_IDS, type Gender, type Portrait, type TierId } from '../core/portraits';
 import { bigButton, dock, icon, portrait, roleTag } from './kit';
 import { figureList, type Figure } from './muster';
@@ -43,6 +44,32 @@ export function genderSwitch(action: string, on: Gender, who = ''): string {
   return `<div class="mg-seg mg-gender" role="group" aria-label="Figure">${GENDERS.map((g) => `<button class="mg-seg-btn${g === on ? ' is-on' : ''}" data-action="${action}" data-id="${g}"${who ? ` data-who="${esc(who)}"` : ''} aria-pressed="${g === on}">${GENDER_WORD[g]}</button>`).join('')}</div>`;
 }
 
+/** True when the class is one of the people's kindred callings, and the people have fewer of them than there are classes. */
+export function kinMark(raceId: string, classId: string): boolean {
+  const race = gameData.races.find((r) => r.id === raceId);
+  return !!kinOf(race, classId) && (race?.kin?.classes.length ?? 0) < gameData.classes.length;
+}
+
+const kinStar = (): string => `<span class="mg-chip-mark mg-chip-kin" title="Kindred calling">${icon('star', 16, 'kindred calling')}</span>`;
+/** The star a people's chip wears while the chosen class is one of its kindred callings. */
+export const kinChipMark = (raceId: string, classId: string): string => (kinMark(raceId, classId) ? kinStar() : '');
+
+/** The line under the people: which callings they take to, and what a hero of one of them gains. */
+export function kinNote(raceId: string, classId: string): string {
+  const race = gameData.races.find((r) => r.id === raceId);
+  const kin = race?.kin;
+  if (!race || !kin) return '';
+  const name = (id: string): string => gameData.classes.find((c) => c.id === id)?.name ?? '';
+  const on = kin.classes.includes(classId);
+  const every = kin.classes.length >= gameData.classes.length;
+  const words = every
+    ? `At home in every calling. ${kin.desc}`
+    : on
+      ? `${name(classId)} is a kindred calling. ${kin.desc}`
+      : `Kindred callings: ${kin.classes.map(name).filter(Boolean).join(', ')}. In one of them: ${kin.desc}`;
+  return `<p class="mg-small mg-kin${on ? ' is-on' : ''}">${icon('star', 18)}<span><strong class="mg-strong">${esc(kin.name)}.</strong> ${esc(words)}</span></p>`;
+}
+
 /** What to say under the people when the gender chosen has no painting yet, or the people are constructs. */
 export function genderNote(raceId: string, classId: string, gender: Gender): string {
   if (!genderPainted(raceId, classId, gender)) return `<p class="mg-small mg-gender-note">This painting as a ${GENDER_WORD[gender].toLowerCase()} is still to come. The other one shows until then.</p>`;
@@ -53,12 +80,13 @@ export function genderNote(raceId: string, classId: string, gender: Gender): str
 const paintedTag = (p: Portrait): string => (p.kind === 'art' ? `<span class="mg-tag mg-tag--paper">${p.sketch ? 'Sketch' : 'Painted'}</span>` : '');
 
 /** The class rail: every class as its own painted figure at level 1. */
-function classRail(figures: readonly Figure[], look: string): string {
+/** The class rail. Each face is the chosen people in that class, so a Dwarf sees a Dwarf Paladin and not the first one painted. */
+function classRail(figures: readonly Figure[], look: string, face: (f: Figure) => Portrait): string {
   return figures
     .map((f) => {
       const cls = gameData.classes.find((c) => c.id === f.classId);
       const on = f.look === look;
-      return `<button class="mg-pick${on ? ' is-on' : ''}" data-action="pick-look" data-id="${esc(f.look)}" aria-pressed="${on}">${portrait(figureTile(f.look, 't1'), { w: 76, h: 96, zoom: 1.75, head: 0.38, name: cls?.name ?? '', classId: f.classId, decorative: true })}<span>${esc(cls?.name ?? '')}</span></button>`;
+      return `<button class="mg-pick${on ? ' is-on' : ''}" data-action="pick-look" data-id="${esc(f.look)}" aria-pressed="${on}">${portrait(face(f), { w: 76, h: 96, zoom: 1.75, head: 0.38, name: cls?.name ?? '', classId: f.classId, decorative: true })}<span>${esc(cls?.name ?? '')}</span></button>`;
     })
     .join('');
 }
@@ -95,7 +123,7 @@ export function viewSelect(v: SelectView): string {
       const on = r.id === race.id;
       const pic = heroPicture(who(r.id), 't1');
       const drawn = pic.kind === 'art' && pic.sketch;
-      return `<button class="mg-chip${on ? ' is-on' : ''}" data-action="pick-race" data-id="${esc(r.id)}" aria-pressed="${on}">${esc(r.name)}${drawn ? `<span class="mg-chip-mark" title="Shown as a sketch">${icon('pencil', 18, 'sketch')}</span>` : ''}</button>`;
+      return `<button class="mg-chip${on ? ' is-on' : ''}" data-action="pick-race" data-id="${esc(r.id)}" aria-pressed="${on}">${esc(r.name)}${kinChipMark(r.id, cls.id)}${drawn ? `<span class="mg-chip-mark" title="Shown as a sketch">${icon('pencil', 18, 'sketch')}</span>` : ''}</button>`;
     })
     .join('');
   const paths = specs
@@ -112,9 +140,9 @@ export function viewSelect(v: SelectView): string {
         ${stage}${wideTrio}
         <div class="mg-select-title"><h2 class="mg-h2">${esc(title)}</h2><p class="mg-p">${esc(cls.blurb)}</p></div>
       </div>
-      <section class="mg-select-class"><p class="mg-label" id="pick-class-label">Class</p><div class="mg-rail mg-class-rail" data-keep="select-classes" role="group" aria-labelledby="pick-class-label">${classRail(figures, f.look)}</div></section>
+      <section class="mg-select-class"><p class="mg-label" id="pick-class-label">Class</p><div class="mg-rail mg-class-rail" data-keep="select-classes" role="group" aria-labelledby="pick-class-label">${classRail(figures, f.look, (x) => heroPicture({ name: '', raceId: race.id, classId: x.classId, specId: undefined, xp: 0, look: race.id === x.raceId ? x.look : undefined, gender: v.gender }, 't1'))}</div></section>
       <section class="mg-select-people" id="pick-race"><div class="mg-people-head"><p class="mg-label">People</p>${genderSwitch('pick-gender', v.gender)}</div><div class="mg-chips">${people}</div>
-        <p class="mg-small"><strong class="mg-strong">${esc(race.trait.name)}.</strong> ${esc(race.trait.desc)}</p>${genderNote(race.id, cls.id, v.gender)}${sketchNote}</section>
+        <p class="mg-small"><strong class="mg-strong">${esc(race.trait.name)}.</strong> ${esc(race.trait.desc)}</p>${kinNote(race.id, cls.id)}${genderNote(race.id, cls.id, v.gender)}${sketchNote}</section>
       <section class="mg-select-path" id="pick-spec"><p class="mg-label">Path</p><p class="mg-small">You declare it now and take it up at level 10.</p>${paths}</section>
       <section class="mg-field mg-select-name"><label class="mg-label" for="pick-name">Your name</label>
         <input class="mg-input" id="pick-name" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" value="${esc(v.name)}"></section>
