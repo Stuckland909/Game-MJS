@@ -1007,3 +1007,21 @@ Matt's word of 9 December: design and build the character create and character s
 - **Wide.** At 1280 by 800 nothing scrolls: peoples with names at the left, the figure in the middle, the two panels at the right, and all fifteen classes in one row along the foot.
 - **The three looks side by side are gone.** The wide screen used to show levels 1, 10 and 20 together. The plan asks for one large figure and a switch, so the wide screen now does what the phone does.
 - **Path looks.** The plan says the figure shows the path's own painting from level 10 once those exist. None exists yet. The stage on step two is ready to show one: it is the same figure component, and the path is already known there.
+
+## The second hand-over of 9 December: 48 paintings and the path looks
+
+Matt's word of 9 December: "Fetch art-chat/handover-2026-12-09b and read docs/PAIRINGS-2026-12-09b.md. Merge them". The branch held the art chat's note, a pack of 48 sheets, the current creator plan and three reference pictures. I merged the branch and the art. I held two things back, set out below.
+
+- **Merged: 18 second paintings.** 103 of 120 pairings now have both a woman and a man. One of the family in a gender now painted wears it: Justine as an Orc Druid wears `orc-druid-f`.
+- **Merged: 30 path paintings.** Two paths for each of the 15 classes. The manifest marks each with `path: true` and its `spec`. `scripts/art/merge.py` writes both from the pack's `spec`.
+- **Who wears a path painting.** A hero of the same people, class, path and gender, from level 10. The note quotes Matt's answer in the art chat as "only a hero of the people painted". The gender match is the art chat's reading and mine. Matt has not ruled on it. A woman who is a Human Wizard keeps her own painting on the Elemental path, since the path sheet is a man.
+- **From level 10, not from level 1.** The game says of a path "You declare it now and take it up at level 10". So the look at level 1 is the class painting. The 30 path tiles for level 1 are in the build and no screen shows them. They cost about 1.4 MB of the cap. I kept them so the manifest keeps three levels for every subject.
+- **A path painting is a look, not a pairing.** It is in no picker. It does not count as a gender painted. It stands in for no other people. A save that names one as its look falls back to the pairing's own painting. Tests cover each.
+- **It wins over the figure picked.** Mark as a Human Wizard on the Elemental path shows the Elemental painting from level 10. The art chat painted the path sheets to keep the person of the class painting, so the man is the same.
+- **The family.** One of the six who choose wears the path painting too, from level 10, where people, class, path and gender match. Before today their path did not reach the picture.
+- **Step two of the pick screen.** It now has the level switch above the figure. Picking a path with a painting of its own moves the view to Level 10 and shows it, and a line says "The Elemental path has a look of its own from then on." My choice. The switch is still a view only.
+- **Held back: the kindred table of closed classes.** `docs/art/pairings/pack-2026-12-09b/closed-classes.json` would close 72 of 120 pairings. The rule is built and tested and the table ships empty. Filling it changes what a player may pick, breaks eleven tests that build heroes of closed pairs, and touches saves, one day before the birthday. The note itself says nothing in it is needed for 10 December and that when it ships is for Matt and me. Two questions on it are still open for Matt: whether a save with a closed pair stands, and whether the pictures of closed pairings stay. It waits for his word.
+- **Held back: the Ally as a Dragonblood Warden.** It follows from the kindred table, so it waits with it.
+- **Not done: `spec` on six class figures.** The note offers to mark Becks, the Cleric, the Druid, the Monk, the Paladin and the Rogue with the path each is painted in. It would turn their picture to step 3 on the other paths and gain nothing a player sees. Left as it is.
+- **Checked by eye on 9 December:** all 48 sheets, and the face crop of all 144 tiles. None failed. `dragonblood-warden-f` runs close at one cut and the figure is whole.
+- **Shipped art: 20.3 MB of the 24 MB cap**, in 859 files. The cast folder holds 822.

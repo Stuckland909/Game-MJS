@@ -25,12 +25,13 @@ Counted on 8 December 2026. The game has 8 peoples and 15 classes.
 
 - **First paintings: 120 of 120.** Every people and class has a painting of its own at three tiers. No hero a player can build shows a sketch.
 - **Second paintings, for the other gender: 61 of 120.** 18 came in the first pack of 8 December and 43 in the art chat's hand-over of the same day.
-- **Second paintings: 85 of 120 are in.** 35 pairings show their first painting for both genders: 34 not painted, because Figma's credits for the month ran out on 9 December, and forgeborn-warden-m held back for a bad cut. The game holds 205 of 240 paintings.
+- **Second paintings: 103 of 120 are in.** The art chat's hand-over of 9 December (second note) brought 18 more, forgeborn-warden-m among them. 17 pairings still show their first painting for both genders. The game holds 223 of 240 paintings.
+- **Path paintings: 30 are in.** Two paths for each of the 15 classes, on the people of the class painting, at three levels each. The third path of each class is the one the class painting already shows. A path painting shows from level 10 for a hero of the same people, class, path and gender, and for no one else.
 - **The switch.** Character select and the company editor carry Woman and Man beside the People label. It changes the picture and the alt text and nothing else.
 - **Roster of fourteen.** Basher is in full colour in her own painting, which no one else may wear. The six who choose wear the painting of their calling in their own gender. The seven ready-made companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) have no people, so they still borrow the art of their class as a ledger sketch. **Stand-ins in use on the roster: 7.**
 - **Checked by eye on 8 December:** all 105 sheets of the first pack, then all 43 of the hand-over and Basher's three new tiles. None failed. Cuts that run close and were accepted: Starborn Berserker (third axe tip), Dragonblood Warden (tail tip on the first two tiles), Dark Elf Warden (ward edge), Dark Elf Witch Doctor as a man (a ring of runes loses an edge), Human Monk as a man (a sash end reaches the cut).
 - **Basher** was repainted on 7 December with her two Shih Tzus at every tier and a round shield at all three. Her tiles are 474, 466 and 596 px wide.
-- **Shipped art: 18.3 MB of the 24 MB cap**, in 715 files.
+- **Shipped art: 20.3 MB of the 24 MB cap**, in 859 files.
 - **Images made from this session on Matt's first Figma file: 57.** The 57th is an Orc Paladin, made on 8 December at Matt's word before the pack arrived. The pack held one too, and the pack's ships.
 - **Images the art chat counts in its own Figma file since 7 December: 149.** 87 first paintings, 61 second paintings and one sheet for Basher. The images of 5 and 6 December are not in that number.
 - **Figma's allowance** is about 75 images a day for Matt's account, and both chats seem to draw on it. It returns to zero at 00:00 UTC.
