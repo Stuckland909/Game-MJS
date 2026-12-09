@@ -62,6 +62,11 @@ const subjectSchema = z.object({
   sheet: sheetFile,
   /** The painting belongs to the character named and stands for no one else. */
   reserved: z.boolean().optional(),
+  /**
+   * The painting is a path's own look of its people and class, and not a painting of the pairing.
+   * Only a hero of that people, class, path and gender wears it. No picker offers it and it stands in for no one.
+   */
+  path: z.boolean().optional(),
   cuts: z.array(z.union([z.number(), z.record(z.string(), z.number())])).max(8).optional(),
   tiers: z.tuple([tileSchema, tileSchema, tileSchema]),
 });
@@ -102,6 +107,7 @@ export const artManifestSchema = z
       s.tiers.forEach((t, i) => {
         if (t.tier !== TIER_IDS[i]) ctx.addIssue({ code: 'custom', message: `Subject ${id} lists its tiers out of order` });
       });
+      if (s.path && (s.spec === null || s.reserved)) ctx.addIssue({ code: 'custom', message: `Subject ${id} is a path look, so it names a path and is kept for no one` });
     }
   });
 export type ArtManifest = z.infer<typeof artManifestSchema>;
@@ -157,7 +163,7 @@ export interface PaintedChoice {
  */
 export function paintedChoices(m: ArtManifest): PaintedChoice[] {
   return Object.entries(m.subjects)
-    .filter(([, s]) => !s.reserved)
+    .filter(([, s]) => !s.reserved && !s.path)
     .map(([look, s]) => ({ look, raceId: s.race, classId: s.class }));
 }
 
@@ -255,7 +261,7 @@ const isSecond = (id: string): boolean => /-(m|f)$/.test(id);
 function paintingsOf(m: ArtManifest, raceId: string | undefined, classId: string | undefined): [string, ArtSubject][] {
   if (!raceId || !classId) return [];
   return Object.entries(m.subjects)
-    .filter(([, s]) => !s.reserved && s.race === raceId && s.class === classId)
+    .filter(([, s]) => !s.reserved && !s.path && s.race === raceId && s.class === classId)
     .sort(([a], [b]) => Number(isSecond(a)) - Number(isSecond(b)));
 }
 
@@ -294,6 +300,21 @@ function paintsClass(s: ArtSubject, classes: readonly ClassRef[]): boolean {
 /** Art painted with no specialisation counts for every specialisation of its class. A hero below level 10 has none yet. */
 const specFits = (s: ArtSubject, specId: string | undefined): boolean => s.spec === null || specId === undefined || s.spec === specId;
 
+/**
+ * The path's own look: a painting of the hero's people, class, path and gender. Matt's word of 9 December 2026:
+ * "only a hero of the people painted." It is the hero's own picture, in full colour. A hero with no path yet has none.
+ * A path is declared at the start and taken up at level 10, so the look at level 1 is never a path's.
+ */
+function pathLook(m: ArtManifest, who: Who, tier: TierId): Portrait | undefined {
+  if (!who.raceId || !who.classId || !who.specId || tier === 't1') return undefined;
+  const wanted = genderOf(m, who);
+  const hit = Object.entries(m.subjects).find(([, s]) => s.path && !s.reserved && s.race === who.raceId && s.class === who.classId && s.spec === who.specId && s.gender === wanted);
+  return hit ? fromSubject(hit[0], hit[1], tier, 1, who.name, false) : undefined;
+}
+
+/** The paintings that stand for a pairing or a class: not one kept for a character, and not a path's own look. */
+const standing = (m: ArtManifest, classes: readonly ClassRef[]): [string, ArtSubject][] => Object.entries(m.subjects).filter(([, s]) => !s.reserved && !s.path && paintsClass(s, classes));
+
 function byClass(m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: TierId): Portrait | undefined {
   const ofClass = pool.filter(([, s]) => s.class === who.classId);
   // A painting of the same people and class is the character's own: the gender chosen, or else the other one.
@@ -314,10 +335,11 @@ function byClass(m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: T
  * Anything past the first step is a stand-in and comes back marked as a sketch.
  */
 export function heroPortrait(m: ArtManifest, classes: readonly ClassRef[], who: Who, tier: TierId): Portrait {
+  const path = pathLook(m, who, tier);
+  if (path) return path;
   const picked = pickedLook(m, classes, who, tier);
   if (picked) return picked;
-  const pool = Object.entries(m.subjects).filter(([, s]) => !s.reserved && paintsClass(s, classes));
-  return byClass(m, pool, who, tier) ?? fromRace(m, who.raceId);
+  return byClass(m, standing(m, classes), who, tier) ?? fromRace(m, who.raceId);
 }
 
 /**
@@ -326,7 +348,7 @@ export function heroPortrait(m: ArtManifest, classes: readonly ClassRef[], who: 
  */
 function pickedLook(m: ArtManifest, classes: readonly ClassRef[], who: Who, tier: TierId): Portrait | undefined {
   const s = who.look ? m.subjects[who.look] : undefined;
-  if (!s || !who.look || s.reserved || s.class !== who.classId || s.race !== who.raceId) return undefined;
+  if (!s || !who.look || s.reserved || s.path || s.class !== who.classId || s.race !== who.raceId) return undefined;
   // A gender chosen wins over the figure picked, once that gender has a painting.
   if (who.gender && s.gender !== who.gender && gendersPainted(m, who.raceId, who.classId).includes(who.gender)) return undefined;
   const fits = !paintsClass(s, classes) || specFits(s, who.specId);
@@ -349,17 +371,18 @@ export function companionPortrait(m: ArtManifest, classes: readonly ClassRef[], 
       (who.specId !== undefined && s.spec !== null && paintsClass(s, classes) && who.specId !== s.spec);
     return fromSubject(id, s, tier, differs ? 3 : 1, who.name);
   }
+  const path = pathLook(m, who, tier);
+  if (path) return path;
   const picked = who.look ? m.subjects[who.look] : undefined;
   const other = who.gender && picked && picked.gender !== who.gender && gendersPainted(m, who.raceId, who.classId).includes(who.gender);
-  if (picked && who.look && !other && !picked.reserved && picked.class === who.classId && picked.race === who.raceId) return fromSubject(who.look, picked, tier, 1, who.name);
+  if (picked && who.look && !other && !picked.reserved && !picked.path && picked.class === who.classId && picked.race === who.raceId) return fromSubject(who.look, picked, tier, 1, who.name);
   if (!who.classId) return fromRace(m, who.raceId);
-  const pool = Object.entries(m.subjects).filter(([, s]) => !s.reserved && paintsClass(s, classes));
-  return byClass(m, pool, who, tier) ?? fromRace(m, who.raceId);
+  return byClass(m, standing(m, classes), who, tier) ?? fromRace(m, who.raceId);
 }
 
 /** A class as painted, for a picker: the figure the class was painted on, at a tier. Not a stand-in for anyone. */
 export function classPicture(m: ArtManifest, classes: readonly ClassRef[], classId: string, tier: TierId): Portrait {
-  const hit = Object.entries(m.subjects).find(([, s]) => !s.reserved && s.class === classId && paintsClass(s, classes));
+  const hit = standing(m, classes).find(([, s]) => s.class === classId);
   if (!hit) return CREST;
   return figurePicture(m, hit[0], tier);
 }

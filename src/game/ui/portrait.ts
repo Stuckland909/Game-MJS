@@ -181,12 +181,20 @@ export function heroPicture(sheet: HeroLike, tier: TierId = tierForLevel(levelOf
 
 /**
  * A companion's picture at the tier that matches the party's level.
- * A companion who chooses shows the figure picked for them. Before that there is nothing to show but a crest card.
+ * A companion who chooses shows the figure picked for them, or the path's own look where the people and class have one.
+ * Before that there is nothing to show but a crest card.
  */
 export function companionPicture(c: Companion, name: string, level: number, calling?: Calling): Portrait {
   // One of the family keeps their own gender under any calling, unless the player chose another.
-  const who = c.chooses ? { name, raceId: calling?.raceId, classId: calling?.classId, look: calling?.look, gender: calling?.gender ?? castGender(c) } : { name, raceId: c.raceId, classId: c.classId, specId: c.specId };
+  const who = c.chooses ? { name, raceId: calling?.raceId, classId: calling?.classId, specId: calling?.specId, look: calling?.look, gender: calling?.gender ?? castGender(c) } : { name, raceId: c.raceId, classId: c.classId, specId: c.specId };
   return companionPortrait(artManifest, gameData.classes, who, tierForLevel(level));
+}
+
+/** True when the path this hero would take has a painting of its own for the people, class and gender. */
+export function pathHasLook(sheet: HeroLike): boolean {
+  const withPath = heroPicture(sheet, 't2');
+  const without = heroPicture({ ...sheet, specId: undefined }, 't2');
+  return withPath.kind === 'art' && without.kind === 'art' && withPath.subject !== without.subject;
 }
 
 /** Every painted figure a player may pick to be, and one of them at a tier. */
