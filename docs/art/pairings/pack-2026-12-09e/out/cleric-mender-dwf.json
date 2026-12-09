@@ -1,0 +1,1 @@
+{"key": "cleric-mender-dwf", "w": 1024, "h": 683, "cuts": [320, 657], "tiles": [{"file": "tiers/cleric-mender-dwf-t1.webp", "w": 240, "h": 512, "kb": 10}, {"file": "tiers/cleric-mender-dwf-t2.webp", "w": 253, "h": 512, "kb": 14}, {"file": "tiers/cleric-mender-dwf-t3.webp", "w": 275, "h": 512, "kb": 19}], "gapInk": [0.0, 0.002], "src": [1536, 1024]}
