@@ -3894,13 +3894,13 @@ interface NoteWhen {
 }
 
 /** Trait and words for a companion: Matt's own for the people he named, written ones for the rest. */
-function companionWords(c: { templateId: string; trait?: string | undefined; about?: string | undefined }): { name: string; trait: string; about: string; note: string } {
+function companionWords(c: { templateId: string; trait?: string | undefined; about?: string | undefined }): { name: string; trait: string; about: string; note: string; message: string } {
   const name = baseContent.templates[c.templateId]?.name ?? c.templateId;
-  const mine = (personal.companions as { name: string; trait?: string | null; about?: string | null; note?: string | null; noteWhen?: NoteWhen | null }[]).find((x) => x.name === name);
+  const mine = (personal.companions as { name: string; trait?: string | null; about?: string | null; note?: string | null; message?: string | null; noteWhen?: NoteWhen | null }[]).find((x) => x.name === name);
   const when = mine?.noteWhen;
   const k = callingsOf()?.[c.templateId];
   const fits = !when || (!!k && (!when.raceId || k.raceId === when.raceId) && (!when.classId || k.classId === when.classId) && (!when.role || fieldBase().templates[c.templateId]?.role === when.role));
-  return { name, trait: mine?.trait ?? c.trait ?? '', about: mine?.about ?? c.about ?? '', note: fits ? (mine?.note ?? '') : '' };
+  return { name, trait: mine?.trait ?? c.trait ?? '', about: mine?.about ?? c.about ?? '', note: fits ? (mine?.note ?? '') : '', message: mine?.message ?? '' };
 }
 
 /** What is picked so far for one of the family: the saved calling to begin with, then every tap since. */
@@ -3996,6 +3996,7 @@ function companyView(): CompanyView {
       id: open,
       name: w.name,
       headline: `${w.trait ? `${w.trait}. ` : ''}${raceName(k?.raceId)} ${className(k?.classId)}.`,
+      message: w.message,
       board: {
         act: 'muster',
         classAction: 'muster-class',

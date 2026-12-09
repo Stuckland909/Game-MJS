@@ -256,6 +256,8 @@
 .mg-company-sheet { position: relative; flex: 0 1 auto; width: 100%; max-width: 560px; max-height: 94dvh; margin: 0 auto; }
 .mg-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 4px 8px 6px 16px; }
 .mg-sheet-head .mg-h2, .mg-sheet-head .mg-small { margin: 0; }
+/* One of the family's own words to the player, at the head of their sheet. */
+.mg-message { display: grid; gap: 8px; padding: 12px 14px; box-shadow: none; }
 .mg-sheet-body { overflow-y: auto; gap: 14px; padding-top: 2px; }
 .mg-sheet-body > section { display: flex; flex-direction: column; gap: 6px; }
 .mg-company-sheet .mg-rail .mg-chip { flex: none; }

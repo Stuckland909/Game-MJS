@@ -88,6 +88,10 @@ describe('the lines Matt approved from the art brief', () => {
     expect(note('Becks')).toBe('The Ally raises the ward and Becks goes through the gap.');
     expect(note('Kenny')).toBe('The lights are on and nobody is home. Everyone adores him.');
     expect(note('Basher')).toBe('Little, old, Cornish and quite mad. Where she goes, the two dogs go.');
+    // Jus's own message to Mark, as Matt passed it on. No one else has sent one yet, and none is made up.
+    const message = (name: string): string | undefined => (personal.companions as { name: string; message?: string }[]).find((c) => c.name === name)?.message;
+    expect(message('Jus')).toBe('The bards could write a thousand songs about our adventures, and they\u2019d still miss how much I love you');
+    for (const c of personal.companions as { name: string; message?: string }[]) if (c.name !== 'Jus') expect(c.message, c.name).toBeUndefined();
     expect(personal.playerNote).toBe('Plans ten years ahead and improvises the next ten minutes. It works.');
     expect(personal.chroniclerNote).toBe('Has read every campaign and lost a few.');
     // Izzee's note speaks of a dwarf healer, so it shows only while Izzee is one.

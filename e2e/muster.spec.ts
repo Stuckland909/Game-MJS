@@ -96,8 +96,16 @@ test('the commander is stored when the player begins, and the company starts rea
   await expect(jus).toContainText('Orc Druid');
   await expect(jus).toContainText('Grovekeeper path. As Thorna');
 
+  // Jus sent her own words, and they head her sheet. One who sent none has no such block.
+  await page.locator('#muster-justine').click();
+  const words = page.locator('.mg-company-sheet .mg-message');
+  await expect(words).toContainText('A message from Jus');
+  await expect(words.locator('blockquote')).toHaveText('\u201cThe bards could write a thousand songs about our adventures, and they\u2019d still miss how much I love you\u201d');
+  await page.locator('.mg-company-sheet .mg-dock [data-action="muster-close"]').click();
+
   // Back to starter undoes it all for one person.
   await page.locator('#muster-becks').click();
+  await expect(page.locator('.mg-company-sheet .mg-message')).toHaveCount(0);
   await page.locator('[data-action="muster-class"][data-who="becks"][data-id="monk"]').click();
   await expect(page.locator('#muster-becks')).toContainText('Human Monk');
   await page.locator('[data-action="muster-starter"][data-who="becks"]').click();

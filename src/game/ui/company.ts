@@ -22,6 +22,8 @@ export interface CompanyEditor {
   name: string;
   /** "Shieldmaiden. Human Berserker." */
   headline: string;
+  /** This person's own words to the player, from `personal.json`. Empty when they sent none. */
+  message: string;
   /** The creator board: people, class, figure, level and gender. */
   board: Board;
   /** "Tank. Aimed Shot, Hobbling Shot." */
@@ -69,6 +71,7 @@ export function companyEditor(e: CompanyEditor): string {
       <span class="mg-grabber"></span>
       <header class="mg-sheet-head"><div><h2 class="mg-h2">${esc(e.name)}</h2><p class="mg-small">${esc(e.headline)}</p></div><button class="mg-icon-btn" data-action="muster-close" aria-label="Close">${icon('close')}</button></header>
       <div class="mg-body mg-sheet-body" data-keep="company-sheet">
+        ${e.message ? `<aside class="mg-paper mg-message"><p class="mg-paper-label">A message from ${esc(e.name)}</p><blockquote class="mg-paper-quote">\u201c${esc(e.message)}\u201d</blockquote></aside>` : ''}
         ${viewBoard(e.board)}
         <p class="mg-small">${esc(e.facts)}</p>
         <section><p class="mg-label">Path</p><div class="mg-rail" data-keep="company-specs">${specs}</div></section>
