@@ -6,7 +6,7 @@ import { esc } from './text';
 export interface HomeView {
   /** The painting behind the title, where it is in the build. */
   art: string | undefined;
-  /** "For Mark, from Matt": the link that opens the dedication. */
+  /** "For Mark, from Matt & Becky": the link that opens the dedication. */
   dedication: string;
   /** A shared game that waits on this player. */
   waiting?: { id: string; title: string; others: number } | undefined;

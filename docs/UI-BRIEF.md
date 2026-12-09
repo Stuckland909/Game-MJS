@@ -113,7 +113,7 @@ One painting serves every size. Compute the crop. Never cut a second file by han
 Pages: Home-First, Home-Returning, Wide-Home. View: `viewTitle`.
 
 First visit.
-- title.webp fills the top 404 px. Over its foot: the crest, the title on two lines, the tagline and the link "For Mark, from Matt".
+- title.webp fills the top 404 px. Over its foot: the crest, the title on two lines, the tagline and the link "For Mark, from Matt & Becky".
 - The link opens the dedication (`show-dedication`). Keep the dedication card on first run as it is. It is the gift.
 - One primary button: Begin, over "Choose who you will be". It opens character select (`title-pick`).
 - Four tiles: Play together, The drill yard (`tutorial`), Weekly Dispatch (`dispatch`), Hall of Commanders (`hall`).
