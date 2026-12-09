@@ -87,6 +87,8 @@ describe('registration and tokens', () => {
 
   it('limits registrations from one address and logs the refusal', async () => {
     const { env, store, clock } = world();
+    // A warband of six in one house must all be able to sign in within the hour.
+    expect(LIMITS.register.max).toBeGreaterThanOrEqual(12);
     for (let i = 0; i < LIMITS.register.max; i++) await join(env);
     const over = await call(env, 'POST', '/api/register', { name: 'Mark' });
     expect(over.status).toBe(429);

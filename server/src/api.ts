@@ -94,7 +94,8 @@ export interface ApiEnv {
 
 /** Requests allowed in each window, by route. */
 export const LIMITS = {
-  register: { max: 5, seconds: 3600 },
+  // One house shares one address. Six players at one table may each sign in on a phone and again on a second device.
+  register: { max: 12, seconds: 3600 },
   scoreByPlayer: { max: 20, seconds: 3600 },
   scoreByAddr: { max: 40, seconds: 3600 },
   board: { max: 120, seconds: 60 },

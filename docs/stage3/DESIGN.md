@@ -46,7 +46,7 @@ Input validation
 - The client checks every answer from the server against a schema and escapes every string it draws.
 
 Rate limiting
-- Counted in the database in fixed windows. Registration: 5 an hour for one address. Scores: 20 an hour for one player and 40 an hour for one address. Board: 120 a minute for one address. Rooms: 30 joins an hour for one player. Removal: 5 an hour for one address.
+- Counted in the database in fixed windows. Registration: 12 an hour for one address, so that six players in one house can each sign in on two devices. Scores: 20 an hour for one player and 40 an hour for one address. Board: 120 a minute for one address. Rooms: 30 joins an hour for one player. Removal: 5 an hour for one address.
 - A room seat may send 6 messages in 10 seconds and 400 in all. A four-seat warband sends about one code for each seal, so a long battle is a few hundred messages in all, shared among the seats.
 - If the count cannot be read the request is refused.
 
