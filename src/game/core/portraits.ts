@@ -251,7 +251,7 @@ export function turnView(p: Portrait, view: ViewId, step: 1 | -1): ViewId {
 
 function fromSubject(id: string, s: ArtSubject, tier: TierId, step: Exclude<ArtStep, 5>, name: string, sketch = step !== 1): Portrait {
   const t = s.tiers[TIER_IDS.indexOf(tier)]!;
-  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, name), label: t.label, sketch, step, subject: id, ...crop(t) };
+  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, name), label: titleCase(t.label), sketch, step, subject: id, ...crop(t) };
 }
 
 /** The second painting of a people and class carries its gender at the end of its key. The first keeps a key of its own. */
@@ -296,6 +296,14 @@ function paintsClass(s: ArtSubject, classes: readonly ClassRef[]): boolean {
   if (s.spec === null) return true;
   return classes.find((c) => c.id === s.class)?.specs?.some((x) => x.id === s.spec) === true;
 }
+
+const SMALL_WORDS = new Set(['of', 'the', 'and', 'in', 'to', 'a', 'an', 'at', 'for', 'with', 'on']);
+/**
+ * A painting's title as it is shown: a capital letter at the start of each word. Matt's word of 9 December 2026.
+ * A small joining word inside the title keeps its small letter: "Lord of Embers". No other letter changes.
+ */
+export const titleCase = (title: string): string =>
+  title.replace(/[A-Za-z][A-Za-z']*/g, (word, at: number) => (at > 0 && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)));
 
 /** Art painted with no specialisation counts for every specialisation of its class. A hero below level 10 has none yet. */
 const specFits = (s: ArtSubject, specId: string | undefined): boolean => s.spec === null || specId === undefined || s.spec === specId;
@@ -392,7 +400,7 @@ export function figurePicture(m: ArtManifest, look: string, tier: TierId): Portr
   const s = m.subjects[look];
   if (!s) return CREST;
   const t = s.tiers[TIER_IDS.indexOf(tier)]!;
-  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, ''), label: t.label, sketch: false, step: 1, subject: look, ...crop(t) };
+  return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, ''), label: titleCase(t.label), sketch: false, step: 1, subject: look, ...crop(t) };
 }
 
 /** A race as painted, for a picker. */

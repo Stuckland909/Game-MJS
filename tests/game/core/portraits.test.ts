@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { artManifest, roster as companions, content, gameData } from '../../../src/game/config';
 import manifestRaw from '../../../src/game/config/art-manifest.json';
-import { artManifestSchema, classPicture, companionPortrait, genderOf, gendersPainted, heroPortrait, pairingGender, racePicture, shippedFiles, tierForLevel, TIER_IDS, type Portrait } from '../../../src/game/core/portraits';
+import { artManifestSchema, classPicture, companionPortrait, genderOf, gendersPainted, heroPortrait, pairingGender, racePicture, shippedFiles, tierForLevel, TIER_IDS, titleCase, type Portrait } from '../../../src/game/core/portraits';
 import { castFiles, castUrl, chroniclerImg, companionPicture, crestCard, figures, figureTile, heroPicture, missingCastFiles, pictureCard, setPainted } from '../../../src/game/ui/portrait';
 import { quickStartSheet } from '../../../src/game/core/character';
 
@@ -205,6 +205,18 @@ describe('finding a hero a picture', () => {
     expect(artManifestSchema.safeParse(copy).success).toBe(false);
   });
 
+  it('shows a painting\'s title with a capital letter at the start of each word', () => {
+    expect(titleCase('Lord of embers')).toBe('Lord of Embers');
+    expect(titleCase('Novice warlock')).toBe('Novice Warlock');
+    expect(titleCase('Mountain-breaker')).toBe('Mountain-Breaker');
+    expect(titleCase('of the hours')).toBe('Of the Hours');
+    expect(titleCase("Mark's own")).toBe("Mark's Own");
+    expect(titleCase('<i>')).toBe('<I>');
+    expect(art(heroPortrait(artManifest, classes, { name: 'Hero', raceId: 'dark-elf', classId: 'warlock', gender: 'f' }, 't3')).label).toBe('Lord of Embers');
+    // Every title a player can see starts each word with a capital, bar a small joining word.
+    for (const s of Object.values(artManifest.subjects)) for (const t of s.tiers) expect(titleCase(t.label), t.label).toMatch(/^[A-Z][^ -]*([ -]([A-Z][^ -]*|of|the|and|in|to|a|an|at|for|with|on))*$/);
+  });
+
   it('falls back to the race tile, then to a crest card', () => {
     expect(art(heroPortrait(artManifest, classes, { name: 'X', raceId: 'orc', classId: 'no-such-class' }, 't1'))).toMatchObject({ file: 'races/orc.webp', sketch: true, step: 4 });
     expect(heroPortrait(artManifest, classes, { name: 'X', raceId: 'no-such-race', classId: 'no-such-class' }, 't1')).toEqual({ kind: 'crest', step: 5 });
@@ -336,7 +348,7 @@ describe('the picture card', () => {
     expect(own).toContain('width="464" height="1024"');
     expect(own).toContain('alt="Mark as a novice wizard in a plain navy robe with a wooden staff"');
     expect(own).not.toContain('sketch');
-    expect(own).toContain('Novice wizard');
+    expect(own).toContain('Novice Wizard');
     const standIn = pictureCard(heroPicture({ ...quickStartSheet('Mark'), raceId: 'gnome' }), { name: 'Mark', classId: 'wizard' });
     expect(standIn).toContain('class="picture sketch');
     expect(standIn).toContain('>Sketch<');
