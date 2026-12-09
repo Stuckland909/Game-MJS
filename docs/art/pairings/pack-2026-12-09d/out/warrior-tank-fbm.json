@@ -1,0 +1,1 @@
+{"key": "warrior-tank-fbm", "w": 1024, "h": 683, "cuts": [327, 665], "tiles": [{"file": "tiers/warrior-tank-fbm-t1.webp", "w": 245, "h": 512, "kb": 12}, {"file": "tiers/warrior-tank-fbm-t2.webp", "w": 254, "h": 512, "kb": 13}, {"file": "tiers/warrior-tank-fbm-t3.webp", "w": 269, "h": 512, "kb": 16}], "gapInk": [0.0, 0.0], "src": [1536, 1024]}
