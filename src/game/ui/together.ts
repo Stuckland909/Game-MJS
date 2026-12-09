@@ -32,7 +32,7 @@ export function viewTogether(v: HubView): string {
       ${v.sending}
       ${v.resume ? bigButton('band-resume', 'Back to the warband game', '', { fit: true }) : ''}
       <p class="mg-label">Start a game</p>
-      ${row('band-new', 'people', 'Warband', 'Two to four players share one battle')}
+      ${row('band-new', 'people', 'Warband', 'Two to six players share one battle')}
       ${row('post-new', 'letter', 'Duel by post', 'Challenge one commander, turn by turn', { attrs: 'data-kind="duel"' })}
       ${row('duel-setup', 'phone', 'Pass and play', 'Two commanders, one device')}
       ${row('dispatch', 'calendar', 'The Weekly Dispatch', 'One battle a week, the same for all')}
@@ -114,12 +114,10 @@ export function viewWho(v: WhoView): string {
     : '';
   const host = v.host
     ? `<p class="mg-label">The game</p>
-      ${seg(
-        'Number of players',
-        'band-n',
-        'value',
-        [2, 3, 4].map((n) => ({ id: String(n), label: `${n} players`, on: v.host?.n === n })),
-      )}
+      <p class="mg-label">Players</p>
+      <div class="mg-seg" role="group" aria-label="Number of players">${[2, 3, 4, 5, 6]
+        .map((n) => `<button class="mg-seg-btn${v.host?.n === n ? ' is-on' : ''}" data-action="band-n" data-value="${n}" aria-pressed="${v.host?.n === n}" aria-label="${n} players">${n}</button>`)
+        .join('')}</div>
       ${chips('Mission', 'band-mission', v.host.missions)}
       ${seg('Difficulty', 'difficulty', 'value', v.host.difficulty)}`
     : '';

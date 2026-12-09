@@ -44,7 +44,7 @@ import { lastSeat, rememberSeat, rememberSeatCalling, seatCallings } from './sea
 import { viewTogether, viewWho, type WhoChoice, type WhoSeat } from './together';
 import { figureList, figureOf, type MusterEdit } from './muster';
 import { initOnline, onlineAction, onlineOffer, onlineOn, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
-import { advanceWarband, claimWarband, openSeatName, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, seatTemplateId, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
+import { WARBAND_MAX, WARBAND_MIN, advanceWarband, claimWarband, openSeatName, mergeWarband, newWarbandId, openSeats, packWarband, readWarband, replayWarband, sealWarband, seatStanding, seatTemplateId, startWarband, warbandBattle, warbandMates, warbandSeat, sameWarband, type WarbandBattle, type WarbandGame, type WarbandSeat } from '../core/warband';
 import { bandName, goodBandName, loadBands, nameList, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandWait, type BandRec, type SeatLine } from './band';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
@@ -1125,7 +1125,7 @@ function sendPost(): void {
   app.screen = 'post';
 }
 
-/* ---------- the warband: co-op for two to four, each on their own device ---------- */
+/* ---------- the warband: co-op for two to six, each on their own device ---------- */
 
 let bandCache: Record<string, BandRec> | undefined;
 const bandRecs = (): Record<string, BandRec> => (bandCache ??= loadBands(postDeps));
@@ -1333,7 +1333,7 @@ function bandReceive(incoming: WarbandGame, fromRoom: boolean): void {
 
 /** Host: a setup screen to make a game. */
 function openBandSetup(): void {
-  app.bandSetup = { n: 4, names: [0, 1, 2, 3].map(openSeatName), missionId: missions[0]!.id, hero: '' };
+  app.bandSetup = { n: 4, names: Array.from({ length: WARBAND_MAX }, (_, i) => openSeatName(i)), missionId: missions[0]!.id, hero: '' };
   app.bandSetup.hero = bandDefaultHero();
   app.screen = 'band-setup';
 }
@@ -1515,7 +1515,7 @@ function bandGo(): void {
     app.band = { game: read.game, seat, seen: 0, at: Date.now() };
     if (mine.c) rememberSeat(gameData, mine.c.id);
   } else {
-    const names = [myName, ...[1, 2, 3].slice(0, n - 1).map(openSeatName)];
+    const names = [myName, ...Array.from({ length: n - 1 }, (_, i) => openSeatName(i + 1))];
     if (!names.every(goodBandName)) return fail('Each first name starts with a letter and has no more than 20 characters.');
     if (new Set(names.map((x) => x.toLowerCase())).size !== n) return fail('Each player needs a different name.');
     const mine = bandSeatFor(myName);
@@ -1604,7 +1604,7 @@ function viewBandScreen(): string {
   const ok = seat >= 0 && !!myName && !taken.has(myName.toLowerCase()) && warbandMates(n, seat) === (s.mate ? 1 : 0) && !!bandSeatFor(myName);
   const need = !myName ? 'Pick who you are first.' : wantMate && !s.mate ? 'Pick a companion to go on.' : undefined;
   const host = join?.game.pl.find((p) => !!p)?.n ?? '';
-  const count = ['None', 'One', 'Two', 'Three', 'Four'];
+  const count = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
   const here = (join?.game.pl ?? []).filter((p) => !!p).length;
   const difficulty = join ? join.game.d : app.difficulty;
   const hard = `${difficulty.charAt(0).toUpperCase()}${difficulty.slice(1)}`;
@@ -2852,7 +2852,7 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'band-n': {
       const s = app.bandSetup;
       const n = Number(data.value);
-      if (s && !s.join && n >= 2 && n <= 4) {
+      if (s && !s.join && n >= WARBAND_MIN && n <= WARBAND_MAX) {
         s.n = n;
         if (s.mate && warbandMates(n, 0) === 0) s.mate = undefined;
       }
@@ -4450,7 +4450,7 @@ function viewBandEnd(d: NonNullable<App['duel']>): string {
   const fell = b.game.nm.filter((_, i) => { const c = commander(i); return !c || !isActive(c); });
   const line = fill(
     pick(won && fell.length ? chronicler.coop.wonLosses : won ? (many ? chronicler.coop.wonMany : chronicler.coop.won) : many ? chronicler.coop.lostMany : chronicler.coop.lost, d.state.seed),
-    { count: b.game.n === 3 ? 'Three' : 'Four', fallen: nameList(fell) },
+    { count: ['Two', 'Two', 'Two', 'Three', 'Four', 'Five', 'Six'][b.game.n] ?? 'Six', fallen: nameList(fell) },
   );
   const standing = (side: 'player' | 'enemy'): number => d.state.units.filter((u) => u.side === side && u.state === 'active' && !u.decoy).length;
   const rows = b.game.nm

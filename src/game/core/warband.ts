@@ -6,10 +6,11 @@ import { RULES_VERSION, createGame, resolveTurn, type Content, type GameOptions,
 import { applyCallings, callingsSchema, castCommander, castSeatProblem, castSeatSchema, mergeCallings } from './calling';
 import { callingsOk, pack, packOrders, packedTurn, unpackOrders, type PackedOrder, type PostDeps } from './post';
 import type { MissionData } from './schemas';
-import type { Difficulty, GameEvent, GameState, Order, Unit } from './types';
+import { distance, offsetToAxial } from './hex';
+import { TERRAIN, TERRAIN_CODES, type Difficulty, type GameEvent, type GameState, type Order, type Unit } from './types';
 
 /**
- * The warband: co-op by post for two to four players, each on their own device.
+ * The warband: co-op by post for two to six players, each on their own device.
  *
  * One code format carries the whole game, so it works by link through any group chat and
  * through a live room alike. Every device holds the same game and merges what it is sent:
@@ -18,7 +19,7 @@ import type { Difficulty, GameEvent, GameState, Order, Unit } from './types';
  * Every payload is untrusted. It must pass a schema and the game replays it before it believes it.
  */
 export const WARBAND_MIN = 2;
-export const WARBAND_MAX = 4;
+export const WARBAND_MAX = 6;
 const MAX_TURNS = 60;
 
 /** A first name as the game takes it: it starts with a letter, then letters, digits, a hyphen, apostrophe or space. The default "Player 1" has a digit. */
@@ -29,7 +30,7 @@ const nameSchema = z.string().min(1).max(20).regex(FIRST_NAME);
 const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1), y: callingsSchema.optional(), c: castSeatSchema.optional() });
 export type WarbandSeat = z.infer<typeof seatSchema>;
 
-const seatKey = z.string().regex(/^[0-3]$/);
+const seatKey = z.string().regex(/^[0-5]$/);
 
 export const warbandSchema = z
   .object({
@@ -66,14 +67,41 @@ export type WarbandCheck = { ok: true; game: WarbandGame } | { ok: false; error:
  * Companions for a seat. Every mission has four places on the field.
  * Two seats keep a commander and a companion each. Three seats put a commander in three places and the host's companion in the fourth.
  * Four seats are four commanders and no companions.
+ * Five and six seats are all commanders too. The field gains a place for each seat past the fourth: see extraStarts.
  */
 export const warbandMates = (n: number, seat: number): number => (n === 2 ? 1 : n === 3 && seat === 0 ? 1 : 0);
 /**
  * Enemy hit points added for each seat count, set by fighting the bot's orders over every seat.
  * Two seats match the old shared command. A commander is worth more than a companion, so four commanders face the most.
  * Three seats field one commander fewer than four, so they face the least.
+ * Five and six seats field more than the mission was laid out for, so they face far more.
  */
-export const WARBAND_ENEMY_HP_PCT: Record<number, number> = { 2: 15, 3: 10, 4: 35 };
+export const WARBAND_ENEMY_HP_PCT: Record<number, number> = { 2: 15, 3: 10, 4: 35, 5: 70, 6: 180 };
+
+/**
+ * Places on the field for the seats past the mission's own. A mission is laid out for four.
+ * Each extra place is open ground that nothing else starts on, as near the first commander as can be.
+ * Ties go to plain ground, then to the place furthest from the enemy, then by row and column, so every device picks the same.
+ */
+export function extraStarts(mission: MissionData, extra: number): [number, number][] {
+  if (extra <= 0) return [];
+  const spot = (at: readonly [number, number]): string => `${at[0]},${at[1]}`;
+  const taken = new Set([...mission.party, ...mission.enemies, ...(mission.wild ?? []), ...mission.supply.filter((s) => s.side === 'enemy')].map((x) => spot(x.at)));
+  const first = mission.party.find((slot) => slot.hero) ?? mission.party[0]!;
+  const from = offsetToAxial(first.at[0], first.at[1]);
+  const foes = mission.enemies.map((e) => offsetToAxial(e.at[0], e.at[1]));
+  const open: { at: [number, number]; near: number; rough: number; foe: number }[] = [];
+  mission.map.forEach((line, row) => {
+    [...line].forEach((ch, col) => {
+      const kind = TERRAIN_CODES[ch];
+      if (!kind || !TERRAIN[kind].passable || taken.has(spot([col, row]))) return;
+      const h = offsetToAxial(col, row);
+      open.push({ at: [col, row], near: distance(from, h), rough: TERRAIN[kind].cost, foe: Math.min(...foes.map((f) => distance(f, h))) });
+    });
+  });
+  open.sort((a, b) => a.near - b.near || a.rough - b.rough || b.foe - a.foe || a.at[1] - b.at[1] || a.at[0] - b.at[0]);
+  return open.slice(0, extra).map((x) => x.at);
+}
 
 /** The template a seat's commander is built as. Seat 0 holds the usual hero place. */
 /** The name an open seat carries until someone sits in it. The seat then takes that player's name. */
@@ -227,9 +255,12 @@ export function warbandBattle(deps: PostDeps, g: WarbandGame): WarbandBattle | u
   // The mission's hero place goes to the first commander. The other places fill in order.
   const heroAt = Math.max(0, mission.party.findIndex((slot) => slot.hero));
   const rest = members.slice(1);
-  const placed = mission.party.map((_, i) => (i === heroAt ? members[0] : rest.shift())).filter((m) => !!m);
+  // A warband of five or six stands on the mission's four places and on one more for each seat past the fourth.
+  const more = extraStarts(mission, members.length - mission.party.length);
+  const field: MissionData = more.length ? { ...mission, party: [...mission.party, ...more.map((at) => ({ templateId: HERO_TEMPLATE_ID, at }))] } : mission;
+  const placed = field.party.map((_, i) => (i === heroAt ? members[0] : rest.shift())).filter((m) => !!m);
   return {
-    mission,
+    mission: field,
     difficulty: g.d,
     content: { ...base, templates },
     opts: { ...built.opts, party: placed.map((p) => p.member), enemyHpPct: (built.opts.enemyHpPct ?? 0) + (WARBAND_ENEMY_HP_PCT[g.n] ?? 15) },

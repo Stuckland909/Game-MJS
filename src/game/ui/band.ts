@@ -113,7 +113,7 @@ export function viewBandSetup(v: SetupView): string {
           .join('')}</div>
         <p class="muted">Already seated: ${esc(v.names.filter((_, i) => v.taken[i]).join(', ') || 'no one yet')}.</p></div>`
     : `<div class="panel"><h3>The players</h3>
-        <div class="row wrap" role="group" aria-label="Number of players">${[2, 3, 4].map((n) => `<button class="small" data-action="band-n" data-value="${n}" aria-pressed="${v.n === n}">${n} players</button>`).join('')}</div>
+        <div class="row wrap" role="group" aria-label="Number of players">${[2, 3, 4, 5, 6].map((n) => `<button class="small" data-action="band-n" data-value="${n}" aria-pressed="${v.n === n}" aria-label="${n} players">${n}</button>`).join('')} <span class="muted">players</span></div>
         <p class="muted">Type each player's first name. A friend picks theirs from the list when they open the invite.</p>
         ${v.names
           .slice(0, v.n)

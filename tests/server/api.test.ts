@@ -247,11 +247,11 @@ describe('the edges of the server', () => {
     expect(relayable(42)).toBe(false);
   });
 
-  it('a room has four seats and keeps the newest code from each, dropping the oldest', () => {
-    expect(ROOM_SEATS).toBe(4);
-    const kept: [string, { at: number }][] = [['code:a', { at: 5 }], ['code:b', { at: 1 }], ['code:c', { at: 9 }], ['code:d', { at: 3 }], ['code:e', { at: 7 }], ['code:f', { at: 2 }]];
+  it('a room has six seats and keeps the newest code from each, dropping the oldest', () => {
+    expect(ROOM_SEATS).toBe(6);
+    const kept: [string, { at: number }][] = [['code:a', { at: 5 }], ['code:b', { at: 1 }], ['code:c', { at: 9 }], ['code:d', { at: 3 }], ['code:e', { at: 7 }], ['code:f', { at: 2 }], ['code:g', { at: 4 }], ['code:h', { at: 8 }]];
     expect(keptToDrop(kept, ROOM_SEATS)).toEqual(['code:b', 'code:f']);
-    expect(keptToDrop(kept.slice(0, 4), ROOM_SEATS)).toEqual([]);
+    expect(keptToDrop(kept.slice(0, 6), ROOM_SEATS)).toEqual([]);
   });
 
   it('a room seat may send a short burst, then is cut off, and has a ceiling in all', () => {

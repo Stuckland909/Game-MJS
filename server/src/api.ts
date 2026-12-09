@@ -334,7 +334,7 @@ export async function admitToRoom(req: Request, env: ApiEnv): Promise<{ player: 
 }
 
 /** Seats in a live room, and the codes a room keeps: the newest from each seat. */
-export const ROOM_SEATS = 4;
+export const ROOM_SEATS = 6;
 
 /** Which kept codes to delete so that no more than `max` stay. The oldest go first. */
 export function keptToDrop(kept: readonly (readonly [string, { at: number }])[], max: number): string[] {
@@ -367,7 +367,7 @@ export function countMessage(seat: Seat, now: number): Seat | string {
 }
 
 /**
- * A room passes play by post codes between up to four seats and nothing else. It checks the shape of each
+ * A room passes play by post codes between up to six seats and nothing else. It checks the shape of each
  * message, not the battle inside it: the receiving game replays every code before it trusts it, as
  * it does for a code that came by hand.
  */

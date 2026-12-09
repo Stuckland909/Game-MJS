@@ -183,3 +183,76 @@ test('a warband of three plays one battle on three devices by passing links', as
   await expect(b.locator('.warn-line')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a warband of six musters on six devices and fights two turns by passing links', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  const pages: Page[] = [];
+  for (let i = 0; i < 6; i++) {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    watch(page, errors);
+    pages.push(page);
+  }
+  const host = pages[0]!;
+  const last = pages[5]!;
+
+  // Mark makes the game for six. Six seats are six commanders, so no companion is asked for.
+  await host.goto('/?e2e');
+  await host.getByRole('button', { name: 'Continue', exact: true }).click();
+  await begin(host);
+  await host.locator('button[data-action="title"]').last().click();
+  await host.getByRole('button', { name: /^Play together/ }).click();
+  await host.getByRole('button', { name: /^Warband/ }).click();
+  await host.getByRole('button', { name: '6 players' }).click();
+  await expect(host.getByText('Six seats.')).toBeVisible();
+  expect(await noSideScroll(host)).toBe(true);
+  await host.locator('.mg-dock [data-action="band-go"]').click();
+  await expect(host.locator('.band-seats li')).toHaveCount(6);
+  let link = await host.locator('#post-link').inputValue();
+
+  // Five more take a seat each, every one from the link of the player before.
+  const seats = ['kenny', 'justine', 'ethan', 'becks', 'izzee'];
+  for (const [i, who] of seats.entries()) {
+    const p = pages[i + 1]!;
+    await p.goto(e2e(link));
+    await p.locator(`.mg-seat[data-id="cast:${who}"]`).click();
+    await p.locator('.mg-dock [data-action="band-go"]').click();
+    link = await p.locator('#post-link').inputValue();
+  }
+  await expect(last.getByRole('heading', { name: 'Everyone is here' })).toBeVisible();
+  await last.getByRole('button', { name: 'Give orders for turn 1' }).click();
+  // Six commanders stand on the field: the mission's four places and two more.
+  await expect(last.locator('.orders-list li')).toHaveCount(6);
+  await expect(last.locator('.orders-list li', { hasText: '(yours)' })).toHaveCount(1);
+  expect(await noSideScroll(last)).toBe(true);
+  for (const p of pages.slice(0, 5)) {
+    await p.goto(e2e(link));
+    await expect(p.locator('.orders-list li')).toHaveCount(6);
+  }
+
+  // Two turns: each seat seals and its link goes to the other five. The last seal resolves the turn.
+  for (let turn = 1; turn <= 2; turn++) {
+    for (const p of pages) {
+      const rep = p.locator('button[data-action="close-report"]');
+      if (await rep.count()) await rep.click();
+      if ((await p.locator('button.seal').count()) === 0) continue;
+      await sealWithBot(p);
+      const sent = await latest(p);
+      for (const q of pages) if (q !== p) await q.goto(e2e(sent));
+    }
+    for (const p of pages) {
+      const rep = p.locator('button[data-action="close-report"]');
+      if (await rep.count()) await rep.click();
+    }
+  }
+  // Every device holds the same game, two turns on.
+  for (const p of pages) {
+    // The device that resolved the turn shows the report with its own way on. The others show the plain report.
+    const on = p.getByRole('button', { name: 'Give orders for turn 3' }).or(p.locator('button[data-action="close-report"]'));
+    if (await on.count()) await on.first().click();
+    await expect(p.getByText('Turn 3 of 16')).toBeVisible();
+    await expect(p.locator('button.seal')).toHaveCount(1);
+  }
+  expect(await noSideScroll(host)).toBe(true);
+  expect(errors).toEqual([]);
+});

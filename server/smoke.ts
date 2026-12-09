@@ -113,7 +113,7 @@ await wait(300);
 check('anything else closes the socket', closed && !one.got.includes('not a code'));
 one.ws.close();
 
-// A warband room: four seats. The room keeps the newest code from each seat, so a late joiner gets up to three.
+// A warband room with four of its six seats taken. The room keeps the newest code from each seat, so a late joiner here gets three.
 const c = await call('POST', '/api/register', { name: 'Kenny' });
 const d = await call('POST', '/api/register', { name: 'Jus' });
 check('register two more players', c.status === 201 && d.status === 201);
