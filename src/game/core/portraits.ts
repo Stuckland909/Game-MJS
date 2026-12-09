@@ -68,7 +68,8 @@ const subjectSchema = z.object({
    */
   path: z.boolean().optional(),
   cuts: z.array(z.union([z.number(), z.record(z.string(), z.number())])).max(8).optional(),
-  tiers: z.tuple([tileSchema, tileSchema, tileSchema]),
+  /** Levels 1, 10 and 20. A path's own look holds 10 and 20 alone, since a path is taken up at level 10. */
+  tiers: z.array(tileSchema).min(2).max(3),
 });
 export type ArtSubject = z.infer<typeof subjectSchema>;
 
@@ -104,9 +105,8 @@ export const artManifestSchema = z
   })
   .superRefine((m, ctx) => {
     for (const [id, s] of Object.entries(m.subjects)) {
-      s.tiers.forEach((t, i) => {
-        if (t.tier !== TIER_IDS[i]) ctx.addIssue({ code: 'custom', message: `Subject ${id} lists its tiers out of order` });
-      });
+      const want = s.path ? TIER_IDS.slice(1) : TIER_IDS;
+      if (s.tiers.length !== want.length || s.tiers.some((t, i) => t.tier !== want[i])) ctx.addIssue({ code: 'custom', message: `Subject ${id} lists its tiers out of order, or not the ${want.length} it should` });
       if (s.path && (s.spec === null || s.reserved)) ctx.addIssue({ code: 'custom', message: `Subject ${id} is a path look, so it names a path and is kept for no one` });
     }
   });
@@ -249,8 +249,11 @@ export function turnView(p: Portrait, view: ViewId, step: 1 | -1): ViewId {
   return all[(at + step + all.length) % all.length]!;
 }
 
+/** A subject's tile at a tier. A path's look has none at level 1, and no screen asks for it: the nearest it holds stands in. */
+const tileAt = (s: ArtSubject, tier: TierId): ArtTile => s.tiers.find((t) => t.tier === tier) ?? s.tiers[0]!;
+
 function fromSubject(id: string, s: ArtSubject, tier: TierId, step: Exclude<ArtStep, 5>, name: string, sketch = step !== 1): Portrait {
-  const t = s.tiers[TIER_IDS.indexOf(tier)]!;
+  const t = tileAt(s, tier);
   return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, name), label: titleCase(t.label), sketch, step, subject: id, ...crop(t) };
 }
 
@@ -399,7 +402,7 @@ export function classPicture(m: ArtManifest, classes: readonly ClassRef[], class
 export function figurePicture(m: ArtManifest, look: string, tier: TierId): Portrait {
   const s = m.subjects[look];
   if (!s) return CREST;
-  const t = s.tiers[TIER_IDS.indexOf(tier)]!;
+  const t = tileAt(s, tier);
   return { kind: 'art', file: t.file, w: t.w, h: t.h, alt: altFor(s, t, ''), label: titleCase(t.label), sketch: false, step: 1, subject: look, ...crop(t) };
 }
 

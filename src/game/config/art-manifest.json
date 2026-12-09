@@ -13491,19 +13491,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/wizard-elemental-t1.webp",
-     "w": 237,
-     "h": 512,
-     "kb": 8,
-     "tier": "t1",
-     "label": "Elemental novice",
-     "alt": "A Human Elemental novice, a man: a plain navy robe with a four-coloured cord belt, a wooden staff, and a pebble and a small flame hovering over one open palm",
-     "focus": [
-      0.526,
-      0.184
-     ]
-    },
-    {
      "file": "tiers/wizard-elemental-t2.webp",
      "w": 244,
      "h": 512,
@@ -13544,19 +13531,6 @@
     653
    ],
    "tiers": [
-    {
-     "file": "tiers/wizard-transfiguration-t1.webp",
-     "w": 238,
-     "h": 512,
-     "kb": 10,
-     "tier": "t1",
-     "label": "Transfiguration novice",
-     "alt": "A Human Transfiguration novice, a man: a plain navy robe with a fur collar, a staff carved with a running hound, and a small bestiary book on the belt",
-     "focus": [
-      0.54,
-      0.175
-     ]
-    },
     {
      "file": "tiers/wizard-transfiguration-t2.webp",
      "w": 252,
@@ -13599,19 +13573,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/spellcaster-illusionist-t1.webp",
-     "w": 216,
-     "h": 512,
-     "kb": 9,
-     "tier": "t1",
-     "label": "Illusionist novice",
-     "alt": "A Starborn Illusionist novice, a woman: a plain violet cloth robe, a slender wand and a small hand mirror on a belt chain",
-     "focus": [
-      0.551,
-      0.114
-     ]
-    },
-    {
      "file": "tiers/spellcaster-illusionist-t2.webp",
      "w": 274,
      "h": 512,
@@ -13652,19 +13613,6 @@
     651
    ],
    "tiers": [
-    {
-     "file": "tiers/spellcaster-spellbreaker-t1.webp",
-     "w": 229,
-     "h": 512,
-     "kb": 7,
-     "tier": "t1",
-     "label": "Spellbreaker novice",
-     "alt": "A Starborn Spellbreaker novice, a woman: a plain violet cloth robe with an iron-grey sash, a short iron rod and a slate tablet at the belt",
-     "focus": [
-      0.506,
-      0.157
-     ]
-    },
     {
      "file": "tiers/spellcaster-spellbreaker-t2.webp",
      "w": 259,
@@ -13707,19 +13655,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/warrior-tank-t1.webp",
-     "w": 237,
-     "h": 512,
-     "kb": 10,
-     "tier": "t1",
-     "label": "Tank novice",
-     "alt": "A Human Tank novice, a man: a padded jack, a leather cap, a short sword and a tall wooden shield",
-     "focus": [
-      0.5,
-      0.16
-     ]
-    },
-    {
      "file": "tiers/warrior-tank-t2.webp",
      "w": 260,
      "h": 512,
@@ -13760,19 +13695,6 @@
     679
    ],
    "tiers": [
-    {
-     "file": "tiers/warrior-berserker-t1.webp",
-     "w": 225,
-     "h": 512,
-     "kb": 9,
-     "tier": "t1",
-     "label": "Reaver novice",
-     "alt": "A Human Reaver novice, a man: a padded jack with one shoulder bare of armour and a long-hafted axe held in both hands",
-     "focus": [
-      0.621,
-      0.144
-     ]
-    },
     {
      "file": "tiers/warrior-berserker-t2.webp",
      "w": 284,
@@ -13815,19 +13737,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/priest-unholy-t1.webp",
-     "w": 242,
-     "h": 512,
-     "kb": 8,
-     "tier": "t1",
-     "label": "Unholy novice",
-     "alt": "A Dwarf Unholy novice, a woman: a plain charcoal cloth robe with a bone-white cord and a wooden staff topped with a small dark crescent",
-     "focus": [
-      0.518,
-      0.281
-     ]
-    },
-    {
      "file": "tiers/priest-unholy-t2.webp",
      "w": 244,
      "h": 512,
@@ -13868,19 +13777,6 @@
     645
    ],
    "tiers": [
-    {
-     "file": "tiers/priest-crusader-t1.webp",
-     "w": 240,
-     "h": 512,
-     "kb": 12,
-     "tier": "t1",
-     "label": "Crusader novice",
-     "alt": "A Dwarf Crusader novice, a woman: a plain ivory tabard over a padded coat, a simple mace and a round shield painted with a sun",
-     "focus": [
-      0.511,
-      0.214
-     ]
-    },
     {
      "file": "tiers/priest-crusader-t2.webp",
      "w": 244,
@@ -13923,19 +13819,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/witch-doctor-necromancer-t1.webp",
-     "w": 230,
-     "h": 512,
-     "kb": 10,
-     "tier": "t1",
-     "label": "Necromancer novice",
-     "alt": "A Dark Elf Necromancer novice, a woman: a patched grey coat, a necklace of small bones and a staff of pale wood topped with a bird skull",
-     "focus": [
-      0.571,
-      0.165
-     ]
-    },
-    {
      "file": "tiers/witch-doctor-necromancer-t2.webp",
      "w": 267,
      "h": 512,
@@ -13976,19 +13859,6 @@
     641
    ],
    "tiers": [
-    {
-     "file": "tiers/witch-doctor-demonbinder-t1.webp",
-     "w": 229,
-     "h": 512,
-     "kb": 11,
-     "tier": "t1",
-     "label": "Demonbinder novice",
-     "alt": "A Dark Elf Demonbinder novice, a woman: a patched leather coat, an iron chain looped at the belt and a root staff with an iron ring. A tiny cinder imp sits at the heel on a short chain",
-     "focus": [
-      0.445,
-      0.183
-     ]
-    },
     {
      "file": "tiers/witch-doctor-demonbinder-t2.webp",
      "w": 252,
@@ -14031,19 +13901,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/warlock-suffering-t1.webp",
-     "w": 235,
-     "h": 512,
-     "kb": 7,
-     "tier": "t1",
-     "label": "Suffering novice",
-     "alt": "A Starborn Suffering novice, a man: a plain black robe, a thorn-wood wand and a small worn tome. The wraith is cat size and drifts at the shoulder",
-     "focus": [
-      0.516,
-      0.172
-     ]
-    },
-    {
      "file": "tiers/warlock-suffering-t2.webp",
      "w": 258,
      "h": 512,
@@ -14084,19 +13941,6 @@
     636
    ],
    "tiers": [
-    {
-     "file": "tiers/warlock-malice-t1.webp",
-     "w": 211,
-     "h": 512,
-     "kb": 7,
-     "tier": "t1",
-     "label": "Malice novice",
-     "alt": "A Starborn Malice novice, a man: a plain black robe with a green sash, a short wand and a small worn tome. The hound is a pup and sits at the heel",
-     "focus": [
-      0.446,
-      0.17
-     ]
-    },
     {
      "file": "tiers/warlock-malice-t2.webp",
      "w": 266,
@@ -14139,19 +13983,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/titan-bones-t1.webp",
-     "w": 219,
-     "h": 512,
-     "kb": 11,
-     "tier": "t1",
-     "label": "Bones novice",
-     "alt": "A Forgeborn Bones novice, a construct: a rough hide harness with a few great rib bones tied across the chest and a huge thigh-bone club",
-     "focus": [
-      0.52,
-      0.274
-     ]
-    },
-    {
      "file": "tiers/titan-bones-t2.webp",
      "w": 266,
      "h": 512,
@@ -14192,19 +14023,6 @@
     619
    ],
    "tiers": [
-    {
-     "file": "tiers/titan-earthshaper-t1.webp",
-     "w": 241,
-     "h": 512,
-     "kb": 10,
-     "tier": "t1",
-     "label": "Earthshaper novice",
-     "alt": "A Forgeborn Earthshaper novice, a construct: a rough hide harness with a clay-stained apron, a long stone-tipped staff and small stones floating over one open palm",
-     "focus": [
-      0.521,
-      0.317
-     ]
-    },
     {
      "file": "tiers/titan-earthshaper-t2.webp",
      "w": 223,
@@ -14247,19 +14065,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/warden-controller-t1.webp",
-     "w": 238,
-     "h": 512,
-     "kb": 13,
-     "tier": "t1",
-     "label": "Controller novice",
-     "alt": "A Dragonblood Controller novice, a man: a quilted indigo coat, a short rod and a coil of rope at the belt",
-     "focus": [
-      0.506,
-      0.113
-     ]
-    },
-    {
      "file": "tiers/warden-controller-t2.webp",
      "w": 271,
      "h": 512,
@@ -14300,19 +14105,6 @@
     645
    ],
    "tiers": [
-    {
-     "file": "tiers/warden-defender-t1.webp",
-     "w": 249,
-     "h": 512,
-     "kb": 12,
-     "tier": "t1",
-     "label": "Defender novice",
-     "alt": "A Dragonblood Defender novice, a man: a quilted indigo coat with a leather cuirass, a round wooden shield with an indigo rim and a short sword",
-     "focus": [
-      0.479,
-      0.123
-     ]
-    },
     {
      "file": "tiers/warden-defender-t2.webp",
      "w": 235,
@@ -14355,19 +14147,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/ranger-marksman-t1.webp",
-     "w": 247,
-     "h": 512,
-     "kb": 8,
-     "tier": "t1",
-     "label": "Marksman novice",
-     "alt": "An Elf Marksman novice, a woman: a leather jerkin and a green hood, a light crossbow and a bolt case at the hip",
-     "focus": [
-      0.502,
-      0.106
-     ]
-    },
-    {
      "file": "tiers/ranger-marksman-t2.webp",
      "w": 260,
      "h": 512,
@@ -14408,19 +14187,6 @@
     643
    ],
    "tiers": [
-    {
-     "file": "tiers/ranger-naturalist-t1.webp",
-     "w": 247,
-     "h": 512,
-     "kb": 10,
-     "tier": "t1",
-     "label": "Naturalist novice",
-     "alt": "An Elf Naturalist novice, a woman: a green hooded cloak over a leather jerkin, a short bow on the back, a whistle on a cord and a young hound sitting close at the heel",
-     "focus": [
-      0.468,
-      0.124
-     ]
-    },
     {
      "file": "tiers/ranger-naturalist-t2.webp",
      "w": 235,
@@ -14463,19 +14229,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/berserker-red-mist-t1.webp",
-     "w": 243,
-     "h": 512,
-     "kb": 12,
-     "tier": "t1",
-     "label": "Red Mist novice",
-     "alt": "A Human Red Mist novice, a woman: leather and fur with a wool tunic, a hand axe in each hand and one streak of red paint on each forearm",
-     "focus": [
-      0.52,
-      0.13
-     ]
-    },
-    {
      "file": "tiers/berserker-red-mist-t2.webp",
      "w": 251,
      "h": 512,
@@ -14516,19 +14269,6 @@
     664
    ],
    "tiers": [
-    {
-     "file": "tiers/berserker-iron-fury-t1.webp",
-     "w": 246,
-     "h": 512,
-     "kb": 12,
-     "tier": "t1",
-     "label": "Iron Fury novice",
-     "alt": "A Human Iron Fury novice, a woman: leather and fur with a wool tunic, a hand axe and a broad round shield with an iron rim",
-     "focus": [
-      0.499,
-      0.119
-     ]
-    },
     {
      "file": "tiers/berserker-iron-fury-t2.webp",
      "w": 252,
@@ -14571,19 +14311,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/cleric-mender-t1.webp",
-     "w": 231,
-     "h": 512,
-     "kb": 9,
-     "tier": "t1",
-     "label": "Mender novice",
-     "alt": "A Human Mender novice, a man: a plain white habit with a cobalt cord, a satchel of bandages, a small tome and a wooden cudgel at the belt",
-     "focus": [
-      0.527,
-      0.135
-     ]
-    },
-    {
      "file": "tiers/cleric-mender-t2.webp",
      "w": 253,
      "h": 512,
@@ -14624,19 +14351,6 @@
     648
    ],
    "tiers": [
-    {
-     "file": "tiers/cleric-seer-t1.webp",
-     "w": 233,
-     "h": 512,
-     "kb": 7,
-     "tier": "t1",
-     "label": "Seer novice",
-     "alt": "A Human Seer novice, a man: a plain white habit with a cobalt cord, a small tome and a pendant of an eye inside a star",
-     "focus": [
-      0.5,
-      0.134
-     ]
-    },
     {
      "file": "tiers/cleric-seer-t2.webp",
      "w": 253,
@@ -14679,19 +14393,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/druid-shifter-t1.webp",
-     "w": 250,
-     "h": 512,
-     "kb": 16,
-     "tier": "t1",
-     "label": "Shifter novice",
-     "alt": "An Orc Shifter novice, a man: a rough hide vest and wool tunic, a necklace of claws and teeth, a crooked wooden staff and a wolf pelt over one shoulder",
-     "focus": [
-      0.524,
-      0.143
-     ]
-    },
-    {
      "file": "tiers/druid-shifter-t2.webp",
      "w": 239,
      "h": 512,
@@ -14732,19 +14433,6 @@
     677
    ],
    "tiers": [
-    {
-     "file": "tiers/druid-tempest-t1.webp",
-     "w": 256,
-     "h": 512,
-     "kb": 12,
-     "tier": "t1",
-     "label": "Tempest novice",
-     "alt": "An Orc Tempest novice, a man: a grey wool tunic and a hide vest, a staff of storm-split wood and a few white sparks at the staff tip",
-     "focus": [
-      0.529,
-      0.193
-     ]
-    },
     {
      "file": "tiers/druid-tempest-t2.webp",
      "w": 252,
@@ -14787,19 +14475,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/monk-stone-body-t1.webp",
-     "w": 247,
-     "h": 512,
-     "kb": 8,
-     "tier": "t1",
-     "label": "Stone Body novice",
-     "alt": "A Human Stone Body novice, a woman: a plain undyed linen tunic with the sleeves torn away, cloth hand and foot wraps, a string of large stone beads and a wide, rooted stance",
-     "focus": [
-      0.475,
-      0.108
-     ]
-    },
-    {
      "file": "tiers/monk-stone-body-t2.webp",
      "w": 257,
      "h": 512,
@@ -14840,19 +14515,6 @@
     644
    ],
    "tiers": [
-    {
-     "file": "tiers/monk-serene-t1.webp",
-     "w": 233,
-     "h": 512,
-     "kb": 9,
-     "tier": "t1",
-     "label": "Serene novice",
-     "alt": "A Human Serene novice, a woman: a plain undyed linen robe with a pale jade sash, prayer beads, a wooden quarterstaff and one open palm raised in greeting",
-     "focus": [
-      0.544,
-      0.127
-     ]
-    },
     {
      "file": "tiers/monk-serene-t2.webp",
      "w": 250,
@@ -14895,19 +14557,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/paladin-protector-t1.webp",
-     "w": 239,
-     "h": 512,
-     "kb": 12,
-     "tier": "t1",
-     "label": "Protector novice",
-     "alt": "A Dragonblood Protector novice, a man: a quilted arming doublet, a plain steel breastplate, a plain white tabard, a sword and a plain kite shield",
-     "focus": [
-      0.49,
-      0.123
-     ]
-    },
-    {
      "file": "tiers/paladin-protector-t2.webp",
      "w": 247,
      "h": 512,
@@ -14948,19 +14597,6 @@
     641
    ],
    "tiers": [
-    {
-     "file": "tiers/paladin-lightbringer-t1.webp",
-     "w": 241,
-     "h": 512,
-     "kb": 14,
-     "tier": "t1",
-     "label": "Lightbringer novice",
-     "alt": "A Dragonblood Lightbringer novice, a man: a quilted doublet and a plain white tabard, a simple mace, a small round shield and a brass lantern at the belt",
-     "focus": [
-      0.524,
-      0.12
-     ]
-    },
     {
      "file": "tiers/paladin-lightbringer-t2.webp",
      "w": 240,
@@ -15003,19 +14639,6 @@
    ],
    "tiers": [
     {
-     "file": "tiers/rogue-trickster-t1.webp",
-     "w": 240,
-     "h": 512,
-     "kb": 10,
-     "tier": "t1",
-     "label": "Trickster novice",
-     "alt": "A Dark Elf Trickster novice, a woman: a patched grey hooded jerkin, a wine-red scarf, a single dagger, a pouch of caltrops and a silver coin balanced on the knuckles",
-     "focus": [
-      0.549,
-      0.096
-     ]
-    },
-    {
      "file": "tiers/rogue-trickster-t2.webp",
      "w": 272,
      "h": 512,
@@ -15056,19 +14679,6 @@
     648
    ],
    "tiers": [
-    {
-     "file": "tiers/rogue-poisoner-t1.webp",
-     "w": 238,
-     "h": 512,
-     "kb": 10,
-     "tier": "t1",
-     "label": "Poisoner novice",
-     "alt": "A Dark Elf Poisoner novice, a woman: a patched grey hooded jerkin, a dark scarf, a belt of small corked vials and a thin dagger",
-     "focus": [
-      0.517,
-      0.097
-     ]
-    },
     {
      "file": "tiers/rogue-poisoner-t2.webp",
      "w": 248,

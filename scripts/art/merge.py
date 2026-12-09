@@ -19,6 +19,8 @@ for k in keys:
     tiers = []
     for i, t in enumerate(meta['tiles']):
         assert t['kb'] < 200
+        if p.get('spec') and i == 0:
+            continue  # a path is taken up at level 10, so its level 1 tile is never shown and is not shipped
         shutil.copyfile(f"{A}/out/{src}-t{i + 1}.webp", f"{root}/src/game/art/cast/tiers/{k}-t{i + 1}.webp")
         tiers.append({'file': new(t['file']), 'w': t['w'], 'h': t['h'], 'kb': t['kb'], 'tier': f't{i + 1}', 'label': p['labels'][i], 'alt': p['alts'][i]})
     shutil.copyfile(f'{A}/out/{src}.jpg', f'{root}/docs/art/sheets/{k}.jpg')

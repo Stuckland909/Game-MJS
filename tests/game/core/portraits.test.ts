@@ -40,7 +40,7 @@ describe('the art manifest and the files', () => {
     expect(missingCastFiles()).toEqual([]);
     expect(castFiles()).toEqual([...shippedFiles(artManifest)].sort());
     // 139 figures at three tiers, 48 small copies of the tall tiles, 8 peoples and 4 of the Chronicler.
-    expect(castFiles().length).toBe(822);
+    expect(castFiles().length).toBe(792);
   });
 
   it('keeps the shipped art under its cap of 40 MB', () => {
@@ -208,6 +208,17 @@ describe('finding a hero a picture', () => {
       const sub = artManifest.subjects[p.subject ?? ''];
       if (sub?.path) expect(`${sub.race} ${sub.class} ${sub.spec}`, p.subject).toBe(`${r.id} ${c.id} ${sp}`);
     }
+    // A path is taken up at level 10, so its look holds levels 10 and 20 and ships no tile for level 1.
+    for (const [id, s] of paths) {
+      expect(s.tiers.map((t) => t.tier), id).toEqual(['t2', 't3']);
+      expect(castFiles(), id).not.toContain(`tiers/${id}-t1.webp`);
+    }
+    const three = structuredClone(artManifest);
+    three.subjects['wizard-elemental']!.tiers.unshift({ ...three.subjects['mark']!.tiers[0]! });
+    expect(artManifestSchema.safeParse(three).success).toBe(false);
+    const two = structuredClone(artManifest);
+    two.subjects['mark']!.tiers.shift();
+    expect(artManifestSchema.safeParse(two).success).toBe(false);
     // A path painting must name its path.
     const copy = structuredClone(artManifest) as { subjects: Record<string, { spec: string | null }> };
     copy.subjects['wizard-elemental']!.spec = null;
