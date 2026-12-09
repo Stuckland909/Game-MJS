@@ -133,6 +133,37 @@ test('the hero portrait changes at level 10 and at level 20', async ({ page }) =
   expect(await look(20)).toMatch(/archmage/);
 });
 
+test('a path with a painting of its own shows it when picked, and on the sheet from level 10', async ({ page }) => {
+  await page.goto('/?e2e&art=on');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.locator('[data-action="quick-start"]').click();
+  await page.locator('[data-action="pick-next"]').click();
+  const stage = page.locator('.mg-path-stage img');
+  // Arcane is the path the class figure is painted in, so the figure stays at level 1.
+  await expect(stage).toHaveAttribute('src', /mark-t1/);
+  // Picking a path with its own look moves the view to level 10, where the path is taken up, and shows it.
+  await page.locator('[data-action="pick-spec"][data-id="elemental"]').click();
+  await expect(stage).toHaveAttribute('src', /wizard-elemental-t2/);
+  await expect(page.locator('#pick-spec')).toContainText('The Elemental path has a look of its own from then on.');
+  await expect(page.locator('.mg-path-level [data-action="pick-tier"][aria-pressed="true"]')).toHaveText('Level 10');
+  // At level 1 the hero keeps the class painting.
+  await page.locator('.mg-path-level [data-action="pick-tier"][data-id="t1"]').click();
+  await expect(stage).toHaveAttribute('src', /mark-t1/);
+  await page.locator('[data-action="pick-go"]').click();
+  const sheet = async (level: number): Promise<string> => {
+    await page.evaluate((l) => (window as unknown as { __mg: { become: (c: string, l: number, s?: string) => void } }).__mg.become('wizard', l, l >= 10 ? 'elemental' : undefined), level);
+    await page.goto('/?e2e&art=on');
+    await page.locator('button[data-action="sheet"]').last().click();
+    const img = page.locator('.hero-art .picture img');
+    await expect(img).toBeVisible();
+    await expect(page.locator('.hero-art .picture.sketch')).toHaveCount(0);
+    return (await img.getAttribute('src')) ?? '';
+  };
+  expect(await sheet(9)).toMatch(/mark-t1/);
+  expect(await sheet(10)).toMatch(/wizard-elemental-t2/);
+  expect(await sheet(20)).toMatch(/wizard-elemental-t3/);
+});
+
 test('the party shows each companion as the figure picked, and a ready-made companion as a sketch', async ({ page }) => {
   await page.goto('/?e2e&art=on');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();

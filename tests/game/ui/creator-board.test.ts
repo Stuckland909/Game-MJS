@@ -185,4 +185,21 @@ describe('the pick screen in two steps', () => {
     expect(html).toContain('Human Wizard, Arcane path');
     expect(html).not.toContain('data-action="pick-race"');
   });
+
+  it('shows a path its own painting on step two from level 10, and says the path has one', () => {
+    const stage = (html: string) => /mg-path-stage[\s\S]*?<img[^>]*src="([^"]*)"/.exec(html)?.[1] ?? '';
+    const elemental = (tier: 't1' | 't2' | 't3') => viewSelect({ ...base, specId: 'elemental', tier, step: 'path' });
+    expect(elemental('t1')).toContain('The Elemental path has a look of its own from then on.');
+    expect(stage(elemental('t1'))).toContain('mark-t1');
+    expect(stage(elemental('t2'))).toContain('wizard-elemental-t2');
+    expect(stage(elemental('t3'))).toContain('wizard-elemental-t3');
+    // The level switch is on step two, so the look can be seen before the game begins.
+    expect(elemental('t2')).toContain('data-action="pick-tier"');
+    // Arcane is the path the class figure is painted in. It has no other look.
+    const arcane = viewSelect({ ...base, tier: 't2', step: 'path' });
+    expect(arcane).not.toContain('has a look of its own');
+    expect(stage(arcane)).toContain('mark-t2');
+    // Step one shows the people and class, never a path.
+    expect(viewSelect({ ...base, specId: 'elemental', tier: 't2', step: 'who' })).not.toContain('wizard-elemental');
+  });
 });

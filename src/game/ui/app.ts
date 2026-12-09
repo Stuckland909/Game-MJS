@@ -29,7 +29,7 @@ import { badge } from './crest';
 import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
 import { artUrl, fieldFor, handStyle, mountPicture, titleArt } from './art';
-import { castGender, chroniclerImg, companionPicture, figureTile, heroPicture, installPictureFallback, pictureCard, shownGender, warmCast } from './portrait';
+import { castGender, chroniclerImg, companionPicture, figureTile, heroPicture, installPictureFallback, pathHasLook, pictureCard, shownGender, warmCast } from './portrait';
 import { tierForLevel, turnView, type ChroniclerPose, type Gender, type Portrait, type TierId, type ViewId } from '../core/portraits';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
@@ -747,7 +747,7 @@ function pickPicture(): Portrait | undefined {
   const f = figureOf(d?.look);
   if (!d || !f) return undefined;
   const raceId = d.raceId ?? f.raceId;
-  return heroPicture({ name: d.name, raceId, classId: f.classId, specId: undefined, xp: 0, look: raceId === f.raceId ? f.look : undefined, gender: d.gender ?? shownGender({ raceId, classId: f.classId, look: raceId === f.raceId ? f.look : undefined }) }, d.tier ?? 't1');
+  return heroPicture({ name: d.name, raceId, classId: f.classId, specId: d.step === 'path' ? d.specId : undefined, xp: 0, look: raceId === f.raceId ? f.look : undefined, gender: d.gender ?? shownGender({ raceId, classId: f.classId, look: raceId === f.raceId ? f.look : undefined }) }, d.tier ?? 't1');
 }
 
 function openCreator(slot = firstEmptySlot()): void {
@@ -2434,7 +2434,13 @@ function handleAction(action: string, data: DOMStringMap): void {
     }
     case 'pick-spec': {
       const f = figureOf(app.pick?.look);
-      if (app.pick && f && specsOf(gameData, f.classId).some((x) => x.id === data.id)) app.pick.specId = data.id;
+      if (app.pick && f && specsOf(gameData, f.classId).some((x) => x.id === data.id)) {
+        app.pick.specId = data.id;
+        const raceId = app.pick.raceId ?? f.raceId;
+        const look = raceId === f.raceId ? f.look : undefined;
+        // A path with a painting of its own is shown when picked: the view moves to level 10, where the path is taken up.
+        if ((app.pick.tier ?? 't1') === 't1' && pathHasLook({ name: app.pick.name, raceId, classId: f.classId, specId: data.id, xp: 0, look, gender: app.pick.gender ?? shownGender({ raceId, classId: f.classId, look }) })) app.pick.tier = 't2';
+      }
       break;
     }
     case 'pick-gender':
@@ -3977,7 +3983,7 @@ function companyView(): CompanyView {
     const k = callingsOf()?.[open];
     const d = musterEdit(open);
     const tier = app.muster?.tier ?? 't1';
-    const pair = k ? { raceId: k.raceId, classId: k.classId, ...(k.look ? { look: k.look } : {}), ...(k.gender ? { gender: k.gender } : {}) } : undefined;
+    const pair = k ? { raceId: k.raceId, classId: k.classId, ...(k.look ? { look: k.look } : {}), ...(k.gender ? { gender: k.gender } : {}), ...(k.specId ? { specId: k.specId } : {}) } : undefined;
     const t = fieldBase().templates[open];
     const starter = starterOf(gameData, open);
     const picked = d.traits ?? k?.traits ?? [];

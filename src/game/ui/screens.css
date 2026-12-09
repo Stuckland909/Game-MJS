@@ -142,6 +142,11 @@
 /* The second step: the path and the name, under the same figure. */
 .mg-path-body { gap: 14px; }
 .mg-path-stage { height: 300px; min-height: 0; flex: none; }
+.mg-path-show { display: flex; flex-direction: column; gap: 8px; }
+.mg-path-level { display: flex; justify-content: flex-end; }
+/* The switch stands alone on step two, so every part keeps its word. */
+.mg-path-level .mg-level .mg-seg-btn .mg-level-word { display: inline; }
+.mg-path-level .mg-seg-btn { padding: 0 12px; white-space: nowrap; }
 .mg-path-form { display: flex; flex-direction: column; gap: 14px; }
 .mg-select-more { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .mg-select-more .chronicler { margin: 0; align-self: stretch; }
@@ -169,7 +174,7 @@
   .mg-select .mg-dock { justify-content: flex-end; padding: 12px 24px 16px; }
   .mg-select .mg-dock .mg-btn { flex: 0 1 380px; }
   .mg-path-body { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 24px; }
-  .mg-path-show { display: flex; min-height: 0; }
+  .mg-path-show { min-height: 0; }
   .mg-path-stage { flex: 1; height: auto; }
   .mg-path-form { min-height: 0; overflow-y: auto; }
 }

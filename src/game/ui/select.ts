@@ -2,11 +2,11 @@ import { gameData } from '../config';
 import { callingSheet } from '../core/calling';
 import { closedWhy } from '../core/character';
 import type { Gender, TierId, ViewId } from '../core/portraits';
-import { boardStage, viewBoard, type Board } from './creator-board';
+import { boardStage, levelSwitch, viewBoard, type Board } from './creator-board';
 import { bigButton, dock, icon } from './kit';
 import { inHand } from './hand';
 import { figureList } from './muster';
-import { heroPicture } from './portrait';
+import { heroPicture, pathHasLook } from './portrait';
 import { esc } from './text';
 
 /**
@@ -53,7 +53,10 @@ export function viewSelect(v: SelectView): string {
   // What this commander starts with in hand. The painting cannot change, so a small drawing says it.
   const held = callingSheet(gameData, 'Commander', { raceId: race.id, classId: cls.id, ...(spec ? { specId: spec.id } : {}) });
   const role = spec?.role ?? cls.role ?? 'damage';
-  const stage = heroPicture(who(race.id), v.tier);
+  // Step one shows the people and class. Step two shows the path chosen, where that path has a painting of its own.
+  const stage = heroPicture(v.step === 'path' ? { ...who(race.id), specId: spec?.id } : who(race.id), v.tier);
+  // A path with a painting of its own shows it from level 10.
+  const ownLook = !!spec && pathHasLook({ ...who(race.id), specId: spec.id });
   if (v.step === 'who') {
     const board: Board = {
       act: 'pick',
@@ -87,9 +90,9 @@ export function viewSelect(v: SelectView): string {
   return `<section class="mg-screen mg-select mg-select--path">
     <header class="mg-bar"><button class="mg-icon-btn" data-action="pick-back" aria-label="Back to people and class">${icon('back')}</button><h1 class="mg-bar-title">Path and name</h1></header>
     <main class="mg-body mg-path-body">
-      <div class="mg-path-show">${boardStage({ act: 'pick', title, classId: cls.id, role, stage, view: v.view }, 'mg-path-stage')}</div>
+      <div class="mg-path-show"><div class="mg-path-level">${levelSwitch('pick-tier', v.tier)}</div>${boardStage({ act: 'pick', title, classId: cls.id, role, stage, view: v.view }, 'mg-path-stage')}</div>
       <div class="mg-path-form">
-        <section class="mg-select-path" id="pick-spec"><p class="mg-label">Path</p><p class="mg-small">You declare it now and take it up at level 10.</p>${paths}</section>
+        <section class="mg-select-path" id="pick-spec"><p class="mg-label">Path</p><p class="mg-small">You declare it now and take it up at level 10.${ownLook ? ` The ${esc(spec?.name ?? '')} path has a look of its own from then on.` : ''}</p>${paths}</section>
         <section class="mg-field"><label class="mg-label" for="pick-name">Your name</label>
           <input class="mg-input" id="pick-name" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" value="${esc(v.name)}"></section>
         <div class="mg-select-more">${v.note}<button class="mg-link" data-action="create">Build a commander step by step</button></div>
