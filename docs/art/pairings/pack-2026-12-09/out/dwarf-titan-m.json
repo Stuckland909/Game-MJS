@@ -1,0 +1,1 @@
+{"key": "dwarf-titan-m", "w": 1024, "h": 683, "cuts": [283, 643], "tiles": [{"file": "tiers/dwarf-titan-m-t1.webp", "w": 212, "h": 512, "kb": 11}, {"file": "tiers/dwarf-titan-m-t2.webp", "w": 270, "h": 512, "kb": 16}, {"file": "tiers/dwarf-titan-m-t3.webp", "w": 286, "h": 512, "kb": 23}], "gapInk": [0.0, 0.003], "src": [1536, 1024]}
