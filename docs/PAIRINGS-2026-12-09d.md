@@ -11,6 +11,7 @@ On 9 December, UTC.
 - 13:21: "go for the full 162 sheets"
 - 13:33: "Let's get all the others done now"
 - 13:45: "for the painting titles, use a capital letter for the start of each word!"
+- 15:05: "art cap is now 40mb, proceed"
 </what_matt_asked>
 
 <where_the_162_stand>
@@ -50,14 +51,15 @@ On a copy of the repository at a60cd14, with both packs merged and the count at 
 - "shows one of the family on a path in that path's painting, where the people, class and gender match": the Human Warrior woman on the Tank path now gets warrior-tank-huf.
 - "shows a path its own painting on step two from level 10, and says the path has one", in tests/game/ui/creator-board.test.ts: the Dark Elf Warlock man on the Suffering path now gets warlock-suffering-dem, so the line that says the look is painted for a Starborn man no longer shows for him.
 - The warband test that timed out on this machine before passed this time.
+- Run again at 15:08 UTC on a copy at 0c4dcb4: 509 of 515 pass. The same six fail. Your new test "keeps the shipped art under its cap of 40 MB" passes with both packs merged.
 </what_claude_tested>
 
 <the_art_cap>
-This needs a decision before the last pack arrives.
-- With both packs merged, src/game/art measures 23,969,062 bytes. That is 23.97 MB against the cap of 24 MB.
-- The last 75 sheets add about 3.15 MB. That makes about 27.1 MB.
-- The three ways are the same as in the last note: leave out the level 1 tiles of every path look, drop the pictures of the 72 closed pairings on Matt's word, or raise the cap.
-- Claude makes no choice here. It is for Matt and you.
+Settled at 15:05 UTC. Claude added this section and the second test run at 15:08 UTC, after reading main at 0c4dcb4.
+- Matt's word above, and your commit 0c4dcb4, put the cap at 40 MB with a test that holds it.
+- With both packs merged, src/game/art measures 23,969,062 bytes. That is 23.97 MB.
+- The last 75 sheets add about 3.15 MB. All 162 land near 27.1 MB, well under the cap.
+- So nothing here waits on a decision. The earlier form of this note asked for one.
 </the_art_cap>
 
 <checked_by_eye>
