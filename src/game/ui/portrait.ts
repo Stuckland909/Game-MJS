@@ -197,10 +197,14 @@ export function pathHasLook(sheet: HeroLike): boolean {
   return withPath.kind === 'art' && without.kind === 'art' && withPath.subject !== without.subject;
 }
 
-/** Who a path's own look is painted for: the people and the gender. Undefined when the path has no painting of its own. */
-export function pathPaintedFor(classId: string, specId: string): { raceId: string; gender: Gender } | undefined {
-  const hit = Object.values(artManifest.subjects).find((x) => x.path && !x.reserved && x.class === classId && x.spec === specId);
-  return hit?.race && hit.gender ? { raceId: hit.race, gender: hit.gender } : undefined;
+/**
+ * Where a path's own look stands for a people: 'none' when no people has that path painted,
+ * 'other' when this people has none, or the gender painted when this people has it for one gender alone.
+ */
+export function pathPaintedFor(classId: string, specId: string, raceId: string): 'none' | 'other' | Gender {
+  const all = Object.values(artManifest.subjects).filter((x) => x.path && !x.reserved && x.class === classId && x.spec === specId);
+  if (!all.length) return 'none';
+  return all.find((x) => x.race === raceId)?.gender ?? 'other';
 }
 
 /** Every painted figure a player may pick to be, and one of them at a tier. */

@@ -57,10 +57,15 @@ export function viewSelect(v: SelectView): string {
   const stage = heroPicture(v.step === 'path' ? { ...who(race.id), specId: spec?.id } : who(race.id), v.tier);
   // A path with a painting of its own shows it from level 10.
   const ownLook = !!spec && pathHasLook({ ...who(race.id), specId: spec.id });
-  // A path painted for another people or the other gender says so, since this figure will not change.
-  const painted = spec && !ownLook ? pathPaintedFor(cls.id, spec.id) : undefined;
-  const paintedRace = gameData.races.find((r) => r.id === painted?.raceId)?.name;
-  const elsewhere = painted && paintedRace ? ` The ${spec?.name ?? ''} look is painted for ${/^[AEIOU]/.test(paintedRace) ? 'an' : 'a'} ${paintedRace} ${painted.gender === 'f' ? 'woman' : 'man'} so far. This figure keeps its own painting.` : '';
+  // A path this people has no painting of says so, since this figure will not change.
+  const painted = spec && !ownLook ? pathPaintedFor(cls.id, spec.id, race.id) : 'none';
+  const article = /^[AEIOU]/.test(race.name) ? 'an' : 'a';
+  const elsewhere =
+    painted === 'none'
+      ? ''
+      : painted === 'other'
+        ? ` The ${spec?.name ?? ''} look is not painted for ${article} ${race.name} yet. This figure keeps its own painting.`
+        : ` The ${spec?.name ?? ''} look is painted for ${article} ${race.name} ${painted === 'f' ? 'woman' : 'man'} so far. This figure keeps its own painting.`;
   if (v.step === 'who') {
     const board: Board = {
       act: 'pick',
