@@ -1,0 +1,1 @@
+{"key": "spellcaster-spellbreaker", "w": 1024, "h": 683, "cuts": [305, 651], "tiles": [{"file": "tiers/spellcaster-spellbreaker-t1.webp", "w": 229, "h": 512, "kb": 7}, {"file": "tiers/spellcaster-spellbreaker-t2.webp", "w": 259, "h": 512, "kb": 11}, {"file": "tiers/spellcaster-spellbreaker-t3.webp", "w": 280, "h": 512, "kb": 15}], "gapInk": [0.0, 0.0], "src": [1536, 1024]}

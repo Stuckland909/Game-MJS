@@ -1,0 +1,896 @@
+[
+ {
+  "key": "human-cleric-f",
+  "race": "human",
+  "class": "cleric",
+  "gender": "f",
+  "character": "Human Cleric",
+  "labels": [
+   "Novice cleric",
+   "Cleric",
+   "High cleric"
+  ],
+  "alts": [
+   "A Human novice cleric, a woman: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield",
+   "A Human cleric, a woman: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain",
+   "A Human high cleric, a woman: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Cleric. A human of average height and build. The same woman in her thirties in all three, with the same face and build. A blunt mace and a small shield. White, cobalt blue and silver, with an eight-pointed star. Never plate. Left, the beginner: A plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield. Centre, the seasoned cleric: A leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain. Right, the master: Mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "human-warrior-f",
+  "race": "human",
+  "class": "warrior",
+  "gender": "f",
+  "character": "Human Warrior",
+  "labels": [
+   "Recruit",
+   "Warrior",
+   "Champion"
+  ],
+  "alts": [
+   "A Human recruit, a woman: a padded jack, a leather cap, a plain short sword and a small round wooden shield",
+   "A Human warrior, a woman: a mail shirt under a teal tabard, a steel helm, a one-handed sword and a steel-rimmed shield",
+   "A Human champion, a woman: mail with plate shoulders and greaves, a rich teal and brass tabard, a crested helm held under one arm, a fine sword and a large emblazoned shield"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Warrior. A human of average height and build. The same woman in her thirties in all three, with the same face and build. A one-handed weapon and a shield at every tier. Steel with a teal tabard. No holy light and no magic. Left, the beginner: A padded jack, a leather cap, a plain short sword and a small round wooden shield. Centre, the seasoned warrior: A mail shirt under a teal tabard, a steel helm, a one-handed sword and a steel-rimmed shield. Right, the master: Mail with plate shoulders and greaves, a rich teal and brass tabard, a crested helm held under one arm, a fine sword and a large emblazoned shield. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "starborn-warlock-f",
+  "race": "starborn",
+  "class": "warlock",
+  "gender": "f",
+  "character": "Starborn Warlock",
+  "labels": [
+   "Novice warlock",
+   "Warlock",
+   "Lord of embers"
+  ],
+  "alts": [
+   "A Starborn novice warlock, a woman: a plain black robe, a charred wand and a small worn tome. The fiend is cat size and sits at the heel",
+   "A Starborn warlock, a woman: black and ember robes with scorched hems and brass clasps, a ritual dagger and an open tome. The fiend is hound size and stands close beside the leg",
+   "A Starborn lord of embers, a woman: black robes veined with molten light, a crown of floating embers and an obsidian staff with a burning core. The fiend is as tall as the figure and stands close behind one shoulder"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Starborn Warlock. A tall person with deep indigo skin, small glowing freckles like constellations, silver-white hair and softly glowing pale eyes. The same older woman with grey in her hair in all three, with the same face and build. Cloth robes only, never armour. Black veined with ember orange. One small ember fiend, a creature of dark rock and glowing cracks, stays at the figure's side and grows with the tier. Left, the beginner: A plain black robe, a charred wand and a small worn tome. The fiend is cat size and sits at the heel. Centre, the seasoned warlock: Black and ember robes with scorched hems and brass clasps, a ritual dagger and an open tome. The fiend is hound size and stands close beside the leg. Right, the master: Black robes veined with molten light, a crown of floating embers and an obsidian staff with a burning core. The fiend is as tall as the figure and stands close behind one shoulder. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "forgeborn-titan-f",
+  "race": "forgeborn",
+  "class": "titan",
+  "gender": "f",
+  "character": "Forgeborn Titan",
+  "labels": [
+   "Young titan",
+   "Titan",
+   "Mountain-breaker"
+  ],
+  "alts": [
+   "A Forgeborn young titan, a construct: a rough hide harness with rope bindings and a huge wooden club with iron bands",
+   "A Forgeborn titan, a construct: an iron-banded leather harness with mail at the hips, heavy bracers and an enormous stone-headed maul",
+   "A Forgeborn mountain-breaker, a construct: heavy plate pauldrons and greaves of iron and stone, a colossal maul with a glowing teal core, and small cracks in the ground at the feet"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Forgeborn Titan. A living construct of human height: a body of brass and copper plates with visible joints and rivets, a glowing teal core in the chest, and a sculpted metal face with round lens eyes. Clothing and gear are worn over the metal body. The same construct in all three, built with a slimmer, graceful feminine frame and the same sculpted face. Giant scale: a giant of this people, far taller and twice as broad as normal, with an enormous blunt two-handed weapon at every tier. Stone grey, iron and worn leather. Left, the beginner: A rough hide harness with rope bindings and a huge wooden club with iron bands. Centre, the seasoned titan: An iron-banded leather harness with mail at the hips, heavy bracers and an enormous stone-headed maul. Right, the master: Heavy plate pauldrons and greaves of iron and stone, a colossal maul with a glowing teal core, and small cracks in the ground at the feet. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "dragonblood-warden-f",
+  "race": "dragonblood",
+  "class": "warden",
+  "gender": "f",
+  "character": "Dragonblood Warden",
+  "labels": [
+   "Watchman",
+   "Warden",
+   "High warden"
+  ],
+  "alts": [
+   "A Dragonblood watchman, a woman: a quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace",
+   "A Dragonblood warden, a woman: indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace",
+   "A Dragonblood high warden, a woman: fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dragonblood Warden. A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble. The same woman in her fifties in all three, with the same face and build. Indigo armour with seams of teal light, and a hexagonal ward of teal light cast from a bracer. Never plate. Left, the beginner: A quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace. Centre, the seasoned warden: Indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace. Right, the master: Fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "dark-elf-ranger-m",
+  "race": "dark-elf",
+  "class": "ranger",
+  "gender": "m",
+  "character": "Dark Elf Ranger",
+  "labels": [
+   "Tracker",
+   "Ranger",
+   "Master ranger"
+  ],
+  "alts": [
+   "A Dark Elf tracker, a man: a plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife",
+   "A Dark Elf ranger, a man: a forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer",
+   "A Dark Elf master ranger, a man: a long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dark Elf Ranger. A tall, slender elf with very long pointed ears, smooth ash-grey skin, long straight white hair, pale silver eyes and fine silver markings on the cheekbones. Poised and watchful. The same young man in all three, with the same face and build. Leather only, never metal armour. Forest green and leather brown. A longbow at every tier. Left, the beginner: A plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife. Centre, the seasoned ranger: A forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer. Right, the master: A long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "orc-druid-f",
+  "race": "orc",
+  "class": "druid",
+  "gender": "f",
+  "character": "Orc Druid",
+  "labels": [
+   "Novice druid",
+   "Druid",
+   "Archdruid"
+  ],
+  "alts": [
+   "An Orc novice druid, a woman: a rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder",
+   "An Orc druid, a woman: a mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet",
+   "An Orc archdruid, a woman: great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the fox "
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is an Orc Druid. An orc: taller than a human and far wider, heavily muscled, with grey-green skin, two short tusks rising from the lower jaw, a heavy brow and black hair in a topknot. Calm, proud and steady, never savage. The same older woman with grey in her hair in all three, with the same face and build. Hide, bark and living plants, never metal. Russet, leaf gold and moss green with warm amber light. Left, the beginner: A rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder. Centre, the seasoned druid: A mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet. Right, the master: Great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the fox close at the side. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "human-rogue-m",
+  "race": "human",
+  "class": "rogue",
+  "gender": "m",
+  "character": "Human Rogue",
+  "labels": [
+   "Novice rogue",
+   "Rogue",
+   "Master rogue"
+  ],
+  "alts": [
+   "A Human novice rogue, a man: a patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks",
+   "A Human rogue, a man: fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives",
+   "A Human master rogue, a man: midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Rogue. A human of average height and build. The same man in his thirties in all three, with the same face and build. Fitted leather only. Charcoal, wine red and cold silver. Daggers, never a bow. Left, the beginner: A patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks. Centre, the seasoned rogue: Fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives. Right, the master: Midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "dwarf-paladin-m",
+  "race": "dwarf",
+  "class": "paladin",
+  "gender": "m",
+  "character": "Dwarf Paladin",
+  "labels": [
+   "Squire",
+   "Paladin",
+   "Grand paladin"
+  ],
+  "alts": [
+   "A Dwarf squire, a man: a quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword",
+   "A Dwarf paladin, a man: full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax seals",
+   "A Dwarf grand paladin, a man: gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dwarf Paladin. A dwarf: about two thirds of human height, broad and stocky, with thick braids and heavy boots. The same young man in all three, with the same face and build. A two-handed sword at every tier, held point down. No shield. Polished steel, white, crimson and gold, with a flame inside a hexagon. Left, the beginner: A quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword. Centre, the seasoned paladin: Full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax seals. Right, the master: Gilded plate engraved with fine script, a white and crimson cape, a greatsword blazing with white-gold fire, a soft crown of light above the head and golden light at the feet. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "human-spellcaster-m",
+  "race": "human",
+  "class": "spellcaster",
+  "gender": "m",
+  "character": "Human Spellcaster",
+  "labels": [
+   "Novice spellcaster",
+   "Spellcaster",
+   "Master of hours"
+  ],
+  "alts": [
+   "A Human novice spellcaster, a man: a plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain",
+   "A Human spellcaster, a man: plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand",
+   "A Human master of hours, a man: plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Spellcaster. A human of average height and build. The same man in his thirties in all three, with the same face and build. Cloth robes only, never armour. Plum, silver and sand gold. Left, the beginner: A plain violet cloth robe, a slender wand and a small brass hourglass on a belt chain. Centre, the seasoned spellcaster: Plum and silver robes embroidered with clock-face rings, a wand trailing glowing sand, a floating brass hourglass and clockwork rings of light around one hand. Right, the master: Plum, silver and sand-gold vestments, great clock rings of light turning close behind the figure, streams of sand rising, and a staff with an hourglass at its head. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "dwarf-priest-m",
+  "race": "dwarf",
+  "class": "priest",
+  "gender": "m",
+  "character": "Dwarf Priest",
+  "labels": [
+   "Acolyte",
+   "Priest",
+   "High priest"
+  ],
+  "alts": [
+   "A Dwarf acolyte, a man: a plain ivory cloth robe with a cord belt and a plain wooden staff topped with a small brass sun disc",
+   "A Dwarf priest, a man: ivory and gold vestments with a stole, a prayer book at the belt and a staff topped with a glowing sun disc",
+   "A Dwarf high priest, a man: ornate ivory and gold vestments with a tall collar, a staff whose sun disc blazes with warm light, and a soft halo behind the head"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dwarf Priest. A dwarf: about two thirds of human height, broad and stocky, with thick braids and heavy boots. The same young man in all three, with the same face and build. Cloth vestments only, never armour. Ivory and gold. Left, the beginner: A plain ivory cloth robe with a cord belt and a plain wooden staff topped with a small brass sun disc. Centre, the seasoned priest: Ivory and gold vestments with a stole, a prayer book at the belt and a staff topped with a glowing sun disc. Right, the master: Ornate ivory and gold vestments with a tall collar, a staff whose sun disc blazes with warm light, and a soft halo behind the head. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "orc-ranger-f",
+  "race": "orc",
+  "class": "ranger",
+  "gender": "f",
+  "character": "Orc Ranger",
+  "labels": [
+   "Tracker",
+   "Ranger",
+   "Master ranger"
+  ],
+  "alts": [
+   "An Orc tracker, a woman: a plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife",
+   "An Orc ranger, a woman: a forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer",
+   "An Orc master ranger, a woman: a long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is an Orc Ranger. An orc: taller than a human and far wider, heavily muscled, with grey-green skin, two short tusks rising from the lower jaw, a heavy brow and black hair in a topknot. Calm, proud and steady, never savage. The same older woman with grey in her hair in all three, with the same face and build. Leather only, never metal armour. Forest green and leather brown. A longbow at every tier. Left, the beginner: A plain green hooded cloak over a leather jerkin, a simple longbow, a small quiver and a hunting knife. Centre, the seasoned ranger: A forest-green hooded cloak over fitted leather armour, a recurved longbow, a full quiver and a hawk perched on the bracer. Right, the master: A long cloak of green and brown with leaf-shaped scales of leather, a great carved longbow with faint teal light on the string, a full quiver and the hawk with wings half spread on the raised arm. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "human-druid-m",
+  "race": "human",
+  "class": "druid",
+  "gender": "m",
+  "character": "Human Druid",
+  "labels": [
+   "Novice druid",
+   "Druid",
+   "Archdruid"
+  ],
+  "alts": [
+   "A Human novice druid, a man: a rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder",
+   "A Human druid, a man: a mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet",
+   "A Human archdruid, a man: great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the fox c"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Druid. A human of average height and build. The same man in his thirties in all three, with the same face and build. Hide, bark and living plants, never metal. Russet, leaf gold and moss green with warm amber light. Left, the beginner: A rough wool tunic and a hide vest, a belt of woven reeds with seed pouches, a crooked wooden staff with one green leaf and a sparrow on the shoulder. Centre, the seasoned druid: A mantle of russet autumn leaves and moss, a crown of small antlers, a necklace of acorns and river stones, a living staff in leaf and blossom and a fox sitting close at the feet. Right, the master: Great stag antlers hung with blossom, a long cloak of living leaves that turns from green through gold to red, bark over the shoulders, a staff that is a young tree with glowing sap and fireflies, and the fox close at the side. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "elf-rogue-f",
+  "race": "elf",
+  "class": "rogue",
+  "gender": "f",
+  "character": "Elf Rogue",
+  "labels": [
+   "Novice rogue",
+   "Rogue",
+   "Master rogue"
+  ],
+  "alts": [
+   "An Elf novice rogue, a woman: a patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks",
+   "An Elf rogue, a woman: fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives",
+   "An Elf master rogue, a woman: midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is an Elf Rogue. An elf: tall and slender, with long pointed ears, sharp features and pale-gold hair. The same woman in her fifties in all three, with the same face and build. Fitted leather only. Charcoal, wine red and cold silver. Daggers, never a bow. Left, the beginner: A patched grey hooded jerkin, a dark scarf, a single plain dagger, a coil of rope and a pouch of lockpicks. Centre, the seasoned rogue: Fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives. Right, the master: Midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and short cloak whose edges dissolve into shadow smoke. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "dwarf-cleric-m",
+  "race": "dwarf",
+  "class": "cleric",
+  "gender": "m",
+  "character": "Dwarf Cleric",
+  "labels": [
+   "Novice cleric",
+   "Cleric",
+   "High cleric"
+  ],
+  "alts": [
+   "A Dwarf novice cleric, a man: a plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield",
+   "A Dwarf cleric, a man: a leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain",
+   "A Dwarf high cleric, a man: mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dwarf Cleric. A dwarf: about two thirds of human height, broad and stocky, with thick braids and heavy boots. The same young man in all three, with the same face and build. A blunt mace and a small shield. White, cobalt blue and silver, with an eight-pointed star. Never plate. Left, the beginner: A plain white habit with a cobalt cord, a leather apron, a wooden cudgel and a small plain round shield. Centre, the seasoned cleric: A leather coat under a white and cobalt tabard with an eight-pointed silver star, a flanged mace, a small star shield and a brass censer on a chain. Right, the master: Mail under a rich white and cobalt tabard, a mace whose star-shaped head glows with white light held upright, a small star shield and a ring of small star-lights close around the head. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "forgeborn-monk-f",
+  "race": "forgeborn",
+  "class": "monk",
+  "gender": "f",
+  "character": "Forgeborn Monk",
+  "labels": [
+   "Novice monk",
+   "Monk",
+   "Grandmaster"
+  ],
+  "alts": [
+   "A Forgeborn novice monk, a construct: a plain undyed linen tunic and trousers, a rope belt, cloth hand and foot wraps and a wooden quarterstaff",
+   "A Forgeborn monk, a construct: layered sand and charcoal robes with a wide ochre sash, bound forearms and shins, brass rings on both wrists, a brass-capped staff and a swirl of pale wind around the leading hand",
+   "A Forgeborn grandmaster, a construct: flowing robes with the sash ends streaming, brass rings around the forearms, ribbons of wind around the fists and feet, softly glowing eyes and small stones lifting close around the figure"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Forgeborn Monk. A living construct of human height: a body of brass and copper plates with visible joints and rivets, a glowing teal core in the chest, and a sculpted metal face with round lens eyes. Clothing and gear are worn over the metal body. The same construct in all three, built with a slimmer, graceful feminine frame and the same sculpted face. No armour and no blade. A balanced fighting stance. Sand, charcoal and ochre. Left, the beginner: A plain undyed linen tunic and trousers, a rope belt, cloth hand and foot wraps and a wooden quarterstaff. Centre, the seasoned monk: Layered sand and charcoal robes with a wide ochre sash, bound forearms and shins, brass rings on both wrists, a brass-capped staff and a swirl of pale wind around the leading hand. Right, the master: Flowing robes with the sash ends streaming, brass rings around the forearms, ribbons of wind around the fists and feet, softly glowing eyes and small stones lifting close around the figure. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "dragonblood-berserker-f",
+  "race": "dragonblood",
+  "class": "berserker",
+  "gender": "f",
+  "character": "Dragonblood Berserker",
+  "labels": [
+   "Raider",
+   "Berserker",
+   "Warlord"
+  ],
+  "alts": [
+   "A Dragonblood raider, a woman: leather and fur with a wool tunic, a hand axe and a plain round wooden shield",
+   "A Dragonblood berserker, a woman: a mail shirt under a fur mantle, rust-red war paint across the eyes, a bearded axe and an iron-rimmed round shield painted rust red",
+   "A Dragonblood warlord, a woman: mail and heavy furs with bronze arm rings, a great round shield with a bronze boss and rust-red spirals, and a rune-etched axe with a faint ember glow"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dragonblood Berserker. A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble. The same woman in her fifties in all three, with the same face and build. A one-handed axe and a round shield at every tier. Leather, fur and mail, never plate. Rust red, iron and fur brown. Fierce but in control. Left, the beginner: Leather and fur with a wool tunic, a hand axe and a plain round wooden shield. Centre, the seasoned berserker: A mail shirt under a fur mantle, rust-red war paint across the eyes, a bearded axe and an iron-rimmed round shield painted rust red. Right, the master: Mail and heavy furs with bronze arm rings, a great round shield with a bronze boss and rust-red spirals, and a rune-etched axe with a faint ember glow. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "forgeborn-warden-m",
+  "race": "forgeborn",
+  "class": "warden",
+  "gender": "m",
+  "character": "Forgeborn Warden",
+  "labels": [
+   "Watchman",
+   "Warden",
+   "High warden"
+  ],
+  "alts": [
+   "A Forgeborn watchman, a construct: a quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace",
+   "A Forgeborn warden, a construct: indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace",
+   "A Forgeborn high warden, a construct: fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Forgeborn Warden. A living construct of human height: a body of brass and copper plates with visible joints and rivets, a glowing teal core in the chest, and a sculpted metal face with round lens eyes. Clothing and gear are worn over the metal body. The same construct in all three, built with a broad, heavy masculine frame and the same sculpted face. Indigo armour with seams of teal light, and a hexagonal ward of teal light cast from a bracer. Never plate. Left, the beginner: A quilted indigo coat with a leather cuirass, a plain bracer with one faint teal seam and a short mace. Centre, the seasoned warden: Indigo leather and mail with glowing teal seams, a bracer casting a hexagonal ward of light the size of a shield, and a one-handed mace. Right, the master: Fine indigo mail with bright teal seams and a mantle, a bracer casting a tall hexagonal ward of light, smaller hexagons close around the figure and a sceptre-like mace. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "wizard-elemental",
+  "race": "human",
+  "class": "wizard",
+  "spec": "elemental",
+  "gender": "m",
+  "character": "Human Wizard, Elemental",
+  "labels": [
+   "Elemental novice",
+   "Elemental wizard",
+   "Elemental master"
+  ],
+  "alts": [
+   "A Human Elemental novice, a man: a plain navy robe with a four-coloured cord belt, a wooden staff, and a pebble and a small flame hovering over one open palm",
+   "A Human Elemental wizard, a man: navy robes with hems of stone, wave and flame patterns, a staff topped with four small orbs of earth, wind, water and fire, and a ribbon of water and flame circling one forearm",
+   "A Human Elemental master, a man: layered navy robes whose hems turn to drifting stone chips and embers, four bright elemental orbs turning close around the staff head, and a low ring of rock, water and fire close around the feet"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Wizard of the Elemental path. A human of average height and build. The same man in his early sixties in all three, with short silver-grey hair, a trimmed grey beard and the same face and build. Cloth robes only, never armour. Navy robes banded with stone grey, sky white, sea blue and flame orange. Left, the beginner: A plain navy robe with a four-coloured cord belt, a wooden staff, and a pebble and a small flame hovering over one open palm. Centre, the seasoned wizard: Navy robes with hems of stone, wave and flame patterns, a staff topped with four small orbs of earth, wind, water and fire, and a ribbon of water and flame circling one forearm. Right, the master: Layered navy robes whose hems turn to drifting stone chips and embers, four bright elemental orbs turning close around the staff head, and a low ring of rock, water and fire close around the feet. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "wizard-transfiguration",
+  "race": "human",
+  "class": "wizard",
+  "spec": "transfiguration",
+  "gender": "m",
+  "character": "Human Wizard, Transfiguration",
+  "labels": [
+   "Transfiguration novice",
+   "Transfiguration wizard",
+   "Transfiguration master"
+  ],
+  "alts": [
+   "A Human Transfiguration novice, a man: a plain navy robe with a fur collar, a staff carved with a running hound, and a small bestiary book on the belt",
+   "A Human Transfiguration wizard, a man: navy and green robes trimmed with feathers and fur, a staff topped with a carved bear head, and one hand shimmering into a clawed paw of amber light",
+   "A Human Transfiguration master, a man: a mantle of feathers and fur over navy robes, a staff crowned with three carved beast heads, both hands sheathed in amber light, and the faint amber outline of one folded griffin wing close behind "
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Wizard of the Transfiguration path. A human of average height and build. The same man in his early sixties in all three, with short silver-grey hair, a trimmed grey beard and the same face and build. Cloth robes only, never armour. Navy and moss green with bone and amber light. Left, the beginner: A plain navy robe with a fur collar, a staff carved with a running hound, and a small bestiary book on the belt. Centre, the seasoned wizard: Navy and green robes trimmed with feathers and fur, a staff topped with a carved bear head, and one hand shimmering into a clawed paw of amber light. Right, the master: A mantle of feathers and fur over navy robes, a staff crowned with three carved beast heads, both hands sheathed in amber light, and the faint amber outline of one folded griffin wing close behind the shoulder. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "spellcaster-illusionist",
+  "race": "starborn",
+  "class": "spellcaster",
+  "spec": "illusionist",
+  "gender": "f",
+  "character": "Starborn Spellcaster, Illusionist",
+  "labels": [
+   "Illusionist novice",
+   "Illusionist spellcaster",
+   "Illusionist master"
+  ],
+  "alts": [
+   "A Starborn Illusionist novice, a woman: a plain violet cloth robe, a slender wand and a small hand mirror on a belt chain",
+   "A Starborn Illusionist spellcaster, a woman: plum and silver robes sewn with small mirror discs, a wand trailing silver mist, and a faint glassy copy of her own raised hand beside the real one",
+   "A Starborn Illusionist master, a woman: shimmering plum and silver vestments, a mask of polished silver held in one hand, shards of mirror light close around the figure and a faint ghostly echo of her own outline close behind her should"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Starborn Spellcaster of the Illusionist path. A tall person with deep indigo skin, small glowing freckles like constellations, silver-white hair and softly glowing pale eyes. The same woman in her thirties in all three, with the same face and build. Cloth robes only, never armour. Plum, silver and mirror-glass blue. Left, the beginner: A plain violet cloth robe, a slender wand and a small hand mirror on a belt chain. Centre, the seasoned spellcaster: Plum and silver robes sewn with small mirror discs, a wand trailing silver mist, and a faint glassy copy of her own raised hand beside the real one. Right, the master: Shimmering plum and silver vestments, a mask of polished silver held in one hand, shards of mirror light close around the figure and a faint ghostly echo of her own outline close behind her shoulders. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "spellcaster-spellbreaker",
+  "race": "starborn",
+  "class": "spellcaster",
+  "spec": "spellbreaker",
+  "gender": "f",
+  "character": "Starborn Spellcaster, Spellbreaker",
+  "labels": [
+   "Spellbreaker novice",
+   "Spellbreaker spellcaster",
+   "Spellbreaker master"
+  ],
+  "alts": [
+   "A Starborn Spellbreaker novice, a woman: a plain violet cloth robe with an iron-grey sash, a short iron rod and a slate tablet at the belt",
+   "A Starborn Spellbreaker spellcaster, a woman: plum robes with iron-grey bands and rune-cut iron bracers, a rod with a forked iron head, and a broken ring of pale light snapping apart at one hand",
+   "A Starborn Spellbreaker master, a woman: plum and iron vestments with a high collar, a tall forked iron staff, shattered fragments of glowing sigils falling close around the figure and a flat disc of cold white light held at one palm"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Starborn Spellcaster of the Spellbreaker path. A tall person with deep indigo skin, small glowing freckles like constellations, silver-white hair and softly glowing pale eyes. The same woman in her thirties in all three, with the same face and build. Cloth robes only, never armour. Plum, iron grey and cold white. Left, the beginner: A plain violet cloth robe with an iron-grey sash, a short iron rod and a slate tablet at the belt. Centre, the seasoned spellcaster: Plum robes with iron-grey bands and rune-cut iron bracers, a rod with a forked iron head, and a broken ring of pale light snapping apart at one hand. Right, the master: Plum and iron vestments with a high collar, a tall forked iron staff, shattered fragments of glowing sigils falling close around the figure and a flat disc of cold white light held at one palm. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "warrior-tank",
+  "race": "human",
+  "class": "warrior",
+  "spec": "tank",
+  "gender": "m",
+  "character": "Human Warrior, Tank",
+  "labels": [
+   "Tank novice",
+   "Tank warrior",
+   "Tank master"
+  ],
+  "alts": [
+   "A Human Tank novice, a man: a padded jack, a leather cap, a short sword and a tall wooden shield",
+   "A Human Tank warrior, a man: a mail shirt with a steel breastplate under a teal tabard, a closed helm, a mace and a tall steel-rimmed tower shield",
+   "A Human Tank master, a man: heavy mail with steel plates at the chest and shoulders, a teal and brass tabard, a crested helm, a short heavy mace and a great tower shield with a brass boss planted at the feet"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Warrior of the Tank path. A human of average height and build. The same man in his thirties in all three, with the same face and build. A heavy shield at every tier. Leather and mail with steel plates, never full plate. Steel with a teal tabard. No holy light and no magic. Left, the beginner: A padded jack, a leather cap, a short sword and a tall wooden shield. Centre, the seasoned warrior: A mail shirt with a steel breastplate under a teal tabard, a closed helm, a mace and a tall steel-rimmed tower shield. Right, the master: Heavy mail with steel plates at the chest and shoulders, a teal and brass tabard, a crested helm, a short heavy mace and a great tower shield with a brass boss planted at the feet. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "warrior-berserker",
+  "race": "human",
+  "class": "warrior",
+  "spec": "berserker",
+  "gender": "m",
+  "character": "Human Warrior, Reaver",
+  "labels": [
+   "Reaver novice",
+   "Reaver warrior",
+   "Reaver master"
+  ],
+  "alts": [
+   "A Human Reaver novice, a man: a padded jack with one shoulder bare of armour and a long-hafted axe held in both hands",
+   "A Human Reaver warrior, a man: a mail shirt with a torn teal tabard, steel bracers and a greatsword resting on one shoulder",
+   "A Human Reaver master, a man: mail with a single steel pauldron, a tattered teal and brass tabard, and a huge notched greataxe held low in both hands, close to the body"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Warrior of the Reaver path. A human of average height and build. The same man in his thirties in all three, with the same face and build. A two-handed weapon at every tier and never a shield. Leather and mail. Steel and worn teal. No holy light and no magic. Left, the beginner: A padded jack with one shoulder bare of armour and a long-hafted axe held in both hands. Centre, the seasoned warrior: A mail shirt with a torn teal tabard, steel bracers and a greatsword resting on one shoulder. Right, the master: Mail with a single steel pauldron, a tattered teal and brass tabard, and a huge notched greataxe held low in both hands, close to the body. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "priest-unholy",
+  "race": "dwarf",
+  "class": "priest",
+  "spec": "unholy",
+  "gender": "f",
+  "character": "Dwarf Priest, Unholy",
+  "labels": [
+   "Unholy novice",
+   "Unholy priest",
+   "Unholy master"
+  ],
+  "alts": [
+   "A Dwarf Unholy novice, a woman: a plain charcoal cloth robe with a bone-white cord and a wooden staff topped with a small dark crescent",
+   "A Dwarf Unholy priest, a woman: black and bone-white vestments with a stole, a tome bound in grey leather at the belt and a staff topped with a crescent that bleeds violet shadow",
+   "A Dwarf Unholy master, a woman: ornate black and bone-white vestments with a tall collar, a staff whose crescent drips violet shadow, a dark halo behind the head and two small hands of shadow rising close at the hem"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dwarf Priest of the Unholy path. A dwarf: about two thirds of human height, broad and stocky, with thick braids and heavy boots. The same woman in her forties in all three, with the same face and build. Cloth vestments only, never armour. Black, bone white and violet shadow. Left, the beginner: A plain charcoal cloth robe with a bone-white cord and a wooden staff topped with a small dark crescent. Centre, the seasoned priest: Black and bone-white vestments with a stole, a tome bound in grey leather at the belt and a staff topped with a crescent that bleeds violet shadow. Right, the master: Ornate black and bone-white vestments with a tall collar, a staff whose crescent drips violet shadow, a dark halo behind the head and two small hands of shadow rising close at the hem. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "priest-crusader",
+  "race": "dwarf",
+  "class": "priest",
+  "spec": "crusader",
+  "gender": "f",
+  "character": "Dwarf Priest, Crusader",
+  "labels": [
+   "Crusader novice",
+   "Crusader priest",
+   "Crusader master"
+  ],
+  "alts": [
+   "A Dwarf Crusader novice, a woman: a plain ivory tabard over a padded coat, a simple mace and a round shield painted with a sun",
+   "A Dwarf Crusader priest, a woman: a mail hauberk under an ivory and gold tabard, a flanged mace and a large kite shield with a golden sun",
+   "A Dwarf Crusader master, a woman: mail with gilded plate at the shoulders, a rich ivory and gold surcoat, a large sun shield, a mace wreathed in warm light and a soft halo behind the head"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dwarf Priest of the Crusader path. A dwarf: about two thirds of human height, broad and stocky, with thick braids and heavy boots. The same woman in her forties in all three, with the same face and build. Mail and a large shield at every tier. Ivory, gold and steel. Left, the beginner: A plain ivory tabard over a padded coat, a simple mace and a round shield painted with a sun. Centre, the seasoned priest: A mail hauberk under an ivory and gold tabard, a flanged mace and a large kite shield with a golden sun. Right, the master: Mail with gilded plate at the shoulders, a rich ivory and gold surcoat, a large sun shield, a mace wreathed in warm light and a soft halo behind the head. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "witch-doctor-necromancer",
+  "race": "dark-elf",
+  "class": "witch-doctor",
+  "spec": "necromancer",
+  "gender": "f",
+  "character": "Dark Elf Witch Doctor, Necromancer",
+  "labels": [
+   "Necromancer novice",
+   "Necromancer witch doctor",
+   "Necromancer master"
+  ],
+  "alts": [
+   "A Dark Elf Necromancer novice, a woman: a patched grey coat, a necklace of small bones and a staff of pale wood topped with a bird skull",
+   "A Dark Elf Necromancer witch doctor, a woman: a long grey coat with bone toggles, a bone mask pushed up on the forehead, a staff topped with a horned skull that glows pale blue, and a thin thread of red light running from one wrist to t",
+   "A Dark Elf Necromancer master, a woman: a mantle of grey cloth and bone plates, a full skull mask with glowing pale-blue eyes, a staff crowned with a cage of bones holding a pale flame, and two small ghostly wisps rising close beside th"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dark Elf Witch Doctor of the Necromancer path. A tall, slender elf with very long pointed ears, smooth ash-grey skin, long straight white hair, pale silver eyes and fine silver markings on the cheekbones. Poised and watchful. The same woman in her forties in all three, with the same face and build. Leather and cloth only. Bone white, grave grey and pale ghost blue. Left, the beginner: A patched grey coat, a necklace of small bones and a staff of pale wood topped with a bird skull. Centre, the seasoned witch doctor: A long grey coat with bone toggles, a bone mask pushed up on the forehead, a staff topped with a horned skull that glows pale blue, and a thin thread of red light running from one wrist to the staff. Right, the master: A mantle of grey cloth and bone plates, a full skull mask with glowing pale-blue eyes, a staff crowned with a cage of bones holding a pale flame, and two small ghostly wisps rising close beside the figure. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "witch-doctor-demonbinder",
+  "race": "dark-elf",
+  "class": "witch-doctor",
+  "spec": "demonbinder",
+  "gender": "f",
+  "character": "Dark Elf Witch Doctor, Demonbinder",
+  "labels": [
+   "Demonbinder novice",
+   "Demonbinder witch doctor",
+   "Demonbinder master"
+  ],
+  "alts": [
+   "A Dark Elf Demonbinder novice, a woman: a patched leather coat, an iron chain looped at the belt and a root staff with an iron ring. A tiny cinder imp sits at the heel on a short chain",
+   "A Dark Elf Demonbinder witch doctor, a woman: a long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain",
+   "A Dark Elf Demonbinder master, a woman: a heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chai"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dark Elf Witch Doctor of the Demonbinder path. A tall, slender elf with very long pointed ears, smooth ash-grey skin, long straight white hair, pale silver eyes and fine silver markings on the cheekbones. Poised and watchful. The same woman in her forties in all three, with the same face and build. Leather and cloth only. Bog green, rust iron and ember red, with iron binding chains. One bound demon stays at the figure's side and grows with the tier. Left, the beginner: A patched leather coat, an iron chain looped at the belt and a root staff with an iron ring. A tiny cinder imp sits at the heel on a short chain. Centre, the seasoned witch doctor: A long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain. Right, the master: A heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "warlock-suffering",
+  "race": "starborn",
+  "class": "warlock",
+  "spec": "suffering",
+  "gender": "m",
+  "character": "Starborn Warlock, Suffering",
+  "labels": [
+   "Suffering novice",
+   "Suffering warlock",
+   "Suffering master"
+  ],
+  "alts": [
+   "A Starborn Suffering novice, a man: a plain black robe, a thorn-wood wand and a small worn tome. The wraith is cat size and drifts at the shoulder",
+   "A Starborn Suffering warlock, a man: black robes with violet thorn embroidery, a ritual dagger and an open tome. The wraith is hound size and coils close around one arm",
+   "A Starborn Suffering master, a man: black robes veined with violet light, a crown of thorns of violet light and a staff of twisted thornwood. The wraith is tall, hooded and thin and hangs close behind one shoulder"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Starborn Warlock of the Suffering path. A tall person with deep indigo skin, small glowing freckles like constellations, silver-white hair and softly glowing pale eyes. The same man in his fifties in all three, with the same face and build. Cloth robes only, never armour. Black veined with sickly violet. One pale leech wraith stays at the figure's side and grows with the tier. Left, the beginner: A plain black robe, a thorn-wood wand and a small worn tome. The wraith is cat size and drifts at the shoulder. Centre, the seasoned warlock: Black robes with violet thorn embroidery, a ritual dagger and an open tome. The wraith is hound size and coils close around one arm. Right, the master: Black robes veined with violet light, a crown of thorns of violet light and a staff of twisted thornwood. The wraith is tall, hooded and thin and hangs close behind one shoulder. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "warlock-malice",
+  "race": "starborn",
+  "class": "warlock",
+  "spec": "malice",
+  "gender": "m",
+  "character": "Starborn Warlock, Malice",
+  "labels": [
+   "Malice novice",
+   "Malice warlock",
+   "Malice master"
+  ],
+  "alts": [
+   "A Starborn Malice novice, a man: a plain black robe with a green sash, a short wand and a small worn tome. The hound is a pup and sits at the heel",
+   "A Starborn Malice warlock, a man: black and green robes with fang-shaped clasps and a barbed whip of green light coiled in one hand. The hound is full grown and stands close beside the leg",
+   "A Starborn Malice master, a man: black robes veined with green fire, a collar of fangs and a staff with a green flame. The hound is as large as a wolf and stands close at the side"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Starborn Warlock of the Malice path. A tall person with deep indigo skin, small glowing freckles like constellations, silver-white hair and softly glowing pale eyes. The same man in his fifties in all three, with the same face and build. Cloth robes only, never armour. Black veined with venom green. One spite hound of dark smoke with green eyes stays at the figure's side and grows with the tier. Left, the beginner: A plain black robe with a green sash, a short wand and a small worn tome. The hound is a pup and sits at the heel. Centre, the seasoned warlock: Black and green robes with fang-shaped clasps and a barbed whip of green light coiled in one hand. The hound is full grown and stands close beside the leg. Right, the master: Black robes veined with green fire, a collar of fangs and a staff with a green flame. The hound is as large as a wolf and stands close at the side. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "titan-bones",
+  "race": "forgeborn",
+  "class": "titan",
+  "spec": "bones",
+  "gender": "m",
+  "character": "Forgeborn Titan, Bones",
+  "labels": [
+   "Bones novice",
+   "Bones titan",
+   "Bones master"
+  ],
+  "alts": [
+   "A Forgeborn Bones novice, a construct: a rough hide harness with a few great rib bones tied across the chest and a huge thigh-bone club",
+   "A Forgeborn Bones titan, a construct: plates of great bone strapped over leather at the chest and shoulders, a horned skull as one pauldron, a heavy bone club bound with iron and a large shield made from a single shoulder blade",
+   "A Forgeborn Bones master, a construct: full armour of fused bone plates, a horned skull worn as a helm above the face, a tall shield of ribs held close and a faint pale glow in the seams"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Forgeborn Titan of the Bones path. A living construct of human height: a body of brass and copper plates with visible joints and rivets, a glowing teal core in the chest, and a sculpted metal face with round lens eyes. Clothing and gear are worn over the metal body. The same construct in all three, built with a broad, heavy masculine frame and the same sculpted face. Giant scale: a giant of this people, far taller and twice as broad as normal. Armour made of great bones over hide and leather. Bone white, iron and worn leather. Left, the beginner: A rough hide harness with a few great rib bones tied across the chest and a huge thigh-bone club. Centre, the seasoned titan: Plates of great bone strapped over leather at the chest and shoulders, a horned skull as one pauldron, a heavy bone club bound with iron and a large shield made from a single shoulder blade. Right, the master: Full armour of fused bone plates, a horned skull worn as a helm above the face, a tall shield of ribs held close and a faint pale glow in the seams. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "titan-earthshaper",
+  "race": "forgeborn",
+  "class": "titan",
+  "spec": "earthshaper",
+  "gender": "m",
+  "character": "Forgeborn Titan, Earthshaper",
+  "labels": [
+   "Earthshaper novice",
+   "Earthshaper titan",
+   "Earthshaper master"
+  ],
+  "alts": [
+   "A Forgeborn Earthshaper novice, a construct: a rough hide harness with a clay-stained apron, a long stone-tipped staff and small stones floating over one open palm",
+   "A Forgeborn Earthshaper titan, a construct: leather armour set with slabs of slate, a staff topped with a standing stone and a low wall of rock, knee high, raised close in front of the feet",
+   "A Forgeborn Earthshaper master, a construct: stone slab pauldrons and a mantle of moss, a great staff of living rock, slabs of stone lifting in a tight ring close around the feet and glowing teal cracks in the ground"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Forgeborn Titan of the Earthshaper path. A living construct of human height: a body of brass and copper plates with visible joints and rivets, a glowing teal core in the chest, and a sculpted metal face with round lens eyes. Clothing and gear are worn over the metal body. The same construct in all three, built with a broad, heavy masculine frame and the same sculpted face. Giant scale: a giant of this people, far taller and twice as broad as normal. A long staff, never a club. Stone grey, clay brown and moss. Left, the beginner: A rough hide harness with a clay-stained apron, a long stone-tipped staff and small stones floating over one open palm. Centre, the seasoned titan: Leather armour set with slabs of slate, a staff topped with a standing stone and a low wall of rock, knee high, raised close in front of the feet. Right, the master: Stone slab pauldrons and a mantle of moss, a great staff of living rock, slabs of stone lifting in a tight ring close around the feet and glowing teal cracks in the ground. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "warden-controller",
+  "race": "dragonblood",
+  "class": "warden",
+  "spec": "controller",
+  "gender": "m",
+  "character": "Dragonblood Warden, Controller",
+  "labels": [
+   "Controller novice",
+   "Controller warden",
+   "Controller master"
+  ],
+  "alts": [
+   "A Dragonblood Controller novice, a man: a quilted indigo coat, a short rod and a coil of rope at the belt",
+   "A Dragonblood Controller warden, a man: indigo leather with glowing teal seams, a wand in one hand and a loop of teal light like a snare turning at the other hand",
+   "A Dragonblood Controller master, a man: fine indigo robes over mail with bright teal seams, a sceptre, rings of teal light like shackles close around the raised hand and thin roots of teal light spreading at the feet"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dragonblood Warden of the Controller path. A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble. The same man in his forties in all three, with the same face and build. Indigo cloth and leather with seams of teal light. Snares and shackles of teal light. No shield. Left, the beginner: A quilted indigo coat, a short rod and a coil of rope at the belt. Centre, the seasoned warden: Indigo leather with glowing teal seams, a wand in one hand and a loop of teal light like a snare turning at the other hand. Right, the master: Fine indigo robes over mail with bright teal seams, a sceptre, rings of teal light like shackles close around the raised hand and thin roots of teal light spreading at the feet. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "warden-defender",
+  "race": "dragonblood",
+  "class": "warden",
+  "spec": "defender",
+  "gender": "m",
+  "character": "Dragonblood Warden, Defender",
+  "labels": [
+   "Defender novice",
+   "Defender warden",
+   "Defender master"
+  ],
+  "alts": [
+   "A Dragonblood Defender novice, a man: a quilted indigo coat with a leather cuirass, a round wooden shield with an indigo rim and a short sword",
+   "A Dragonblood Defender warden, a man: indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace",
+   "A Dragonblood Defender master, a man: fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dragonblood Warden of the Defender path. A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble. The same man in his forties in all three, with the same face and build. Mail, never plate. A solid shield at every tier. Indigo with seams of teal light. Left, the beginner: A quilted indigo coat with a leather cuirass, a round wooden shield with an indigo rim and a short sword. Centre, the seasoned warden: Indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace. Right, the master: Fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "ranger-marksman",
+  "race": "elf",
+  "class": "ranger",
+  "spec": "marksman",
+  "gender": "f",
+  "character": "Elf Ranger, Marksman",
+  "labels": [
+   "Marksman novice",
+   "Marksman ranger",
+   "Marksman master"
+  ],
+  "alts": [
+   "An Elf Marksman novice, a woman: a leather jerkin and a green hood, a light crossbow and a bolt case at the hip",
+   "An Elf Marksman ranger, a woman: fitted leather with a shooting glove and an arm guard, a heavy crossbow with a brass sight, a full bolt case and a spyglass at the belt",
+   "An Elf Marksman master, a woman: dark green leather with brass buckles, a great crossbow with a thin teal sight line of light, a bandolier of bolts and one steel knee guard"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is an Elf Ranger of the Marksman path. An elf: tall and slender, with long pointed ears, sharp features and pale-gold hair. The same woman in her thirties in all three, with the same face and build. Leather only, never metal armour. A crossbow at every tier and no animal. Forest green and leather brown. Left, the beginner: A leather jerkin and a green hood, a light crossbow and a bolt case at the hip. Centre, the seasoned ranger: Fitted leather with a shooting glove and an arm guard, a heavy crossbow with a brass sight, a full bolt case and a spyglass at the belt. Right, the master: Dark green leather with brass buckles, a great crossbow with a thin teal sight line of light, a bandolier of bolts and one steel knee guard. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "ranger-naturalist",
+  "race": "elf",
+  "class": "ranger",
+  "spec": "naturalist",
+  "gender": "f",
+  "character": "Elf Ranger, Naturalist",
+  "labels": [
+   "Naturalist novice",
+   "Naturalist ranger",
+   "Naturalist master"
+  ],
+  "alts": [
+   "An Elf Naturalist novice, a woman: a green hooded cloak over a leather jerkin, a short bow on the back, a whistle on a cord and a young hound sitting close at the heel",
+   "An Elf Naturalist ranger, a woman: leather armour with a fur collar, a bow on the back, a hawk on the raised bracer and a grey wolf standing close beside the leg",
+   "An Elf Naturalist master, a woman: a cloak of furs and feathers, a carved horn at the belt, the hawk on one shoulder and a brown bear sitting close at the side, no taller than her waist"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is an Elf Ranger of the Naturalist path. An elf: tall and slender, with long pointed ears, sharp features and pale-gold hair. The same woman in her thirties in all three, with the same face and build. Leather and fur only, never metal armour. Forest green and leather brown. The bow stays on the back. Beasts stay close at the figure's side. Left, the beginner: A green hooded cloak over a leather jerkin, a short bow on the back, a whistle on a cord and a young hound sitting close at the heel. Centre, the seasoned ranger: Leather armour with a fur collar, a bow on the back, a hawk on the raised bracer and a grey wolf standing close beside the leg. Right, the master: A cloak of furs and feathers, a carved horn at the belt, the hawk on one shoulder and a brown bear sitting close at the side, no taller than her waist. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "berserker-red-mist",
+  "race": "human",
+  "class": "berserker",
+  "spec": "red-mist",
+  "gender": "f",
+  "character": "Human Berserker, Red Mist",
+  "labels": [
+   "Red Mist novice",
+   "Red Mist berserker",
+   "Red Mist master"
+  ],
+  "alts": [
+   "A Human Red Mist novice, a woman: leather and fur with a wool tunic, a hand axe in each hand and a smear of red paint across the eyes",
+   "A Human Red Mist berserker, a woman: a mail shirt under a fur mantle, red war paint down the face and arms, two bearded axes and a faint red haze around the shoulders",
+   "A Human Red Mist master, a woman: mail and heavy furs with bronze arm rings, twin rune-etched axes glowing ember red, eyes lit red and red mist curling close around the figure"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Berserker of the Red Mist path. A human of average height and build. The same woman in her thirties in all three, with the same face and build. An axe in each hand at every tier and never a shield. Leather, fur and mail, never plate. Rust red, iron and fur brown, with red war paint. Left, the beginner: Leather and fur with a wool tunic, a hand axe in each hand and a smear of red paint across the eyes. Centre, the seasoned berserker: A mail shirt under a fur mantle, red war paint down the face and arms, two bearded axes and a faint red haze around the shoulders. Right, the master: Mail and heavy furs with bronze arm rings, twin rune-etched axes glowing ember red, eyes lit red and red mist curling close around the figure. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "berserker-iron-fury",
+  "race": "human",
+  "class": "berserker",
+  "spec": "iron-fury",
+  "gender": "f",
+  "character": "Human Berserker, Iron Fury",
+  "labels": [
+   "Iron Fury novice",
+   "Iron Fury berserker",
+   "Iron Fury master"
+  ],
+  "alts": [
+   "A Human Iron Fury novice, a woman: leather and fur with a wool tunic, a hand axe and a broad round shield with an iron rim",
+   "A Human Iron Fury berserker, a woman: mail with iron shoulder plates under a fur mantle, a heavy axe and a tall iron-bound shield painted rust red",
+   "A Human Iron Fury master, a woman: heavy iron plate over mail with a fur collar, a spiked iron-faced tower shield held close, a war axe and a faint ember glow in the seams of the armour"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Berserker of the Iron Fury path. A human of average height and build. The same woman in her thirties in all three, with the same face and build. A great shield and heavy armour at every tier. Rust red, iron and fur brown. Fierce but in control. Left, the beginner: Leather and fur with a wool tunic, a hand axe and a broad round shield with an iron rim. Centre, the seasoned berserker: Mail with iron shoulder plates under a fur mantle, a heavy axe and a tall iron-bound shield painted rust red. Right, the master: Heavy iron plate over mail with a fur collar, a spiked iron-faced tower shield held close, a war axe and a faint ember glow in the seams of the armour. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "cleric-mender",
+  "race": "human",
+  "class": "cleric",
+  "spec": "mender",
+  "gender": "m",
+  "character": "Human Cleric, Mender",
+  "labels": [
+   "Mender novice",
+   "Mender cleric",
+   "Mender master"
+  ],
+  "alts": [
+   "A Human Mender novice, a man: a plain white habit with a cobalt cord, a satchel of bandages, a small tome and a wooden cudgel at the belt",
+   "A Human Mender cleric, a man: white and cobalt robes with an eight-pointed silver star, a tome held open, a brass censer on a chain and a soft drizzle of pale light falling from the raised hand",
+   "A Human Mender master, a man: rich white and cobalt vestments, a slim silver mace at the belt, a glowing tome held open, a gentle rain of pale light close around the figure and a dawn-gold glow behind the head"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Cleric of the Mender path. A human of average height and build. The same man in his forties in all three, with the same face and build. A healer's habit and no armour. A tome at every tier and no shield. White, cobalt blue and silver, with an eight-pointed star. Left, the beginner: A plain white habit with a cobalt cord, a satchel of bandages, a small tome and a wooden cudgel at the belt. Centre, the seasoned cleric: White and cobalt robes with an eight-pointed silver star, a tome held open, a brass censer on a chain and a soft drizzle of pale light falling from the raised hand. Right, the master: Rich white and cobalt vestments, a slim silver mace at the belt, a glowing tome held open, a gentle rain of pale light close around the figure and a dawn-gold glow behind the head. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "cleric-seer",
+  "race": "human",
+  "class": "cleric",
+  "spec": "seer",
+  "gender": "m",
+  "character": "Human Cleric, Seer",
+  "labels": [
+   "Seer novice",
+   "Seer cleric",
+   "Seer master"
+  ],
+  "alts": [
+   "A Human Seer novice, a man: a plain white habit with a cobalt cord, a small tome and a pendant of an eye inside a star",
+   "A Human Seer cleric, a man: white and cobalt robes with a silver eye inside a star, a thin band of cobalt cloth across the brow, an open tome and a small floating lens of pale light at one hand",
+   "A Human Seer master, a man: rich white and cobalt vestments with a cowl, a silver circlet with a single star, a tome floating open at one hand and three small lenses of pale light turning close around the head"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Cleric of the Seer path. A human of average height and build. The same man in his forties in all three, with the same face and build. A habit and no armour. A tome at every tier and no shield. White, cobalt blue and silver, with an eye inside an eight-pointed star. Left, the beginner: A plain white habit with a cobalt cord, a small tome and a pendant of an eye inside a star. Centre, the seasoned cleric: White and cobalt robes with a silver eye inside a star, a thin band of cobalt cloth across the brow, an open tome and a small floating lens of pale light at one hand. Right, the master: Rich white and cobalt vestments with a cowl, a silver circlet with a single star, a tome floating open at one hand and three small lenses of pale light turning close around the head. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "druid-shifter",
+  "race": "orc",
+  "class": "druid",
+  "spec": "shifter",
+  "gender": "m",
+  "character": "Orc Druid, Shifter",
+  "labels": [
+   "Shifter novice",
+   "Shifter druid",
+   "Shifter master"
+  ],
+  "alts": [
+   "An Orc Shifter novice, a man: a rough hide vest and wool tunic, a necklace of claws and teeth, a crooked wooden staff and a wolf pelt over one shoulder",
+   "An Orc Shifter druid, a man: a mantle of wolf fur with the head worn as a hood, bone toggles, a staff hung with claws and both forearms shimmering into heavy furred paws of amber light",
+   "An Orc Shifter master, a man: a great bear pelt mantle with the skull worn as a hood, glowing amber eyes, both arms sheathed in amber spirit claws and small antlers of amber light above the hood"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is an Orc Druid of the Shifter path. An orc: taller than a human and far wider, heavily muscled, with grey-green skin, two short tusks rising from the lower jaw, a heavy brow and black hair in a topknot. Calm, proud and steady, never savage. The same man in his forties in all three, with the same face and build. Hide, fur and bone, never metal. Russet, bone and fur brown with warm amber light. No fox. Left, the beginner: A rough hide vest and wool tunic, a necklace of claws and teeth, a crooked wooden staff and a wolf pelt over one shoulder. Centre, the seasoned druid: A mantle of wolf fur with the head worn as a hood, bone toggles, a staff hung with claws and both forearms shimmering into heavy furred paws of amber light. Right, the master: A great bear pelt mantle with the skull worn as a hood, glowing amber eyes, both arms sheathed in amber spirit claws and small antlers of amber light above the hood. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "druid-tempest",
+  "race": "orc",
+  "class": "druid",
+  "spec": "tempest",
+  "gender": "m",
+  "character": "Orc Druid, Tempest",
+  "labels": [
+   "Tempest novice",
+   "Tempest druid",
+   "Tempest master"
+  ],
+  "alts": [
+   "An Orc Tempest novice, a man: a grey wool tunic and a hide vest, a staff of storm-split wood and a few white sparks at the staff tip",
+   "An Orc Tempest druid, a man: a storm-grey feathered mantle lifted by wind, and a staff with a forked, lightning-scarred head crackling with white sparks",
+   "An Orc Tempest master, a man: a cloak of grey feathers streaming upward, a small dark cloud turning close above the staff, forks of white lightning close around the staff head and eyes lit white"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is an Orc Druid of the Tempest path. An orc: taller than a human and far wider, heavily muscled, with grey-green skin, two short tusks rising from the lower jaw, a heavy brow and black hair in a topknot. Calm, proud and steady, never savage. The same man in his forties in all three, with the same face and build. Hide, wool and feathers, never metal. Storm grey, slate blue and white lightning. No fox. Left, the beginner: A grey wool tunic and a hide vest, a staff of storm-split wood and a few white sparks at the staff tip. Centre, the seasoned druid: A storm-grey feathered mantle lifted by wind, and a staff with a forked, lightning-scarred head crackling with white sparks. Right, the master: A cloak of grey feathers streaming upward, a small dark cloud turning close above the staff, forks of white lightning close around the staff head and eyes lit white. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "monk-stone-body",
+  "race": "human",
+  "class": "monk",
+  "spec": "stone-body",
+  "gender": "f",
+  "character": "Human Monk, Stone Body",
+  "labels": [
+   "Stone Body novice",
+   "Stone Body monk",
+   "Stone Body master"
+  ],
+  "alts": [
+   "A Human Stone Body novice, a woman: a plain undyed linen tunic with the sleeves torn away, cloth hand and foot wraps, a string of large stone beads and a wide, rooted stance",
+   "A Human Stone Body monk, a woman: charcoal trousers and an ochre sash, forearms and shoulders the colour and grain of granite, heavy stone beads across the chest and fists set in a low guard",
+   "A Human Stone Body master, a woman: arms and shoulders of polished granite with fine glowing ochre cracks, a wide rope belt, a planted stance and small cracks in the ground at the feet"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Monk of the Stone Body path. A human of average height and build. The same woman in her fifties in all three, with the same face and build. No armour, no weapon and bare arms. A rooted, planted stance. Sand, charcoal and granite grey. Left, the beginner: A plain undyed linen tunic with the sleeves torn away, cloth hand and foot wraps, a string of large stone beads and a wide, rooted stance. Centre, the seasoned monk: Charcoal trousers and an ochre sash, forearms and shoulders the colour and grain of granite, heavy stone beads across the chest and fists set in a low guard. Right, the master: Arms and shoulders of polished granite with fine glowing ochre cracks, a wide rope belt, a planted stance and small cracks in the ground at the feet. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "monk-serene",
+  "race": "human",
+  "class": "monk",
+  "spec": "serene",
+  "gender": "f",
+  "character": "Human Monk, Serene",
+  "labels": [
+   "Serene novice",
+   "Serene monk",
+   "Serene master"
+  ],
+  "alts": [
+   "A Human Serene novice, a woman: a plain undyed linen robe with a pale jade sash, prayer beads, a wooden quarterstaff and one open palm raised in greeting",
+   "A Human Serene monk, a woman: layered sand and white robes with a jade sash, one open palm holding a small sphere of clear water and a ring of soft pale light at the other hand",
+   "A Human Serene master, a woman: flowing white and jade robes, both hands open, eyes closed, a slow ribbon of water and pale light circling close around the figure and small petals of light at the feet"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Monk of the Serene path. A human of average height and build. The same woman in her fifties in all three, with the same face and build. No armour and no blade. Open hands and a calm, upright stance. Sand, white and pale jade, with clear water. Left, the beginner: A plain undyed linen robe with a pale jade sash, prayer beads, a wooden quarterstaff and one open palm raised in greeting. Centre, the seasoned monk: Layered sand and white robes with a jade sash, one open palm holding a small sphere of clear water and a ring of soft pale light at the other hand. Right, the master: Flowing white and jade robes, both hands open, eyes closed, a slow ribbon of water and pale light circling close around the figure and small petals of light at the feet. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "paladin-protector",
+  "race": "dragonblood",
+  "class": "paladin",
+  "spec": "protector",
+  "gender": "m",
+  "character": "Dragonblood Paladin, Protector",
+  "labels": [
+   "Protector novice",
+   "Protector paladin",
+   "Protector master"
+  ],
+  "alts": [
+   "A Dragonblood Protector novice, a man: a quilted arming doublet, a plain steel breastplate, a plain white tabard, a sword and a plain kite shield",
+   "A Dragonblood Protector paladin, a man: polished steel plate and mail with gold trim, a white surcoat with a crimson flame inside a hexagon, a sword and a large kite shield bearing the same flame",
+   "A Dragonblood Protector master, a man: gilded plate engraved with fine script, a white and crimson cape, a sword held upright, a great tower shield with a golden flame planted at the feet and a soft dome of golden light close over the s"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dragonblood Paladin of the Protector path. A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble. The same man in all three, with the same face and build. A sword and a shield at every tier. Polished steel, white, crimson and gold, with a flame inside a hexagon. Left, the beginner: A quilted arming doublet, a plain steel breastplate, a plain white tabard, a sword and a plain kite shield. Centre, the seasoned paladin: Polished steel plate and mail with gold trim, a white surcoat with a crimson flame inside a hexagon, a sword and a large kite shield bearing the same flame. Right, the master: Gilded plate engraved with fine script, a white and crimson cape, a sword held upright, a great tower shield with a golden flame planted at the feet and a soft dome of golden light close over the shoulders. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "paladin-lightbringer",
+  "race": "dragonblood",
+  "class": "paladin",
+  "spec": "lightbringer",
+  "gender": "m",
+  "character": "Dragonblood Paladin, Lightbringer",
+  "labels": [
+   "Lightbringer novice",
+   "Lightbringer paladin",
+   "Lightbringer master"
+  ],
+  "alts": [
+   "A Dragonblood Lightbringer novice, a man: a quilted doublet and a plain white tabard, a simple mace, a small round shield and a brass lantern at the belt",
+   "A Dragonblood Lightbringer paladin, a man: mail under a white and gold surcoat with a flame inside a hexagon, a flanged mace, a round shield and a lantern of warm light hanging at the belt",
+   "A Dragonblood Lightbringer master, a man: bright mail with gold trim and a white cape, a mace whose head is a caged warm light, a round shield with a golden sunburst and a dawn-gold glow behind the head"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dragonblood Paladin of the Lightbringer path. A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble. The same man in all three, with the same face and build. Mail, a mace and a round shield at every tier, never a sword. White, gold and warm lantern light, with a flame inside a hexagon. Left, the beginner: A quilted doublet and a plain white tabard, a simple mace, a small round shield and a brass lantern at the belt. Centre, the seasoned paladin: Mail under a white and gold surcoat with a flame inside a hexagon, a flanged mace, a round shield and a lantern of warm light hanging at the belt. Right, the master: Bright mail with gold trim and a white cape, a mace whose head is a caged warm light, a round shield with a golden sunburst and a dawn-gold glow behind the head. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "rogue-trickster",
+  "race": "dark-elf",
+  "class": "rogue",
+  "spec": "trickster",
+  "gender": "f",
+  "character": "Dark Elf Rogue, Trickster",
+  "labels": [
+   "Trickster novice",
+   "Trickster rogue",
+   "Trickster master"
+  ],
+  "alts": [
+   "A Dark Elf Trickster novice, a woman: a patched grey hooded jerkin, a wine-red scarf, a single dagger, a pouch of caltrops and a silver coin balanced on the knuckles",
+   "A Dark Elf Trickster rogue, a woman: fitted charcoal leather with a wine-red half-cape, a grinning silver half-mask at the belt, a dagger in one hand and a smoke pellet trailing grey smoke in the other",
+   "A Dark Elf Trickster master, a woman: midnight-black leather with silver filigree, the grinning silver half-mask worn, a dagger, caltrops scattered close at the feet and a faint smoky echo of her own outline close behind one shoulder"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dark Elf Rogue of the Trickster path. A tall, slender elf with very long pointed ears, smooth ash-grey skin, long straight white hair, pale silver eyes and fine silver markings on the cheekbones. Poised and watchful. The same young woman in all three, with the same face and build. Fitted leather only. One dagger, never a bow. Charcoal, wine red and cold silver. Left, the beginner: A patched grey hooded jerkin, a wine-red scarf, a single dagger, a pouch of caltrops and a silver coin balanced on the knuckles. Centre, the seasoned rogue: Fitted charcoal leather with a wine-red half-cape, a grinning silver half-mask at the belt, a dagger in one hand and a smoke pellet trailing grey smoke in the other. Right, the master: Midnight-black leather with silver filigree, the grinning silver half-mask worn, a dagger, caltrops scattered close at the feet and a faint smoky echo of her own outline close behind one shoulder. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "rogue-poisoner",
+  "race": "dark-elf",
+  "class": "rogue",
+  "spec": "poisoner",
+  "gender": "f",
+  "character": "Dark Elf Rogue, Poisoner",
+  "labels": [
+   "Poisoner novice",
+   "Poisoner rogue",
+   "Poisoner master"
+  ],
+  "alts": [
+   "A Dark Elf Poisoner novice, a woman: a patched grey hooded jerkin, a dark scarf, a belt of small corked vials and a thin dagger",
+   "A Dark Elf Poisoner rogue, a woman: fitted charcoal leather with a bandolier of green and black vials, a cloth mask over the nose and mouth, a dagger with a green-stained edge and a thin curl of green fume from one open vial",
+   "A Dark Elf Poisoner master, a woman: midnight-black leather with silver filigree, a silver filter mask over the lower face, a bandolier of glowing green vials, a dagger dripping green and a low green mist close around the boots"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dark Elf Rogue of the Poisoner path. A tall, slender elf with very long pointed ears, smooth ash-grey skin, long straight white hair, pale silver eyes and fine silver markings on the cheekbones. Poised and watchful. The same young woman in all three, with the same face and build. Fitted leather only. A thin dagger, never a bow. Charcoal, wine red and venom green. Left, the beginner: A patched grey hooded jerkin, a dark scarf, a belt of small corked vials and a thin dagger. Centre, the seasoned rogue: Fitted charcoal leather with a bandolier of green and black vials, a cloth mask over the nose and mouth, a dagger with a green-stained edge and a thin curl of green fume from one open vial. Right, the master: Midnight-black leather with silver filigree, a silver filter mask over the lower face, a bandolier of glowing green vials, a dagger dripping green and a low green mist close around the boots. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ }
+]

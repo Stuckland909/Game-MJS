@@ -1,0 +1,17 @@
+{
+ "wizard": "arcane",
+ "spellcaster": "chronomancer",
+ "warrior": "soldier",
+ "priest": "angelic",
+ "witch-doctor": "hexer",
+ "warlock": "desolation",
+ "titan": "groundbreaker",
+ "warden": "aegis",
+ "ranger": "scout",
+ "berserker": "shieldbreaker",
+ "cleric": "war-chaplain",
+ "druid": "grovekeeper",
+ "monk": "striker",
+ "paladin": "avenger",
+ "rogue": "assassin"
+}

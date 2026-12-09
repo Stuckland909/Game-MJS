@@ -1,0 +1,1 @@
+{"key": "dwarf-cleric-m", "w": 1024, "h": 683, "cuts": [341, 645], "tiles": [{"file": "tiers/dwarf-cleric-m-t1.webp", "w": 256, "h": 512, "kb": 10}, {"file": "tiers/dwarf-cleric-m-t2.webp", "w": 228, "h": 512, "kb": 12}, {"file": "tiers/dwarf-cleric-m-t3.webp", "w": 284, "h": 512, "kb": 16}], "gapInk": [0.0, 0.0], "src": [1536, 1024]}

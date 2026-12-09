@@ -1,0 +1,1 @@
+{"key": "warrior-berserker", "w": 1024, "h": 683, "cuts": [300, 679], "tiles": [{"file": "tiers/warrior-berserker-t1.webp", "w": 225, "h": 512, "kb": 9}, {"file": "tiers/warrior-berserker-t2.webp", "w": 284, "h": 512, "kb": 12}, {"file": "tiers/warrior-berserker-t3.webp", "w": 259, "h": 512, "kb": 13}], "gapInk": [0.0, 0.0], "src": [1536, 1024]}

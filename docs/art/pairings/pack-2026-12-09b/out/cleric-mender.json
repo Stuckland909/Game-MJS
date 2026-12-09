@@ -1,0 +1,1 @@
+{"key": "cleric-mender", "w": 1024, "h": 683, "cuts": [308, 645], "tiles": [{"file": "tiers/cleric-mender-t1.webp", "w": 231, "h": 512, "kb": 9}, {"file": "tiers/cleric-mender-t2.webp", "w": 253, "h": 512, "kb": 11}, {"file": "tiers/cleric-mender-t3.webp", "w": 284, "h": 512, "kb": 16}], "gapInk": [0.0, 0.0], "src": [1536, 1024]}

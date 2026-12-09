@@ -1,0 +1,1 @@
+human-cleric-f human-warrior-f starborn-warlock-f forgeborn-titan-f dragonblood-warden-f dark-elf-ranger-m orc-druid-f human-rogue-m dwarf-paladin-m human-spellcaster-m dwarf-priest-m orc-ranger-f human-druid-m elf-rogue-f dwarf-cleric-m forgeborn-monk-f dragonblood-berserker-f forgeborn-warden-m

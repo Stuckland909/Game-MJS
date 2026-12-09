@@ -1,0 +1,1 @@
+{"key": "warrior-tank", "w": 1024, "h": 683, "cuts": [316, 663], "tiles": [{"file": "tiers/warrior-tank-t1.webp", "w": 237, "h": 512, "kb": 10}, {"file": "tiers/warrior-tank-t2.webp", "w": 260, "h": 512, "kb": 10}, {"file": "tiers/warrior-tank-t3.webp", "w": 271, "h": 512, "kb": 14}], "gapInk": [0.0, 0.0], "src": [1536, 1024]}
