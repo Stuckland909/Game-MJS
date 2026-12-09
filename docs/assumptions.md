@@ -950,3 +950,10 @@ Matt asked for the Gnome people and the War Chaplain path, and for the dogs' nam
 - On the free plan the server did replay and store a real win in about 1.6 seconds. The online board still stays behind its "Coming in the next expansion" card, because one pass is no proof for every battle.
 - Later the same day the whole browser suite ran against the live address: 59 of 62 passed, and the three that failed expected the closed "Live rooms" card that only the plain build shows. Those tests now fit both builds. The Online panel has no small text, no control under 44 px and no sideways scroll at 360 and 390 wide, signed out, signed in and in a room. Offline play works on the live address: 49 files cached, and the first page reloads with the network off.
 - Found on the live address and fixed: a file that was not there came back as the game's own page with a 200. The site now answers 404. This reaches players at the next `npm run deploy:site`.
+
+## The last paintings before the release (9 December 2026)
+
+- The art chat's pack of 9 December held 25 second paintings. 24 are merged. The file count in the art test rose from 606 to 678.
+- forgeborn-warden-m is held back. Its third figure's mace overlaps the second figure, and no upright cut divides them. The Forgeborn Warden keeps its first painting for both genders.
+- 34 second paintings were never made, because the month's Figma credits on Matt's account ran out. Those pairings show their first painting for both genders. The release goes without them.
+- The pack folder stays in `docs/art/pairings/` because it holds the one painting held back.

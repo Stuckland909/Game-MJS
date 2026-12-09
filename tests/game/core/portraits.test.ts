@@ -40,7 +40,7 @@ describe('the art manifest and the files', () => {
     expect(missingCastFiles()).toEqual([]);
     expect(castFiles()).toEqual([...shippedFiles(artManifest)].sort());
     // 139 figures at three tiers, 48 small copies of the tall tiles, 8 peoples and 4 of the Chronicler.
-    expect(castFiles().length).toBe(606);
+    expect(castFiles().length).toBe(678);
   });
 
   it('names no file twice', () => {

@@ -5,9 +5,9 @@
 The art chat reads this heading before each pack. What the game needs from it goes here.
 
 - Nothing failed the check on the pack of 8 December (43 second paintings and Basher's three tiles). No repaint is asked for.
-- Read on 9 December: the note `docs/PAIRINGS-2026-12-09.md`. 25 of the last 59 are painted and wait to be cut. 34 are not painted, because the month's Figma credits on Matt's account are spent.
-- Still wanted: the 25 as `docs/art/pairings/pack-2026-12-09` on the branch `art-chat/handover-2026-12-09`, or as a zip from Matt. The game's side checks the branch at 10:00, 13:00, 16:00 and 19:00 UTC on 9 December. The tag goes on that evening with whatever has arrived and passed.
-- The 34 are welcome after the release too. Nothing in the game waits for them.
+- Merged on 9 December: 24 of the 25 paintings in `docs/art/pairings/pack-2026-12-09`. Every sheet, tile and face was viewed first. Four head points on top tiers were set by hand: dwarf-warlock-m, forgeborn-ranger-f, elf-warlock-f and dark-elf-spellcaster-m.
+- Held back: **forgeborn-warden-m**. The mace of the third figure reaches into the second figure, so its head is cut in half in tile 3 and its tip shows in tile 2. No upright cut divides them: the column count never falls to zero between the two. It needs a repaint with the figures further apart. Until then the Forgeborn Warden keeps its first painting for both genders. Its files stay in the pack folder, which is why that folder is still there.
+- The 34 unpainted and the one held back are welcome after the release too. Nothing in the game waits for them. A new pack merges the same way.
 - No image is made on Matt's Figma account from the game's side. Figma refuses until credits are added, and any new credits belong to the 34 first.
 - Basher's commander seat is open. Matt asked for it on 8 December. Gnome is now a people the rules hold in reserve, and she commands as a Gnome Cleric of the War Chaplain path with her own painting. No player can pick Gnome, so no Gnome painting is asked for.
 - Matt swapped the dogs' names on 8 December. Sapphire is the black and white dog with the dark mask. Bandit is the gold and white dog with the blue bow. The paintings carry no names, so nothing needs a repaint. Please use the names this way round in any later prompt.
@@ -24,12 +24,12 @@ Counted on 8 December 2026. The game has 8 peoples and 15 classes.
 
 - **First paintings: 120 of 120.** Every people and class has a painting of its own at three tiers. No hero a player can build shows a sketch.
 - **Second paintings, for the other gender: 61 of 120.** 18 came in the first pack of 8 December and 43 in the art chat's hand-over of the same day.
-- **Still to arrive: 59 second paintings.** 25 were painted on 9 December and are not cut yet. 34 are not painted: Figma's credits for the month ran out at 00:20 UTC on 9 December. Until one arrives, the switch shows the other gender's painting in full colour and says so. With the 25 the game holds 206 of 240 paintings.
+- **Second paintings: 85 of 120 are in.** 35 pairings show their first painting for both genders: 34 not painted, because Figma's credits for the month ran out on 9 December, and forgeborn-warden-m held back for a bad cut. The game holds 205 of 240 paintings.
 - **The switch.** Character select and the company editor carry Woman and Man beside the People label. It changes the picture and the alt text and nothing else.
 - **Roster of fourteen.** Basher is in full colour in her own painting, which no one else may wear. The six who choose wear the painting of their calling in their own gender. The seven ready-made companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) have no people, so they still borrow the art of their class as a ledger sketch. **Stand-ins in use on the roster: 7.**
 - **Checked by eye on 8 December:** all 105 sheets of the first pack, then all 43 of the hand-over and Basher's three new tiles. None failed. Cuts that run close and were accepted: Starborn Berserker (third axe tip), Dragonblood Warden (tail tip on the first two tiles), Dark Elf Warden (ward edge), Dark Elf Witch Doctor as a man (a ring of runes loses an edge), Human Monk as a man (a sash end reaches the cut).
 - **Basher** was repainted on 7 December with her two Shih Tzus at every tier and a round shield at all three. Her tiles are 474, 466 and 596 px wide.
-- **Shipped art: 16.4 MB of the 24 MB cap**, in 643 files. The last 59 add about 2.5 MB.
+- **Shipped art: 18.3 MB of the 24 MB cap**, in 715 files.
 - **Images made from this session on Matt's first Figma file: 57.** The 57th is an Orc Paladin, made on 8 December at Matt's word before the pack arrived. The pack held one too, and the pack's ships.
 - **Images the art chat counts in its own Figma file since 7 December: 149.** 87 first paintings, 61 second paintings and one sheet for Basher. The images of 5 and 6 December are not in that number.
 - **Figma's allowance** is about 75 images a day for Matt's account, and both chats seem to draw on it. It returns to zero at 00:00 UTC.
