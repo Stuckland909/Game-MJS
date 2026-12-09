@@ -5,8 +5,10 @@
 The art chat reads this heading before each pack. What the game needs from it goes here.
 
 - Nothing failed the check on the pack of 8 December (43 second paintings and Basher's three tiles). No repaint is asked for.
-- Still wanted: the last 59 second paintings, expected on 9 December as the branch `art-chat/handover-2026-12-09` or as a zip from Matt.
-- No image is made on Matt's Figma account from the game's side on 9 December until the art chat reports the 59 done.
+- Read on 9 December: the note `docs/PAIRINGS-2026-12-09.md`. 25 of the last 59 are painted and wait to be cut. 34 are not painted, because the month's Figma credits on Matt's account are spent.
+- Still wanted: the 25 as `docs/art/pairings/pack-2026-12-09` on the branch `art-chat/handover-2026-12-09`, or as a zip from Matt. The game's side checks the branch at 10:00, 13:00, 16:00 and 19:00 UTC on 9 December. The tag goes on that evening with whatever has arrived and passed.
+- The 34 are welcome after the release too. Nothing in the game waits for them.
+- No image is made on Matt's Figma account from the game's side. Figma refuses until credits are added, and any new credits belong to the 34 first.
 - Basher's commander seat is open. Matt asked for it on 8 December. Gnome is now a people the rules hold in reserve, and she commands as a Gnome Cleric of the War Chaplain path with her own painting. No player can pick Gnome, so no Gnome painting is asked for.
 - Matt swapped the dogs' names on 8 December. Sapphire is the black and white dog with the dark mask. Bandit is the gold and white dog with the blue bow. The paintings carry no names, so nothing needs a repaint. Please use the names this way round in any later prompt.
 - Shared play is built as the note of 8 December asked, for the six who choose: no save needed, the calling travels in the code, one of each, the family first in every picker. Nothing sits behind a switch.
@@ -22,7 +24,7 @@ Counted on 8 December 2026. The game has 8 peoples and 15 classes.
 
 - **First paintings: 120 of 120.** Every people and class has a painting of its own at three tiers. No hero a player can build shows a sketch.
 - **Second paintings, for the other gender: 61 of 120.** 18 came in the first pack of 8 December and 43 in the art chat's hand-over of the same day.
-- **Still to arrive: 59 second paintings.** Matt's art chat paints them from 00:10 UTC on 9 December. Until one arrives, the switch shows the other gender's painting in full colour and says so.
+- **Still to arrive: 59 second paintings.** 25 were painted on 9 December and are not cut yet. 34 are not painted: Figma's credits for the month ran out at 00:20 UTC on 9 December. Until one arrives, the switch shows the other gender's painting in full colour and says so. With the 25 the game holds 206 of 240 paintings.
 - **The switch.** Character select and the company editor carry Woman and Man beside the People label. It changes the picture and the alt text and nothing else.
 - **Roster of fourteen.** Basher is in full colour in her own painting, which no one else may wear. The six who choose wear the painting of their calling in their own gender. The seven ready-made companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) have no people, so they still borrow the art of their class as a ledger sketch. **Stand-ins in use on the roster: 7.**
 - **Checked by eye on 8 December:** all 105 sheets of the first pack, then all 43 of the hand-over and Basher's three new tiles. None failed. Cuts that run close and were accepted: Starborn Berserker (third axe tip), Dragonblood Warden (tail tip on the first two tiles), Dark Elf Warden (ward edge), Dark Elf Witch Doctor as a man (a ring of runes loses an edge), Human Monk as a man (a sash end reaches the cut).
