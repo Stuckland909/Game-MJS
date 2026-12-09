@@ -1,0 +1,1 @@
+{"key": "warden-defender-huf", "w": 1024, "h": 683, "cuts": [303, 617], "tiles": [{"file": "tiers/warden-defender-huf-t1.webp", "w": 227, "h": 512, "kb": 10}, {"file": "tiers/warden-defender-huf-t2.webp", "w": 236, "h": 512, "kb": 13}, {"file": "tiers/warden-defender-huf-t3.webp", "w": 305, "h": 512, "kb": 16}], "gapInk": [0.003, 0.044], "src": [1536, 1024]}
