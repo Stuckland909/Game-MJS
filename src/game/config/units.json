@@ -472,7 +472,7 @@
       "unaware"
     ]
   },
-  {"id": "matt", "name": "Matt", "title": "The Ally", "role": "tank", "shape": "star", "maxHp": 40, "move": 3, "initiative": 4, "defence": 0.25, "vision": 4, "abilities": [{"id": "strike", "name": "Strike", "desc": "A plain, honest blow.", "target": "enemy", "range": 1, "cooldown": 0, "effects": [{"kind": "damage", "amount": 7, "dtype": "physical"}]}, {"id": "raise-the-ward", "name": "Raise the Ward", "desc": "Matt raises a ward over an ally up to 3 hexes away. It soaks 9 damage for 2 turns.", "target": "ally", "range": 3, "cooldown": 2, "effects": [{"kind": "shield", "amount": 9, "turns": 2}]}]},
+  {"id": "ally", "name": "The Ally", "title": "Ward-bearer", "role": "tank", "shape": "star", "maxHp": 40, "move": 3, "initiative": 4, "defence": 0.25, "vision": 4, "abilities": [{"id": "strike", "name": "Strike", "desc": "A plain, honest blow.", "target": "enemy", "range": 1, "cooldown": 0, "effects": [{"kind": "damage", "amount": 7, "dtype": "physical"}]}, {"id": "raise-the-ward", "name": "Raise the Ward", "desc": "Matt raises a ward over an ally up to 3 hexes away. It soaks 9 damage for 2 turns.", "target": "ally", "range": 3, "cooldown": 2, "effects": [{"kind": "shield", "amount": 9, "turns": 2}]}]},
   {
     "id": "becks",
     "name": "Becks",

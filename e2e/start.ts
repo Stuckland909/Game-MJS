@@ -3,10 +3,10 @@ import type { Page } from '@playwright/test';
 /**
  * A new game opens on a ready commander and a company of starters. Every test that needs a save still picks as a player would,
  * so that the company it fights with does not move when a starter does.
- * The default company is close to the old ready-made one: Jus a warden who holds the front, Ety a ranger, Kenny and Izzee healers, Becks a warrior, Matt a paladin.
+ * The default company is close to the old ready-made one: Jus a warden who holds the front, Ety a ranger, Kenny and Izzee healers, Becks a warrior, the Ally a paladin.
  * Each name here is a painted figure. A figure stands for the people and the class it paints.
  */
-export const COMPANY: Record<string, string> = { justine: 'ally', ethan: 'jus', matt: 'paladin', becks: 'becks', izzee: 'izzee', kenny: 'izzee' };
+export const COMPANY: Record<string, string> = { justine: 'ally', ethan: 'jus', ally: 'paladin', becks: 'becks', izzee: 'izzee', kenny: 'izzee' };
 
 export const FIGURES: Record<string, { raceId: string; classId: string }> = {
   mark: { raceId: 'human', classId: 'wizard' },

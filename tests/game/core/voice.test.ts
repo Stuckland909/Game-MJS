@@ -94,7 +94,8 @@ describe('the lines Matt approved from the art brief', () => {
     const izzee = (personal.companions as { name: string; note?: string; noteWhen?: unknown }[]).find((c) => c.name === 'Izzee')!;
     expect(izzee.note).toBe('The dwarf healer who keeps Ety on his feet.');
     expect(izzee.noteWhen).toEqual({ raceId: 'dwarf', role: 'healer' });
-    // Matt asked to be named, so the note that kept his name out is not shown. His words are his to write.
+    // The Ally is a nameless companion and not Matt, so the note that keeps his name out shows again.
+    expect(note('The Ally')).toBe('He asked me to leave his name out. I have left everything else in.');
     expect(note('Matt')).toBeUndefined();
   });
 });

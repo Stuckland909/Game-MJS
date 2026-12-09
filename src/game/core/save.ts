@@ -68,11 +68,20 @@ export type Slots = z.infer<typeof slotsSchema>;
 const FIRST_ID = 'dragon' + 'born';
 
 /**
+ * The Ally's seat had another id until 9 December 2026. As a key or as an entry in a list it is that seat.
+ * After a colon it could be a name a player typed, so that is left as it is.
+ */
+const ALLY_FIRST = '"matt"';
+const ALLY_KEY = /"matt"(?=\s*:)/g;
+const ALLY_ITEM = /([[,]\s*)"matt"(?=\s*[,\]])/g;
+
+/**
  * Saves and save codes made before 9 December 2026 hold the people's first id.
  * This rewrites it to the id of today in the raw text, before the text is parsed.
  */
 export function migrateStored(raw: string): string {
-  return raw.includes(FIRST_ID) ? raw.split(FIRST_ID).join('dragonblood') : raw;
+  const text = raw.includes(FIRST_ID) ? raw.split(FIRST_ID).join('dragonblood') : raw;
+  return text.includes(ALLY_FIRST) ? text.replace(ALLY_KEY, '"ally"').replace(ALLY_ITEM, '$1"ally"') : text;
 }
 
 export function emptySlots(): Slots {

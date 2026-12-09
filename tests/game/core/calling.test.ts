@@ -11,19 +11,19 @@ import { confirmScore, encodeScore, fromSeat, toSeat, unpack, type PostDeps } fr
 import { decodeProfile, encodeProfile, newProfile, parseSlots } from '../../../src/game/core/save';
 import { scoreBattle } from '../../../src/game/core/score';
 
-const family = ['justine', 'ethan', 'matt', 'becks', 'izzee', 'kenny'];
+const family = ['justine', 'ethan', 'ally', 'becks', 'izzee', 'kenny'];
 const figures = paintedChoices(artManifest);
 const all: Callings = {
   justine: { raceId: 'orc', classId: 'druid', look: 'druid', specId: 'shifter' },
   ethan: { raceId: 'dark-elf', classId: 'rogue', look: 'rogue', specId: 'assassin' },
-  matt: { raceId: 'elf', classId: 'ranger', specId: 'scout' },
+  ally: { raceId: 'elf', classId: 'ranger', specId: 'scout' },
   becks: { raceId: 'dragonblood', classId: 'paladin', look: 'paladin', specId: 'protector' },
   izzee: { raceId: 'human', classId: 'monk', look: 'monk', specId: 'striker' },
   kenny: { raceId: 'human', classId: 'cleric', look: 'cleric', specId: 'mender' },
 };
 
 describe('who chooses', () => {
-  it('is Jus, Ety, Matt, Becks, Izzee and Kenny, and the roster states no race or class for any of them', () => {
+  it('is Jus, Ety, the Ally, Becks, Izzee and Kenny, and the roster states no race or class for any of them', () => {
     expect(gameData.family?.map((f) => f.id)).toEqual(family);
     for (const c of roster.filter((x) => x.chooses)) {
       expect(c.raceId, c.id).toBeUndefined();
@@ -45,13 +45,13 @@ describe('who chooses', () => {
     expect(readyCalling(gameData, all.kenny)).toBe(true);
   });
 
-  it('gives Matt a place in the company, with a gift he keeps and no trait or line written for him', () => {
-    const def = gameData.family!.find((f) => f.id === 'matt')!;
+  it('gives the Ally a place in the company, nameless, with a gift he keeps', () => {
+    const def = gameData.family!.find((f) => f.id === 'ally')!;
     expect(def.gift?.ability).toBe('raise-the-ward');
-    const built = chosenTemplate(gameData, content.templates['matt']!, def, all.matt!)!;
-    expect(built.name).toBe('Matt');
-    expect(built.abilities.map((a) => a.id)).toContain('matt-raise-the-ward');
-    expect(chronicler.companions['matt']?.length).toBeGreaterThan(0);
+    const built = chosenTemplate(gameData, content.templates['ally']!, def, all.ally!)!;
+    expect(built.name).toBe('The Ally');
+    expect(built.abilities.map((a) => a.id)).toContain('ally-raise-the-ward');
+    expect(chronicler.companions['ally']?.length).toBeGreaterThan(0);
   });
 });
 
@@ -240,7 +240,7 @@ describe('the party offered to a chosen company', () => {
 
   it('brings in the healer and the tank the company has, wherever they sit', () => {
     // Jus, Ety and Kenny all chose to deal damage. Becks holds the front and Izzee mends.
-    const base = applyCallings(content, gameData, { justine: all.ethan!, ethan: all.izzee!, kenny: all.ethan!, becks: all.becks!, izzee: all.kenny!, matt: all.ethan! });
+    const base = applyCallings(content, gameData, { justine: all.ethan!, ethan: all.izzee!, kenny: all.ethan!, becks: all.becks!, izzee: all.kenny!, ally: all.ethan! });
     const m = missions[0]!;
     expect(roles(base, suggestedParty(base, gameData, m, wizard))).toEqual(['damage', 'damage', 'damage']);
     const party = soundParty(base, gameData, m, wizard, pool);
@@ -252,7 +252,7 @@ describe('the party offered to a chosen company', () => {
   });
 
   it('turns to a ready-made companion where the family holds no healer, and never gives up the only tank', () => {
-    const base = applyCallings(content, gameData, { justine: all.becks!, ethan: all.ethan!, kenny: all.ethan!, becks: all.ethan!, izzee: all.ethan!, matt: all.ethan! });
+    const base = applyCallings(content, gameData, { justine: all.becks!, ethan: all.ethan!, kenny: all.ethan!, becks: all.ethan!, izzee: all.ethan!, ally: all.ethan! });
     const party = soundParty(base, gameData, missions[1]!, wizard, pool);
     expect(roles(base, party).sort()).toEqual(['damage', 'healer', 'tank']);
     expect(party).toContain('justine');
@@ -260,7 +260,7 @@ describe('the party offered to a chosen company', () => {
   });
 
   it('asks for no second healer when the commander mends', () => {
-    const base = applyCallings(content, gameData, { justine: all.becks!, ethan: all.ethan!, kenny: all.ethan!, becks: all.ethan!, izzee: all.ethan!, matt: all.ethan! });
+    const base = applyCallings(content, gameData, { justine: all.becks!, ethan: all.ethan!, kenny: all.ethan!, becks: all.ethan!, izzee: all.ethan!, ally: all.ethan! });
     const cleric = readyHero(gameData, 'cleric', 1, 'Mark');
     expect(roles(base, soundParty(base, gameData, missions[0]!, cleric, pool))).not.toContain('healer');
   });
@@ -337,7 +337,7 @@ describe('callings in a save', () => {
   it('drop a calling the game does not know, and a calling for anyone who does not choose', () => {
     const odd = { ...saved(), callings: { ...all, kenny: { raceId: 'human', classId: 'bard' }, basher: { raceId: 'orc', classId: 'druid' }, maren: { raceId: 'orc', classId: 'druid' } } };
     const kept = parseSlots(gameData, { slots: [odd], active: 0 }).slots[0]?.callings;
-    expect(Object.keys(kept ?? {}).sort()).toEqual(['becks', 'ethan', 'izzee', 'justine', 'matt']);
+    expect(Object.keys(kept ?? {}).sort()).toEqual(['ally', 'becks', 'ethan', 'izzee', 'justine']);
   });
 
   it('refuse a save whose callings break the schema', () => {
@@ -369,6 +369,6 @@ describe('starters', () => {
     expect(out.ethan).toMatchObject({ raceId: 'elf', classId: 'ranger', look: 'jus' });
     expect(out.ethan?.specId).toBeTruthy();
     expect(out.kenny).toEqual(starterOf(gameData, 'kenny'));
-    expect(out.matt).toEqual(starterOf(gameData, 'matt'));
+    expect(out.ally).toEqual(starterOf(gameData, 'ally'));
   });
 });

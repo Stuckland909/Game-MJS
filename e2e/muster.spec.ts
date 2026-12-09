@@ -96,7 +96,7 @@ test('the commander is stored when the player begins, and the company starts rea
   await expect(page.locator('#muster-becks')).toContainText('Human Berserker');
   expect((await saved(page)).callings.becks).toEqual({ raceId: 'human', classId: 'berserker', look: 'becks', specId: 'shieldbreaker' });
   await page.locator('.mg-company-sheet .mg-dock [data-action="muster-close"]').click();
-  await muster(page, { ethan: 'rogue', matt: 'ally', becks: 'monk', izzee: 'witchdoctor', kenny: 'cleric' });
+  await muster(page, { ethan: 'rogue', ally: 'ally', becks: 'monk', izzee: 'witchdoctor', kenny: 'cleric' });
 
   // The first briefing: the company marches as chosen.
   await expect(page.getByRole('button', { name: 'Take command' })).toBeVisible();
@@ -166,7 +166,7 @@ test('a save from before starters keeps its choices, and a calling that does not
   await expect(page.locator('#muster-ethan')).toContainText('path');
   // A class the game does not have gives way to the starter, and one who never chose takes the starter too.
   await expect(page.locator('#muster-kenny')).toContainText('Forgeborn Titan');
-  await expect(page.locator('#muster-matt')).toContainText('Starborn Warden');
+  await expect(page.locator('#muster-ally')).toContainText('Starborn Warden');
   await page.locator('.mg-company > .mg-dock .mg-btn--primary').click();
   await expect(page.getByRole('button', { name: 'Take command' })).toBeVisible();
 });

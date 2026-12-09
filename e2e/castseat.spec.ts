@@ -212,7 +212,7 @@ test('pass and play: two of the family face each other, and one person cannot si
   // A commander leaves their own party, so each side picks one more companion.
   const start = page.getByRole('button', { name: 'Begin the duel' });
   await expect(start).toBeDisabled();
-  await page.locator('button[data-action="duel-mate"][data-p="0"][data-id="matt"]').click();
+  await page.locator('button[data-action="duel-mate"][data-p="0"][data-id="ally"]').click();
   await page.locator('button[data-action="duel-mate"][data-p="1"][data-id="osric"]').click();
   await expect(start).toBeEnabled();
   expect(await noSideScroll(page)).toBe(true);

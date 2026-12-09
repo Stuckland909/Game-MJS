@@ -20,7 +20,7 @@ Names and titles are quoted exactly as the game spells them. The spelling is Bri
 Matt answered thirteen questions about the cast. Where an older entry in this document disagrees with the list below, the list stands.
 
 - **No one is given a people or a class.** Mark, Jus, Ety, Matt, Becks, Izzee and Kenny each choose a people, a class and a specialisation at the start of a game. Each may also choose a name to fight under and two traits. The story must not fix any of these.
-- **Matt is in the company.** He is the figure the art brief called the Ally. See section 5.
+- **The Ally is in the company, and he is not Matt.** Matt said so on 9 December 2026. The Ally is a nameless companion. Matt is not a companion in the first release. See section 5.
 - **Basher is a Gnome Cleric.** Her two dogs are Shih Tzus named Bandit and Sapphire.
 - **The people is called Dragonblood.** Matt's decision of 7 December 2026, which replaces the two earlier names. The word is the same for one, for many and as a describing word. Since 9 December the id is `dragonblood` too. They breathe fire once a battle.
 - **There is a fifteenth class, the Berserker,** made for Becks. The Warrior specialisation that held the name is now the Reaver.
@@ -282,10 +282,10 @@ The Chronicler says: "Becks carries a shield and has never once hidden behind it
 
 The Chronicler says: "Where Ety goes, Izzee goes. Izzee does not let a partner march alone." The line named a dwarf healer until 6 December 2026. Izzee's history is open for the author.
 
-### Matt, "The Ally"
-**In the game now.** Matt joined the roster on the evening of 6 December 2026. The game says of him only this: he is Mark's son, his title is "The Ally", and his gift is **Raise the Ward**, which he keeps under any calling. He chooses his people, class, specialisation, name and traits as the others do. Matt has ruled out one pairing for himself, Orc Paladin, and has not yet chosen. The Chronicler says: "Matt marches with you today, {name}. He asked me to keep his name out of the book, and then asked me to put it back." Nothing else about Matt is canon. His trait and any line about him must be his own words.
+### The Ally, "Ward-bearer"
+**In the game now. A nameless companion, and not Matt.** From 6 to 9 December 2026 this companion carried Matt's name. On 9 December Matt said: "I am not the ally, that is another bot character basically!" The companion is the Ally again. The game shows him as "The Ally", with the title "Ward-bearer" and the gift **Raise the Ward**, which he keeps under any calling. The player chooses his people, class, specialisation, name and traits as for the family. His card says "Mark's closest ally. He carries no name.", from the art brief, and carries the approved line: "He asked me to leave his name out. I have left everything else in." The Chronicler says: "The Ally marches with you today, {name}. He asked me to leave his name out. I have left everything else in." He starts as a Starborn Warden of the Aegis school, with the painting whose visor never opens. That painting is also a figure any player may pick.
 
-The painting of a Starborn Warden whose visor never opens was made for him. It is now a figure any player may pick.
+**Matt himself is not a companion in the first release.** His answers of 9 December are kept for the day he joins: he starts as a Dragonblood Warlock, with no title for now. His trait and any line about him must be his own words.
 
 ### Basher, "Proper Mad"
 **Changed on the evening of 6 December 2026.** Basher is a Gnome Cleric. Gnome is her people on her card and in the story. No player can pick it. On 8 December 2026 the rules took Gnome in as a people held in reserve, with the trait **Deep Pockets**, so that Basher can command in shared play as a Gnome Cleric of the War Chaplain path. As a commander she keeps her title, her token, her dogs and **Set the Dogs On 'Em**. Her dogs are two Shih Tzus, Bandit and Sapphire. Her rule **Yappers**: the dogs bark at anything that hides, so an enemy within 2 hexes of Basher cannot stay hidden, and Basher cannot be hidden herself. She speaks four lines in battle, approved by Matt: at the start, after a win, when she holds her ground, and when an enemy yields.

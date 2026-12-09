@@ -1,10 +1,5 @@
 {
- "_note": "Matt approved the draft lines of the art brief on 6 December 2026. They now live in personal.json (the card notes) and companions.json (Basher's own lines), and the Yappers trait is a rule. One line is held back below because it no longer holds. No game code reads this file.",
+ "_note": "Matt approved the draft lines of the art brief on 6 December 2026. They now live in personal.json (the card notes) and companions.json (Basher's own lines), and the Yappers trait is a rule. No line is held back: on 9 December 2026 Matt said the Ally is a nameless companion and not him, so the Ally's line is on his card again. No game code reads this file.",
  "status": "approved",
- "heldBack": {
-  "The Ally": {
-   "line": "He asked me to leave his name out. I have left everything else in.",
-   "why": "Matt asked on 6 December to be named. The line would say the opposite of what the card shows."
-  }
- }
+ "heldBack": {}
 }

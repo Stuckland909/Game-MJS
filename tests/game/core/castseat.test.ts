@@ -161,7 +161,7 @@ describe('one of the family as the commander in a duel or co-op by post', () => 
 
   it('a duel: takes a family commander at the level the sheet shows, on either side, and refuses a changed calling', () => {
     const becks = castPlayer('becks', 10, ['justine', 'ethan', 'kenny']);
-    const izzee = castPlayer('izzee', 10, ['matt', 'kenny', 'maren']);
+    const izzee = castPlayer('izzee', 10, ['ally', 'kenny', 'maren']);
     const g: PostGame = { k: 'd', r: RULES_VERSION, s: 4242, pl: [toSeat(becks), toSeat(izzee)], l: [], f: 1 };
     const read = sent(g);
     expect(read.ok).toBe(true);

@@ -623,7 +623,7 @@ The Warrior's search ran to the top of its range and still won 54%, so it is cap
 Matt answered the thirteen questions raised by the art brief. Each answer, how it was read, and what was built.
 
 1. **No one is given a people or a class.** Paintings are offered and the player chooses at the start. Built before, kept.
-2. **The Ally is Matt.** The companion is named Matt, with the title "The Ally" and the gift Raise the Ward. The game says of him only "Mark's son." His trait and any line about him must be his own words, so none were written.
+2. **The Ally is Matt.** (Wrong, and put right on 9 December 2026: see "The Ally is not Matt" at the end of this file.) The companion is named Matt, with the title "The Ally" and the gift Raise the Ward. The game says of him only "Mark's son." His trait and any line about him must be his own words, so none were written.
 3. **Each of the seven chooses a people, a class and a specialisation at the start, with a name and lore traits.** Built. Mark chooses on the first screen. Jus, Ety, Matt, Becks, Izzee and Kenny choose on the company screen: people, class, specialisation, a name to fight under (optional) and two traits (optional). No battle begins until each has named a specialisation.
 4. **Basher is a Gnome Cleric with two Shih Tzus, Bandit and Sapphire.** Built. Gnome is lore on her card. It is not a people a player can pick, because adding a ninth people means a beast, three forms and a painting for each class.
 5. **The spelling with a final e is the final spelling.** Built. The id in the data kept the first name so that old saves load. Both were replaced later: the name on 8 December and the id on 9 December.
@@ -645,7 +645,7 @@ Matt answered the thirteen questions raised by the art brief. Each answer, how i
 - **The Warrior specialisation "Berserker" is renamed "Reaver".** Two things could not share the name. Its id is unchanged, so saves load.
 - **The Berserker's design.** Fury behind a shield, after the painting. Three specialisations: Shieldbreaker and Red Mist deal damage, Iron Fury is a tank. As a companion it fights at 1.25 of the opening kit, set by `npm run callings`: the bot then wins 62.2% against a target of 62.2%.
 - **The Berserker as commander.** Each mission sizes its enemy by class. The Berserker had no entries, and the bot swung from 8% to 97% on normal. `npm run tune -- --class=berserker --write` added them. On 100 battles a mission afterwards: easy 99% or more everywhere, normal 56% to 70% on every mission (mean 63%), hard 25% to 54% (mean 40%). Four hard missions sit outside 35% to 50%: 4, 7, 11 and 12.
-- **Card notes.** The approved lines from the brief show on the cards. The Ally's note is held back because it spoke of a man with no name, and Matt is now named. Izzee's note speaks of a dwarf healer, so it shows only while Izzee is a Dwarf in a healing class.
+- **Card notes.** The approved lines from the brief show on the cards. The Ally's note is held back because it spoke of a man with no name, and Matt is now named. (It is back on the Ally's card since 9 December 2026.) Izzee's note speaks of a dwarf healer, so it shows only while Izzee is a Dwarf in a healing class.
 - **Trait titles stay.** "Shieldmaiden" and "Dwarf Healer" still stand beside any calling. Open for Matt.
 - **Stand-ins.** A pairing painted on its own people shows in full colour for every specialisation. For a pairing not painted, the same class on the same people in another specialisation comes first, then the class's first figure. A new pairing never stands in for another people.
 - **New paintings are 512 px tall,** half the height of the first cast, at about 50 KB a pairing. At the old size the 12 MB limit would have been passed after about ten.
@@ -968,3 +968,13 @@ Matt's word of 9 December: rename the people to Dragonblood across the board, in
 - **Play by post is not carried over.** A post code is checked against the game it belongs to, and the step above is not applied to post codes. A play by post game that was started before the rename and involves a Dragonblood will be refused. Start that game again.
 - **An old art pack still merges.** `scripts/art/merge.py` reads a pack's files under the pack's own names and writes the new id for the key, the race, the tiles and the sheet.
 - No new rules version. Nothing about any character's numbers changed.
+
+## The Ally is not Matt (9 December 2026)
+
+Matt's words of 9 December: "I am not the ally, that is another bot character basically!" My reading of 6 December, that the Ally is Matt, was wrong. Matt then answered three questions: the set-up is "The Ally only", his own character starts as a "Dragonblood Warlock", and it has "No title for now".
+
+- **The companion is the Ally, with no name.** The unit and the roster entry have the id `ally`. The game shows "The Ally" with the title "Ward-bearer". The title is mine, taken from his gift, Raise the Ward. He keeps the gift, the Starborn Warden starter and the visored painting. The player may still change his people, class, path, name and traits.
+- **His card.** "Mark's closest ally. He carries no name." comes from Matt's art brief. The note "He asked me to leave his name out. I have left everything else in." is the line Matt approved on 6 December. It was held back while the companion carried Matt's name, and it shows again. The Chronicler's line for him now uses the same words.
+- **Matt is not a companion in the first release.** That is his choice of "The Ally only". The line "Mark's son." left the game with the entry. "For Mark, from Matt" on the dedication stays. Becks's card still says "Matt's partner.", which is Matt's own fact.
+- **Kept for later.** When Matt joins as his own companion he starts as a Dragonblood Warlock with no title. Warlock is not a favoured class for Dragonblood, so he gets no kin bonus. Nothing was written for him.
+- **Old saves.** A save from 6 to 9 December holds the first id of the seat. `migrateStored` moves it to `ally` where it is a key or an entry in a list. A value after a colon is left alone, because it could be a name a player typed. No rules version change: no numbers moved.

@@ -47,9 +47,10 @@
       "note": "The lights are on and nobody is home. Everyone adores him."
     },
     {
-      "name": "Matt",
-      "trait": "The Ally",
-      "about": "Mark's son."
+      "name": "The Ally",
+      "trait": "Ward-bearer",
+      "about": "Mark's closest ally. He carries no name.",
+      "note": "He asked me to leave his name out. I have left everything else in."
     },
     {
       "name": "Becks",

@@ -36,8 +36,8 @@
    }
   },
   {
-   "id": "matt",
-   "templateId": "matt",
+   "id": "ally",
+   "templateId": "ally",
    "calling": "A starter the player can change",
    "personal": true,
    "chooses": true,

@@ -318,14 +318,15 @@ describe('the picture card', () => {
 });
 
 describe('the draft lines from the art brief', () => {
-  it('are approved, and the one held back reaches no player', async () => {
+  it('are approved, none is held back now, and no source file reads the drafts folder', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
     const root = path.resolve(__dirname, '../../../src/game');
     const drafts = JSON.parse(fs.readFileSync(path.join(root, 'config/drafts/art-brief-lines.json'), 'utf8')) as { status: string; heldBack: Record<string, { line: string }> };
     expect(drafts.status).toBe('approved');
     const lines = Object.values(drafts.heldBack).map((x) => x.line);
-    expect(lines.length).toBe(1);
+    // The Ally's line was held back while the companion carried Matt's name. It is back on the Ally's card.
+    expect(lines.length).toBe(0);
     // No content file the game loads, and no source file, holds a held line or reads the drafts folder.
     const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'drafts' || e.name === 'art' ? [] : walk(path.join(dir, e.name))) : [path.join(dir, e.name)]));
     for (const file of walk(root)) {

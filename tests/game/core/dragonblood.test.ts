@@ -63,6 +63,11 @@ describe('A save made before 9 December 2026', () => {
     expect(migrateStored('{"raceId":"elf"}')).toBe('{"raceId":"elf"}');
   });
 
+  it('moves the Ally\'s first id to the new one as a key and in a list, and leaves a typed name alone', () => {
+    expect(migrateStored('{"party":["becks","matt"],"callings":{"matt":{"raceId":"elf"}},"name":"matt"}')).toBe('{"party":["becks","ally"],"callings":{"ally":{"raceId":"elf"}},"name":"matt"}');
+    expect(migrateStored('{"party":["matt"],"name":"Matt"}')).toBe('{"party":["ally"],"name":"Matt"}');
+  });
+
   it('loads into its slot with the new id, where the raw text would be dropped', () => {
     const raw = asStoredThen({ ...emptySlots(), slots: [today, null, null] });
     expect(OLD.test(raw)).toBe(true);
