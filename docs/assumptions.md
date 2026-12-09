@@ -1025,3 +1025,6 @@ Matt's word of 9 December: "Fetch art-chat/handover-2026-12-09b and read docs/PA
 - **Not done: `spec` on six class figures.** The note offers to mark Becks, the Cleric, the Druid, the Monk, the Paladin and the Rogue with the path each is painted in. It would turn their picture to step 3 on the other paths and gain nothing a player sees. Left as it is.
 - **Checked by eye on 9 December:** all 48 sheets, and the face crop of all 144 tiles. None failed. `dragonblood-warden-f` runs close at one cut and the figure is whole.
 - **Shipped art: 20.3 MB of the 24 MB cap**, in 859 files. The cast folder holds 822.
+- **A path painted for someone else says so.** Matt looked at a Dark Elf Warlock on 9 December and the figure did not change with the path. The Warlock paths are painted for a Starborn man. Step two now says "The Suffering look is painted for a Starborn man so far. This figure keeps its own painting." The line goes when the pairing's own path painting arrives.
+- **The step-by-step builder.** Its three looks for the chosen class now follow the path declared there: the looks at levels 10 and 20 are the path's where one is painted.
+- **More path paintings are being made.** Matt's word of 9 December: the Starborn "looks cool as anything", and "let's get the other paintings done now then". The art chat is painting them. This session paints nothing.

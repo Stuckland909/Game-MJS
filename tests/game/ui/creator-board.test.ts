@@ -199,6 +199,12 @@ describe('the pick screen in two steps', () => {
     const arcane = viewSelect({ ...base, tier: 't2', step: 'path' });
     expect(arcane).not.toContain('has a look of its own');
     expect(stage(arcane)).toContain('mark-t2');
+    // A path painted for another people says who it is painted for, since this figure will not change.
+    const darkElf = viewSelect({ ...base, look: 'warlock', raceId: 'dark-elf', specId: 'suffering', tier: 't3', step: 'path' });
+    expect(darkElf).toContain('The Suffering look is painted for a Starborn man so far. This figure keeps its own painting.');
+    expect(stage(darkElf)).toMatch(/dark-elf-warlock(-m)?-t3/);
+    // The path the class painting shows has no other look, so nothing is said.
+    expect(viewSelect({ ...base, look: 'warlock', raceId: 'dark-elf', specId: 'desolation', step: 'path' })).not.toContain('is painted for');
     // Step one shows the people and class, never a path.
     expect(viewSelect({ ...base, specId: 'elemental', tier: 't2', step: 'who' })).not.toContain('wizard-elemental');
   });

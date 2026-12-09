@@ -6,7 +6,7 @@ import { boardStage, levelSwitch, viewBoard, type Board } from './creator-board'
 import { bigButton, dock, icon } from './kit';
 import { inHand } from './hand';
 import { figureList } from './muster';
-import { heroPicture, pathHasLook } from './portrait';
+import { heroPicture, pathHasLook, pathPaintedFor } from './portrait';
 import { esc } from './text';
 
 /**
@@ -57,6 +57,10 @@ export function viewSelect(v: SelectView): string {
   const stage = heroPicture(v.step === 'path' ? { ...who(race.id), specId: spec?.id } : who(race.id), v.tier);
   // A path with a painting of its own shows it from level 10.
   const ownLook = !!spec && pathHasLook({ ...who(race.id), specId: spec.id });
+  // A path painted for another people or the other gender says so, since this figure will not change.
+  const painted = spec && !ownLook ? pathPaintedFor(cls.id, spec.id) : undefined;
+  const paintedRace = gameData.races.find((r) => r.id === painted?.raceId)?.name;
+  const elsewhere = painted && paintedRace ? ` The ${spec?.name ?? ''} look is painted for ${/^[AEIOU]/.test(paintedRace) ? 'an' : 'a'} ${paintedRace} ${painted.gender === 'f' ? 'woman' : 'man'} so far. This figure keeps its own painting.` : '';
   if (v.step === 'who') {
     const board: Board = {
       act: 'pick',
@@ -92,7 +96,7 @@ export function viewSelect(v: SelectView): string {
     <main class="mg-body mg-path-body">
       <div class="mg-path-show"><div class="mg-path-level">${levelSwitch('pick-tier', v.tier)}</div>${boardStage({ act: 'pick', title, classId: cls.id, role, stage, view: v.view }, 'mg-path-stage')}</div>
       <div class="mg-path-form">
-        <section class="mg-select-path" id="pick-spec"><p class="mg-label">Path</p><p class="mg-small">You declare it now and take it up at level 10.${ownLook ? ` The ${esc(spec?.name ?? '')} path has a look of its own from then on.` : ''}</p>${paths}</section>
+        <section class="mg-select-path" id="pick-spec"><p class="mg-label">Path</p><p class="mg-small">You declare it now and take it up at level 10.${ownLook ? ` The ${esc(spec?.name ?? '')} path has a look of its own from then on.` : esc(elsewhere)}</p>${paths}</section>
         <section class="mg-field"><label class="mg-label" for="pick-name">Your name</label>
           <input class="mg-input" id="pick-name" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" spellcheck="false" value="${esc(v.name)}"></section>
         <div class="mg-select-more">${v.note}<button class="mg-link" data-action="create">Build a commander step by step</button></div>

@@ -342,7 +342,8 @@ function stepClass(d: Draft): string {
       const art = pictureCard(classTile(c.id), { name: c.name, classId: c.id, cls: 'sm', caption: '', inline: true });
       let below = '';
       if (on && art) {
-        const looks = TIER_IDS.map((t) => heroPicture({ ...d.sheet, name: d.sheet.name || 'Your commander' }, t));
+        // The path declared is taken up at level 10, so the looks at 10 and 20 are that path's where it has a painting of its own.
+        const looks = TIER_IDS.map((t) => heroPicture({ ...d.sheet, specId: d.sheet.specId ?? d.sheet.path, name: d.sheet.name || 'Your commander' }, t));
         const sketch = looks.some((p) => p.kind === 'art' && p.sketch);
         // The names go under the strip as words: a caption wider than its picture would push the strip out of a narrow card.
         const names = looks.map((p, i) => (p.kind === 'art' && p.label ? `${p.label} at level ${[1, 10, 20][i]}` : '')).filter(Boolean);

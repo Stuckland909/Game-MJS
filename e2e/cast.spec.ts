@@ -101,6 +101,12 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
   await expect(strip).toHaveCount(3);
   // An Orc Druid is painted, and so is an Orc Wizard: full colour, no sketches.
   await expect(page.locator('button[data-action="cr-class"][data-id="druid"] .tier-strip .picture.sketch')).toHaveCount(0);
+  // A path declared here has its own look at levels 10 and 20, where one is painted for the people and class.
+  await page.locator('button[data-action="cr-path"][data-id="shifter"]').click();
+  const druidLooks = page.locator('button[data-action="cr-class"][data-id="druid"] .tier-strip .picture img');
+  await expect(druidLooks.nth(0)).toHaveAttribute('src', /\/druid-t1/);
+  await expect(druidLooks.nth(1)).toHaveAttribute('src', /druid-shifter-t2/);
+  await expect(druidLooks.nth(2)).toHaveAttribute('src', /druid-shifter-t3/);
   await page.locator('button[data-action="cr-class"][data-id="wizard"]').click();
   await expect(page.locator('button[data-action="cr-class"][data-id="wizard"] .tier-strip .picture')).toHaveCount(3);
   await expect(page.locator('button[data-action="cr-class"][data-id="wizard"] .tier-strip .picture.sketch')).toHaveCount(0);
