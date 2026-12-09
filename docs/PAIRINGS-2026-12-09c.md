@@ -1,7 +1,7 @@
 <art_chat_note>
 
 <handover>
-Third art chat note of 9 December 2026. Claude wrote it at 13:55 UTC from Matt's art chat. Matt has not read it. His words are quoted and dated. Everything else is Claude's report.
+Third art chat note of 9 December 2026. Claude wrote it at 13:37 UTC from Matt's art chat and added the section painting_titles at 13:50 UTC. Matt has not read it. His words are quoted and dated. Everything else is Claude's report.
 
 Claude read this repository at commit c2de0bc. This branch is art-chat/handover-2026-12-09c. It adds docs/art/pairings/pack-2026-12-09c and this note. It touches nothing under src and nothing under scripts.
 </handover>
@@ -10,6 +10,7 @@ Claude read this repository at commit c2de0bc. This branch is art-chat/handover-
 On 9 December, UTC.
 - 13:21: "go for the full 162 sheets"
 - 13:33, after he saw the Starborn Warlock's three paths in the game: "Let's get all the others done now"
+- 13:45: "for the painting titles, use a capital letter for the start of each word!"
 </what_matt_asked>
 
 <the_plan>
@@ -26,6 +27,14 @@ On 9 December, UTC.
 - Each entry in prompts.json carries `spec`, `race`, `class` and `gender`, as before.
 - Each sheet keeps the person of its pairing painting: the same line the painting was made with, plus the hair Claude read off its level 10 tile.
 </the_12>
+
+<painting_titles>
+Matt's word of 13:45 covers the title under every painting, which is the `label` of each tier in the manifest.
+- The 12 sheets in this pack carry their titles that way: Elemental Novice, Elemental Wizard, Elemental Master. Every later pack will too.
+- The manifest at c2de0bc holds 152 different titles. 117 of them have a word that starts in lower case, on 367 tiles. They are under src, so the change is yours.
+- The pack's painting-titles.json lists each of those titles with its new form: Novice wizard becomes Novice Wizard, and Suffering novice becomes Suffering Novice.
+- Claude's reading of "each word": joining words stay small, so Lord of embers becomes Lord of Embers. Matt has not ruled on that.
+</painting_titles>
 
 <merging>
 - `python3 -I scripts/art/merge.py . docs/art/pairings/pack-2026-12-09c $(cat docs/art/pairings/pack-2026-12-09c/keys-paths.txt)`, then scripts/art/focus.py and scripts/art/thumbs.py. Your merge.py already marks a sheet with a `spec` as a path look.

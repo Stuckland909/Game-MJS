@@ -7,9 +7,9 @@
   "gender": "f",
   "character": "Human Wizard, Elemental, woman",
   "labels": [
-   "Elemental novice",
-   "Elemental wizard",
-   "Elemental master"
+   "Elemental Novice",
+   "Elemental Wizard",
+   "Elemental Master"
   ],
   "alts": [
    "A Human Elemental novice, a woman: a plain navy robe with a four-coloured cord belt, a wooden staff, and a pebble and a small flame hovering over one open palm",
@@ -26,9 +26,9 @@
   "gender": "f",
   "character": "Human Wizard, Transfiguration, woman",
   "labels": [
-   "Transfiguration novice",
-   "Transfiguration wizard",
-   "Transfiguration master"
+   "Transfiguration Novice",
+   "Transfiguration Wizard",
+   "Transfiguration Master"
   ],
   "alts": [
    "A Human Transfiguration novice, a woman: a plain navy robe with a fur collar, a staff carved with a running hound, and a small bestiary book on the belt",
@@ -45,9 +45,9 @@
   "gender": "f",
   "character": "Elf Wizard, Elemental, woman",
   "labels": [
-   "Elemental novice",
-   "Elemental wizard",
-   "Elemental master"
+   "Elemental Novice",
+   "Elemental Wizard",
+   "Elemental Master"
   ],
   "alts": [
    "An Elf Elemental novice, a woman: a plain navy robe with a four-coloured cord belt, a wooden staff, and a pebble and a small flame hovering over one open palm",
@@ -64,9 +64,9 @@
   "gender": "f",
   "character": "Elf Wizard, Transfiguration, woman",
   "labels": [
-   "Transfiguration novice",
-   "Transfiguration wizard",
-   "Transfiguration master"
+   "Transfiguration Novice",
+   "Transfiguration Wizard",
+   "Transfiguration Master"
   ],
   "alts": [
    "An Elf Transfiguration novice, a woman: a plain navy robe with a fur collar, a staff carved with a running hound, and a small bestiary book on the belt",
@@ -83,9 +83,9 @@
   "gender": "m",
   "character": "Elf Wizard, Elemental, man",
   "labels": [
-   "Elemental novice",
-   "Elemental wizard",
-   "Elemental master"
+   "Elemental Novice",
+   "Elemental Wizard",
+   "Elemental Master"
   ],
   "alts": [
    "An Elf Elemental novice, a man: a plain navy robe with a four-coloured cord belt, a wooden staff, and a pebble and a small flame hovering over one open palm",
@@ -102,9 +102,9 @@
   "gender": "m",
   "character": "Elf Wizard, Transfiguration, man",
   "labels": [
-   "Transfiguration novice",
-   "Transfiguration wizard",
-   "Transfiguration master"
+   "Transfiguration Novice",
+   "Transfiguration Wizard",
+   "Transfiguration Master"
   ],
   "alts": [
    "An Elf Transfiguration novice, a man: a plain navy robe with a fur collar, a staff carved with a running hound, and a small bestiary book on the belt",
@@ -121,9 +121,9 @@
   "gender": "f",
   "character": "Starborn Wizard, Elemental, woman",
   "labels": [
-   "Elemental novice",
-   "Elemental wizard",
-   "Elemental master"
+   "Elemental Novice",
+   "Elemental Wizard",
+   "Elemental Master"
   ],
   "alts": [
    "A Starborn Elemental novice, a woman: a plain navy robe with a four-coloured cord belt, a wooden staff, and a pebble and a small flame hovering over one open palm",
@@ -140,9 +140,9 @@
   "gender": "f",
   "character": "Starborn Wizard, Transfiguration, woman",
   "labels": [
-   "Transfiguration novice",
-   "Transfiguration wizard",
-   "Transfiguration master"
+   "Transfiguration Novice",
+   "Transfiguration Wizard",
+   "Transfiguration Master"
   ],
   "alts": [
    "A Starborn Transfiguration novice, a woman: a plain navy robe with a fur collar, a staff carved with a running hound, and a small bestiary book on the belt",
@@ -159,9 +159,9 @@
   "gender": "m",
   "character": "Starborn Wizard, Elemental, man",
   "labels": [
-   "Elemental novice",
-   "Elemental wizard",
-   "Elemental master"
+   "Elemental Novice",
+   "Elemental Wizard",
+   "Elemental Master"
   ],
   "alts": [
    "A Starborn Elemental novice, a man: a plain navy robe with a four-coloured cord belt, a wooden staff, and a pebble and a small flame hovering over one open palm",
@@ -178,9 +178,9 @@
   "gender": "m",
   "character": "Starborn Wizard, Transfiguration, man",
   "labels": [
-   "Transfiguration novice",
-   "Transfiguration wizard",
-   "Transfiguration master"
+   "Transfiguration Novice",
+   "Transfiguration Wizard",
+   "Transfiguration Master"
   ],
   "alts": [
    "A Starborn Transfiguration novice, a man: a plain navy robe with a fur collar, a staff carved with a running hound, and a small bestiary book on the belt",
@@ -197,9 +197,9 @@
   "gender": "f",
   "character": "Human Spellcaster, Illusionist, woman",
   "labels": [
-   "Illusionist novice",
-   "Illusionist spellcaster",
-   "Illusionist master"
+   "Illusionist Novice",
+   "Illusionist Spellcaster",
+   "Illusionist Master"
   ],
   "alts": [
    "A Human Illusionist novice, a woman: a plain violet cloth robe, a slender wand and a small hand mirror on a belt chain",
@@ -216,9 +216,9 @@
   "gender": "f",
   "character": "Human Spellcaster, Spellbreaker, woman",
   "labels": [
-   "Spellbreaker novice",
-   "Spellbreaker spellcaster",
-   "Spellbreaker master"
+   "Spellbreaker Novice",
+   "Spellbreaker Spellcaster",
+   "Spellbreaker Master"
   ],
   "alts": [
    "A Human Spellbreaker novice, a woman: a plain violet cloth robe with an iron-grey sash, a short iron rod and a slate tablet at the belt",
