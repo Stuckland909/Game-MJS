@@ -97,7 +97,7 @@ describe('specialisations', () => {
       dwarf: ['Boar', 'Cave Bear', 'Stone Golem'],
       starborn: ['Star Lynx', 'Void Ray', 'Nebula Wyrm'],
       forgeborn: ['Scout Drone', 'Siege Walker', 'Titan Frame'],
-      dragonborn: ['Drakeling', 'Wyvern', 'Elder Drake'],
+      dragonblood: ['Drakeling', 'Wyvern', 'Elder Drake'],
       'dark-elf': ['Dusk Bat', 'Shadow Panther', 'Loom Spider'],
       orc: ['Ridge Wolf', 'Aurochs', 'Hill Troll'],
     };

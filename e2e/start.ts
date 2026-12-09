@@ -22,7 +22,7 @@ export const FIGURES: Record<string, { raceId: string; classId: string }> = {
   cleric: { raceId: 'human', classId: 'cleric' },
   druid: { raceId: 'orc', classId: 'druid' },
   rogue: { raceId: 'dark-elf', classId: 'rogue' },
-  paladin: { raceId: 'dragonborn', classId: 'paladin' },
+  paladin: { raceId: 'dragonblood', classId: 'paladin' },
   monk: { raceId: 'human', classId: 'monk' },
 };
 

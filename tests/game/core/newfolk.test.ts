@@ -8,7 +8,7 @@ import { createGame, initiative, resolveTurn } from '../../../src/game/core/game
 const hero = (raceId: string, over: Partial<Sheet> = {}): Sheet => ({ ...quickStartSheet('Mark'), raceId, freeLean: [], ...over });
 
 describe('Dragonblood, Dark Elf and Orc', () => {
-  const NEW = ['dragonborn', 'dark-elf', 'orc'];
+  const NEW = ['dragonblood', 'dark-elf', 'orc'];
 
   it('are races a commander can be, each with a trait, a beast and three forms that exist', () => {
     for (const id of NEW) {
@@ -31,9 +31,9 @@ describe('Dragonblood, Dark Elf and Orc', () => {
     const human = derive(gameData, hero('human', { freeLean: ['int', 'vig'] }));
     const even = { str: 4, agi: 4, vig: 4, int: 4, spi: 4, pre: 4 };
     const plain = derive(gameData, hero('human', { stats: even, freeLean: ['int', 'vig'] }));
-    expect(derive(gameData, hero('dragonborn')).defence).toBeCloseTo(human.defence + 0.05, 5);
+    expect(derive(gameData, hero('dragonblood')).defence).toBeCloseTo(human.defence + 0.05, 5);
     // Best of both: the scales the game was balanced on, and the breath the art brief proposed, once a battle.
-    const breath = derive(gameData, hero('dragonborn')).abilities.find((a) => a.id === 'dragon-breath')!;
+    const breath = derive(gameData, hero('dragonblood')).abilities.find((a) => a.id === 'dragon-breath')!;
     expect(breath).toMatchObject({ charges: 1, range: 2, area: 1, target: 'enemy' });
     expect(breath.effects).toMatchObject([{ kind: 'damage', dtype: 'fire' }]);
     expect(human.abilities.some((a) => a.id === 'dragon-breath')).toBe(false);
@@ -185,7 +185,7 @@ describe('Kindred callings and the skill each people carries', () => {
     expect(kinds('dwarf')).toEqual(['dr']);
     expect(kinds('starborn')).toEqual(['silence']);
     expect(kinds('forgeborn')).toEqual(['shield']);
-    expect(kinds('dragonborn')).toEqual(['damage']);
+    expect(kinds('dragonblood')).toEqual(['damage']);
     expect(kinds('dark-elf')).toEqual(['stealth']);
     expect(kinds('orc')).toEqual(['damage', 'knockback']);
   });

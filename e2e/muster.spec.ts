@@ -30,7 +30,7 @@ test('the commander is stored when the player begins, and the company starts rea
   // A new class keeps the people and takes its first path. The stage and the button follow each choice.
   await expect(page.getByRole('heading', { name: 'Human Paladin' })).toBeVisible();
   await expect(page.locator('button[data-action="pick-go"]')).toContainText('Human Paladin, Protector path');
-  await page.locator('button[data-action="pick-race"][data-id="dragonborn"]').click();
+  await page.locator('button[data-action="pick-race"][data-id="dragonblood"]').click();
   await page.locator('button[data-action="pick-spec"][data-id="avenger"]').click();
   await expect(page.locator('button[data-action="pick-spec"][aria-pressed="true"]')).toHaveAttribute('data-id', 'avenger');
   await expect(page.locator('button[data-action="pick-go"]')).toContainText('Dragonblood Paladin, Avenger path');
@@ -39,7 +39,7 @@ test('the commander is stored when the player begins, and the company starts rea
   // The commander is written as picked. The company stands ready on its starters, and nothing is stored for them yet.
   await expect(page.getByRole('heading', { name: 'Your company' })).toBeVisible();
   const hero = await saved(page);
-  expect(hero.sheet).toMatchObject({ name: 'Mark', raceId: 'dragonborn', classId: 'paladin', look: 'paladin', path: 'avenger' });
+  expect(hero.sheet).toMatchObject({ name: 'Mark', raceId: 'dragonblood', classId: 'paladin', look: 'paladin', path: 'avenger' });
   expect(hero.sheet.specId).toBeUndefined();
   expect(hero.callings).toBeUndefined();
   await expect(page.locator('.mg-company-card')).toHaveCount(6);

@@ -2,48 +2,79 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { artManifest, gameData } from '../../../src/game/config';
+import { artManifest, gameData, missions } from '../../../src/game/config';
 import { callingTitle } from '../../../src/game/core/calling';
+import { quickStartSheet, validateSheet } from '../../../src/game/core/character';
+import { decodeProfile, emptySlots, encodeProfile, migrateStored, newProfile, parseSlots, CODE_PREFIX } from '../../../src/game/core/save';
+import LZString from 'lz-string';
 
-const src = fileURLToPath(new URL('../../../src', import.meta.url));
-const files = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : /\.(json|ts|css|html)$/.test(e.name) ? [join(dir, e.name)] : []));
+const root = fileURLToPath(new URL('../../..', import.meta.url));
 
-/** An id, a file name or a path: lower case, with no spaces. These keep the old word so saves, codes and art still load. */
-const isId = (s: string): boolean => /^[a-z0-9./_-]+$/.test(s);
+/** The people's first name, in two pieces, so that this file does not hold the word it forbids. */
+const FIRST = 'dragon' + 'born';
+const OLD = new RegExp(FIRST, 'i');
 
-const strings = (v: unknown, out: string[] = []): string[] => {
-  if (typeof v === 'string') out.push(v);
-  else if (Array.isArray(v)) for (const x of v) strings(x, out);
-  else if (v && typeof v === 'object') for (const x of Object.values(v)) strings(x, out);
-  return out;
-};
+const BINARY = /\.(webp|jpe?g|png|gif|ico|woff2?|ttf|sqlite(-wal|-shm)?|pdf|zip)$/i;
+const walk = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.name === 'node_modules' ? [] : e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 
 describe('The people called Dragonblood', () => {
-  it('is named Dragonblood, under the id the saves already hold', () => {
-    const race = gameData.races.find((r) => r.id === 'dragonborn')!;
+  it('is named Dragonblood, under the id dragonblood', () => {
+    const race = gameData.races.find((r) => r.id === 'dragonblood')!;
     expect(race.name).toBe('Dragonblood');
-    expect(callingTitle(gameData, { raceId: 'dragonborn', classId: 'paladin' })).toBe('Dragonblood Paladin');
-    expect(artManifest.races.dragonborn?.file).toBe('races/dragonborn.webp');
+    expect(callingTitle(gameData, { raceId: 'dragonblood', classId: 'paladin' })).toBe('Dragonblood Paladin');
+    expect(artManifest.races.dragonblood?.file).toBe('races/dragonblood.webp');
   });
 
-  it('shows the old name in no display string of the content files. Ids are exempt', () => {
-    const config = join(src, 'game', 'config');
-    for (const f of readdirSync(config).filter((n) => n.endsWith('.json'))) {
-      const bad = strings(JSON.parse(readFileSync(join(config, f), 'utf8'))).filter((s) => /dragonborn/i.test(s) && !isId(s));
-      expect(bad, f).toEqual([]);
+  it('holds the first name in no text file of the game, its tests, its scripts or its docs, in any case', () => {
+    const bad: string[] = [];
+    for (const dir of ['src', 'tests', 'e2e', 'scripts', join('server', 'src'), 'docs']) {
+      for (const f of walk(join(root, dir))) if (!BINARY.test(f) && OLD.test(readFileSync(f, 'utf8'))) bad.push(f.slice(root.length));
     }
+    expect(bad).toEqual([]);
   });
 
-  it('spells the old name with a capital nowhere in the game\'s source', () => {
-    // An id is lower case. A capital means the word is on show to a player or a reader.
-    for (const f of files(src)) expect(/Dragonborn/.test(readFileSync(f, 'utf8')), f).toBe(false);
+  it('holds the first name in no file name of the art', () => {
+    const bad = [join('src', 'game', 'art'), join('docs', 'art')].flatMap((dir) => walk(join(root, dir))).filter((f) => OLD.test(f.slice(root.length)));
+    expect(bad).toEqual([]);
   });
 
   it('says Dragonblood in every alt text of a Dragonblood painting', () => {
-    const mine = Object.values(artManifest.subjects).filter((s) => s.race === 'dragonborn' && !s.character);
+    const mine = Object.values(artManifest.subjects).filter((s) => s.race === 'dragonblood' && !s.character);
     expect(mine.length).toBeGreaterThan(15);
     for (const s of mine) for (const t of s.tiers) expect(t.alt, t.file).toMatch(/Dragonblood/);
-    expect(artManifest.races.dragonborn?.alt).toMatch(/Dragonblood/);
+    expect(artManifest.races.dragonblood?.alt).toMatch(/Dragonblood/);
+  });
+});
+
+describe('A save made before 9 December 2026', () => {
+  // A human names two free stats. A Dragonblood has none to name.
+  const sheet = { ...quickStartSheet('Mark'), raceId: 'dragonblood', freeLean: [] };
+  const today = newProfile(sheet, 1000);
+  /** The same text as the game wrote it before the rename. */
+  const asStoredThen = (v: unknown): string => JSON.stringify(v).split('dragonblood').join(FIRST);
+
+  it('starts from a sheet the rules accept', () => {
+    expect(validateSheet(gameData, sheet)).toEqual([]);
+  });
+
+  it('is rewritten to the new id before it is parsed', () => {
+    expect(migrateStored(`{"raceId":"${FIRST}","also":["${FIRST}-paladin"]}`)).toBe('{"raceId":"dragonblood","also":["dragonblood-paladin"]}');
+    expect(migrateStored('{"raceId":"elf"}')).toBe('{"raceId":"elf"}');
+  });
+
+  it('loads into its slot with the new id, where the raw text would be dropped', () => {
+    const raw = asStoredThen({ ...emptySlots(), slots: [today, null, null] });
+    expect(OLD.test(raw)).toBe(true);
+    expect(parseSlots(gameData, JSON.parse(raw)).slots[0]).toBeNull();
+    const slots = parseSlots(gameData, JSON.parse(migrateStored(raw)));
+    expect(slots.slots[0]?.sheet.raceId).toBe('dragonblood');
+    expect(slots.slots[0]).toEqual(today);
+  });
+
+  it('loads from a save code written before the rename', () => {
+    const code = CODE_PREFIX + LZString.compressToEncodedURIComponent(asStoredThen(today));
+    expect(code).not.toBe(encodeProfile(today));
+    expect(decodeProfile(gameData, missions.map((m) => m.id), code)).toEqual({ ok: true, profile: today });
   });
 });

@@ -42,7 +42,7 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
   // The stage shows the three looks the figure grows through. A Human Wizard is painted, and so is a Dragonblood Paladin.
   expect(await loaded(page, '.mg-select-trio .mg-stage img')).toBe(3);
   await page.locator('button[data-action="pick-look"][data-id="paladin"]').click();
-  await page.locator('button[data-action="pick-race"][data-id="dragonborn"]').click();
+  await page.locator('button[data-action="pick-race"][data-id="dragonblood"]').click();
   expect(await loaded(page, '.mg-select-trio .mg-stage img')).toBe(3);
   await expect(page.locator('.mg-select-trio .mg-stage--sketch')).toHaveCount(0);
   // An Orc Paladin has a painting of his own. No people shows as a sketch.
@@ -207,7 +207,7 @@ test('character select says which callings a people takes to, and what a kindred
   await expect(kin).toContainText('Forge-hard. Paladin is a kindred calling. Armour +3%.');
   // The peoples who take to the chosen class wear a star on their chips.
   await expect(page.locator('[data-action="pick-race"][data-id="dwarf"] .mg-chip-kin')).toHaveCount(1);
-  await expect(page.locator('[data-action="pick-race"][data-id="dragonborn"] .mg-chip-kin')).toHaveCount(1);
+  await expect(page.locator('[data-action="pick-race"][data-id="dragonblood"] .mg-chip-kin')).toHaveCount(1);
   await expect(page.locator('[data-action="pick-race"][data-id="elf"] .mg-chip-kin')).toHaveCount(0);
   // The class faces follow the people chosen: a Dwarf sees Dwarves, and the Paladin's face is no longer the Dragonblood.
   await expect(page.locator('[data-action="pick-look"][data-id="paladin"] img')).toHaveAttribute('src', /dwarf-paladin-t1/);

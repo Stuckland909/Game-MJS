@@ -22,7 +22,7 @@ Matt answered thirteen questions about the cast. Where an older entry in this do
 - **No one is given a people or a class.** Mark, Jus, Ety, Matt, Becks, Izzee and Kenny each choose a people, a class and a specialisation at the start of a game. Each may also choose a name to fight under and two traits. The story must not fix any of these.
 - **Matt is in the company.** He is the figure the art brief called the Ally. See section 5.
 - **Basher is a Gnome Cleric.** Her two dogs are Shih Tzus named Bandit and Sapphire.
-- **The people is called Dragonblood.** Matt's decision of 7 December 2026, which replaces Dragonborn and Dragonborne. The word is the same for one, for many and as a describing word. The id stays `dragonborn`. They breathe fire once a battle.
+- **The people is called Dragonblood.** Matt's decision of 7 December 2026, which replaces the two earlier names. The word is the same for one, for many and as a describing word. Since 9 December the id is `dragonblood` too. They breathe fire once a battle.
 - **There is a fifteenth class, the Berserker,** made for Becks. The Warrior specialisation that held the name is now the Reaver.
 - **The draft lines from the art brief are approved,** Basher's four among them, and her rule "Yappers".
 

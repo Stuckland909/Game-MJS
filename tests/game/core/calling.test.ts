@@ -17,7 +17,7 @@ const all: Callings = {
   justine: { raceId: 'orc', classId: 'druid', look: 'druid', specId: 'shifter' },
   ethan: { raceId: 'dark-elf', classId: 'rogue', look: 'rogue', specId: 'assassin' },
   matt: { raceId: 'elf', classId: 'ranger', specId: 'scout' },
-  becks: { raceId: 'dragonborn', classId: 'paladin', look: 'paladin', specId: 'protector' },
+  becks: { raceId: 'dragonblood', classId: 'paladin', look: 'paladin', specId: 'protector' },
   izzee: { raceId: 'human', classId: 'monk', look: 'monk', specId: 'striker' },
   kenny: { raceId: 'human', classId: 'cleric', look: 'cleric', specId: 'mender' },
 };
@@ -73,7 +73,7 @@ describe('a name, a specialisation and traits', () => {
     expect(validCalling(gameData, { raceId: 'orc', classId: 'druid', specId: 'shifter' })).toBe(true);
     expect(validCalling(gameData, { raceId: 'orc', classId: 'druid', specId: 'arcane' })).toBe(false);
     expect(callingTitle(gameData, { raceId: 'orc', classId: 'druid', specId: 'grovekeeper' })).toBe('Orc Druid, Grovekeeper');
-    expect(callingTitle(gameData, { raceId: 'dragonborn', classId: 'paladin' })).toBe('Dragonblood Paladin');
+    expect(callingTitle(gameData, { raceId: 'dragonblood', classId: 'paladin' })).toBe('Dragonblood Paladin');
     for (const c of gameData.classes.filter((x) => x.available)) expect(specsOf(gameData, c.id).length, c.id).toBeGreaterThan(0);
   });
 

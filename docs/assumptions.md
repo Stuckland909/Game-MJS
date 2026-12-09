@@ -444,10 +444,10 @@ Matt asked for the clash screen and the game's visuals to be massively improved,
 
 ## New races, new classes and Basher, 6 December 2026
 
-Matt asked for three races (Dragonborn, Dark Elf, Orc), five classes (Druid, Rogue, Cleric, Paladin, Monk), a companion called Basher, and himself as a character.
+Matt asked for three races (Dragonblood, Dark Elf, Orc), five classes (Druid, Rogue, Cleric, Paladin, Monk), a companion called Basher, and himself as a character.
 
-- **The three races are data only.** Each has a lean, a trait made from rules the game already has, a starting beast and three beast forms. Dragonborn: +1 Strength, +1 Spirit, Armour +5%. Dark Elf: +1 Agility, +1 Presence, Initiative +1. Orc: +1 Strength, +1 Vigour, physical damage +5%. No new rule was added to the engine for them.
-- **"Dragonborn", "Dark Elf" and "Orc" are common fantasy words.** Matt asked for them by name. The blurbs, traits, beasts and forms are this game's own, and nothing is taken from another game's lore.
+- **The three races are data only.** Each has a lean, a trait made from rules the game already has, a starting beast and three beast forms. Dragonblood: +1 Strength, +1 Spirit, Armour +5%. Dark Elf: +1 Agility, +1 Presence, Initiative +1. Orc: +1 Strength, +1 Vigour, physical damage +5%. No new rule was added to the engine for them.
+- **The first name of the dragon people, "Dark Elf" and "Orc" were taken as common fantasy words.** Matt asked for them by name. The blurbs, traits, beasts and forms are this game's own, and nothing is taken from another game's lore.
 - **Beasts and forms follow the strength of the ones already in the game**, tier for tier, so no race is the clear best pick for a shape-changer or a beast keeper.
 - **Basher uses only what Matt said**: a little old cleric, a thick Cornish accent, a little mad, two very small dogs that follow her everywhere. Her words sit in `personal.json` so Matt can change them. The dogs have no names until Matt gives them. They appear as her "Set the Dogs On 'Em" order, which holds an enemy in place for a turn.
 - **Basher's nerve never breaks.** She carries the same rule as Kenny for morale, as the plainest way to make "a little mad" matter in play.
@@ -513,14 +513,14 @@ Matt sent `ART-BRIEF.md` (version 2) and an art pack: 57 shipped pictures, 19 re
 - **Map tokens are unchanged.** The game has a token scheme, and the brief says to keep it. Basher's token has no dots for the dogs yet.
 - **The title screen is unchanged** apart from one portrait above the buttons: Mark at t1 before a save exists, the commander after.
 - **The draft lines** are in `src/game/config/drafts/art-brief-lines.json`, marked as drafts. No code reads the file. A test proves that no draft line is in any file the game loads.
-- **"Dragonborn" stays a working name behind one string** in `races.json`.
+- **The dragon people's first name stays a working name behind one string** in `races.json`.
 - **Credits.** The game shows none. If it ever does, the art must be named as AI-generated, as the brief says.
 
 **Where the brief's proposals differ from what is built.** Built stays until Matt chooses.
 
 | | Brief proposes | Built and balanced |
 |---|---|---|
-| Dragonborn | Strength and Presence. Dragon breath once a battle. Fire lizard. Salamander, Horned Drake, Great Wyrm. | Strength and Spirit. Scaled Hide, armour +5%. Ember Drakeling. Drakeling, Wyvern, Elder Drake. |
+| Dragonblood | Strength and Presence. Dragon breath once a battle. Fire lizard. Salamander, Horned Drake, Great Wyrm. | Strength and Spirit. Scaled Hide, armour +5%. Ember Drakeling. Drakeling, Wyvern, Elder Drake. |
 | Dark Elf | Agility and Spirit. Night-eyed. Cave bat. Night Bat, Cave Panther, Moon Wraith. | Agility and Presence. Light Step, initiative +1. Dusk Bat. Dusk Bat, Shadow Panther, Loom Spider. |
 | Orc | Strength and Spirit. Unbroken, survives the first killing blow. Ram. Ram, Aurochs, Mammoth. | Strength and Vigour. Battle Fury, physical damage +5%. Ridge Wolf. Ridge Wolf, Aurochs, Hill Troll. |
 | Druid | Grove, Bramble, Tempest. Leather or lighter, staff or club. | Shifter, Grovekeeper, Tempest. Cloth or leather. Staff, club or dagger. |
@@ -626,8 +626,8 @@ Matt answered the thirteen questions raised by the art brief. Each answer, how i
 2. **The Ally is Matt.** The companion is named Matt, with the title "The Ally" and the gift Raise the Ward. The game says of him only "Mark's son." His trait and any line about him must be his own words, so none were written.
 3. **Each of the seven chooses a people, a class and a specialisation at the start, with a name and lore traits.** Built. Mark chooses on the first screen. Jus, Ety, Matt, Becks, Izzee and Kenny choose on the company screen: people, class, specialisation, a name to fight under (optional) and two traits (optional). No battle begins until each has named a specialisation.
 4. **Basher is a Gnome Cleric with two Shih Tzus, Bandit and Sapphire.** Built. Gnome is lore on her card. It is not a people a player can pick, because adding a ninth people means a beast, three forms and a painting for each class.
-5. **Dragonborne is the final spelling.** Built. The id in the data stays `dragonborn` so that old saves load.
-6. **Keep the built rules and fold in the brief's where they help.** Two folded in: Basher's "Yappers" and the Dragonborne's Dragon Breath, once a battle. Two left out: "Night-eyed" needs sight rules for single units that the game does not have, and the Orc's "Unbroken" repeats one of Mark's personal traits.
+5. **The spelling with a final e is the final spelling.** Built. The id in the data kept the first name so that old saves load. Both were replaced later: the name on 8 December and the id on 9 December.
+6. **Keep the built rules and fold in the brief's where they help.** Two folded in: Basher's "Yappers" and the Dragonblood's Dragon Breath, once a battle. Two left out: "Night-eyed" needs sight rules for single units that the game does not have, and the Orc's "Unbroken" repeats one of Mark's personal traits.
 7. **A Berserker class for Becks.** Built as the fifteenth class. Becks is still not given it: the player picks. The painting once tied to Becks is now the Human Berserker figure.
 8. **An image for each class and each people.** Every class and every people had one already. Eighteen more pairings were painted.
 9. **Real images for each pairing, and specialisation images where relevant.** 33 of 120 pairings are painted. Figma's credits ran out at that point. No specialisation images were made.
@@ -663,7 +663,7 @@ Matt sent `docs/UI-BRIEF.md` with a pack of sixteen reference pages. The pack is
 
 **What was missing.** The brief says `docs/UPDATE-2026-12-07.md` is in force. That file did not arrive: it is not in the pack, the uploads or the repository. The readings below stand until it does.
 
-- **"Dragonblood".** The reference pages name the people Dragonblood. Matt's answer of 6 December made Dragonborne final, and no note in hand changes it. The name stays Dragonborne until the update arrives. It is one line in the data.
+- **"Dragonblood".** The reference pages name the people Dragonblood. Matt's answer of 6 December made the earlier spelling final, and no note in hand changes it. The name stays as it was until the update arrives. It is one line in the data.
 - **Campaign starters.** Read as: each of the six who choose has a ready calling the player can change, taken from `docs/ui/screens/Company.html`. Built with step 5, not before.
 - **The cast selectable in shared play.** Read as the seat picker of step 6.
 
@@ -772,12 +772,12 @@ Checks added to `e2e/ui.spec.ts`: Seal orders in view with and without a unit pi
 ### What still has not arrived
 
 - **`docs/UPDATE-2026-12-07.md` is still missing.** The pairings note follows it and says its campaign starters stand. The starters in the game are the ones from the Company reference page of the UI pack, as recorded above. If the update lists different ones, they need the file.
-- **"Dragonblood".** The alt texts in the pack say Dragonblood and are kept as given, as the note asks. Everywhere else the people are still the Dragonborne, for the same reason as before.
+- **"Dragonblood".** The alt texts in the pack say Dragonblood and are kept as given, as the note asks. Everywhere else the people still carry the earlier name, for the same reason as before.
 
 ### The paintings
 
 - **All 105 new paintings are in:** the 19 in the pack, the 68 first paintings fetched from Figma and the 18 second paintings. `curl` reached Figma from this machine with no trouble.
-- **Every sheet was looked at before it was merged:** three figures, the right people, the right class, the right gender, nothing important across a cut. None failed. Three cuts run close and were accepted under the note's own rule: the Starborn Berserker's third axe loses its tip, the Dragonborne Warden's tail tip is clipped on the first two tiles, and the Dark Elf Warden's ward loses an edge.
+- **Every sheet was looked at before it was merged:** three figures, the right people, the right class, the right gender, nothing important across a cut. None failed. Three cuts run close and were accepted under the note's own rule: the Starborn Berserker's third axe loses its tip, the Dragonblood Warden's tail tip is clipped on the first two tiles, and the Dark Elf Warden's ward loses an edge.
 - **The Orc Paladin was painted twice.** Matt asked this session for one on 8 December before the pack arrived, and the pack held one too. The pack's painting ships. The other stays in the Figma file unused.
 - **Shipped art stands at 15.4 MB** against the new cap of 24 MB.
 - **A ready-made companion still shows a sketch.** Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Nettle have a class and no people, so they borrow the class figure as a ledger sketch, as before. No hero a player can build is a sketch. The pencil and the Sketch tag stay in the code.
@@ -820,11 +820,11 @@ Matt asked for peoples that lean towards certain classes and that each carry a s
   - Dwarf, Forge-hard: Titan, Warrior, Cleric, Paladin. Armour +3%.
   - Starborn, Star-lore: Wizard, Spellcaster, Warlock, Priest. Spell damage +3% and healing +3%.
   - Forgeborn, Built for It: Titan, Warden, Warrior, Monk. HP +4%.
-  - Dragonborne, Old Blood: Paladin, Berserker, Warden, Cleric, Monk. HP +2% and healing +4%.
+  - Dragonblood, Old Blood: Paladin, Berserker, Warden, Cleric, Monk. HP +2% and healing +4%.
   - Dark Elf, Night-schooled: Rogue, Warlock, Witch Doctor, Priest, Ranger. Damage +3%.
   - Orc, War-bred: Berserker, Warrior, Witch Doctor, Ranger, Druid. HP +2% and damage +2%.
 - No edge is larger than 4%, or 3% of armour. Any people may still take any class. At level 1 an edge of 2% often rounds to nothing. It tells at higher levels.
-- Each people now carries one skill, used once a battle, whatever the class. The Dragonborne already had Dragon Breath. The new ones: Human, Shake It Off (lifts one poison, burn or curse). Elf, Swift Stride (haste for 2 turns). Dwarf, Stoneform (30% less damage for 2 turns). Starborn, Void Hush (silences an enemy within 3 hexes for 1 turn). Forgeborn, Iron Shell (a shield for 2 turns). Dark Elf, Shadow Cloak (hidden for 2 turns). Orc, Shoulder Slam (a blow that throws an enemy back a hex).
+- Each people now carries one skill, used once a battle, whatever the class. The Dragonblood already had Dragon Breath. The new ones: Human, Shake It Off (lifts one poison, burn or curse). Elf, Swift Stride (haste for 2 turns). Dwarf, Stoneform (30% less damage for 2 turns). Starborn, Void Hush (silences an enemy within 3 hexes for 1 turn). Forgeborn, Iron Shell (a shield for 2 turns). Dark Elf, Shadow Cloak (hidden for 2 turns). Orc, Shoulder Slam (a blow that throws an enemy back a hex).
 - The family carry these too, since each of them has a people.
 - The Human skill was first a heal. With it the bot's Human Wizard won 54.5% of mission 1 on hard, against a target of 35 to 50. The cleanse brings it back to 43.5%. The other five numbers checked for the Human on mission 1 moved by one and a half points at most.
 - The bot now takes `--race=<people>`, which fields the ready commander as another people.
@@ -873,7 +873,7 @@ Matt said yes to the small picture that follows the equipped weapon.
 
 Matt had the branch `art-chat/handover-2026-12-08` merged and told me to follow the new `docs/PAIRINGS.md`. The update of 7 December arrived with it, as `docs/UPDATE-2026-12-07.md`. Earlier entries in this file say the update never arrived. They stand as a record of that day.
 
-- **Dragonblood.** The people is now called Dragonblood wherever a player or a reader sees it. This replaces Dragonborn and Dragonborne, and overrides answer 5 of Matt's thirteen answers. The id stays `dragonborn` and the file stays `races/dragonborn.webp`, so saves, codes and art load as before. No new rules version. Older lines in this file and in `docs/ART-BRIEF.md` keep the old spelling as a record. `tests/game/core/dragonblood.test.ts` fails if the old name shows again.
+- **Dragonblood.** The people is now called Dragonblood wherever a player or a reader sees it. This replaces the two earlier names, and overrides answer 5 of Matt's thirteen answers. The id and the race tile's file name kept the first name on that day, so saves, codes and art loaded as before. No new rules version. On 9 December the id, the file names and the older lines in the docs were changed too. `tests/game/core/dragonblood.test.ts` fails if the old name shows again.
 - **Basher's painting.** Her three tiles and her sheet are the repaint of 7 December: a gnome, a round shield at every tier and two Shih Tzus. Sapphire is the black and white dog with the dark mask. Bandit is the gold and white dog with the blue bow. Matt swapped the names on 8 December, so this is the reverse of the art chat's first assignment. Her head points were set by hand for the second and third tiles, where the raised mace misled the finder.
 - **The 43.** All 43 second paintings of the hand-over are in the game. I viewed each one and each face the class rail cuts from it. None failed. 61 of 120 second paintings are in, and 59 are to come.
 - **Tests that leaned on a pairing painted once.** The Orc Paladin is now painted twice, so the fallback is tested on a manifest with one painting taken away. Ety as an Elf Ranger now wears the Elf Ranger painted as a man, which is the rule of 8 December at work.
@@ -957,3 +957,14 @@ Matt asked for the Gnome people and the War Chaplain path, and for the dogs' nam
 - forgeborn-warden-m is held back. Its third figure's mace overlaps the second figure, and no upright cut divides them. The Forgeborn Warden keeps its first painting for both genders.
 - 34 second paintings were never made, because the month's Figma credits on Matt's account ran out. Those pairings show their first painting for both genders. The release goes without them.
 - The pack folder stays in `docs/art/pairings/` because it holds the one painting held back.
+
+## Dragonblood everywhere, the id too (9 December 2026)
+
+Matt's word of 9 December: rename the people to Dragonblood across the board, in every instance. The name on show changed on 8 December. This change covers the rest.
+
+- **The id is `dragonblood`.** It is the id in `races.json`, the key and the race in the art manifest, and the name of 125 files: 78 tiles, the race tile, 26 sheets and 20 files of the pack of 9 December. No tracked file holds the first name any more, in its text or in its name, in any case. A test checks this for the game, the tests, the scripts, the server and the docs.
+- **Older lines in the docs were reworded.** Where a line named the people, it now says Dragonblood. Where a line recorded the history of the name, it now says "the first name", "the two earlier names" or "the earlier spelling" in place of the word. The meaning of each line is kept.
+- **Old saves load.** A save made before 9 December 2026 holds the first id. `migrateStored` in `src/game/core/save.ts` rewrites that id in the raw stored text before the text is parsed. `load()` in `src/game/ui/store.ts` runs it on every key the game reads from the device, and `decodeProfile` runs it on a save code. The next save writes the new id.
+- **Play by post is not carried over.** A post code is checked against the game it belongs to, and the step above is not applied to post codes. A play by post game that was started before the rename and involves a Dragonblood will be refused. Start that game again.
+- **An old art pack still merges.** `scripts/art/merge.py` reads a pack's files under the pack's own names and writes the new id for the key, the race, the tiles and the sheet.
+- No new rules version. Nothing about any character's numbers changed.

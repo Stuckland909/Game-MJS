@@ -1,6 +1,6 @@
 import { gameData } from '../config';
 import { followPath } from '../core/character';
-import { emptySlots, parseSlots, type Profile, type Slots } from '../core/save';
+import { emptySlots, migrateStored, parseSlots, type Profile, type Slots } from '../core/save';
 
 /** Every key the game writes to localStorage. Each is versioned. */
 export const STORE = {
@@ -14,10 +14,11 @@ export const STORE = {
   cast: 'mg.cast.v1',
 };
 
+/** Read one key. Text stored before 9 December 2026 holds the first id of the Dragonblood, and `migrateStored` rewrites it before the parse. */
 export function load<T>(k: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(k);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    return raw ? (JSON.parse(migrateStored(raw)) as T) : fallback;
   } catch {
     return fallback;
   }

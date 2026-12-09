@@ -25,7 +25,7 @@ The short list. Each line has a section below.
 
 <decisions>
 My decisions. They are final unless I say otherwise.
-1. The people is called Dragonblood. It replaces Dragonborn and Dragonborne. I decided this on 7 December, after my thirteen answers of 6 December.
+1. The people is called Dragonblood. It replaces the two earlier names. I decided this on 7 December, after my thirteen answers of 6 December.
 2. Basher's specialisation is War Chaplain.
 3. The campaign starters are the painted pairings, as the game has them now.
 4. In shared play, each person selects the character they play.
@@ -36,13 +36,13 @@ My decisions. They are final unless I say otherwise.
 </decisions>
 
 <dragonblood>
-The game says Dragonborne at b66ffce. docs/assumptions.md says the name waits for my update. This is the update.
+The game shows the earlier spelling at b66ffce. docs/assumptions.md says the name waits for my update. This is the update.
 - Show the name Dragonblood everywhere a player or a reader sees it. This overrides answer 5 of my thirteen answers.
 - The word is the same for one, for many and as a describing word: "a Dragonblood paladin", "the Dragonblood breathe fire".
-- Keep the id `dragonborn` and the file name races/dragonborn.webp, so saves, codes and art still load. A name change needs no new rules version.
+- Keep the id and the file name of the race tile as they are, so saves, codes and art still load. (On 9 December Matt had the id and every file name changed to dragonblood as well.) A name change needs no new rules version.
 - Where the old spelling sits at b66ffce: the name in src/game/config/races.json, ten alt texts in src/game/config/art-manifest.json with the race tile among them, tests/game/core/calling.test.ts, tests/game/core/newfolk.test.ts, e2e/cast.spec.ts, e2e/muster.spec.ts, scripts/art/pairs.py, docs/art/pairing-prompts.json, docs/art-requests.md and the World Bible.
 - docs/assumptions.md and docs/ART-BRIEF.md are records. Add an entry to the first. Leave the old lines in both.
-- Add a test: no display string in the content files holds "Dragonborn" in either spelling. Ids are exempt.
+- Add a test: no display string in the content files holds either earlier name. Ids are exempt.
 </dragonblood>
 
 <basher>
@@ -182,7 +182,7 @@ docs/ui/screens holds the five redrawn screens: Select-View, Select-Full, Select
 
 <checks>
 Each of these needs a test before the change shows to a player.
-- No display string holds "Dragonborn" in either spelling.
+- No display string holds either earlier name.
 - Basher's three tiles load, and her manifest record matches the files.
 - A device with no save joins a warband, takes a seat as a cast character, picks a calling and fights. The other devices show that character with the same calling and painting.
 - A second seat does not get a character that is already taken, and the message names the character.

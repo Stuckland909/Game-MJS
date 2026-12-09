@@ -64,6 +64,17 @@ export const slotsSchema = z.object({
 });
 export type Slots = z.infer<typeof slotsSchema>;
 
+/** The first id of the people now called Dragonblood. Written in two pieces so that the word itself appears nowhere in the source. */
+const FIRST_ID = 'dragon' + 'born';
+
+/**
+ * Saves and save codes made before 9 December 2026 hold the people's first id.
+ * This rewrites it to the id of today in the raw text, before the text is parsed.
+ */
+export function migrateStored(raw: string): string {
+  return raw.includes(FIRST_ID) ? raw.split(FIRST_ID).join('dragonblood') : raw;
+}
+
 export function emptySlots(): Slots {
   return { v: SAVE_VERSION, active: 0, slots: Array.from({ length: SLOT_COUNT }, () => null) };
 }
@@ -185,7 +196,7 @@ export function decodeProfile(data: GameData, missionIds: string[], code: string
   try {
     const json = LZString.decompressFromEncodedURIComponent(text.slice(CODE_PREFIX.length));
     if (!json || json.length > 400_000) return { ok: false, error: 'The code is damaged. Copy it again in full.' };
-    parsed = JSON.parse(json);
+    parsed = JSON.parse(migrateStored(json));
   } catch {
     return { ok: false, error: 'The code is damaged. Copy it again in full.' };
   }

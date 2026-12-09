@@ -18,7 +18,7 @@ Decisions I made in the art chat. They are final unless I say otherwise.
 - Characters use painted fantasy concept art, in the style of the reference images I gave Claude, to a high standard.
 - A character's look progresses as the character levels up.
 - Each race has its own distinct design, and each class has its own distinct design. A player tells which is which by looking.
-- I added three races: Dragonborn, Dark Elf and Orc.
+- I added three races: Dragonblood, Dark Elf and Orc.
 - I added five classes: Druid, Rogue, Cleric, Paladin and Monk.
 - I added a companion called Basher. She is a little old cleric with a thick Cornish accent. She is a little mad and crazy. Two tiny pet dogs follow her everywhere.
 - I brought the painted set to this session. I have not signed off each sheet one by one. Treat it as the current art, and build so that a changed image file drops in with no code change.
@@ -79,15 +79,15 @@ The first five.
 - Forgeborn. Human height. A body of brass and copper plates with visible joints and rivets, a glowing teal core in the chest, and a sculpted metal face with round lens eyes.
 
 The three new races.
-- Dragonborn. A head and more taller than a human, and heavily built. A dragon's head with a long snout and swept-back horns, bronze-gold scales over the whole body, clawed hands and feet, and a long heavy tail. Proud and noble.
+- Dragonblood. A head and more taller than a human, and heavily built. A dragon's head with a long snout and swept-back horns, bronze-gold scales over the whole body, clawed hands and feet, and a long heavy tail. Proud and noble.
 - Dark Elf. The elf build: tall and slender with ears longer than an Elf's. Smooth ash-grey skin, long straight white hair, pale silver eyes and fine silver markings on the cheekbones. Poised and watchful.
 - Orc. The broadest race. Taller than a human and far wider, heavily muscled, with grey-green skin, two short tusks rising from the lower jaw, a heavy brow and black hair in a topknot. Calm, proud and steady. Never savage.
 
 Telling the elves apart: the Elf is fair with gold hair, and the Dark Elf is ash grey with white hair.
 
-Files: races/human.webp, races/elf.webp, races/dwarf.webp, races/starborn.webp, races/forgeborn.webp, races/dragonborn.webp, races/dark-elf.webp, races/orc.webp.
+Files: races/human.webp, races/elf.webp, races/dwarf.webp, races/starborn.webp, races/forgeborn.webp, races/dragonblood.webp, races/dark-elf.webp, races/orc.webp.
 
-The lineups: sheets/races.jpg holds Human, Elf, Dwarf, Starborn and Forgeborn from left to right. sheets/races-new.jpg holds a human for scale, then Dragonborn, Dark Elf and Orc.
+The lineups: sheets/races.jpg holds Human, Elf, Dwarf, Starborn and Forgeborn from left to right. sheets/races-new.jpg holds a human for scale, then Dragonblood, Dark Elf and Orc.
 
 Kenny, under cast, shows a giant Forgeborn build.
 </races>
@@ -110,7 +110,7 @@ The five new classes. No painted lineup holds them together. Use each class's t2
 - Druid. Hide, bark and living leaves, a living staff in leaf, antlers and a small animal at the feet. Russet, leaf gold and moss green with warm amber light. Painted as an Orc.
 - Rogue. Hooded fitted leather, twin daggers, a half-mask and shadow smoke at high level. Charcoal, wine red and cold silver. Painted as a Dark Elf.
 - Cleric. Mail under a tabard, a blunt mace, a shield and a censer. White, cobalt blue and silver, with an eight-pointed star. Painted as Basher: Human.
-- Paladin. Full plate, a two-handed greatsword, a cape, written oaths sealed to the armour and a banner at high level. Polished steel, white, crimson and gold, with a flame inside a hexagon. Painted as a Dragonborn.
+- Paladin. Full plate, a two-handed greatsword, a cape, written oaths sealed to the armour and a banner at high level. Polished steel, white, crimson and gold, with a flame inside a hexagon. Painted as a Dragonblood.
 - Monk. No armour. Layered robes with a wide sash, hand wraps, a staff, brass rings and visible wind. Sand, charcoal and ochre. Painted as a Human.
 
 Telling close classes apart.
@@ -152,8 +152,8 @@ Constant: a lean, agile dark elf woman with white hair in a tight braid, pale si
 - t2 Rogue. Fitted charcoal leather with many buckles and pouches, a wine-red scarf and hood, a half-mask at the neck, two curved daggers and a bandolier of throwing knives. A small hand crossbow hangs at the hip as decoration.
 - t3 Master rogue. Midnight-black leather with silver filigree, a silver half-mask over the lower face, two daggers that gleam with cold light, and a hood and cloak whose edges dissolve into shadow smoke with faint afterimages.
 
-Paladin, Dragonborn. Files: tiers/paladin-t1.webp, tiers/paladin-t2.webp, tiers/paladin-t3.webp.
-Constant: a tall Dragonborn knight with bronze-gold scales, swept-back horns and a long tail. A two-handed sword at every tier, held point down. No shield.
+Paladin, Dragonblood. Files: tiers/paladin-t1.webp, tiers/paladin-t2.webp, tiers/paladin-t3.webp.
+Constant: a tall Dragonblood knight with bronze-gold scales, swept-back horns and a long tail. A two-handed sword at every tier, held point down. No shield.
 - t1 Squire. A quilted arming doublet, a plain steel breastplate, a plain white tabard and a long sword.
 - t2 Paladin. Full polished steel plate with gold trim, a white surcoat with a crimson flame inside a hexagon, a crimson cape, a greatsword with a golden glow, and written oaths fixed to one pauldron with red wax seals.
 - t3 Grand paladin. Gilded plate engraved with fine script, a great white and crimson cape, a greatsword blazing with white-gold fire, a banner on the back with the crimson sigil, a soft crown of light between the horns and golden light at the feet.
@@ -173,7 +173,7 @@ Each of the fourteen classes has one painted progression. Nine show a named spec
 I gave Claude names only for the three races and five classes. Every line in this section is Claude's proposal, written so the build does not wait on me. Use each as a default, record it in docs/assumptions.md and expect me to correct what I dislike. Add any new effect to the set in core/ where a design needs one, as MASTER-BRIEF allows.
 
 Race defaults, in the same form as the starter content in MASTER-BRIEF.
-- Dragonborn. Lean: Strength and Presence. Trait: Dragon breath, one short cone of fire per battle. Starting beast: fire lizard. Forms: Salamander at 10, Horned Drake at 14, Great Wyrm at 20.
+- Dragonblood. Lean: Strength and Presence. Trait: Dragon breath, one short cone of fire per battle. Starting beast: fire lizard. Forms: Salamander at 10, Horned Drake at 14, Great Wyrm at 20.
 - Dark Elf. Lean: Agility and Spirit. Trait: Night-eyed, no loss of vision at nightfall or in darkness. Starting beast: cave bat. Forms: Night Bat at 10, Cave Panther at 14, Moon Wraith at 20.
 - Orc. Lean: Strength and Spirit. Trait: Unbroken, survives the first killing blow of each battle on 1 HP. Starting beast: ram. Forms: Ram at 10, Aurochs at 14, Mammoth at 20.
 
@@ -287,7 +287,7 @@ marks-gambit-art-pack.zip unpacks to four folders, one manifest and a copy of th
 
 tiers/. 45 files, 4.7 MB. One figure per file, cut from the progression sheets. WebP, 1024 px tall, 362 to 686 px wide, 54 to 186 KB each. Named subject-t1.webp, subject-t2.webp and subject-t3.webp for these fifteen subjects: mark, jus, ety, ally, becks, izzee, kenny, basher, spellcaster, witchdoctor, warlock, druid, rogue, paladin, monk.
 
-races/. 8 files, 0.4 MB. One figure per race, cut from the two race lineups. WebP, 864 px tall. human.webp, elf.webp, dwarf.webp, starborn.webp, forgeborn.webp, dragonborn.webp, dark-elf.webp, orc.webp.
+races/. 8 files, 0.4 MB. One figure per race, cut from the two race lineups. WebP, 864 px tall. human.webp, elf.webp, dwarf.webp, starborn.webp, forgeborn.webp, dragonblood.webp, dark-elf.webp, orc.webp.
 
 chronicler/. 4 files, 0.3 MB. WebP. figure.webp, head-wry.webp, head-stern.webp, props.webp.
 
@@ -381,7 +381,7 @@ Write each request the way the tiers are written under cast: race, class, specia
 </request_list>
 
 <known_issues>
-- The name Dragonborn. MASTER-BRIEF bans names from Dungeons and Dragons, and Dragonborn is the name of a playable race in that game. The design itself is original. Default: keep Dragonborn as a working name behind one string. I will decide the final name. It matters most for the book, which goes on public sale.
+- The people's first working name. MASTER-BRIEF bans names from Dungeons and Dragons, and that first name is the name of a playable race in that game. The design itself is original. Default: keep it as a working name behind one string. I will decide the final name. It matters most for the book, which goes on public sale.
 - Dark Elf and Orc are common fantasy words. Keep the designs to what this file describes.
 - Close kits. The Cleric and the Paladin sit near the Priest's Crusader. The Druid sits near the Ranger's Naturalist and the Wizard's Transfiguration. The Rogue sits near the Ranger's Scout. The defaults in new_rules keep them apart. Flag any overlap the balance pass finds.
 - Becks and the Berserker rule. MASTER-BRIEF limits the Berserker to two-handed weapons. Becks carries a shield at every tier. Default: she plays as a Soldier with a berserker look. The gear-limit tests stay as they are. I will decide whether to add an exception.
@@ -437,7 +437,7 @@ Ask these once, in one message, and keep building.
 - Which sheets I want changed.
 - The correct race, class and specialisation for Mark, Jus, Ety, the Ally, Becks, Izzee and Kenny, checked against the World Bible.
 - Basher: her race, her specialisation, and the names and breeds of her two dogs.
-- The final name for the Dragonborn.
+- The final name for the dragon people. It is Dragonblood, decided on 7 December 2026.
 - The new classes: approve the three specialisations for each, or give me yours.
 - The new races: approve the leans, traits, starting beasts and forms, or give me yours.
 - Becks: a Soldier with a berserker look, or an exception that lets a Berserker carry a shield.

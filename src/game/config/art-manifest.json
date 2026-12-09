@@ -136,8 +136,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-warlock": {
-   "file": "sheets/dragonborn-warlock.jpg",
+  "dragonblood-warlock": {
+   "file": "sheets/dragonblood-warlock.jpg",
    "w": 1024,
    "h": 683
   },
@@ -186,8 +186,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-priest": {
-   "file": "sheets/dragonborn-priest.jpg",
+  "dragonblood-priest": {
+   "file": "sheets/dragonblood-priest.jpg",
    "w": 1024,
    "h": 683
   },
@@ -216,8 +216,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-monk": {
-   "file": "sheets/dragonborn-monk.jpg",
+  "dragonblood-monk": {
+   "file": "sheets/dragonblood-monk.jpg",
    "w": 1024,
    "h": 683
   },
@@ -246,8 +246,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-witch-doctor": {
-   "file": "sheets/dragonborn-witch-doctor.jpg",
+  "dragonblood-witch-doctor": {
+   "file": "sheets/dragonblood-witch-doctor.jpg",
    "w": 1024,
    "h": 683
   },
@@ -301,8 +301,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-cleric": {
-   "file": "sheets/dragonborn-cleric.jpg",
+  "dragonblood-cleric": {
+   "file": "sheets/dragonblood-cleric.jpg",
    "w": 1024,
    "h": 683
   },
@@ -326,8 +326,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-warrior": {
-   "file": "sheets/dragonborn-warrior.jpg",
+  "dragonblood-warrior": {
+   "file": "sheets/dragonblood-warrior.jpg",
    "w": 1024,
    "h": 683
   },
@@ -366,8 +366,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-rogue": {
-   "file": "sheets/dragonborn-rogue.jpg",
+  "dragonblood-rogue": {
+   "file": "sheets/dragonblood-rogue.jpg",
    "w": 1024,
    "h": 683
   },
@@ -391,8 +391,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-spellcaster": {
-   "file": "sheets/dragonborn-spellcaster.jpg",
+  "dragonblood-spellcaster": {
+   "file": "sheets/dragonblood-spellcaster.jpg",
    "w": 1024,
    "h": 683
   },
@@ -421,8 +421,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-druid": {
-   "file": "sheets/dragonborn-druid.jpg",
+  "dragonblood-druid": {
+   "file": "sheets/dragonblood-druid.jpg",
    "w": 1024,
    "h": 683
   },
@@ -446,8 +446,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-wizard": {
-   "file": "sheets/dragonborn-wizard.jpg",
+  "dragonblood-wizard": {
+   "file": "sheets/dragonblood-wizard.jpg",
    "w": 1024,
    "h": 683
   },
@@ -486,8 +486,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-ranger": {
-   "file": "sheets/dragonborn-ranger.jpg",
+  "dragonblood-ranger": {
+   "file": "sheets/dragonblood-ranger.jpg",
    "w": 1024,
    "h": 683
   },
@@ -536,8 +536,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-warden": {
-   "file": "sheets/dragonborn-warden.jpg",
+  "dragonblood-warden": {
+   "file": "sheets/dragonblood-warden.jpg",
    "w": 1024,
    "h": 683
   },
@@ -596,8 +596,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-titan": {
-   "file": "sheets/dragonborn-titan.jpg",
+  "dragonblood-titan": {
+   "file": "sheets/dragonblood-titan.jpg",
    "w": 1024,
    "h": 683
   },
@@ -636,8 +636,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-berserker": {
-   "file": "sheets/dragonborn-berserker.jpg",
+  "dragonblood-berserker": {
+   "file": "sheets/dragonblood-berserker.jpg",
    "w": 1024,
    "h": 683
   },
@@ -666,8 +666,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-warlock-f": {
-   "file": "sheets/dragonborn-warlock-f.jpg",
+  "dragonblood-warlock-f": {
+   "file": "sheets/dragonblood-warlock-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -706,8 +706,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-monk-f": {
-   "file": "sheets/dragonborn-monk-f.jpg",
+  "dragonblood-monk-f": {
+   "file": "sheets/dragonblood-monk-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -736,8 +736,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-witch-doctor-f": {
-   "file": "sheets/dragonborn-witch-doctor-f.jpg",
+  "dragonblood-witch-doctor-f": {
+   "file": "sheets/dragonblood-witch-doctor-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -776,8 +776,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-paladin-f": {
-   "file": "sheets/dragonborn-paladin-f.jpg",
+  "dragonblood-paladin-f": {
+   "file": "sheets/dragonblood-paladin-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -806,8 +806,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-priest-f": {
-   "file": "sheets/dragonborn-priest-f.jpg",
+  "dragonblood-priest-f": {
+   "file": "sheets/dragonblood-priest-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -846,8 +846,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-cleric-f": {
-   "file": "sheets/dragonborn-cleric-f.jpg",
+  "dragonblood-cleric-f": {
+   "file": "sheets/dragonblood-cleric-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -876,8 +876,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-warrior-f": {
-   "file": "sheets/dragonborn-warrior-f.jpg",
+  "dragonblood-warrior-f": {
+   "file": "sheets/dragonblood-warrior-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -916,8 +916,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-rogue-f": {
-   "file": "sheets/dragonborn-rogue-f.jpg",
+  "dragonblood-rogue-f": {
+   "file": "sheets/dragonblood-rogue-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -946,8 +946,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-spellcaster-f": {
-   "file": "sheets/dragonborn-spellcaster-f.jpg",
+  "dragonblood-spellcaster-f": {
+   "file": "sheets/dragonblood-spellcaster-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -986,8 +986,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-druid-f": {
-   "file": "sheets/dragonborn-druid-f.jpg",
+  "dragonblood-druid-f": {
+   "file": "sheets/dragonblood-druid-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -1016,8 +1016,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-wizard-f": {
-   "file": "sheets/dragonborn-wizard-f.jpg",
+  "dragonblood-wizard-f": {
+   "file": "sheets/dragonblood-wizard-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -1051,8 +1051,8 @@
    "w": 1024,
    "h": 683
   },
-  "dragonborn-ranger-f": {
-   "file": "sheets/dragonborn-ranger-f.jpg",
+  "dragonblood-ranger-f": {
+   "file": "sheets/dragonblood-ranger-f.jpg",
    "w": 1024,
    "h": 683
   },
@@ -2069,7 +2069,7 @@
   },
   "paladin": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "paladin",
    "spec": null,
    "gender": "m",
@@ -2425,20 +2425,20 @@
     }
    ]
   },
-  "dragonborn-warlock": {
+  "dragonblood-warlock": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "warlock",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-warlock.jpg",
+   "sheet": "sheets/dragonblood-warlock.jpg",
    "cuts": [
     309,
     641
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-warlock-t1.webp",
+     "file": "tiers/dragonblood-warlock-t1.webp",
      "w": 232,
      "h": 512,
      "kb": 11,
@@ -2451,7 +2451,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warlock-t2.webp",
+     "file": "tiers/dragonblood-warlock-t2.webp",
      "w": 249,
      "h": 512,
      "kb": 16,
@@ -2464,7 +2464,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warlock-t3.webp",
+     "file": "tiers/dragonblood-warlock-t3.webp",
      "w": 287,
      "h": 512,
      "kb": 26,
@@ -2955,20 +2955,20 @@
     }
    ]
   },
-  "dragonborn-priest": {
+  "dragonblood-priest": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "priest",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-priest.jpg",
+   "sheet": "sheets/dragonblood-priest.jpg",
    "cuts": [
     320,
     641
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-priest-t1.webp",
+     "file": "tiers/dragonblood-priest-t1.webp",
      "w": 240,
      "h": 512,
      "kb": 10,
@@ -2981,7 +2981,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-priest-t2.webp",
+     "file": "tiers/dragonblood-priest-t2.webp",
      "w": 241,
      "h": 512,
      "kb": 14,
@@ -2994,7 +2994,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-priest-t3.webp",
+     "file": "tiers/dragonblood-priest-t3.webp",
      "w": 287,
      "h": 512,
      "kb": 18,
@@ -3273,20 +3273,20 @@
     }
    ]
   },
-  "dragonborn-monk": {
+  "dragonblood-monk": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "monk",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-monk.jpg",
+   "sheet": "sheets/dragonblood-monk.jpg",
    "cuts": [
     324,
     648
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-monk-t1.webp",
+     "file": "tiers/dragonblood-monk-t1.webp",
      "w": 243,
      "h": 512,
      "kb": 12,
@@ -3299,7 +3299,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-monk-t2.webp",
+     "file": "tiers/dragonblood-monk-t2.webp",
      "w": 243,
      "h": 512,
      "kb": 13,
@@ -3312,7 +3312,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-monk-t3.webp",
+     "file": "tiers/dragonblood-monk-t3.webp",
      "w": 282,
      "h": 512,
      "kb": 17,
@@ -3591,20 +3591,20 @@
     }
    ]
   },
-  "dragonborn-witch-doctor": {
+  "dragonblood-witch-doctor": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "witch-doctor",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-witch-doctor.jpg",
+   "sheet": "sheets/dragonblood-witch-doctor.jpg",
    "cuts": [
     336,
     646
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-witch-doctor-t1.webp",
+     "file": "tiers/dragonblood-witch-doctor-t1.webp",
      "w": 252,
      "h": 512,
      "kb": 16,
@@ -3617,7 +3617,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-witch-doctor-t2.webp",
+     "file": "tiers/dragonblood-witch-doctor-t2.webp",
      "w": 232,
      "h": 512,
      "kb": 16,
@@ -3630,7 +3630,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-witch-doctor-t3.webp",
+     "file": "tiers/dragonblood-witch-doctor-t3.webp",
      "w": 283,
      "h": 512,
      "kb": 20,
@@ -4174,20 +4174,20 @@
     }
    ]
   },
-  "dragonborn-cleric": {
+  "dragonblood-cleric": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "cleric",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-cleric.jpg",
+   "sheet": "sheets/dragonblood-cleric.jpg",
    "cuts": [
     324,
     660
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-cleric-t1.webp",
+     "file": "tiers/dragonblood-cleric-t1.webp",
      "w": 243,
      "h": 512,
      "kb": 11,
@@ -4200,7 +4200,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-cleric-t2.webp",
+     "file": "tiers/dragonblood-cleric-t2.webp",
      "w": 252,
      "h": 512,
      "kb": 14,
@@ -4213,7 +4213,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-cleric-t3.webp",
+     "file": "tiers/dragonblood-cleric-t3.webp",
      "w": 273,
      "h": 512,
      "kb": 18,
@@ -4439,20 +4439,20 @@
     }
    ]
   },
-  "dragonborn-warrior": {
+  "dragonblood-warrior": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "warrior",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-warrior.jpg",
+   "sheet": "sheets/dragonblood-warrior.jpg",
    "cuts": [
     325,
     668
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-warrior-t1.webp",
+     "file": "tiers/dragonblood-warrior-t1.webp",
      "w": 244,
      "h": 512,
      "kb": 12,
@@ -4465,7 +4465,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warrior-t2.webp",
+     "file": "tiers/dragonblood-warrior-t2.webp",
      "w": 257,
      "h": 512,
      "kb": 13,
@@ -4478,7 +4478,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warrior-t3.webp",
+     "file": "tiers/dragonblood-warrior-t3.webp",
      "w": 267,
      "h": 512,
      "kb": 17,
@@ -4863,20 +4863,20 @@
     }
    ]
   },
-  "dragonborn-rogue": {
+  "dragonblood-rogue": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "rogue",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-rogue.jpg",
+   "sheet": "sheets/dragonblood-rogue.jpg",
    "cuts": [
     311,
     629
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-rogue-t1.webp",
+     "file": "tiers/dragonblood-rogue-t1.webp",
      "w": 233,
      "h": 512,
      "kb": 11,
@@ -4889,7 +4889,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-rogue-t2.webp",
+     "file": "tiers/dragonblood-rogue-t2.webp",
      "w": 239,
      "h": 512,
      "kb": 12,
@@ -4902,7 +4902,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-rogue-t3.webp",
+     "file": "tiers/dragonblood-rogue-t3.webp",
      "w": 296,
      "h": 512,
      "kb": 18,
@@ -5128,20 +5128,20 @@
     }
    ]
   },
-  "dragonborn-spellcaster": {
+  "dragonblood-spellcaster": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "spellcaster",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-spellcaster.jpg",
+   "sheet": "sheets/dragonblood-spellcaster.jpg",
    "cuts": [
     305,
     637
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-spellcaster-t1.webp",
+     "file": "tiers/dragonblood-spellcaster-t1.webp",
      "w": 229,
      "h": 512,
      "kb": 10,
@@ -5154,7 +5154,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-spellcaster-t2.webp",
+     "file": "tiers/dragonblood-spellcaster-t2.webp",
      "w": 249,
      "h": 512,
      "kb": 17,
@@ -5167,7 +5167,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-spellcaster-t3.webp",
+     "file": "tiers/dragonblood-spellcaster-t3.webp",
      "w": 290,
      "h": 512,
      "kb": 27,
@@ -5446,20 +5446,20 @@
     }
    ]
   },
-  "dragonborn-druid": {
+  "dragonblood-druid": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "druid",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-druid.jpg",
+   "sheet": "sheets/dragonblood-druid.jpg",
    "cuts": [
     309,
     637
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-druid-t1.webp",
+     "file": "tiers/dragonblood-druid-t1.webp",
      "w": 232,
      "h": 512,
      "kb": 14,
@@ -5472,7 +5472,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-druid-t2.webp",
+     "file": "tiers/dragonblood-druid-t2.webp",
      "w": 246,
      "h": 512,
      "kb": 20,
@@ -5485,7 +5485,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-druid-t3.webp",
+     "file": "tiers/dragonblood-druid-t3.webp",
      "w": 290,
      "h": 512,
      "kb": 27,
@@ -5711,20 +5711,20 @@
     }
    ]
   },
-  "dragonborn-wizard": {
+  "dragonblood-wizard": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "wizard",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-wizard.jpg",
+   "sheet": "sheets/dragonblood-wizard.jpg",
    "cuts": [
     309,
     651
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-wizard-t1.webp",
+     "file": "tiers/dragonblood-wizard-t1.webp",
      "w": 232,
      "h": 512,
      "kb": 12,
@@ -5737,7 +5737,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-wizard-t2.webp",
+     "file": "tiers/dragonblood-wizard-t2.webp",
      "w": 256,
      "h": 512,
      "kb": 15,
@@ -5750,7 +5750,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-wizard-t3.webp",
+     "file": "tiers/dragonblood-wizard-t3.webp",
      "w": 280,
      "h": 512,
      "kb": 23,
@@ -6135,20 +6135,20 @@
     }
    ]
   },
-  "dragonborn-ranger": {
+  "dragonblood-ranger": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "ranger",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-ranger.jpg",
+   "sheet": "sheets/dragonblood-ranger.jpg",
    "cuts": [
     336,
     655
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-ranger-t1.webp",
+     "file": "tiers/dragonblood-ranger-t1.webp",
      "w": 252,
      "h": 512,
      "kb": 12,
@@ -6161,7 +6161,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-ranger-t2.webp",
+     "file": "tiers/dragonblood-ranger-t2.webp",
      "w": 239,
      "h": 512,
      "kb": 14,
@@ -6174,7 +6174,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-ranger-t3.webp",
+     "file": "tiers/dragonblood-ranger-t3.webp",
      "w": 277,
      "h": 512,
      "kb": 20,
@@ -6665,20 +6665,20 @@
     }
    ]
   },
-  "dragonborn-warden": {
+  "dragonblood-warden": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "warden",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-warden.jpg",
+   "sheet": "sheets/dragonblood-warden.jpg",
    "cuts": [
     301,
     639
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-warden-t1.webp",
+     "file": "tiers/dragonblood-warden-t1.webp",
      "w": 226,
      "h": 512,
      "kb": 12,
@@ -6691,7 +6691,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warden-t2.webp",
+     "file": "tiers/dragonblood-warden-t2.webp",
      "w": 253,
      "h": 512,
      "kb": 15,
@@ -6704,7 +6704,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warden-t3.webp",
+     "file": "tiers/dragonblood-warden-t3.webp",
      "w": 289,
      "h": 512,
      "kb": 18,
@@ -7301,20 +7301,20 @@
     }
    ]
   },
-  "dragonborn-titan": {
+  "dragonblood-titan": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "titan",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-titan.jpg",
+   "sheet": "sheets/dragonblood-titan.jpg",
    "cuts": [
     320,
     657
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-titan-t1.webp",
+     "file": "tiers/dragonblood-titan-t1.webp",
      "w": 240,
      "h": 512,
      "kb": 16,
@@ -7327,7 +7327,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-titan-t2.webp",
+     "file": "tiers/dragonblood-titan-t2.webp",
      "w": 253,
      "h": 512,
      "kb": 18,
@@ -7340,7 +7340,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-titan-t3.webp",
+     "file": "tiers/dragonblood-titan-t3.webp",
      "w": 275,
      "h": 512,
      "kb": 21,
@@ -7725,20 +7725,20 @@
     }
    ]
   },
-  "dragonborn-berserker": {
+  "dragonblood-berserker": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "berserker",
    "spec": null,
    "gender": "m",
-   "sheet": "sheets/dragonborn-berserker.jpg",
+   "sheet": "sheets/dragonblood-berserker.jpg",
    "cuts": [
     331,
     671
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-berserker-t1.webp",
+     "file": "tiers/dragonblood-berserker-t1.webp",
      "w": 248,
      "h": 512,
      "kb": 13,
@@ -7751,7 +7751,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-berserker-t2.webp",
+     "file": "tiers/dragonblood-berserker-t2.webp",
      "w": 255,
      "h": 512,
      "kb": 17,
@@ -7764,7 +7764,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-berserker-t3.webp",
+     "file": "tiers/dragonblood-berserker-t3.webp",
      "w": 265,
      "h": 512,
      "kb": 18,
@@ -8043,20 +8043,20 @@
     }
    ]
   },
-  "dragonborn-warlock-f": {
+  "dragonblood-warlock-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "warlock",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-warlock-f.jpg",
+   "sheet": "sheets/dragonblood-warlock-f.jpg",
    "cuts": [
     273,
     629
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-warlock-f-t1.webp",
+     "file": "tiers/dragonblood-warlock-f-t1.webp",
      "w": 205,
      "h": 512,
      "kb": 10,
@@ -8069,7 +8069,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warlock-f-t2.webp",
+     "file": "tiers/dragonblood-warlock-f-t2.webp",
      "w": 267,
      "h": 512,
      "kb": 15,
@@ -8082,7 +8082,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warlock-f-t3.webp",
+     "file": "tiers/dragonblood-warlock-f-t3.webp",
      "w": 296,
      "h": 512,
      "kb": 23,
@@ -8467,20 +8467,20 @@
     }
    ]
   },
-  "dragonborn-monk-f": {
+  "dragonblood-monk-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "monk",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-monk-f.jpg",
+   "sheet": "sheets/dragonblood-monk-f.jpg",
    "cuts": [
     313,
     669
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-monk-f-t1.webp",
+     "file": "tiers/dragonblood-monk-f-t1.webp",
      "w": 235,
      "h": 512,
      "kb": 12,
@@ -8493,7 +8493,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-monk-f-t2.webp",
+     "file": "tiers/dragonblood-monk-f-t2.webp",
      "w": 267,
      "h": 512,
      "kb": 14,
@@ -8506,7 +8506,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-monk-f-t3.webp",
+     "file": "tiers/dragonblood-monk-f-t3.webp",
      "w": 266,
      "h": 512,
      "kb": 15,
@@ -8785,20 +8785,20 @@
     }
    ]
   },
-  "dragonborn-witch-doctor-f": {
+  "dragonblood-witch-doctor-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "witch-doctor",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-witch-doctor-f.jpg",
+   "sheet": "sheets/dragonblood-witch-doctor-f.jpg",
    "cuts": [
     341,
     644
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-witch-doctor-f-t1.webp",
+     "file": "tiers/dragonblood-witch-doctor-f-t1.webp",
      "w": 256,
      "h": 512,
      "kb": 18,
@@ -8811,7 +8811,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-witch-doctor-f-t2.webp",
+     "file": "tiers/dragonblood-witch-doctor-f-t2.webp",
      "w": 227,
      "h": 512,
      "kb": 19,
@@ -8824,7 +8824,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-witch-doctor-f-t3.webp",
+     "file": "tiers/dragonblood-witch-doctor-f-t3.webp",
      "w": 285,
      "h": 512,
      "kb": 23,
@@ -9209,20 +9209,20 @@
     }
    ]
   },
-  "dragonborn-paladin-f": {
+  "dragonblood-paladin-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "paladin",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-paladin-f.jpg",
+   "sheet": "sheets/dragonblood-paladin-f.jpg",
    "cuts": [
     285,
     636
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-paladin-f-t1.webp",
+     "file": "tiers/dragonblood-paladin-f-t1.webp",
      "w": 214,
      "h": 512,
      "kb": 12,
@@ -9235,7 +9235,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-paladin-f-t2.webp",
+     "file": "tiers/dragonblood-paladin-f-t2.webp",
      "w": 263,
      "h": 512,
      "kb": 15,
@@ -9248,7 +9248,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-paladin-f-t3.webp",
+     "file": "tiers/dragonblood-paladin-f-t3.webp",
      "w": 291,
      "h": 512,
      "kb": 19,
@@ -9527,20 +9527,20 @@
     }
    ]
   },
-  "dragonborn-priest-f": {
+  "dragonblood-priest-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "priest",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-priest-f.jpg",
+   "sheet": "sheets/dragonblood-priest-f.jpg",
    "cuts": [
     317,
     633
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-priest-f-t1.webp",
+     "file": "tiers/dragonblood-priest-f-t1.webp",
      "w": 238,
      "h": 512,
      "kb": 10,
@@ -9553,7 +9553,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-priest-f-t2.webp",
+     "file": "tiers/dragonblood-priest-f-t2.webp",
      "w": 237,
      "h": 512,
      "kb": 14,
@@ -9566,7 +9566,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-priest-f-t3.webp",
+     "file": "tiers/dragonblood-priest-f-t3.webp",
      "w": 293,
      "h": 512,
      "kb": 18,
@@ -9951,20 +9951,20 @@
     }
    ]
   },
-  "dragonborn-cleric-f": {
+  "dragonblood-cleric-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "cleric",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-cleric-f.jpg",
+   "sheet": "sheets/dragonblood-cleric-f.jpg",
    "cuts": [
     323,
     655
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-cleric-f-t1.webp",
+     "file": "tiers/dragonblood-cleric-f-t1.webp",
      "w": 242,
      "h": 512,
      "kb": 11,
@@ -9977,7 +9977,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-cleric-f-t2.webp",
+     "file": "tiers/dragonblood-cleric-f-t2.webp",
      "w": 249,
      "h": 512,
      "kb": 14,
@@ -9990,7 +9990,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-cleric-f-t3.webp",
+     "file": "tiers/dragonblood-cleric-f-t3.webp",
      "w": 277,
      "h": 512,
      "kb": 19,
@@ -10269,20 +10269,20 @@
     }
    ]
   },
-  "dragonborn-warrior-f": {
+  "dragonblood-warrior-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "warrior",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-warrior-f.jpg",
+   "sheet": "sheets/dragonblood-warrior-f.jpg",
    "cuts": [
     324,
     661
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-warrior-f-t1.webp",
+     "file": "tiers/dragonblood-warrior-f-t1.webp",
      "w": 243,
      "h": 512,
      "kb": 12,
@@ -10295,7 +10295,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warrior-f-t2.webp",
+     "file": "tiers/dragonblood-warrior-f-t2.webp",
      "w": 253,
      "h": 512,
      "kb": 14,
@@ -10308,7 +10308,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-warrior-f-t3.webp",
+     "file": "tiers/dragonblood-warrior-f-t3.webp",
      "w": 272,
      "h": 512,
      "kb": 17,
@@ -10693,20 +10693,20 @@
     }
    ]
   },
-  "dragonborn-rogue-f": {
+  "dragonblood-rogue-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "rogue",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-rogue-f.jpg",
+   "sheet": "sheets/dragonblood-rogue-f.jpg",
    "cuts": [
     315,
     651
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-rogue-f-t1.webp",
+     "file": "tiers/dragonblood-rogue-f-t1.webp",
      "w": 236,
      "h": 512,
      "kb": 13,
@@ -10719,7 +10719,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-rogue-f-t2.webp",
+     "file": "tiers/dragonblood-rogue-f-t2.webp",
      "w": 252,
      "h": 512,
      "kb": 13,
@@ -10732,7 +10732,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-rogue-f-t3.webp",
+     "file": "tiers/dragonblood-rogue-f-t3.webp",
      "w": 280,
      "h": 512,
      "kb": 17,
@@ -11011,20 +11011,20 @@
     }
    ]
   },
-  "dragonborn-spellcaster-f": {
+  "dragonblood-spellcaster-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "spellcaster",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-spellcaster-f.jpg",
+   "sheet": "sheets/dragonblood-spellcaster-f.jpg",
    "cuts": [
     277,
     613
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-spellcaster-f-t1.webp",
+     "file": "tiers/dragonblood-spellcaster-f-t1.webp",
      "w": 208,
      "h": 512,
      "kb": 10,
@@ -11037,7 +11037,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-spellcaster-f-t2.webp",
+     "file": "tiers/dragonblood-spellcaster-f-t2.webp",
      "w": 252,
      "h": 512,
      "kb": 17,
@@ -11050,7 +11050,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-spellcaster-f-t3.webp",
+     "file": "tiers/dragonblood-spellcaster-f-t3.webp",
      "w": 308,
      "h": 512,
      "kb": 24,
@@ -11435,20 +11435,20 @@
     }
    ]
   },
-  "dragonborn-druid-f": {
+  "dragonblood-druid-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "druid",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-druid-f.jpg",
+   "sheet": "sheets/dragonblood-druid-f.jpg",
    "cuts": [
     312,
     640
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-druid-f-t1.webp",
+     "file": "tiers/dragonblood-druid-f-t1.webp",
      "w": 234,
      "h": 512,
      "kb": 13,
@@ -11461,7 +11461,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-druid-f-t2.webp",
+     "file": "tiers/dragonblood-druid-f-t2.webp",
      "w": 246,
      "h": 512,
      "kb": 19,
@@ -11474,7 +11474,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-druid-f-t3.webp",
+     "file": "tiers/dragonblood-druid-f-t3.webp",
      "w": 288,
      "h": 512,
      "kb": 25,
@@ -11753,20 +11753,20 @@
     }
    ]
   },
-  "dragonborn-wizard-f": {
+  "dragonblood-wizard-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "wizard",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-wizard-f.jpg",
+   "sheet": "sheets/dragonblood-wizard-f.jpg",
    "cuts": [
     297,
     640
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-wizard-f-t1.webp",
+     "file": "tiers/dragonblood-wizard-f-t1.webp",
      "w": 223,
      "h": 512,
      "kb": 10,
@@ -11779,7 +11779,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-wizard-f-t2.webp",
+     "file": "tiers/dragonblood-wizard-f-t2.webp",
      "w": 257,
      "h": 512,
      "kb": 15,
@@ -11792,7 +11792,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-wizard-f-t3.webp",
+     "file": "tiers/dragonblood-wizard-f-t3.webp",
      "w": 288,
      "h": 512,
      "kb": 21,
@@ -12124,20 +12124,20 @@
     }
    ]
   },
-  "dragonborn-ranger-f": {
+  "dragonblood-ranger-f": {
    "character": null,
-   "race": "dragonborn",
+   "race": "dragonblood",
    "class": "ranger",
    "spec": null,
    "gender": "f",
-   "sheet": "sheets/dragonborn-ranger-f.jpg",
+   "sheet": "sheets/dragonblood-ranger-f.jpg",
    "cuts": [
     295,
     619
    ],
    "tiers": [
     {
-     "file": "tiers/dragonborn-ranger-f-t1.webp",
+     "file": "tiers/dragonblood-ranger-f-t1.webp",
      "w": 221,
      "h": 512,
      "kb": 10,
@@ -12150,7 +12150,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-ranger-f-t2.webp",
+     "file": "tiers/dragonblood-ranger-f-t2.webp",
      "w": 243,
      "h": 512,
      "kb": 13,
@@ -12163,7 +12163,7 @@
      ]
     },
     {
-     "file": "tiers/dragonborn-ranger-f-t3.webp",
+     "file": "tiers/dragonblood-ranger-f-t3.webp",
      "w": 304,
      "h": 512,
      "kb": 18,
@@ -12320,8 +12320,8 @@
    "kb": 45,
    "alt": "A Forgeborn construct of brass and copper with a teal core and lens eyes in a plain traveller outfit"
   },
-  "dragonborn": {
-   "file": "races/dragonborn.webp",
+  "dragonblood": {
+   "file": "races/dragonblood.webp",
    "w": 436,
    "h": 864,
    "kb": 69,
@@ -12363,7 +12363,7 @@
    "file": "sheets/races-new.jpg",
    "order": [
     "human",
-    "dragonborn",
+    "dragonblood",
     "dark-elf",
     "orc"
    ],

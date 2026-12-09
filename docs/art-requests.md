@@ -4,6 +4,7 @@
 
 The art chat reads this heading before each pack. What the game needs from it goes here.
 
+- **The id is now `dragonblood`.** As of 9 December 2026, at Matt's word, the people's id and every file name say dragonblood: keys, races, tiles and sheets. A pack that still uses the first id in its keys merges as before, and `scripts/art/merge.py` writes the new names. New packs should use the new keys, for example `dragonblood-paladin-f`.
 - Nothing failed the check on the pack of 8 December (43 second paintings and Basher's three tiles). No repaint is asked for.
 - Merged on 9 December: 24 of the 25 paintings in `docs/art/pairings/pack-2026-12-09`. Every sheet, tile and face was viewed first. Four head points on top tiers were set by hand: dwarf-warlock-m, forgeborn-ranger-f, elf-warlock-f and dark-elf-spellcaster-m.
 - Held back: **forgeborn-warden-m**. The mace of the third figure reaches into the second figure, so its head is cut in half in tile 3 and its tip shows in tile 2. No upright cut divides them: the column count never falls to zero between the two. It needs a repaint with the figures further apart. Until then the Forgeborn Warden keeps its first painting for both genders. Its files stay in the pack folder, which is why that folder is still there.
