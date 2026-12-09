@@ -9,6 +9,8 @@ test('create a commander, then move it to another device with a save code', asyn
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.locator('[data-action="quick-start"]').click();
+  // The long way round is offered beside the path and the name.
+  await page.locator('[data-action="pick-next"]').click();
   await page.getByRole('button', { name: 'Build a commander step by step' }).click();
 
   // Step 1: the name is cleaned as it is typed, so markup never reaches the page.

@@ -48,6 +48,8 @@ export async function begin(page: Page, look = 'mark', company: Record<string, s
   await page.locator(`[data-action="pick-look"][data-id="${look}"]`).click();
   // A new class keeps the people already picked, so the figure's own people is picked too.
   await page.locator(`[data-action="pick-race"][data-id="${FIGURES[look]!.raceId}"]`).click();
+  // The people and the class are one step. The path and the name are the next.
+  await page.locator('[data-action="pick-next"]').click();
   await page.locator('[data-action="pick-spec"]').first().click();
   await page.locator('[data-action="pick-go"]').click();
   await muster(page, company);

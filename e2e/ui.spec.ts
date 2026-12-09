@@ -62,22 +62,27 @@ for (const size of PHONES) {
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.locator('[data-action="quick-start"]').click();
     await expect(page.getByRole('heading', { name: 'Human Wizard' })).toBeVisible();
-    for (const part of ['.mg-select-stage', '.mg-class-rail', '.mg-dock']) expect(await inView(page, part), part).toBe(true);
-    await expect(page.locator('.mg-dock')).toContainText('Human Wizard, Arcane path');
+    for (const part of ['.mg-board-stage', '.mg-class-rail', '.mg-dock']) expect(await inView(page, part), part).toBe(true);
+    await expect(page.locator('.mg-dock')).toContainText('Human Wizard');
     expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
 
     // A new class changes the stage and the line under the button. The people stays.
-    const before = await page.locator('.mg-select-stage img').getAttribute('src');
+    const before = await page.locator('.mg-board-stage img').getAttribute('src');
     await page.locator('[data-action="pick-look"][data-id="jus"]').click();
     await expect(page.getByRole('heading', { name: 'Human Ranger' })).toBeVisible();
-    await expect(page.locator('.mg-dock')).toContainText('Human Ranger,');
-    expect(await page.locator('.mg-select-stage img').getAttribute('src')).not.toBe(before);
+    await expect(page.locator('.mg-dock')).toContainText('Human Ranger');
+    expect(await page.locator('.mg-board-stage img').getAttribute('src')).not.toBe(before);
     // The level switch changes the picture and nothing else.
-    const low = await page.locator('.mg-select-stage img').getAttribute('src');
+    const low = await page.locator('.mg-board-stage img').getAttribute('src');
     await page.locator('[data-action="pick-tier"][data-id="t3"]').click();
     await expect(page.locator('[data-action="pick-tier"][data-id="t3"]')).toHaveAttribute('aria-pressed', 'true');
-    expect(await page.locator('.mg-select-stage img').getAttribute('src')).not.toBe(low);
+    expect(await page.locator('.mg-board-stage img').getAttribute('src')).not.toBe(low);
+    await expect(page.locator('.mg-dock')).toContainText('Human Ranger');
+    // The second step shows the same figure, the paths and the name, with the way on in view.
+    await page.locator('[data-action="pick-next"]').click();
     await expect(page.locator('.mg-dock')).toContainText('Human Ranger,');
+    for (const part of ['.mg-path-stage', '.mg-dock']) expect(await inView(page, part), part).toBe(true);
+    expect(await faults(page)).toEqual({ small: [], tiny: [], sideways: false });
   });
 }
 
@@ -130,6 +135,7 @@ test('the company page is short: six cards, Basher and March on under 1,400 px',
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.locator('[data-action="quick-start"]').click();
+  await page.locator('[data-action="pick-next"]').click();
   await page.locator('[data-action="pick-go"]').click();
   await expect(page.locator('.mg-company-card')).toHaveCount(6);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(1400);
@@ -153,7 +159,11 @@ test('home and character select fit a wide screen with no scroll', async ({ page
   const fits = (): Promise<boolean> => page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight && document.documentElement.scrollWidth <= window.innerWidth);
   expect(await fits()).toBe(true);
   await page.locator('[data-action="quick-start"]').click();
-  await expect(page.locator('.mg-select-trio .mg-stage')).toHaveCount(3);
+  // One whole figure, every people and every class on one screen, and the way on.
+  await expect(page.locator('.mg-board-stage')).toHaveCount(1);
+  for (const part of ['.mg-board-people [data-id="orc"]', '.mg-class-rail [data-id="becks"]', '.mg-dock [data-action="pick-next"]']) expect(await inView(page, part), part).toBe(true);
+  expect(await fits()).toBe(true);
+  await page.locator('[data-action="pick-next"]').click();
   expect(await fits()).toBe(true);
   expect(await inView(page, '.mg-dock [data-action="pick-go"]')).toBe(true);
   await page.locator('[data-action="pick-go"]').click();

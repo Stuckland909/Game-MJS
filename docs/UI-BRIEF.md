@@ -42,6 +42,7 @@ The tag goes out on the evening of 9 December. Work in this order and stop where
 1. Add ui-kit.css, fonts.css and the font files. Load the kit after styles.css. Nothing changes on screen yet.
 2. Home. Rebuild `viewTitle`.
 3. Character select. Rebuild the pick screen.
+   Update of 9 December 2026: the pick screen and the company editor now share one creator board. See `docs/CREATOR-PLAN.md` and the section "One creator board" in `docs/assumptions.md`.
 4. The battle dock. Fix Seal orders and Undo to the foot of the battle screen. This is the smallest change with the largest gain. If one thing ships after Home and select, ship this.
 5. Your company, as a grid with an editor sheet.
 6. Shared play: the hub and "Who are you".
