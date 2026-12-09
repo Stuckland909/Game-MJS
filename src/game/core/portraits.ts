@@ -30,6 +30,16 @@ const genderId = z.enum(['m', 'f']);
 export type Gender = z.infer<typeof genderId>;
 export const GENDERS: readonly Gender[] = ['f', 'm'];
 
+/**
+ * The side a figure is seen from. Every painting has the front. The others are painted later, one file each,
+ * named after the front with the view at the end: human-wizard-t2-right.webp. A left that is not painted is the right, mirrored.
+ */
+const viewId = z.enum(['front', 'right', 'back', 'left']);
+export type ViewId = z.infer<typeof viewId>;
+export const VIEW_IDS: readonly ViewId[] = ['front', 'right', 'back', 'left'];
+const turnSchema = z.object({ file: shipped, w: px, h: px, kb: z.number().int().min(1).max(199), focus: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]).optional() });
+export type ArtTurn = z.infer<typeof turnSchema>;
+
 const share = z.number().min(0).max(1);
 const tileSchema = imageSchema.extend({
   tier: tierId,
@@ -38,6 +48,8 @@ const tileSchema = imageSchema.extend({
   focus: z.tuple([share, share]).optional(),
   /** A small copy of a tall tile, for a frame that draws the figure small. */
   thumb: z.object({ file: shipped, w: px, h: px, kb: z.number().int().min(1).max(199) }).optional(),
+  /** The same figure from the other sides, where they are painted. */
+  views: z.object({ right: turnSchema.optional(), back: turnSchema.optional(), left: turnSchema.optional() }).optional(),
 });
 export type ArtTile = z.infer<typeof tileSchema>;
 
@@ -105,7 +117,7 @@ export function tierForLevel(level: number): TierId {
 export function shippedFiles(m: ArtManifest): string[] {
   const c = m.chronicler;
   return [
-    ...Object.values(m.subjects).flatMap((s) => s.tiers.flatMap((t) => (t.thumb ? [t.file, t.thumb.file] : [t.file]))),
+    ...Object.values(m.subjects).flatMap((s) => s.tiers.flatMap((t) => [t.file, ...(t.thumb ? [t.thumb.file] : []), ...Object.values(t.views ?? {}).map((v) => v.file)])),
     ...Object.values(m.races).map((r) => r.file),
     c.figure.file,
     c['head-wry'].file,
@@ -174,6 +186,8 @@ export type Portrait =
       focus?: [number, number];
       /** The small copy of a tier tile, where there is one. */
       thumb?: { file: string; w: number; h: number };
+      /** The figure from its other sides, where they are painted. */
+      turn?: Partial<Record<Exclude<ViewId, 'front'>, { file: string; w: number; h: number; focus?: [number, number] }>>;
     }
   | { kind: 'crest'; step: 5 };
 
@@ -191,10 +205,43 @@ function altFor(s: ArtSubject, t: ArtTile, name: string): string {
 }
 
 /** What a frame needs to crop a tile: its head point and its small copy. */
-const crop = (t: ArtTile): { focus?: [number, number]; thumb?: { file: string; w: number; h: number } } => ({
-  ...(t.focus ? { focus: t.focus } : {}),
-  ...(t.thumb ? { thumb: { file: t.thumb.file, w: t.thumb.w, h: t.thumb.h } } : {}),
-});
+const crop = (t: ArtTile): Pick<Extract<Portrait, { kind: 'art' }>, 'focus' | 'thumb' | 'turn'> => {
+  const turn: NonNullable<Extract<Portrait, { kind: 'art' }>['turn']> = {};
+  for (const side of ['right', 'back', 'left'] as const) {
+    const v = t.views?.[side];
+    if (v) turn[side] = { file: v.file, w: v.w, h: v.h, ...(v.focus ? { focus: v.focus } : {}) };
+  }
+  return {
+    ...(t.focus ? { focus: t.focus } : {}),
+    ...(t.thumb ? { thumb: { file: t.thumb.file, w: t.thumb.w, h: t.thumb.h } } : {}),
+    ...(Object.keys(turn).length ? { turn } : {}),
+  };
+};
+
+/** The sides a picture can be turned to, in the order a turn to the right meets them. A picture with the front alone has one. */
+export function viewsOf(p: Portrait): ViewId[] {
+  if (p.kind !== 'art' || !p.turn) return ['front'];
+  const has = (v: ViewId): boolean => v === 'front' || !!p.turn?.[v] || (v === 'left' && !!p.turn?.right) || (v === 'right' && !!p.turn?.left);
+  return VIEW_IDS.filter(has);
+}
+
+/** The file that shows a picture from one side. A side with no painting of its own is its opposite, mirrored. An unknown side is the front. */
+export function viewFile(p: Portrait, view: ViewId): { file: string; w: number; h: number; focus?: [number, number]; mirrored: boolean } | undefined {
+  if (p.kind !== 'art') return undefined;
+  const front = { file: p.file, w: p.w, h: p.h, ...(p.focus ? { focus: p.focus } : {}), mirrored: false };
+  if (view === 'front' || !viewsOf(p).includes(view)) return front;
+  const own = p.turn?.[view];
+  if (own) return { ...own, mirrored: false };
+  const twin = view === 'left' ? p.turn?.right : view === 'right' ? p.turn?.left : undefined;
+  return twin ? { ...twin, ...(twin.focus ? { focus: [1 - twin.focus[0], twin.focus[1]] as [number, number] } : {}), mirrored: true } : front;
+}
+
+/** The next side on a turn. `step` is 1 for a turn to the right and -1 for a turn to the left. */
+export function turnView(p: Portrait, view: ViewId, step: 1 | -1): ViewId {
+  const all = viewsOf(p);
+  const at = Math.max(0, all.indexOf(view));
+  return all[(at + step + all.length) % all.length]!;
+}
 
 function fromSubject(id: string, s: ArtSubject, tier: TierId, step: Exclude<ArtStep, 5>, name: string, sketch = step !== 1): Portrait {
   const t = s.tiers[TIER_IDS.indexOf(tier)]!;
