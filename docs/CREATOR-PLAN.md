@@ -1,7 +1,7 @@
 <creator_plan>
 
 <what_this_is>
-Plan for the character creator, the phase after the birthday release. Claude wrote it in Matt's art chat on 9 December 2026 and brought it up to date at 11:00 UTC, after the day's painting. It goes to the game session as a plan to read. It is not a brief. Build nothing from it, and change nothing in the birthday release on its account, until Matt asks.
+Plan for the character creator. Claude wrote it in Matt's art chat on 9 December 2026. An early copy reached the game session that morning, and the game session built the creator board from it at Matt's word. This copy is of 11:15 UTC. It carries the decisions Matt made after the early copy and the day's painting. The tag birthday-release stands. When the decisions ship is for Matt and the game session.
 
 Claude read the game repository at commit 94b9c5e, the one tagged birthday-release.
 </what_this_is>
@@ -16,6 +16,11 @@ Matt's decisions of 9 December, 08:45.
 2. A people takes only its kindred callings. Every other class is closed to it.
 3. The Dwarf's kindred callings gain the Priest, so Izzee's Dwarf Priest stays open.
 4. Matt is not the Starborn Warden.
+
+Matt's decisions of 9 December, 10:50.
+5. A path painting shows only on a hero of the people painted.
+6. Each path sheet keeps the person from its class painting. The repaints are done.
+7. The Ally's new people or class: "choose one". Claude chose a Dragonblood Warden of the Aegis path. Matt is free to overturn it.
 </decisions>
 
 <the_table>
@@ -33,7 +38,7 @@ That opens 48 of the 120 pairings and closes 72. Every class stays open to at le
 </the_table>
 
 <what_the_rule_touches>
-- The cast. Jus, Ety, Becks, Izzee, Kenny and Basher keep an open pairing. The nameless Ally starts as a Starborn Warden, which the rule closes. The Ally needs a new people or a new class.
+- The cast. Jus, Ety, Becks, Izzee, Kenny and Basher keep an open pairing. The nameless Ally starts as a Starborn Warden, which the rule closes. He becomes a Dragonblood Warden of the Aegis path: the same class, path and kit on a people that takes the Warden.
 - The paintings. The game holds 206. A player reaches 79 of them under the rule. The other 127 belong to closed pairings.
 - The kindred edge. Every hero who is not Human now always has it. It becomes the people's edge.
 - Saves. A save made before the rule sometimes holds a closed pairing. Let it stand.
@@ -55,7 +60,7 @@ The layout is the game's own. Peoples sit at the side as faces. Classes run alon
 - Choosing a people closes the classes outside its callings. A closed class shows dimmed with a lock, does not select, and says "Closed to this people". If the class in hand closes, the first open class takes its place.
 - The level switch chooses which of the three tiers shows. It is a view. Where a mode starts a character above level 1, it also sets that level. Open for Matt.
 - The people panel lists the callings. The class panel names the people's edge.
-- The path step follows. Each class now has a painting for each of its three paths, on one people and one gender. Which hero wears a path painting is open for Matt.
+- The path step follows. Each class has a painting for each of its three paths, on one people and one gender. A hero of that people wears it. A hero of another people keeps the pairing's own painting.
 </behaviour>
 
 <what_the_paintings_cover>
@@ -75,22 +80,23 @@ Set aside by Matt for now. The notes stay for the day it returns.
 <data_the_game_will_need>
 - The closed pairs, read from `kin`, with the line the player reads.
 - The Priest in the Dwarf's `kin`.
-- A new starter for the Ally.
-- A path on a subject, for the 30 path paintings, and a rule for which hero wears one.
+- The Ally's starter as a Dragonblood Warden, Aegis, with the look dragonblood-warden.
+- A path on a subject, for the 30 path paintings, and a step in the lookup for a hero of the people painted.
 - A choice on the 127 pictures of closed pairings: ship them, or leave them out and save about 5 MB.
 </data_the_game_will_need>
 
 <order>
-1. Done on 9 December: the 18 second paintings and the 30 path paintings.
-2. The brief for the game session, when Matt says, with the screens above.
-3. Turning, if Matt returns to it.
+1. Done on 9 December by the art chat: the 18 second paintings and the 30 path paintings.
+2. Done on 9 December by the game session: the creator board, with every class open and the front only.
+3. Next for the game session: the closed table, the Ally's starter and the path step in the lookup. docs/PAIRINGS-2026-12-09b.md gives each.
+4. Turning, if Matt returns to it.
 </order>
 
 <open_for_matt>
-1. The Ally's new people or class.
-2. Whether the level switch is a view only.
-3. Whether the pictures of closed pairings stay in the game.
-4. Who wears a path painting: only a hero of the people painted, or every hero of that class and path.
+1. Whether the level switch is a view only. The game session built it as a view.
+2. Whether the pictures of closed pairings stay in the game.
+3. Whether a save that holds a closed pair stands. Claude's advice is yes.
+4. Whether to paint the paths on more peoples.
 </open_for_matt>
 
 </creator_plan>

@@ -18,19 +18,27 @@ test('the commander is stored when the player begins, and the company starts rea
   await expect(page.getByRole('heading', { name: 'Who will you be?' })).toBeVisible();
   // The screen opens on a ready choice the player can change. Nothing is stored until the player begins.
   await expect(page.locator('button[data-action="pick-look"][aria-pressed="true"]')).toHaveAttribute('data-id', 'mark');
+  await expect(page.locator('button[data-action="pick-next"]')).toContainText('Human Wizard');
+  // The second step holds the path and the name.
+  await page.locator('[data-action="pick-next"]').click();
+  await expect(page.getByRole('heading', { name: 'Path and name' })).toBeVisible();
   await expect(page.locator('button[data-action="pick-go"]')).toContainText('Begin as Mark');
   await expect(page.locator('button[data-action="pick-go"]')).toContainText('Human Wizard, Arcane path');
   expect(await saved(page)).toBeNull();
 
   // A name is plain text however it is typed.
   await page.locator('#pick-name').fill('<b>Mark</b>');
+  await page.locator('[data-action="pick-back"]').click();
   await page.locator('button[data-action="pick-look"][data-id="paladin"]').click();
+  await page.locator('[data-action="pick-next"]').click();
   await expect(page.locator('#pick-name')).not.toHaveValue(/[<>]/);
   await page.locator('#pick-name').fill('Mark');
   // A new class keeps the people and takes its first path. The stage and the button follow each choice.
   await expect(page.getByRole('heading', { name: 'Human Paladin' })).toBeVisible();
   await expect(page.locator('button[data-action="pick-go"]')).toContainText('Human Paladin, Protector path');
+  await page.locator('[data-action="pick-back"]').click();
   await page.locator('button[data-action="pick-race"][data-id="dragonblood"]').click();
+  await page.locator('[data-action="pick-next"]').click();
   await page.locator('button[data-action="pick-spec"][data-id="avenger"]').click();
   await expect(page.locator('button[data-action="pick-spec"][aria-pressed="true"]')).toHaveAttribute('data-id', 'avenger');
   await expect(page.locator('button[data-action="pick-go"]')).toContainText('Dragonblood Paladin, Avenger path');
@@ -169,4 +177,33 @@ test('a save from before starters keeps its choices, and a calling that does not
   await expect(page.locator('#muster-ally')).toContainText('Starborn Warden');
   await page.locator('.mg-company > .mg-dock .mg-btn--primary').click();
   await expect(page.getByRole('button', { name: 'Take command' })).toBeVisible();
+});
+
+test('a seat in shared play builds its commander on the same creator board, and the commander takes the seat', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.locator('[data-action="post"]').click();
+  await page.locator('[data-action="band-new"]').click();
+  await page.locator('[data-action="band-build"]').click();
+  // The same board as a first run: peoples at the side, classes along the foot, one figure.
+  await expect(page.getByRole('heading', { name: 'Who will you be?' })).toBeVisible();
+  await expect(page.locator('.mg-board-people [data-action="pick-race"]')).toHaveCount(8);
+  await expect(page.locator('.mg-class-rail [data-action="pick-look"]')).toHaveCount(15);
+  // Back leads to the seat picker, and nothing is stored.
+  await page.locator('.mg-select [data-action="pick-quit"]').click();
+  await expect(page.locator('[data-action="band-build"]')).toBeVisible();
+  expect(await saved(page)).toBeNull();
+  await page.locator('[data-action="band-build"]').click();
+  await page.locator('[data-action="pick-race"][data-id="orc"]').click();
+  await page.locator('[data-action="pick-look"][data-id="becks"]').click();
+  await page.locator('[data-action="pick-next"]').click();
+  await page.locator('#pick-name').fill('Gorm');
+  await page.locator('[data-action="pick-go"]').click();
+  // The new commander is saved and sits in the seat. The company screen does not open.
+  await expect(page.locator('[data-action="band-hero"][aria-pressed="true"]')).toContainText('Gorm');
+  await expect(page.getByRole('heading', { name: 'Your company' })).toHaveCount(0);
+  expect((await saved(page))?.sheet).toMatchObject({ name: 'Gorm', raceId: 'orc', classId: 'berserker' });
+  expect(errors).toEqual([]);
 });

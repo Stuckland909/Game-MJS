@@ -3,7 +3,7 @@ import { applyCallings, callingSheet, callingsFor, callingTitle, castCommander, 
 import { spokenLines, winLine, type Voice } from '../core/voice';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { kinOf, buildBattle, HERO_TEMPLATE_ID, raceOf, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { closedWhy, openClassFor, kinOf, buildBattle, HERO_TEMPLATE_ID, raceOf, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
@@ -30,14 +30,15 @@ import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
 import { artUrl, fieldFor, handStyle, mountPicture, titleArt } from './art';
 import { castGender, chroniclerImg, companionPicture, figureTile, heroPicture, installPictureFallback, pictureCard, shownGender, warmCast } from './portrait';
-import { tierForLevel, type ChroniclerPose, type Gender, type Portrait, type TierId } from '../core/portraits';
+import { tierForLevel, turnView, type ChroniclerPose, type Gender, type Portrait, type TierId, type ViewId } from '../core/portraits';
 import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
 import { viewHome, viewMore, type HomeView } from './home';
-import { viewSelect, stageFigure } from './select';
+import { viewSelect } from './select';
+import { stageFigure } from './creator-board';
 import { icon, portrait, dock, roleMark, bigButton } from './kit';
 import { companyEditor, viewCompany, type CompanyView } from './company';
 import { lastSeat, rememberSeat, rememberSeatCalling, seatCallings } from './seats';
@@ -72,9 +73,25 @@ interface Report {
 interface App {
   /** A new game: the name typed and the figure picked. Nothing is picked until the player picks it. */
   /** Character select: the class figure, the people, the path and the name picked so far, and the level the stage previews. */
-  pick?: { slot: number; name: string; look?: string | undefined; raceId?: string | undefined; specId?: string | undefined; tier?: TierId | undefined; gender?: Gender | undefined };
+  pick?: {
+    slot: number;
+    name: string;
+    look?: string | undefined;
+    raceId?: string | undefined;
+    specId?: string | undefined;
+    tier?: TierId | undefined;
+    gender?: Gender | undefined;
+    /** The first step picks a people and a class. The second picks a path and a name. */
+    step?: 'who' | 'path' | undefined;
+    /** The side of the figure the stage shows. */
+    view?: ViewId | undefined;
+    /** One sentence the board says once: why a closed class did not select, or what the choice fell to. */
+    said?: string | undefined;
+    /** Opened from a seat in shared play: the new commander takes that seat. */
+    band?: boolean | undefined;
+  };
   /** The company chooses: the row that is open, and what is picked so far for each one, before it is enough to save. */
-  muster?: { open?: string | undefined; draft: Record<string, MusterEdit>; tier?: TierId | undefined; opening?: boolean | undefined };
+  muster?: { open?: string | undefined; draft: Record<string, MusterEdit>; tier?: TierId | undefined; opening?: boolean | undefined; view?: ViewId | undefined; said?: string | undefined };
   /** Where the game goes once the company has chosen. */
   afterMuster?: (() => void) | undefined;
   /** The tier whose new look the Chronicler has already presented on this debrief. */
@@ -428,6 +445,26 @@ export function startApp(el: HTMLElement): void {
       onClick(e);
     }
   });
+  // Left and right turn the figure on the creator board, where more than one side of it is painted.
+  // The page listens, and not the game's own element: a redraw drops the focus, and the keys must still turn the figure.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+    if (turnFigure(e.key === 'ArrowRight' ? 1 : -1)) e.preventDefault();
+  });
+  // A drag across the stage turns the figure the way the finger went.
+  let dragFrom: number | undefined;
+  root.addEventListener('pointerdown', (e) => {
+    dragFrom = e.target instanceof Element && e.target.closest('.mg-board-stage[data-turns]') && !e.target.closest('button') ? e.clientX : undefined;
+  });
+  root.addEventListener('pointerup', (e) => {
+    const from = dragFrom;
+    dragFrom = undefined;
+    if (from !== undefined && Math.abs(e.clientX - from) >= 36) turnFigure(e.clientX < from ? 1 : -1);
+  });
+  root.addEventListener('pointercancel', () => {
+    dragFrom = undefined;
+  });
   render();
 }
 
@@ -651,7 +688,7 @@ function resetBattleView(): void {
 }
 
 /** Build the ready Wizard in the first free slot and go straight to the first briefing. */
-function quickStart(slot = firstEmptySlot()): void {
+function quickStart(slot = firstEmptySlot(), band = false): void {
   if (slot < 0 || slot >= SLOT_COUNT) {
     app.notice = 'All three save slots are in use. Delete one to start a new commander.';
     app.screen = 'slots';
@@ -660,7 +697,7 @@ function quickStart(slot = firstEmptySlot()): void {
   // The screen opens on the starter: the ready commander's class and people, on the first path. One tap begins.
   const ready = quickStartSheet(DEFAULT_NAME);
   const f = figureList().find((x) => x.classId === ready.classId) ?? figureList()[0];
-  app.pick = { slot, name: DEFAULT_NAME, look: f?.look, raceId: ready.raceId, specId: f ? specsOf(gameData, f.classId)[0]?.id : undefined };
+  app.pick = { slot, name: DEFAULT_NAME, look: f?.look, raceId: ready.raceId, specId: f ? specsOf(gameData, f.classId)[0]?.id : undefined, step: 'who', ...(band ? { band: true } : {}) };
   app.screen = 'pick';
 }
 
@@ -677,7 +714,40 @@ function finishPick(): void {
   if (!sheet) return;
   writeProfile(d.slot, newProfile(sheet, Date.now()));
   app.pick = undefined;
+  if (d.band && app.bandSetup) {
+    // Built from the seat picker: the new commander takes the seat.
+    app.bandSetup.hero = `${SLOT}${d.slot}`;
+    app.bandSetup.saved = true;
+    app.screen = 'band-setup';
+    return;
+  }
   showCompany(() => startMission(missions[0]?.id ?? 'm1-laying-plans', app.difficulty));
+}
+
+/** Turn the figure on the creator board one side round. False when the stage on screen has one side only. */
+function turnFigure(step: 1 | -1): boolean {
+  const arrow = root.querySelector<HTMLElement>(`.mg-board-stage[data-turns] .mg-turn[data-id="${step}"]`);
+  if (!arrow) return false;
+  handleAction(arrow.dataset.action ?? '', arrow.dataset);
+  render();
+  return true;
+}
+
+/** "No Dwarf is a Warlock." and the reason the people's table gives. */
+const shutWords = (raceId: string | undefined, classId: string | undefined): string | undefined => {
+  const race = gameData.races.find((r) => r.id === raceId);
+  const cls = gameData.classes.find((c) => c.id === classId);
+  const why = closedWhy(race, classId);
+  return race && cls && why ? `No ${race.name} is a ${cls.name}. ${why}` : undefined;
+};
+
+/** The figure on the pick screen's stage, as the screen draws it. */
+function pickPicture(): Portrait | undefined {
+  const d = app.pick;
+  const f = figureOf(d?.look);
+  if (!d || !f) return undefined;
+  const raceId = d.raceId ?? f.raceId;
+  return heroPicture({ name: d.name, raceId, classId: f.classId, specId: undefined, xp: 0, look: raceId === f.raceId ? f.look : undefined, gender: d.gender ?? shownGender({ raceId, classId: f.classId, look: raceId === f.raceId ? f.look : undefined }) }, d.tier ?? 't1');
 }
 
 function openCreator(slot = firstEmptySlot()): void {
@@ -2314,15 +2384,54 @@ function handleAction(action: string, data: DOMStringMap): void {
       // A new class keeps the people and the name. The path falls to the first the class offers.
       const f = figureOf(data.id);
       if (app.pick && f && f.look !== app.pick.look) {
-        app.pick.raceId = app.pick.raceId ?? figureOf(app.pick.look)?.raceId ?? f.raceId;
+        const raceId = app.pick.raceId ?? figureOf(app.pick.look)?.raceId ?? f.raceId;
+        const shut = shutWords(raceId, f.classId);
+        app.pick.said = shut;
+        if (shut) break;
+        app.pick.raceId = raceId;
         app.pick.look = f.look;
         app.pick.specId = specsOf(gameData, f.classId)[0]?.id;
       }
       break;
     }
-    case 'pick-race':
-      if (app.pick?.look && gameData.races.some((r) => r.id === data.id)) app.pick.raceId = data.id;
+    case 'pick-shut':
+      // A closed class does not select. The board says why.
+      if (app.pick) app.pick.said = shutWords(app.pick.raceId ?? figureOf(app.pick.look)?.raceId, data.id);
       break;
+    case 'pick-race': {
+      const race = gameData.races.find((r) => r.id === data.id);
+      const f = figureOf(app.pick?.look);
+      if (!app.pick || !f || !race) break;
+      app.pick.raceId = race.id;
+      app.pick.said = undefined;
+      // A people who close the class in hand take up their first open kindred calling, and the board says so.
+      const open = openClassFor(race, gameData.classes, f.classId);
+      const next = open && open !== f.classId ? figureList().find((x) => x.classId === open) : undefined;
+      if (next) {
+        app.pick.said = `${shutWords(race.id, f.classId) ?? ''} The choice moved to ${gameData.classes.find((c) => c.id === open)?.name ?? ''}.`;
+        app.pick.look = next.look;
+        app.pick.specId = specsOf(gameData, next.classId)[0]?.id;
+      }
+      break;
+    }
+    case 'pick-next':
+      if (app.pick) {
+        app.pick.step = 'path';
+        app.pick.said = undefined;
+      }
+      break;
+    case 'pick-back':
+      if (app.pick) app.pick.step = 'who';
+      break;
+    case 'pick-quit':
+      app.pick = undefined;
+      app.screen = app.bandSetup ? 'band-setup' : 'title';
+      break;
+    case 'pick-turn': {
+      const p = pickPicture();
+      if (app.pick && p && (data.id === '1' || data.id === '-1')) app.pick.view = turnView(p, app.pick.view ?? 'front', data.id === '1' ? 1 : -1);
+      break;
+    }
     case 'pick-spec': {
       const f = figureOf(app.pick?.look);
       if (app.pick && f && specsOf(gameData, f.classId).some((x) => x.id === data.id)) app.pick.specId = data.id;
@@ -2353,8 +2462,20 @@ function handleAction(action: string, data: DOMStringMap): void {
       }
       break;
     case 'muster-close':
-      if (app.muster) app.muster.open = undefined;
+      if (app.muster) {
+        app.muster.open = undefined;
+        app.muster.said = undefined;
+        app.muster.view = undefined;
+      }
       break;
+    case 'muster-shut':
+      if (app.muster && data.who) app.muster.said = shutWords(callingsOf()?.[data.who]?.raceId, data.id);
+      break;
+    case 'muster-turn': {
+      const p = app.muster?.open ? companyView().editor?.board.stage : undefined;
+      if (app.muster && p && (data.id === '1' || data.id === '-1')) app.muster.view = turnView(p, app.muster.view ?? 'front', data.id === '1' ? 1 : -1);
+      break;
+    }
     case 'muster-tier':
       if (app.muster && (data.id === 't1' || data.id === 't2' || data.id === 't3')) app.muster.tier = data.id;
       break;
@@ -2381,9 +2502,19 @@ function handleAction(action: string, data: DOMStringMap): void {
       const id = data.id ?? '';
       if (!app.muster || musterLocked() || !roster.some((c) => c.chooses && c.templateId === who)) break;
       const d = musterEdit(who);
+      app.muster.said = undefined;
       if (action === 'muster-race' && gameData.races.some((r) => r.id === id)) {
         d.raceId = id;
         d.look = undefined;
+        // A people who close the class in hand take up their first open kindred calling, and the board says so.
+        const open = d.classId ? openClassFor(gameData.races.find((r) => r.id === id), gameData.classes, d.classId) : undefined;
+        if (open && open !== d.classId) {
+          app.muster.said = `${shutWords(id, d.classId) ?? ''} The choice moved to ${gameData.classes.find((c) => c.id === open)?.name ?? ''}.`;
+          d.classId = open;
+          d.specId = specsOf(gameData, open)[0]?.id;
+        }
+      } else if (action === 'muster-class' && shutWords(d.raceId, id)) {
+        app.muster.said = shutWords(d.raceId, id);
       } else if (action === 'muster-class' && gameData.classes.some((c) => c.id === id && c.available) && d.classId !== id) {
         // A new class keeps the people and takes the first path the class offers.
         d.classId = id;
@@ -2875,7 +3006,8 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (app.bandSetup) app.bandSetup.saved = !app.bandSetup.saved;
       break;
     case 'band-build':
-      if (app.bandSetup) openCreator();
+      // The same creator board as a first run. The commander it makes takes the seat.
+      if (app.bandSetup) quickStart(firstEmptySlot(), true);
       break;
     case 'band-calling':
       if (sharedPick() && !musterLocked() && roster.some((c) => c.chooses && c.templateId === data.id)) app.muster = { draft: {}, open: data.id, tier: 't1', opening: true };
@@ -3072,6 +3204,10 @@ function render(): void {
       html =
         app.pick && f
           ? viewSelect({
+              step: app.pick.step ?? 'who',
+              view: app.pick.view ?? 'front',
+              back: app.pick.band ? 'pick-quit' : 'title',
+              said: app.pick.said,
               name: app.pick.name,
               look: f.look,
               raceId: app.pick.raceId ?? f.raceId,
@@ -3155,7 +3291,7 @@ function render(): void {
   const kept = new Map<string, [number, number]>();
   for (const el of root.querySelectorAll<HTMLElement>('[data-keep]')) kept.set(el.dataset.keep ?? '', [el.scrollLeft, el.scrollTop]);
   root.innerHTML = html;
-  const view = app.clash ? `${app.screen}:clash` : app.screen;
+  const view = app.clash ? `${app.screen}:clash` : app.screen === 'pick' ? `pick:${app.pick?.step ?? 'who'}` : app.screen;
   if (view === drawnView) {
     for (const el of root.querySelectorAll<HTMLElement>('[data-keep]')) {
       const at = kept.get(el.dataset.keep ?? '');
@@ -3845,24 +3981,35 @@ function companyView(): CompanyView {
     const t = fieldBase().templates[open];
     const starter = starterOf(gameData, open);
     const picked = d.traits ?? k?.traits ?? [];
-    const sketchOf = (raceId: string): boolean => {
-      const pic = companionPicture(c, w.name, 1, { raceId, classId: k?.classId ?? '' });
-      return pic.kind === 'art' && pic.sketch;
-    };
+    const raceId = k?.raceId ?? '';
+    const classId = k?.classId ?? '';
+    const race = gameData.races.find((r) => r.id === raceId);
+    const sex = k?.gender ? { gender: k.gender } : {};
+    const held = k ? callingSheet(gameData, 'x', { raceId, classId, ...(k.specId ? { specId: k.specId } : {}) }) : undefined;
     editor = {
       id: open,
       name: w.name,
       headline: `${w.trait ? `${w.trait}. ` : ''}${raceName(k?.raceId)} ${className(k?.classId)}.`,
-      role: t?.role ?? 'damage',
-      classId: k?.classId ?? '',
-      stage: companionPicture(c, w.name, tier === 't1' ? 1 : tier === 't2' ? 10 : 20, pair),
-      tier,
+      board: {
+        act: 'muster',
+        classAction: 'muster-class',
+        who: open,
+        title: `${raceName(raceId)} ${className(classId)}`.trim(),
+        raceId,
+        classId,
+        role: t?.role ?? 'damage',
+        gender: shownGender({ raceId: k?.raceId, classId: k?.classId, look: k?.look, gender: k?.gender ?? castGender(c) }),
+        tier,
+        view: app.muster?.view ?? 'front',
+        stage: companionPicture(c, w.name, tier === 't1' ? 1 : tier === 't2' ? 10 : 20, pair),
+        // Each face is the pairing it would make: that people in the class chosen, or the people chosen in that class.
+        peoples: gameData.races.map((r) => ({ id: r.id, name: r.name, face: companionPicture(c, w.name, 1, { raceId: r.id, classId, ...sex }), on: r.id === raceId })),
+        classes: figureList().map((f) => ({ id: f.classId, classId: f.classId, name: className(f.classId), face: k ? companionPicture(c, w.name, 1, { raceId, classId: f.classId, ...sex }) : figureTile(f.look, 't1'), on: f.classId === classId, closed: closedWhy(race, f.classId) })),
+        hand: held ? inHand(held.weapon, held.offhand, { compact: true }) : '',
+        said: app.muster?.said,
+      },
       facts: t ? `${ROLE_WORDS[t.role] ?? ''}. ${t.abilities.map((a) => a.name).join(', ')}.` : '',
-      classes: figureList().map((f) => ({ id: f.classId, name: className(f.classId), picture: k ? companionPicture(c, w.name, 1, { raceId: k.raceId, classId: f.classId, ...(k.gender ? { gender: k.gender } : {}) }) : figureTile(f.look, 't1'), on: f.classId === k?.classId })),
-      races: gameData.races.map((r) => ({ id: r.id, name: r.name, on: r.id === k?.raceId, sketch: sketchOf(r.id) })),
       specs: k ? specsOf(gameData, k.classId).map((x) => ({ id: x.id, name: x.name, on: x.id === k.specId })) : [],
-      gender: shownGender({ raceId: k?.raceId, classId: k?.classId, look: k?.look, gender: k?.gender ?? castGender(c) }),
-      raceId: k?.raceId ?? '',
       traits: companionTraits(gameData).map((x) => ({ id: x.id, name: x.name, body: `${x.benefit.text} ${x.cost.text}`, on: picked.includes(x.id) })),
       fightsAs: d.name ?? k?.name ?? w.name,
       gift: baseContent.templates[open]?.abilities.find((a) => a.id === c.gift?.ability)?.name ?? '',

@@ -60,6 +60,8 @@ export const raceSchema = z.object({
   trait: z.object({ id: z.string(), name: z.string(), desc: z.string(), passive: z.string().optional(), mods: modsSchema.optional(), grants: abilitySchema.optional() }),
   /** Kindred callings: the classes this people takes to, and the small edge a hero of one of them carries. */
   kin: z.object({ name: z.string(), desc: z.string(), classes: z.array(z.string()).min(1), mods: modsSchema }).optional(),
+  /** Classes closed to this people, each with the sentence the player reads. Empty or absent: every class is open. */
+  closed: z.array(z.object({ classId: z.string(), why: z.string().min(4).max(160) })).optional(),
   beast: z.string(),
   /** The unit a Naturalist of this race may keep from the start, once it is built. */
   beastId: z.string().optional(),
@@ -74,6 +76,21 @@ export type Race = z.infer<typeof raceSchema>;
 /** The people's kindred edge, when the class is one of its kindred callings. */
 export function kinOf(race: Race | undefined, classId: string | undefined): Race['kin'] {
   return race?.kin && classId && race.kin.classes.includes(classId) ? race.kin : undefined;
+}
+
+/** Why a class is closed to a people, in the words the player reads. Undefined when the class is open. */
+export function closedWhy(race: Race | undefined, classId: string | undefined): string | undefined {
+  return classId ? race?.closed?.find((c) => c.classId === classId)?.why : undefined;
+}
+
+/**
+ * The class a people take up when the one asked for is closed to them: their first kindred calling that is open,
+ * then the first open class. The class asked for comes back unchanged when it is open.
+ */
+export function openClassFor(race: Race | undefined, classes: readonly { id: string; available: boolean }[], classId: string): string | undefined {
+  const open = (id: string): boolean => classes.some((c) => c.id === id && c.available) && !closedWhy(race, id);
+  if (open(classId)) return classId;
+  return race?.kin?.classes.find(open) ?? classes.find((c) => open(c.id))?.id;
 }
 
 const perkSchema = z.object({ text: z.string(), mods: modsSchema.optional(), passive: z.string().optional() });
@@ -441,6 +458,8 @@ export function validateSheet(data: GameData, sheet: Sheet): string[] {
   if (!cls) errors.push('Unknown class.');
   if (!race || !cls) return errors;
   if (!cls.available) errors.push(`${cls.name} is not available yet.`);
+  const shut = closedWhy(race, cls.id);
+  if (shut) errors.push(`No ${race.name} is a ${cls.name}. ${shut}`);
   if (sheet.specId) {
     const spec = cls.specs?.find((s) => s.id === sheet.specId);
     if (!spec) errors.push('Unknown specialisation.');

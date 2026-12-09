@@ -1,0 +1,365 @@
+{
+ "elf": {
+  "kin": [
+   "ranger",
+   "druid",
+   "wizard",
+   "spellcaster",
+   "rogue"
+  ],
+  "closed": [
+   {
+    "classId": "warrior",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   },
+   {
+    "classId": "priest",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   },
+   {
+    "classId": "witch-doctor",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   },
+   {
+    "classId": "warlock",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   },
+   {
+    "classId": "titan",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   },
+   {
+    "classId": "warden",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   },
+   {
+    "classId": "berserker",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   },
+   {
+    "classId": "cleric",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   },
+   {
+    "classId": "monk",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   },
+   {
+    "classId": "paladin",
+    "why": "An Elf keeps to the kindred callings: Ranger, Druid, Wizard, Spellcaster and Rogue."
+   }
+  ]
+ },
+ "dwarf": {
+  "kin": [
+   "titan",
+   "warrior",
+   "cleric",
+   "paladin",
+   "priest"
+  ],
+  "closed": [
+   {
+    "classId": "wizard",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   },
+   {
+    "classId": "spellcaster",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   },
+   {
+    "classId": "witch-doctor",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   },
+   {
+    "classId": "warlock",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   },
+   {
+    "classId": "warden",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   },
+   {
+    "classId": "ranger",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   },
+   {
+    "classId": "berserker",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   },
+   {
+    "classId": "druid",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   },
+   {
+    "classId": "monk",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   },
+   {
+    "classId": "rogue",
+    "why": "A Dwarf keeps to the kindred callings: Titan, Warrior, Cleric, Paladin and Priest."
+   }
+  ]
+ },
+ "starborn": {
+  "kin": [
+   "wizard",
+   "spellcaster",
+   "warlock",
+   "priest"
+  ],
+  "closed": [
+   {
+    "classId": "warrior",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "witch-doctor",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "titan",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "warden",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "ranger",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "berserker",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "cleric",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "druid",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "monk",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "paladin",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   },
+   {
+    "classId": "rogue",
+    "why": "A Starborn keeps to the kindred callings: Wizard, Spellcaster, Warlock and Priest."
+   }
+  ]
+ },
+ "forgeborn": {
+  "kin": [
+   "titan",
+   "warden",
+   "warrior",
+   "monk"
+  ],
+  "closed": [
+   {
+    "classId": "wizard",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "spellcaster",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "priest",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "witch-doctor",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "warlock",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "ranger",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "berserker",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "cleric",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "druid",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "paladin",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   },
+   {
+    "classId": "rogue",
+    "why": "A Forgeborn keeps to the kindred callings: Titan, Warden, Warrior and Monk."
+   }
+  ]
+ },
+ "dragonblood": {
+  "kin": [
+   "paladin",
+   "berserker",
+   "warden",
+   "cleric",
+   "monk"
+  ],
+  "closed": [
+   {
+    "classId": "wizard",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   },
+   {
+    "classId": "spellcaster",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   },
+   {
+    "classId": "warrior",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   },
+   {
+    "classId": "priest",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   },
+   {
+    "classId": "witch-doctor",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   },
+   {
+    "classId": "warlock",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   },
+   {
+    "classId": "titan",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   },
+   {
+    "classId": "ranger",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   },
+   {
+    "classId": "druid",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   },
+   {
+    "classId": "rogue",
+    "why": "A Dragonblood keeps to the kindred callings: Paladin, Berserker, Warden, Cleric and Monk."
+   }
+  ]
+ },
+ "dark-elf": {
+  "kin": [
+   "rogue",
+   "warlock",
+   "witch-doctor",
+   "priest",
+   "ranger"
+  ],
+  "closed": [
+   {
+    "classId": "wizard",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   },
+   {
+    "classId": "spellcaster",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   },
+   {
+    "classId": "warrior",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   },
+   {
+    "classId": "titan",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   },
+   {
+    "classId": "warden",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   },
+   {
+    "classId": "berserker",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   },
+   {
+    "classId": "cleric",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   },
+   {
+    "classId": "druid",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   },
+   {
+    "classId": "monk",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   },
+   {
+    "classId": "paladin",
+    "why": "A Dark Elf keeps to the kindred callings: Rogue, Warlock, Witch Doctor, Priest and Ranger."
+   }
+  ]
+ },
+ "orc": {
+  "kin": [
+   "berserker",
+   "warrior",
+   "witch-doctor",
+   "ranger",
+   "druid"
+  ],
+  "closed": [
+   {
+    "classId": "wizard",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   },
+   {
+    "classId": "spellcaster",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   },
+   {
+    "classId": "priest",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   },
+   {
+    "classId": "warlock",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   },
+   {
+    "classId": "titan",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   },
+   {
+    "classId": "warden",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   },
+   {
+    "classId": "cleric",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   },
+   {
+    "classId": "monk",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   },
+   {
+    "classId": "paladin",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   },
+   {
+    "classId": "rogue",
+    "why": "An Orc keeps to the kindred callings: Berserker, Warrior, Witch Doctor, Ranger and Druid."
+   }
+  ]
+ }
+}

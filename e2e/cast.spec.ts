@@ -14,7 +14,7 @@ async function loaded(page: Page, selector: string): Promise<number> {
 async function wellFormed(page: Page): Promise<void> {
   const bad = await page.locator('.picture img, .mg-portrait img, .mg-stage img, .chron-art').evaluateAll((els) =>
     // A picture inside a named chip is decoration and carries an empty alt. Every other picture describes itself.
-    els.filter((el) => (el.closest('.mg-pick') ? !el.hasAttribute('alt') : !el.getAttribute('alt')) || !el.getAttribute('width') || !el.getAttribute('height')).length,
+    els.filter((el) => (el.closest('.mg-pick, .mg-face') ? !el.hasAttribute('alt') : !el.getAttribute('alt')) || !el.getAttribute('width') || !el.getAttribute('height')).length,
   );
   expect(bad).toBe(0);
 }
@@ -39,17 +39,26 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
   expect(await loaded(page, 'button[data-action="pick-look"] .mg-portrait img')).toBe(15);
   await expect(page.locator('button[data-action="pick-look"] .mg-portrait--sketch')).toHaveCount(0);
   await expect(page.locator('button[data-action="pick-look"][data-id="basher"]')).toHaveCount(0);
-  // The stage shows the three looks the figure grows through. A Human Wizard is painted, and so is a Dragonblood Paladin.
-  expect(await loaded(page, '.mg-select-trio .mg-stage img')).toBe(3);
+  // The stage shows one whole figure, at each of the three looks it grows through. A Human Wizard is painted, and so is a Dragonblood Paladin.
+  const threeLooks = async (): Promise<void> => {
+    for (const tier of ['t2', 't3', 't1']) {
+      await page.locator(`[data-action="pick-tier"][data-id="${tier}"]`).click();
+      await expect(page.locator('.mg-board-stage img')).toHaveAttribute('src', new RegExp(`-${tier}`));
+      expect(await loaded(page, '.mg-board-stage img')).toBe(1);
+    }
+  };
+  await threeLooks();
   await page.locator('button[data-action="pick-look"][data-id="paladin"]').click();
   await page.locator('button[data-action="pick-race"][data-id="dragonblood"]').click();
-  expect(await loaded(page, '.mg-select-trio .mg-stage img')).toBe(3);
-  await expect(page.locator('.mg-select-trio .mg-stage--sketch')).toHaveCount(0);
+  await threeLooks();
+  await expect(page.locator('.mg-board-stage.mg-stage--sketch')).toHaveCount(0);
   // An Orc Paladin has a painting of his own. No people shows as a sketch.
   await page.locator('button[data-action="pick-race"][data-id="orc"]').click();
-  await expect(page.locator('.mg-select-trio .mg-stage--sketch')).toHaveCount(0);
-  await expect(page.locator('.mg-chip-mark:not(.mg-chip-kin)')).toHaveCount(0);
-  await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /orc-paladin-t1/);
+  await expect(page.locator('.mg-board-stage.mg-stage--sketch')).toHaveCount(0);
+  await expect(page.locator('.mg-face .mg-portrait--sketch')).toHaveCount(0);
+  // No side but the front is painted yet, so the stage shows no arrows.
+  await expect(page.locator('.mg-turn')).toHaveCount(0);
+  await expect(page.locator('.mg-board-stage img')).toHaveAttribute('src', /orc-paladin-t1/);
   // The switch opens on the gender of the first painting on the stage. The Orc Paladin was painted first as a man.
   const man = page.locator('button[data-action="pick-gender"][data-id="m"]');
   const woman = page.locator('button[data-action="pick-gender"][data-id="f"]');
@@ -57,20 +66,21 @@ test('the painted cast shows on the title, in the creator and on the sheet, from
   await woman.click();
   await expect(woman).toHaveAttribute('aria-pressed', 'true');
   // Her painting arrived on 8 December, so the stage changes and no note says it is still to come.
-  await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /orc-paladin-f-t1/);
+  await expect(page.locator('.mg-board-stage img')).toHaveAttribute('src', /orc-paladin-f-t1/);
   await expect(page.locator('.mg-gender-note')).toHaveCount(0);
   await man.click();
-  await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /orc-paladin-t1/);
+  await expect(page.locator('.mg-board-stage img')).toHaveAttribute('src', /orc-paladin-t1/);
   await woman.click();
   // A Human Wizard is painted twice. The switch changes the figure on the stage, and the choice holds across peoples.
   await page.locator('button[data-action="pick-look"][data-id="mark"]').click();
   await page.locator('button[data-action="pick-race"][data-id="human"]').click();
-  await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /human-wizard-f-t1/);
+  await expect(page.locator('.mg-board-stage img')).toHaveAttribute('src', /human-wizard-f-t1/);
   await expect(page.locator('.mg-gender-note')).toHaveCount(0);
   await man.click();
-  await expect(page.locator('.mg-select-trio .mg-stage img').first()).toHaveAttribute('src', /mark-t1/);
+  await expect(page.locator('.mg-board-stage img')).toHaveAttribute('src', /mark-t1/);
   await wellFormed(page);
 
+  await page.locator('[data-action="pick-next"]').click();
   await page.getByRole('button', { name: 'Build a commander step by step' }).click();
   await page.locator('#cr-name').fill('Mark');
   const next = page.locator('button[data-action="cr-next"]');
@@ -205,10 +215,10 @@ test('character select says which callings a people takes to, and what a kindred
   await page.locator('[data-action="pick-race"][data-id="dwarf"]').click();
   await expect(kin).toHaveClass(/is-on/);
   await expect(kin).toContainText('Forge-hard. Paladin is a kindred calling. Armour +3%.');
-  // The peoples who take to the chosen class wear a star on their chips.
-  await expect(page.locator('[data-action="pick-race"][data-id="dwarf"] .mg-chip-kin')).toHaveCount(1);
-  await expect(page.locator('[data-action="pick-race"][data-id="dragonblood"] .mg-chip-kin')).toHaveCount(1);
-  await expect(page.locator('[data-action="pick-race"][data-id="elf"] .mg-chip-kin')).toHaveCount(0);
+  // The peoples who take to the chosen class wear a star on their faces.
+  await expect(page.locator('[data-action="pick-race"][data-id="dwarf"] .mg-badge--kin')).toHaveCount(1);
+  await expect(page.locator('[data-action="pick-race"][data-id="dragonblood"] .mg-badge--kin')).toHaveCount(1);
+  await expect(page.locator('[data-action="pick-race"][data-id="elf"] .mg-badge--kin')).toHaveCount(0);
   // The class faces follow the people chosen: a Dwarf sees Dwarves, and the Paladin's face is no longer the Dragonblood.
   await expect(page.locator('[data-action="pick-look"][data-id="paladin"] img')).toHaveAttribute('src', /dwarf-paladin-t1/);
   await expect(page.locator('[data-action="pick-look"][data-id="rogue"] img')).toHaveAttribute('src', /dwarf-rogue-t1/);

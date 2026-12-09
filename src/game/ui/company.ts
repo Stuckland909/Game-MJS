@@ -1,7 +1,6 @@
-import type { Gender, Portrait, TierId } from '../core/portraits';
-import { TIER_IDS } from '../core/portraits';
+import type { Portrait } from '../core/portraits';
+import { viewBoard, type Board } from './creator-board';
 import { bigButton, dock, icon, portrait, roleTag } from './kit';
-import { genderNote, genderSwitch, kinChipMark, kinNote, stageFigure } from './select';
 import { esc } from './text';
 
 /** One of the six who choose, as a card. */
@@ -23,18 +22,11 @@ export interface CompanyEditor {
   name: string;
   /** "Shieldmaiden. Human Berserker." */
   headline: string;
-  role: string;
-  classId: string;
-  stage: Portrait;
-  tier: TierId;
+  /** The creator board: people, class, figure, level and gender. */
+  board: Board;
   /** "Tank. Aimed Shot, Hobbling Shot." */
   facts: string;
-  classes: { id: string; name: string; picture: Portrait; on: boolean }[];
-  races: { id: string; name: string; on: boolean; sketch: boolean }[];
   specs: { id: string; name: string; on: boolean }[];
-  /** The gender the switch shows, and the people it is shown for. */
-  gender: Gender;
-  raceId: string;
   traits: { id: string; name: string; body: string; on: boolean }[];
   /** The name fought under, as typed. */
   fightsAs: string;
@@ -57,8 +49,6 @@ export interface CompanyView {
   editor?: CompanyEditor | undefined;
 }
 
-const TIER_WORD: Record<TierId, string> = { t1: 'Level 1', t2: 'Level 10', t3: 'Level 20' };
-
 function card(c: CompanyCard, locked: boolean): string {
   return `<button class="mg-tile mg-company-card" data-action="muster-open" data-id="${esc(c.id)}" id="muster-${esc(c.id)}" aria-label="Change ${esc(c.name)}: ${esc(c.calling)}, ${esc(c.path)}"${locked ? ' disabled' : ''}>
     <span class="mg-company-face">${portrait(c.picture, { w: 140, h: 124, zoom: 1.25, head: 0.34, name: c.name, classId: c.classId, decorative: true })}${roleTag(c.role)}</span>
@@ -68,14 +58,6 @@ function card(c: CompanyCard, locked: boolean): string {
 
 export function companyEditor(e: CompanyEditor): string {
   const who = esc(e.id);
-  const seg = `<div class="mg-seg">${TIER_IDS.map((t) => `<button class="mg-seg-btn${t === e.tier ? ' is-on' : ''}" data-action="muster-tier" data-id="${t}" aria-pressed="${t === e.tier}">${TIER_WORD[t]}</button>`).join('')}</div>`;
-  const sketch = e.stage.kind === 'art' && e.stage.sketch;
-  const classes = e.classes
-    .map((c) => `<button class="mg-pick${c.on ? ' is-on' : ''}" data-action="muster-class" data-who="${who}" data-id="${esc(c.id)}" aria-pressed="${c.on}">${portrait(c.picture, { w: 76, h: 96, zoom: 1.75, head: 0.38, name: c.name, classId: c.id, decorative: true })}<span>${esc(c.name)}</span></button>`)
-    .join('');
-  const races = e.races
-    .map((r) => `<button class="mg-chip${r.on ? ' is-on' : ''}" data-action="muster-race" data-who="${who}" data-id="${esc(r.id)}" aria-pressed="${r.on}">${esc(r.name)}${kinChipMark(r.id, e.classId)}${r.sketch ? `<span class="mg-chip-mark" title="Shown as a sketch">${icon('pencil', 16, 'sketch')}</span>` : ''}</button>`)
-    .join('');
   const specs = e.specs.map((s) => `<button class="mg-chip${s.on ? ' is-on' : ''}" data-action="muster-spec" data-who="${who}" data-id="${esc(s.id)}" aria-pressed="${s.on}">${esc(s.name)}</button>`).join('');
   const picked = e.traits.filter((t) => t.on).length;
   const traits = e.traits
@@ -87,14 +69,8 @@ export function companyEditor(e: CompanyEditor): string {
       <span class="mg-grabber"></span>
       <header class="mg-sheet-head"><div><h2 class="mg-h2">${esc(e.name)}</h2><p class="mg-small">${esc(e.headline)}</p></div><button class="mg-icon-btn" data-action="muster-close" aria-label="Close">${icon('close')}</button></header>
       <div class="mg-body mg-sheet-body" data-keep="company-sheet">
-        <div class="mg-stage mg-company-stage${sketch ? ' mg-stage--sketch' : ''}">
-          ${stageFigure(e.stage, 250, 8, { name: e.name, classId: e.classId, eager: true })}
-          <div class="mg-stage-top">${roleTag(e.role)}${e.stage.kind === 'art' ? `<span class="mg-tag mg-tag--paper">${sketch ? 'Sketch' : 'Painted'}</span>` : ''}</div>
-          <div class="mg-stage-foot mg-select-foot">${e.stage.kind === 'art' && e.stage.label ? `<span class="mg-tag mg-tag--paper mg-tier-name">${esc(e.stage.label)}</span>` : ''}${seg}</div>
-        </div>
+        ${viewBoard(e.board)}
         <p class="mg-small">${esc(e.facts)}</p>
-        <section><p class="mg-label">Class</p><div class="mg-rail" data-keep="company-classes">${classes}</div></section>
-        <section><div class="mg-people-head"><p class="mg-label">People</p>${genderSwitch('muster-gender', e.gender, e.id)}</div><div class="mg-rail" data-keep="company-races">${races}</div>${kinNote(e.raceId, e.classId)}${genderNote(e.raceId, e.classId, e.gender)}</section>
         <section><p class="mg-label">Path</p><div class="mg-rail" data-keep="company-specs">${specs}</div></section>
         ${e.gift ? `<p class="mg-small">Whatever ${esc(e.name)} becomes, ${esc(e.name)} keeps ${esc(e.gift)}.</p>` : ''}
         <section class="mg-field"><label class="mg-label" for="muster-name-${who}">The name ${esc(e.name)} fights under</label>

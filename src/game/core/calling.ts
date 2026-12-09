@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { fitGear, heroTemplate, levelOf, raceOf, scaleTemplate, sheetSchema, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
+import { closedWhy, fitGear, heroTemplate, levelOf, raceOf, scaleTemplate, sheetSchema, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
 import { readyHero } from './duel';
 import type { Content } from './game';
 import type { MissionData } from './schemas';
@@ -76,7 +76,7 @@ export function callingSheet(data: GameData, name: string, c: Pick<Calling, 'rac
   // A people held in reserve makes a sheet only for the one of the cast the game holds it for.
   const race = reserved ? raceOf(data, c.raceId) : data.races.find((r) => r.id === c.raceId);
   const cls = data.classes.find((x) => x.id === c.classId);
-  if (!race || !cls || !cls.available) return undefined;
+  if (!race || !cls || !cls.available || closedWhy(race, cls.id)) return undefined;
   if (c.specId && !specsOf(data, c.classId).some((s) => s.id === c.specId)) return undefined;
   const s: Sheet = { ...readyHero(data, c.classId, level, name, c.specId), raceId: c.raceId };
   s.freeLean = s.freeLean.slice(0, race.freeLean);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { artManifest, gameData } from '../../../src/game/config';
 import { gendersPainted } from '../../../src/game/core/portraits';
-import { genderNote } from '../../../src/game/ui/select';
+import { genderNote } from '../../../src/game/ui/creator-board';
 
 describe('The note under the people when a painting is still to come', () => {
   const pairs = gameData.races.flatMap((r) => gameData.classes.map((c) => ({ raceId: r.id, classId: c.id, painted: gendersPainted(artManifest, r.id, c.id) })));
