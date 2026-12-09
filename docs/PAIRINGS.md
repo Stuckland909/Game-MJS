@@ -31,7 +31,7 @@ My decisions. They are final unless I say otherwise.
 4. In shared play, each person selects the character they play.
 5. Basher's dogs are Sapphire and Bandit, both Shih Tzus. Her painting is redone to match.
 6. Every people and class gets a painting as a man and as a woman. That is 240 paintings.
-7. The cap on shipped art is 24 MB. Pictures still load only when shown.
+7. The cap on shipped art is 40 MB, raised from 24 MB by Matt on 9 December 2026. A test holds it. Pictures still load only when shown.
 8. Basher remains fixed. Nobody chooses her people, her class or her path, in the campaign or in shared play. I said so on 8 December.
 </decisions>
 

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { artManifest, roster as companions, content, gameData } from '../../../src/game/config';
@@ -41,6 +41,15 @@ describe('the art manifest and the files', () => {
     expect(castFiles()).toEqual([...shippedFiles(artManifest)].sort());
     // 139 figures at three tiers, 48 small copies of the tall tiles, 8 peoples and 4 of the Chronicler.
     expect(castFiles().length).toBe(822);
+  });
+
+  it('keeps the shipped art under its cap of 40 MB', () => {
+    // Matt raised the cap from 24 MB to 40 MB on 9 December 2026. Pictures load only when shown.
+    const size = (dir: string): number =>
+      readdirSync(dir, { withFileTypes: true }).reduce((sum, e) => sum + (e.isDirectory() ? size(`${dir}/${e.name}`) : statSync(`${dir}/${e.name}`).size), 0);
+    const mb = size(fileURLToPath(new URL('../../../src/game/art', import.meta.url))) / (1024 * 1024);
+    expect(mb).toBeGreaterThan(10);
+    expect(mb).toBeLessThan(40);
   });
 
   it('names no file twice', () => {
