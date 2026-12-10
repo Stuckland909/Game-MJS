@@ -417,11 +417,47 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 .clash-stats div { min-width: 0; }
 .clash-stats dt { font-weight: 700; }
 .clash-stats dd { margin: 0; color: var(--muted); }
-.clash-choices { display: grid; gap: 8px; margin-bottom: 10px; }
-.clash-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; text-align: left; min-height: 56px; width: 100%; }
-.clash-choice .note { font-family: var(--mono); }
-.clash-choice .desc { grid-column: 1 / -1; font-weight: 400; }
-.clash-choice.guard { border-color: var(--teal); }
+/* The action bar: a slot for each ability. It stands straight under the scene and never moves, so a second press lands where the first did. */
+.clash-move h3 { margin: 0 0 8px; }
+.clash-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+@media (min-width: 900px) { .clash-bar { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); } }
+.clash-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 78px; padding: 8px 3px 6px; border-radius: 10px; background: linear-gradient(180deg, #1c2e43, #0d1826); border: 2px solid var(--brass-dim); color: #f1e6c8; font-size: 16px; line-height: 1.1; text-align: center; overflow: hidden; }
+.clash-slot .glyph { flex: none; color: #ecd08a; }
+.clash-slot .g-fire { color: #ff9d6b; }
+.clash-slot .g-frost { color: #9bd8ff; }
+.clash-slot .g-arcane { color: #c9a8ff; }
+.clash-slot .g-holy { color: #ffe9a3; }
+.clash-slot .g-shadow { color: #b9a6d6; }
+.clash-slot .g-earth { color: #d6b98a; }
+.clash-slot .g-wind { color: #bfe8dc; }
+.clash-slot .g-heal, .clash-slot .g-guard { color: var(--teal-bright); }
+.clash-slot .name { position: relative; z-index: 1; font-weight: 700; overflow-wrap: anywhere; }
+.clash-slot kbd { display: none; position: absolute; z-index: 1; top: 2px; left: 5px; font: 700 16px/1 var(--mono); color: var(--muted); }
+.clash-slot .left { position: absolute; z-index: 1; top: 2px; right: 5px; font: 700 16px/1 var(--mono); color: #fff; }
+.clash-slot.guard { border-color: var(--teal); }
+.clash-slot[aria-pressed='true'] { background: linear-gradient(180deg, #4a3812, #221a09); border-color: #f6e3a8; color: #fff; box-shadow: 0 0 0 2px rgba(246, 227, 168, 0.6), 0 0 18px rgba(233, 200, 115, 0.5); }
+.clash-slot.closed { color: #b4c2cf; }
+/* A slot that is not ready: the dark sweep is the share of the cooldown still to run, and the number is the turns left. */
+.clash-slot .cd { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; background: conic-gradient(rgba(4, 9, 15, 0.84) calc(var(--cd, 1) * 360deg), rgba(4, 9, 15, 0.4) 0); }
+.clash-slot .cd b { font: 700 28px/1 var(--mono); color: #fff; text-shadow: 0 2px 6px #000; }
+.clash-keys { display: none; }
+@media (hover: hover) and (pointer: fine) { .clash-slot kbd, .clash-keys { display: block; } }
+.clash-tip { margin: 0 0 10px; }
+.clash-tip p { margin: 0 0 6px; }
+.clash-tip .what { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+.clash-tip .note { font-family: var(--mono); color: var(--muted); }
+.clash-tip .warn { color: #ffb4ab; font-weight: 700; }
+.clash-use { width: 100%; min-height: 48px; }
+.clash-last h3 { margin: 0 0 6px; }
+.clash-last + .clash-tip, .clash-last + h3 { margin-top: 10px; }
+/* A frame for each enemy within reach. */
+.clash-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 0 0 8px; }
+.clash-target { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 2px 8px; align-items: center; text-align: left; min-height: 64px; padding: 6px 8px; font-size: 16px; line-height: 1.2; }
+.clash-target .face { grid-row: 1 / span 4; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; border: 2px solid var(--brass-dim); background: #0b1420; }
+.clash-target .face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 4%; }
+.clash-target .hp { font-weight: 400; }
+.clash-target .taunts { font-weight: 700; color: #ffb4ab; }
+.clash-target[aria-pressed='true'] { background: linear-gradient(180deg, #4a3812, #221a09); border-color: #f6e3a8; color: #fff; }
 .clash-log { margin: 0 0 8px; padding-left: 22px; }
 .clash-report summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .clash-offer { margin: 10px 0; }
@@ -455,9 +491,16 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 @media (min-width: 900px) { .clash-view { position: sticky; top: 12px; } }
 /* A short wide screen, a phone on its side: the scene is as tall as the screen and the choices stand beside it. */
 .clash-turn { display: none; }
+/* A phone held upright: the heading gives way to one line of text, so the scene and the bar under it stay in one place. */
+@media (max-width: 899px) {
+  .clash > .battle-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .clash-turn { display: block; margin: 0; }
+  .clash-body { margin-top: 0; }
+}
 @media (orientation: landscape) and (max-height: 520px) {
   .clash > .battle-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .clash-turn { display: block; margin: 0 0 6px; }
+  .clash-slot { min-height: 64px; padding-top: 5px; }
   .clash-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; margin-top: 0; }
   .clash-view { position: sticky; top: 6px; z-index: 8; }
   .clash-stats { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

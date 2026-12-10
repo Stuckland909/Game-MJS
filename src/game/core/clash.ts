@@ -92,6 +92,19 @@ export function clashFoes(content: Content, state: GameState): Unit[] {
     .sort((a, b) => Number(b.id === pull) - Number(a.id === pull) || distance(hero.pos, a.pos) - distance(hero.pos, b.pos) || a.hp / a.maxHp - b.hp / b.maxHp || a.id.localeCompare(b.id));
 }
 
+/** The next enemy within reach, going round the list. With one enemy, or none, there is nothing to turn to. */
+export function cycleFoe(foes: readonly Unit[], currentId: string, step: 1 | -1 = 1): Unit | undefined {
+  if (!foes.length) return undefined;
+  const at = foes.findIndex((f) => f.id === currentId);
+  // An enemy that has left the list gives way to the first one in it.
+  return at < 0 ? foes[0] : foes[(at + step + foes.length) % foes.length];
+}
+
+/** The choice a new clash starts on: the first strike that is open, or else anything that is. */
+export function firstChoice(choices: readonly ClashChoice[]): ClashChoice | undefined {
+  return choices.find((c) => c.open && c.aim === 'strike') ?? choices.find((c) => c.open);
+}
+
 /** Every choice the commander has against this foe: strikes on the foe and abilities used on themselves. */
 export function clashChoices(content: Content, state: GameState, hero: Unit, foe: Unit): ClashChoice[] {
   const out: ClashChoice[] = [];

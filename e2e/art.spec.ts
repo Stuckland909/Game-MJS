@@ -65,7 +65,7 @@ test('the painted art loads from the game itself: title, briefing, stable and th
   expect(foe!.y + foe!.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
 
   // A choice shows the strike once, and the words still tell it.
-  await page.locator('button.clash-choice:not([disabled])').first().click();
+  await page.locator('button.clash-use').click();
   await expect(page.locator('.clash-log li').first()).toBeVisible();
 
   expect(foreign).toEqual([]);

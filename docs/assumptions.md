@@ -1111,3 +1111,29 @@ Matt's word of 10 December: "Carry out the whole work order at docs/NIGHT-2026-1
 - **For Matt to look at.** Most of the place and mount paintings show airships and far-off spired cities in the sky. Signal Hill shows ranks of troops far down in the valley, small as dots, though the brief asked for no figures. I shipped them as painted. The art chat repaints on Matt's word.
 
 **Checked.** 529 unit tests and 66 browser tests pass. Screenshots at 390 by 844 and 1280 by 800 of the briefing, the Dungeons screen and the eight new figures in the clash scene were taken and looked at. **Shipped art: 30.0 MB of the 40 MB cap**, in 1,187 files.
+
+## The action bar and target switching in the first-person view (10 December 2026)
+
+Matt's word of 10 December: "build the action bar and target switching". This follows his question about a battle view "like the WoW battle style". The view stays turn-based, as the master brief says: one choice is one turn, nothing is timed and nothing tests reflexes.
+
+**The action bar.**
+- The list of choices is now a bar of slots straight under the scene: one slot for each ability the commander can aim at an enemy or use on themselves, and a last slot to hold ground.
+- A slot shows a line mark, the ability's name at 16 px, the turns left on its cooldown over a dark sweep, and the uses left. The mark follows the kind of damage, or else what the ability mainly does. The name stands under every mark, so nothing is told by the mark or its colour alone.
+- **The first press chooses a slot and the second uses it.** My choice. A turn cannot be taken back, and a small square is easier to hit by mistake than the old wide button. The chosen slot is told in full under the bar, with one wide button that uses it.
+- The bar opens on the first strike that is ready, so one press of the wide button fights the first turn. The choice stays where the player put it from turn to turn, so a repeated attack is one press a turn.
+- **An ability that is not ready stays on the bar and can be read.** It cannot be used: the wide button is disabled and says why. Before this, a closed choice could not be opened at all.
+- **The bar never moves.** Under it, whatever the player did last comes first: the slot just chosen, or the exchange just fought. On a phone held upright the heading gives way to one line of text, so the scene and the bar hold one place and a second press lands where the first did.
+- Keys: 1 to 9 choose a slot and the same key again uses it. 0 holds ground. Enter uses the chosen slot. A held key does nothing. The key numbers and the line about keys show only where there is a mouse.
+
+**Target switching.**
+- Every enemy within the commander's reach has a frame: a small picture cut from its figure, its name, its HP in words and as a bar, its distance, and "Taunts you" where that holds. The enemy in front is marked.
+- **Turning to another enemy costs no turn.** Pressing a frame, or T on a keyboard, turns the commander. Shift and T turn the other way.
+- The last exchange stays on the page after a turn to another enemy, and still names the enemy it was fought against.
+- The frames show only when there is somebody else to turn to. Enemies in sight and out of reach stay a count on the scene, as before.
+- I did not change what a taunt does. A strike that can reach the taunting enemy still goes there, and the page still says so.
+
+**Not built, and why.**
+- Allies as targets, for heals and shields on the party. It was not asked for. It is the next step toward the same feel.
+- Movement in the view, the whole battle from the view, and real time. Each is large, and real time goes against the master brief.
+
+**Checked.** Unit tests cover the turn round the list, the starting choice, the marks, the bar, the closed slot, the order under the bar, the frames and the escaping of names. Browser tests cover the two presses, the closed slot, the turn to another enemy, the keys, the size of every slot and the bar holding its place. Screenshots at 390 by 844, 360 by 640, 1280 by 800 and 844 by 390 were taken and looked at: no sideways scroll and no text under 16 px.

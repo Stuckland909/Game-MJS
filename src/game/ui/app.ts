@@ -33,7 +33,7 @@ import { castGender, chroniclerImg, companionPicture, figureTile, heroPicture, i
 import { tierForLevel, turnView, type ChroniclerPose, type Gender, type Portrait, type TierId, type ViewId } from '../core/portraits';
 import { bredDue, bredMounts, BRED_TIER, featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
-import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
+import { clashChoices, clashFoes, clashOrder, clashOrders, cycleFoe, exchangeOf, firstChoice, heroOf, taunter, type Exchange } from '../core/clash';
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
 import { viewHome, viewMore, type HomeView } from './home';
@@ -109,7 +109,18 @@ interface App {
   aiming: boolean;
   report?: Report;
   /** The first-person clash, while the player fights one. It is a view of the battle, so it is never saved. */
-  clash?: { foeId: string; last?: Exchange; lines?: string[]; fresh?: boolean };
+  clash?: {
+    foeId: string;
+    last?: Exchange;
+    /** The name of the enemy the last exchange was fought against. The player may have turned to another since. */
+    lastName?: string;
+    lines?: string[];
+    fresh?: boolean;
+    /** The ability chosen on the action bar. An empty id is "hold your ground". */
+    slot?: string;
+    /** The player has just chosen a slot and is reading it, so its words come before the last exchange. */
+    reading?: boolean;
+  };
   hintTurnDismissed: number;
   score?: ScoreBreakdown;
   xp?: XpAward;
@@ -460,6 +471,27 @@ export function startApp(el: HTMLElement): void {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     if (e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
     if (turnFigure(e.key === 'ArrowRight' ? 1 : -1)) e.preventDefault();
+  });
+  // The first-person clash from the keyboard: a number chooses a slot and the same number again uses it,
+  // 0 holds ground, Enter uses the chosen slot and T turns to the next enemy within reach. A held key does nothing.
+  document.addEventListener('keydown', (e) => {
+    if (!app.clash || app.screen !== 'battle' || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    const at = e.target instanceof Element ? e.target : null;
+    if (at?.closest('input, textarea, select')) return;
+    const press = (sel: string): void => {
+      const el = root.querySelector<HTMLButtonElement>(sel);
+      if (!el || el.disabled) return;
+      e.preventDefault();
+      el.click();
+    };
+    if (/^[0-9]$/.test(e.key)) press(`.clash-slot[data-key="${e.key}"]`);
+    else if (e.key === 'Enter' && !at?.closest('button, a, summary')) press('.clash-use');
+    else if ((e.key === 't' || e.key === 'T') && root.querySelector('.clash-target')) {
+      e.preventDefault();
+      handleAction('clash-cycle', { id: e.shiftKey ? '-1' : '1' });
+      play('tap');
+      render();
+    }
   });
   // A drag across the stage turns the figure the way the finger went.
   let dragFrom: number | undefined;
@@ -2304,7 +2336,9 @@ function soundFor(action: string, data: DOMStringMap): void {
     // Turning sound on answers with a sound, so the player knows it works.
     return play('reward');
   }
-  if (action === 'seal' || action === 'clash-pick') {
+  // A slot or a closed ability that fought no turn makes no sound of battle.
+  if ((action === 'clash-pick' || action === 'clash-slot') && !app.clash?.fresh) return play('tap');
+  if (action === 'seal' || action === 'clash-pick' || action === 'clash-slot') {
     // The seal comes down, then the turn is heard in the order it was fought.
     play('seal');
     return playAll(action === 'seal' ? (app.report?.cues ?? []) : lastCues, 0.35);
@@ -2937,7 +2971,10 @@ function handleAction(action: string, data: DOMStringMap): void {
       const foes = clashFoes(content, game);
       const foe = foes.find((f) => f.id === data.id) ?? foes[0];
       if (!foe) break;
-      app.clash = { foeId: foe.id };
+      const hero = heroOf(game);
+      // The bar opens on the first strike that is ready, so one press fights the first turn.
+      const first = hero ? firstChoice(clashChoices(content, game, hero, foe)) : undefined;
+      app.clash = { foeId: foe.id, slot: first?.ability.id ?? '' };
       app.selectedId = undefined;
       app.inspectId = undefined;
       app.aiming = false;
@@ -2947,6 +2984,28 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'clash-leave':
       app.clash = undefined;
       break;
+    case 'clash-target':
+    case 'clash-cycle': {
+      // Turning to another enemy within reach costs no turn. The last exchange stays on the page.
+      const game = app.game;
+      const c = app.clash;
+      if (!game || !c || app.duel || game.outcome !== 'ongoing') break;
+      const foes = clashFoes(content, game);
+      const foe = action === 'clash-cycle' ? cycleFoe(foes, c.foeId, data.id === '-1' ? -1 : 1) : foes.find((f) => f.id === data.id);
+      if (!foe || foe.id === c.foeId) break;
+      c.foeId = foe.id;
+      c.fresh = false;
+      break;
+    }
+    case 'clash-slot':
+      // The first press chooses a slot and shows what it does. A second press on the same slot uses it.
+      if (app.clash && app.clash.slot !== (data.id ?? '')) {
+        app.clash.slot = data.id ?? '';
+        app.clash.reading = true;
+        break;
+      }
+      handleAction('clash-pick', data);
+      break;
     case 'clash-pick': {
       const game = app.game;
       const c = app.clash;
@@ -2955,9 +3014,14 @@ function handleAction(action: string, data: DOMStringMap): void {
       if (!game || !c || !hero || !foe || app.duel || game.outcome !== 'ongoing' || !clashFoes(content, game).some((f) => f.id === foe.id)) break;
       // The choice is the commander's order. The turn is then sealed and resolved like any other.
       const choice = clashChoices(content, game, hero, foe).find((x) => x.ability.id === data.id);
+      // An ability that is not ready fights no turn. Only the empty slot holds ground.
+      if (data.id && !choice?.open) break;
       app.orders = new Map(clashOrders(content, game, clashOrder(hero, foe, choice), [...app.orders.values()]).map((o) => [o.unitId, o]));
       seal();
       c.last = exchangeOf(lastEvents, hero.id, foe.id);
+      c.lastName = foe.name;
+      c.slot = data.id ?? '';
+      c.reading = false;
       c.fresh = true;
       if (app.report) c.lines = app.report.lines;
       // While the battle goes on, the report is read inside the clash. The last report is read in full when the player steps out.
@@ -4460,12 +4524,19 @@ function viewClashScreen(): string {
     terrain: terrainAt(game, foe.pos),
     others: activeUnits(game, 'enemy').filter((u) => u.id !== foe.id && seesUnit(game, 'player', seen, u)).length,
     choices,
+    targets: foes.map((f) => {
+      const ft = template(content, f);
+      return { id: f.id, name: f.name, kind: f.templateId, role: ft.role, boss: ft.boss === true, hp: f.hp, maxHp: f.maxHp, distance: distance(hero.pos, f.pos), taunts: pull?.id === f.id, on: f.id === foe.id };
+    }),
     facing,
     over,
     stunned: hero.statuses.some((x) => x.kind === 'stun'),
     ...(c.last ? { last: c.last } : {}),
     ...(c.last?.pulledTo && getUnit(game, c.last.pulledTo) ? { pulledName: getUnit(game, c.last.pulledTo)!.name } : {}),
     ...(c.fresh ? { fresh: true } : {}),
+    ...(c.slot !== undefined ? { slot: c.slot } : {}),
+    ...(c.reading ? { reading: true } : {}),
+    ...(c.lastName ? { lastName: c.lastName } : {}),
     ...(c.lines ? { reportLines: c.lines } : {}),
     ...(next ? { next: { id: next.id, name: next.name } } : {}),
     ...(pull && pull.id !== foe.id && facing ? { tauntedBy: pull.name } : {}),
