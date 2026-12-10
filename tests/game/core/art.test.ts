@@ -6,7 +6,7 @@ import { artUrl, fieldArt, fieldFor, foeArt, handsArt, handStyle, hasMountArt, m
 describe('the painted art', () => {
   it('holds a painting for every mount in the game', () => {
     const mounts = gameData.loot.items.filter((r) => r.kind === 'mount');
-    expect(mounts.length).toBe(7);
+    expect(mounts.length).toBe(15);
     for (const m of mounts) {
       expect(hasMountArt(m.id), m.id).toBe(true);
       const tag = mountPicture(m.id);

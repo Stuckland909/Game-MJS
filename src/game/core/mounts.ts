@@ -5,6 +5,7 @@ import type { Difficulty } from './types';
 /**
  * The four rare combat mounts. None of them drops. Each is earned by a feat on hard, and each
  * needs a rider of high level. Feats that take several battles are counted on the profile.
+ * Eight more are bred by the peoples, one each. The commander is given each on reaching its level.
  */
 
 /** Rare mounts join at the top tier of gear. */
@@ -73,5 +74,17 @@ export function featProgress(id: string, feats: Feats | undefined): string | und
 
 export const rareMounts = (data: GameData): Reward[] => data.loot.items.filter((r) => r.kind === 'mount' && r.rare === true);
 
-/** Gear that may drop or come as spoils. Rare mounts are earned, never found. */
-export const droppable = (data: GameData): Reward[] => data.loot.items.filter((r) => !r.rare && !r.coop);
+/** Mounts bred by the peoples join at the middle tier of gear, between what is found and what is earned by a feat. */
+export const BRED_TIER = 1;
+
+/** The mounts the peoples breed, in the order of the levels that bring them. */
+export const bredMounts = (data: GameData): Reward[] => data.loot.items.filter((r) => r.kind === 'mount' && r.level !== undefined).sort((a, b) => a.level! - b.level!);
+
+/** The bred mounts a commander of this level is due and does not hold yet. */
+export const bredDue = (data: GameData, level: number, owned: Readonly<Record<string, number>>): string[] =>
+  bredMounts(data)
+    .filter((r) => r.level! <= level && owned[r.id] === undefined)
+    .map((r) => r.id);
+
+/** Gear that may drop or come as spoils. Rare mounts are earned and bred mounts are given, never found. */
+export const droppable = (data: GameData): Reward[] => data.loot.items.filter((r) => !r.rare && !r.coop && r.level === undefined);

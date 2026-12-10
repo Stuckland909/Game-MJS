@@ -344,11 +344,23 @@ describe('finding a companion a picture', () => {
     expect(art(classPicture(artManifest, classes, 'cleric', 't1')).file).toBe('tiers/cleric-t1.webp');
   });
 
-  it('lends a ready-made companion the art of its class as a sketch', () => {
-    expect(art(pic('tamsin'))).toMatchObject({ file: 'tiers/spellcaster-t1.webp', sketch: true, step: 2 });
-    expect(art(pic('nettle'))).toMatchObject({ file: 'tiers/witchdoctor-t1.webp', sketch: true, step: 2 });
-    expect(art(pic('sable'))).toMatchObject({ file: 'tiers/warlock-t1.webp', sketch: true, step: 3 });
-    for (const id of ['maren', 'osric', 'brannoc', 'garrow']) expect(art(pic(id)).sketch, id).toBe(true);
+  it('shows each of the seven invented companions in a painting of their own people', () => {
+    const own: Record<string, [string, string | undefined]> = {
+      brannoc: ['forgeborn-warden-m', 'warden-controller-fbm'],
+      maren: ['elf-wizard-f', 'wizard-elemental-elf'],
+      nettle: ['orc-witch-doctor-f', undefined],
+      garrow: ['dwarf-titan-m', undefined],
+      osric: ['dwarf-priest-m', 'priest-crusader-dwm'],
+      sable: ['dark-elf-warlock', 'warlock-malice-def'],
+      tamsin: ['human-spellcaster', undefined],
+    };
+    expect(companions.filter((c) => c.joins).map((c) => c.id).sort()).toEqual(Object.keys(own).sort());
+    for (const [id, [base, path]] of Object.entries(own)) {
+      // Below level 10 each wears the painting of their people, class and gender, in full colour.
+      expect(art(pic(id, 1)), id).toMatchObject({ subject: base, sketch: false });
+      // From level 10 a path that is painted for them shows. The rest keep the class painting of their people.
+      for (const level of [10, 20]) expect(art(pic(id, level)), `${id} at ${level}`).toMatchObject({ subject: path ?? base, sketch: false });
+    }
   });
 
   it('drops a picked figure whose race or class no longer matches the calling, and keeps the person\'s own gender', () => {

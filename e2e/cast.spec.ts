@@ -170,7 +170,7 @@ test('a path with a painting of its own shows it when picked, and on the sheet f
   expect(await sheet(20)).toMatch(/wizard-elemental-t3/);
 });
 
-test('the party shows each companion as the figure picked, and a ready-made companion as a sketch', async ({ page }) => {
+test('the party shows each companion as the figure picked, in full colour', async ({ page }) => {
   await page.goto('/?e2e&art=on');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await begin(page);
@@ -180,13 +180,29 @@ test('the party shows each companion as the figure picked, and a ready-made comp
   // Each of the family wears the figure picked for them, in full colour.
   await expect(page.locator('.party-line .mg-portrait--sketch')).toHaveCount(0);
   await page.locator('button[data-action="party-open"]').click();
-  // Fourteen on the roster, each with a picture. The six who chose and Basher are in colour. The seven ready-made companions borrow the art of their class as sketches.
+  // Seven on the roster of a new save, each with a picture in colour: the six who chose and Basher. Seven more join as the campaign is won.
+  await expect(page.locator('button.party-card .picture')).toHaveCount(7);
+  expect(await loaded(page, 'button.party-card .picture img')).toBe(7);
+  await expect(page.locator('button.party-card .picture.sketch')).toHaveCount(0);
+  await expect(page.locator('button.party-card .picture.bare')).toHaveCount(0);
+  await expect(page.locator('.party-next')).toHaveText('Next to join: Brannoc, once you win The Ford at Greywater.');
+  // A save that has won the first seven missions marches with all fourteen, each in a painting of their own people.
+  await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('mg.slots.v1')!);
+    const s = raw.slots[raw.active];
+    for (const id of ['m1-laying-plans', 'm2-attack-by-stratagem', 'm3-weak-points-and-strong', 'm4-manoeuvring', 'm5-terrain', 'm6-the-use-of-spies', 'm7-the-nine-situations']) s.wins[id] = { best: 700, difficulty: 'easy', turns: 6 };
+    localStorage.setItem('mg.slots.v1', JSON.stringify(raw));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Campaign map' }).click();
+  await page.locator('button.card[data-id="m1-laying-plans"]').click();
+  await page.locator('button[data-action="party-open"]').click();
   await expect(page.locator('button.party-card .picture')).toHaveCount(14);
   expect(await loaded(page, 'button.party-card .picture img')).toBe(14);
-  await expect(page.locator('button.party-card .picture.sketch')).toHaveCount(7);
-  const filter = await page.locator('button.party-card .picture.sketch img').first().evaluate((el) => getComputedStyle(el).filter);
-  expect(filter).toContain('grayscale');
-  await expect(page.locator('button.party-card .picture.bare')).toHaveCount(0);
+  await expect(page.locator('button.party-card .picture.sketch')).toHaveCount(0);
+  await expect(page.locator('button.party-card[data-id="brannoc"] .card-body')).toContainText('Forgeborn Warden, Controller');
+  await expect(page.locator('button.party-card[data-id="brannoc"] img')).toHaveAttribute('src', /forgeborn-warden-m-t1/);
+  await expect(page.locator('.party-next')).toHaveCount(0);
   await wellFormed(page);
 });
 

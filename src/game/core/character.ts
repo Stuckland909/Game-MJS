@@ -208,6 +208,10 @@ export const rewardSchema = z.object({
   abilities: z.array(abilitySchema).max(2).optional(),
   /** How the mount is earned, in the game's own words. */
   feat: z.string().optional(),
+  /** A mount bred by one of the peoples. It never drops: the commander is given it on reaching this level. */
+  level: z.number().int().min(2).max(20).optional(),
+  /** The people that breeds it, by id. It says where the mount comes from and limits no one. */
+  bredBy: z.string().max(30).optional(),
   /** Warband spoils: a piece only a battle fought together gives. No solo table may name it. */
   coop: z.boolean().optional(),
 });
@@ -848,6 +852,10 @@ export const companionSchema = z.object({
   raceId: z.string().max(30).optional(),
   classId: z.string().max(30).optional(),
   specId: z.string().max(30).optional(),
+  /** The gender of a ready-made companion. It picks between the two paintings of a people and class, and changes nothing else. */
+  gender: z.enum(['f', 'm']).optional(),
+  /** The campaign mission whose first win brings this companion to the company. With none, the companion is there from the start. */
+  joins: z.string().max(40).optional(),
   /** This companion's race and class are the player's to choose at the start of a game. Nothing is chosen for them. */
   chooses: z.boolean().optional(),
   /** The calling one who chooses begins with. The player can change it between battles. */
@@ -860,6 +868,20 @@ export const companionSchema = z.object({
   gift: z.object({ ability: z.string().max(40), desc: z.string().max(160).optional(), reach: z.literal('basic').optional() }).optional(),
 });
 export type Companion = z.infer<typeof companionSchema>;
+
+/** True when a companion marches with a save: there from the start, or the mission that brings them has been won. */
+export const hasJoined = (c: Pick<Companion, 'joins'>, wins: Readonly<Record<string, unknown>> | undefined): boolean => !c.joins || wins?.[c.joins] !== undefined;
+
+/** The companions a won mission brings to the company. A mission won before brings no one again. */
+export const joinsAfter = (roster: readonly Companion[], missionId: string, winsBefore: Readonly<Record<string, unknown>> | undefined): Companion[] =>
+  winsBefore?.[missionId] !== undefined ? [] : roster.filter((c) => c.joins === missionId);
+
+/** The next companion still to join a save, in the order of the campaign. */
+export function nextToJoin(roster: readonly Companion[], order: readonly string[], wins: Readonly<Record<string, unknown>> | undefined): Companion | undefined {
+  return roster
+    .filter((c) => c.joins && order.includes(c.joins) && !hasJoined(c, wins))
+    .sort((a, b) => order.indexOf(a.joins!) - order.indexOf(b.joins!))[0];
+}
 
 /** A ready Wizard named for the player, for the Quick start button. */
 export function quickStartSheet(name: string): Sheet {

@@ -13,7 +13,7 @@ test('the rare stable lists four mounts, the progress of each feat and the level
 
   // A new commander holds none of them.
   await page.getByRole('button', { name: 'Your sheet' }).click();
-  const stable = page.locator('.stable');
+  const stable = page.locator('.stable:not(.bred-stable)');
   await expect(stable.getByRole('heading', { name: 'The rare stable' })).toBeVisible();
   await expect(stable.locator('li')).toHaveCount(4);
   await expect(stable.getByText('Not yet earned.')).toHaveCount(4);

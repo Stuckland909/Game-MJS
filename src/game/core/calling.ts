@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { closedWhy, fitGear, heroTemplate, levelOf, raceOf, scaleTemplate, sheetSchema, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
+import { closedWhy, defaultParty, fitGear, heroTemplate, levelOf, raceOf, scaleTemplate, sheetSchema, suggestedParty, validateSheet, type FamilyDef, type GameData, type Sheet, type Spec, type Trait } from './character';
 import { readyHero } from './duel';
 import type { Content } from './game';
 import type { MissionData } from './schemas';
@@ -271,6 +271,9 @@ export function callingsFor(callings: Callings | undefined, ids: readonly string
 export function soundParty(base: Content, data: GameData, mission: MissionData, sheet: Sheet, pool: readonly string[]): string[] {
   const party = [...suggestedParty(base, data, mission, sheet)];
   if (mission.practice) return party;
+  // Someone suggested who is not in the pool has yet to join the company: the mission's own party stands in, then whoever is next.
+  const spare = [...new Set([...defaultParty(mission), ...pool])].filter((id) => pool.includes(id) && !party.includes(id) && !!base.templates[id]);
+  for (let i = 0; i < party.length; i++) if (!pool.includes(party[i]!) && spare.length) party[i] = spare.shift()!;
   const heroRole = heroTemplate(data, sheet).role;
   const role = (id: string): string => base.templates[id]?.role ?? 'damage';
   for (const need of ['healer', 'tank']) {

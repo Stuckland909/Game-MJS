@@ -647,6 +647,125 @@
       ]
     },
     {
+      "id": "valley-charger",
+      "name": "Valley Charger",
+      "kind": "mount",
+      "level": 5,
+      "minLevel": 5,
+      "bredBy": "human",
+      "desc": "A grey charger from the valley studs. It knows the trumpet calls better than most officers.",
+      "mods": {
+        "move": 2,
+        "hpPct": 2
+      },
+      "carry": 1
+    },
+    {
+      "id": "greenwood-stag",
+      "name": "Greenwood Stag",
+      "kind": "mount",
+      "level": 7,
+      "minLevel": 7,
+      "bredBy": "elf",
+      "desc": "Raised in the deep wood and never quite tamed. It goes where no road does.",
+      "mods": {
+        "move": 2,
+        "initiative": 1,
+        "hpPct": 2
+      },
+      "carry": 1
+    },
+    {
+      "id": "ridge-ram",
+      "name": "Ridge Ram",
+      "kind": "mount",
+      "level": 9,
+      "minLevel": 9,
+      "bredBy": "dwarf",
+      "desc": "Bred for the mine roads. It carries three saddlebags up a stair and looks down on mules.",
+      "mods": {
+        "move": 1,
+        "hpPct": 3,
+        "defence": 0.01
+      },
+      "carry": 3
+    },
+    {
+      "id": "lamp-lizard",
+      "name": "Lamp-Eyed Lizard",
+      "kind": "mount",
+      "level": 10,
+      "minLevel": 10,
+      "bredBy": "dark-elf",
+      "desc": "It sees in the dark and asks for nothing but warm stone. Two saddlebags, and no complaints.",
+      "mods": {
+        "move": 1,
+        "vision": 1,
+        "hpPct": 2
+      },
+      "carry": 2
+    },
+    {
+      "id": "brass-strider",
+      "name": "Brass Strider",
+      "kind": "mount",
+      "level": 11,
+      "minLevel": 11,
+      "bredBy": "forgeborn",
+      "desc": "A walking engine of brass and patience. It needs no feed, only winding.",
+      "mods": {
+        "move": 1,
+        "hpPct": 2,
+        "defence": 0.02
+      },
+      "carry": 3
+    },
+    {
+      "id": "steppe-wolf",
+      "name": "Steppe Wolf",
+      "kind": "mount",
+      "level": 13,
+      "minLevel": 13,
+      "bredBy": "orc",
+      "desc": "A grey wolf the size of a pony. It answers to one voice and judges the rest.",
+      "mods": {
+        "move": 2,
+        "damagePct": 3
+      },
+      "carry": 1
+    },
+    {
+      "id": "sky-ray",
+      "name": "Sky Ray",
+      "kind": "mount",
+      "level": 14,
+      "minLevel": 14,
+      "bredBy": "starborn",
+      "desc": "It swims the air a hand above the grass. Nobody has found out what it eats.",
+      "mods": {
+        "move": 2,
+        "initiative": 1,
+        "hpPct": 3,
+        "defence": 0.01
+      },
+      "carry": 1
+    },
+    {
+      "id": "ember-runner",
+      "name": "Ember Runner",
+      "kind": "mount",
+      "level": 16,
+      "minLevel": 16,
+      "bredBy": "dragonblood",
+      "desc": "A wingless cousin of the drakes, bred to run. It is always hungry and usually pointed at the enemy.",
+      "mods": {
+        "move": 2,
+        "damagePct": 4,
+        "initiative": 1
+      },
+      "carry": 1
+    },
+    {
       "id": "warband-knot",
       "name": "Warband Knot",
       "kind": "charm",

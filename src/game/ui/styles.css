@@ -395,6 +395,12 @@ button.danger { background: var(--crimson); border-color: var(--crimson); color:
 
 .rare-mount { border: 2px solid var(--brass); border-radius: 10px; padding: 12px 14px; margin: 14px 0; background: rgba(212, 168, 75, 0.08); }
 .rare-mount h3 { margin-top: 0; }
+.rare-mount.joined, .rare-mount.bred { display: flex; gap: 14px; align-items: flex-start; }
+.rare-mount.bred p { margin: 6px 0 0; }
+.rare-mount.bred .mount-art.thumb { width: 150px; max-width: 38%; }
+.rare-mount.joined .picture { flex: 0 0 104px; margin: 0; }
+.rare-mount.joined .joined-words { flex: 1 1 0; min-width: 0; }
+.rare-mount.joined p { margin: 6px 0 0; }
 .stable li { margin: 10px 0; }
 .companions li { margin: 10px 0; }
 .companions button { margin-left: 6px; }

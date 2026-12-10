@@ -3,7 +3,7 @@ import { applyCallings, callingSheet, callingsFor, callingTitle, castCommander, 
 import { spokenLines, winLine, type Voice } from '../core/voice';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { closedWhy, openClassFor, kinOf, buildBattle, HERO_TEMPLATE_ID, raceOf, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { closedWhy, openClassFor, kinOf, buildBattle, HERO_TEMPLATE_ID, raceOf, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, hasJoined, joinsAfter, nextToJoin, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
@@ -31,7 +31,7 @@ import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM
 import { artUrl, fieldFor, handStyle, mountPicture, titleArt } from './art';
 import { castGender, chroniclerImg, companionPicture, figureTile, heroPicture, installPictureFallback, pathHasLook, pictureCard, shownGender, warmCast } from './portrait';
 import { tierForLevel, turnView, type ChroniclerPose, type Gender, type Portrait, type TierId, type ViewId } from '../core/portraits';
-import { featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
+import { bredDue, bredMounts, BRED_TIER, featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
 import { clashChoices, clashFoes, clashOrder, clashOrders, exchangeOf, heroOf, taunter, type Exchange } from '../core/clash';
 import { viewClash, type ClashScene } from './clash';
@@ -187,6 +187,10 @@ interface App {
   loot?: (Drop & { status: ReturnType<typeof compare> })[];
   /** Rare mounts earned by the battle just won. */
   rare?: string[];
+  /** Companions the battle just won brought to the company. */
+  joined?: string[];
+  /** Mounts bred by the peoples that the commander's level has just earned. */
+  bred?: string[];
   /** Wild beasts tamed in the battle just won. */
   tamed?: string[];
   /** The Chronicler's choice taken for this battle and the wager accepted, by id. */
@@ -220,6 +224,11 @@ const yetToChoose = (): string[] => (activeProfile() ? unchosen(gameData, callin
 /** A companion who chooses can take the field only once a calling is picked. */
 const canField = (c: { templateId: string; chooses?: boolean | undefined }): boolean => !c.chooses || (!!callingsOf()?.[c.templateId] && !yetToChoose().includes(c.templateId));
 const fieldRoster = (): typeof roster => roster.filter(canField);
+/**
+ * The companions a save marches with: those who can take the field and have joined its company.
+ * Seven join one by one as the campaign is won. Play with or against another person offers everyone.
+ */
+const marchRoster = (): typeof roster => fieldRoster().filter((c) => hasJoined(c, activeProfile()?.wins));
 /** Why some of the family are missing from a picker. No one is fielded before a player has chosen for them. */
 function waitingNote(): string {
   const ids = roster.filter((c) => !canField(c)).map((c) => baseContent.templates[c.templateId]?.name ?? c.templateId);
@@ -551,7 +560,7 @@ function resumeBattle(): void {
 /** The company chooses before anyone marches. True when the muster has taken the screen. It goes on to `then` once all have chosen. */
 /** The party a mission opens with: the suggestion, mended for the roles the company chose. */
 function offeredParty(mission: MissionData, sheet: Sheet): string[] {
-  return soundParty(fieldBase(), gameData, mission, sheet, fieldRoster().map((c) => c.templateId));
+  return soundParty(fieldBase(), gameData, mission, sheet, marchRoster().map((c) => c.templateId));
 }
 
 /** A new commander meets the company before the first battle. Everyone stands ready, and anyone can be changed. */
@@ -569,7 +578,7 @@ function startMission(id: string, difficulty: Difficulty): void {
   app.practice = false;
   app.duel = undefined;
   app.dispatch = undefined;
-  app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => fieldRoster().some((c) => c.templateId === t)) ? [...profile.party] : offeredParty(mission, profile.sheet);
+  app.party = profile.party && validParty(baseContent, mission, profile.party) && profile.party.every((t) => marchRoster().some((c) => c.templateId === t)) ? [...profile.party] : offeredParty(mission, profile.sheet);
   app.mission = mission;
   app.difficulty = difficulty;
   app.choice = undefined;
@@ -682,6 +691,8 @@ function resetBattleView(): void {
   app.xp = undefined;
   app.loot = undefined;
   app.rare = undefined;
+  app.joined = undefined;
+  app.bred = undefined;
   app.simulated = false;
   app.simReports = undefined;
   app.hintTurnDismissed = 0;
@@ -855,7 +866,7 @@ function startDispatch(): void {
   app.dispatch = d.week;
   app.mission = d.mission;
   app.difficulty = d.difficulty;
-  app.party = profile.party && validParty(baseContent, d.mission, profile.party) && profile.party.every((t) => fieldRoster().some((c) => c.templateId === t)) ? [...profile.party] : offeredParty(d.mission, profile.sheet);
+  app.party = profile.party && validParty(baseContent, d.mission, profile.party) && profile.party.every((t) => marchRoster().some((c) => c.templateId === t)) ? [...profile.party] : offeredParty(d.mission, profile.sheet);
   app.choice = undefined;
   app.gambit = undefined;
   buildGame(profile.sheet, d.seed);
@@ -1917,6 +1928,8 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   // The Weekly Dispatch is fought for the board alone: no experience, no gear, no campaign progress.
   app.rare = [];
   app.tamed = [];
+  app.joined = [];
+  app.bred = [];
   if (app.dispatch) {
     app.xp = undefined;
     app.loot = [];
@@ -1926,6 +1939,8 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
   const result = recordResult(profile, { missionId: isSkirmish(mission.id) ? 'skirmish' : mission.id, honour: mission.honour, won, total: score.total, difficulty: state.difficulty, turns: state.turn - 1, ...(style ? { style } : {}) }, Date.now());
   app.xp = result.xp;
   delete app.tierSeen;
+  // A campaign mission won for the first time may bring a companion to the company.
+  if (result.profile.wins[mission.id] !== undefined) app.joined = joinsAfter(roster, mission.id, profile.wins).map((c) => c.templateId);
   // Gear: what the defeated dropped is kept at once. The choice of three waits for the commander.
   let next = result.profile;
   app.loot = rollDrops(gameData.loot, content, mission, state).map((d) => {
@@ -1966,7 +1981,20 @@ function recordScore(mission: MissionData, state: GameState, score: ScoreBreakdo
       app.tamed.push(w.templateId);
     }
   }
+  next = giveBred(next);
   writeProfile(slots().active, next);
+}
+
+/** Give the commander every bred mount their level has earned and does not hold. An empty saddle takes the first at once. */
+function giveBred(p: Profile): Profile {
+  let next = p;
+  for (const id of bredDue(gameData, levelOf(next.sheet), next.gear ?? {})) {
+    const got = takeGear(gameData, next.gear ?? {}, next.sheet, id, BRED_TIER);
+    if (!got.kept) continue;
+    next = { ...next, gear: got.owned, sheet: got.sheet };
+    app.bred = [...(app.bred ?? []), id];
+  }
+  return next;
 }
 
 /**
@@ -1989,6 +2017,8 @@ function recordRoom(profile: Profile, mission: MissionData, state: GameState, sc
   delete app.tierSeen;
   app.rare = [];
   app.tamed = [];
+  app.joined = [];
+  app.bred = [];
   let next = result.profile;
   app.loot = rollDrops(gameData.loot, content, mission, state).map((d) => {
     const status = compare(next.gear ?? {}, d.id, d.tier);
@@ -2002,6 +2032,7 @@ function recordRoom(profile: Profile, mission: MissionData, state: GameState, sc
   if (deeper) next = { ...next, dungeon: deeper };
   else delete next.dungeon;
   if (run) app.delve = { dungeonId: run.id, room, ...(won && boss ? { cleared: total } : {}), ...(won ? {} : { lost: true }) };
+  next = giveBred(next);
   writeProfile(slots().active, next);
 }
 
@@ -2797,7 +2828,7 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'party-toggle': {
       const m = app.mission;
       const p = activeProfile();
-      const c = fieldRoster().find((x) => x.id === data.id);
+      const c = marchRoster().find((x) => x.id === data.id);
       if (!m || !p || !c || app.practice || app.screen !== 'briefing' || !app.game) break;
       const size = defaultParty(m).length;
       if (app.party.includes(c.templateId)) app.party = app.party.filter((t) => t !== c.templateId);
@@ -3645,6 +3676,23 @@ function viewDungeons(): string {
   </section>`;
 }
 
+/** A companion the battle just won brought to the company: the painting, the calling and what is known of them. */
+function viewJoined(): string {
+  if (!app.joined?.length) return '';
+  const level = levelOf(listenerSheet());
+  return app.joined
+    .map((id) => {
+      const c = roster.find((x) => x.templateId === id);
+      const name = baseContent.templates[id]?.name;
+      if (!c || !name) return '';
+      return `<div class="rare-mount joined">${pictureCard(companionPicture(c, name, level), { name, classId: c.classId, cls: 'sm', caption: name })}
+        <div class="joined-words"><h3>${esc(name)} joins the company</h3>
+        <p>${esc(c.calling)}${c.trait ? `, ${esc(c.trait)}` : ''}.${c.about ? ` ${esc(c.about)}` : ''}</p>
+        <p>${esc(name)} can march in your party from the next battle on.</p></div></div>`;
+    })
+    .join('');
+}
+
 /** A rare mount earned by the battle just won, with the Chronicler's word on it. */
 function viewRareEarned(): string {
   if (!app.rare?.length) return '';
@@ -3656,6 +3704,23 @@ function viewRareEarned(): string {
       return `<div class="rare-mount">${mountPicture(id, 'wide')}<h3>A rare mount joins you: ${esc(item.name)}</h3>
         ${chronNote(`<p>${esc(line)}</p>`)}
         <p>${gearLine(id, RARE_TIER)}</p></div>`;
+    })
+    .join('');
+}
+
+/** A mount bred by one of the peoples, given because the commander has reached its level. */
+function viewBred(): string {
+  if (!app.bred?.length) return '';
+  const riding = activeProfile()?.sheet.kit?.mount?.id;
+  return app.bred
+    .map((id) => {
+      const item = gearOf(gameData, id);
+      if (!item) return '';
+      const people = gameData.races.find((r) => r.id === item.bredBy)?.name;
+      const where = riding === id ? 'It is saddled and ready.' : 'It waits in your kit. Choose it on your sheet to ride it.';
+      return `<div class="rare-mount bred">${mountPicture(id, 'thumb')}<div class="joined-words"><h3>A mount for level ${item.level ?? 1}: ${esc(item.name)}</h3>
+        <p>${people ? `Bred by the ${esc(people)} people. ` : ''}${esc(item.desc)}</p>
+        <p>${gearLine(id, BRED_TIER)}</p><p>${where}</p></div></div>`;
     })
     .join('');
 }
@@ -3717,7 +3782,19 @@ function viewStable(p: Profile): string {
         <p class="gear-kind">${esc(r.feat ?? '')} ${esc(status)}</p>${r.abilities?.length ? `<p class="gear-kind">In battle: ${r.abilities.map((a) => `${esc(a.name)}. ${esc(a.desc)}`).join(' ')}</p>` : ''}</div></li>`;
     })
     .join('');
-  return `<div class="panel kit stable"><h3>The rare stable</h3>
+  const bred = bredMounts(gameData)
+    .map((r) => {
+      const held = owned[r.id] !== undefined;
+      const people = gameData.races.find((x) => x.id === r.bredBy)?.name;
+      const status = held ? 'In your stable.' : level >= (r.level ?? 1) ? 'Yours after your next battle.' : `Yours at level ${r.level}.`;
+      return `<li class="mount-card${held ? ' held' : ''}">${mountPicture(r.id)}<div class="mount-words"><h4>${esc(r.name)}</h4><p>${esc(r.desc)}</p>
+        <p class="gear-kind">${people ? `Bred by the ${esc(people)} people. ` : ''}${esc(gearEffects(r.id, BRED_TIER))} ${esc(status)}</p></div></li>`;
+    })
+    .join('');
+  return `<div class="panel kit stable bred-stable"><h3>Bred by the peoples</h3>
+    <p class="muted">Eight mounts, one bred by each people. No enemy drops them. Each is yours when you reach its level, and any commander may ride any of them.</p>
+    <ul class="plain mount-cards">${bred}</ul></div>
+    <div class="panel kit stable"><h3>The rare stable</h3>
     <p class="muted">Four combat mounts that no enemy drops. Each is earned by a feat on hard and needs a rider of high level. A simulated battle earns none.</p>
     <ul class="plain mount-cards">${rows}</ul></div>`;
 }
@@ -4073,7 +4150,7 @@ function viewParty(m: MissionData): string {
   if (app.practice) return `<section class="mg-brief-block">${head}<p class="mg-p"><em>${esc(say('drillParts'))}</em></p></section>`;
   if (!open) return `<section class="mg-brief-block">${head}${word ? word.replace('<p>', '<p class="mg-p">') : ''}${warn}</section>`;
   void face;
-  const cards = fieldRoster()
+  const cards = marchRoster()
     .map((c) => {
       const t = units.templates[c.templateId];
       const mine = c.chooses ? callings?.[c.templateId] : undefined;
@@ -4089,7 +4166,11 @@ function viewParty(m: MissionData): string {
       </button>`;
     })
     .join('');
-  return `<section class="mg-brief-block">${head}<p class="mg-p">Choose ${size} companions. A sound party has a tank, a healer and damage.</p><div class="cards mg-brief-cards">${cards}</div>${warn}<button class="mg-btn mg-btn--fit" data-action="party-open">Done</button></section>`;
+  // Seven companions join as the campaign is won. The picker names the next one and the battle that brings them.
+  const due = nextToJoin(roster, missions.map((x) => x.id), activeProfile()?.wins);
+  const dueAt = due ? missions.find((x) => x.id === due.joins) : undefined;
+  const toJoin = due && dueAt ? `<p class="mg-p muted party-next">Next to join: ${esc(baseContent.templates[due.templateId]?.name ?? due.id)}, once you win ${esc(dueAt.title)}.</p>` : '';
+  return `<section class="mg-brief-block">${head}<p class="mg-p">Choose ${size} companions. A sound party has a tank, a healer and damage.</p><div class="cards mg-brief-cards">${cards}</div>${toJoin}${warn}<button class="mg-btn mg-btn--fit" data-action="party-open">Done</button></section>`;
 }
 
 function viewUnitCard(game: GameState, u: Unit): string {
@@ -4811,7 +4892,8 @@ function viewDebrief(): string {
   const dungeon = isDungeon(m.id);
   const meter = (label: string, value: number, of: number): string =>
     `<tr><td>${label}<div class="mg-meter" aria-hidden="true"><div class="mg-meter-fill" style="width:${Math.max(0, Math.min(100, Math.round((100 * value) / of)))}%"></div></div></td><td>${value} / ${of}</td></tr>`;
-  const extras = won && !app.dispatch ? `${viewRareEarned()}${viewTamed()}${viewDrops()}` : '';
+  // A mount that comes with a level is given whether the battle was won or lost.
+  const extras = `${won && !app.dispatch ? viewJoined() : ''}${app.dispatch ? '' : viewBred()}${won && !app.dispatch ? `${viewRareEarned()}${viewTamed()}${viewDrops()}` : ''}`;
   const last = won && !app.dispatch && isLastMission(m);
   const finale =
     won && !app.dispatch && m.id === missions[missions.length - 1]?.id && !isLastMission(m)

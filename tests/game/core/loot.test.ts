@@ -48,7 +48,8 @@ describe('gear tiers', () => {
   });
 
   it('there are three common mounts, each adds movement and saddlebags', () => {
-    const mounts = loot.items.filter((r) => r.kind === 'mount' && !r.rare);
+    // Common mounts are found in the field. Rare ones are earned by feats and bred ones come with a level.
+    const mounts = loot.items.filter((r) => r.kind === 'mount' && !r.rare && r.level === undefined);
     expect(mounts).toHaveLength(3);
     for (const m of mounts) {
       expect(m.mods?.move ?? 0).toBeGreaterThan(0);
@@ -58,10 +59,10 @@ describe('gear tiers', () => {
       expect(m.rewards, m.id).toHaveLength(3);
       for (const id of m.rewards!) expect(gearOf(gameData, id), id).toBeDefined();
     }
-    // Every piece that can drop is found on exactly one field. Rare mounts are earned, never found. Warband spoils come from co-op alone.
+    // Every piece that can drop is found on exactly one field. Rare mounts are earned and bred mounts come with a level, never found. Warband spoils come from co-op alone.
     const all = missions.flatMap((m) => m.rewards ?? []);
     expect(new Set(all).size).toBe(all.length);
-    expect(all.length).toBe(loot.items.filter((r) => !r.rare && !r.coop).length);
+    expect(all.length).toBe(loot.items.filter((r) => !r.rare && !r.coop && r.level === undefined).length);
   });
 });
 

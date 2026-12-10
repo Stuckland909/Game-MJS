@@ -22,6 +22,14 @@ const MOUNT_ALT: Record<string, string> = {
   'momma-bear': 'A great she-bear, saddled, on a rock in a moonlit pine forest.',
   draco: 'A young fire drake on a black crag, wings half spread, above rivers of lava.',
   basilisk: 'An eight-legged basilisk among ruined columns and stone statues, its eyes glowing pale teal.',
+  'valley-charger': 'A dapple-grey warhorse, saddled, on a ridge road above a river valley in morning light.',
+  'greenwood-stag': 'A great stag with charms in its antlers, lightly saddled, in a misty birch forest.',
+  'ridge-ram': 'A huge shaggy ram with brass-bound horns and stout saddlebags, on a cliff stair by a dwarf gate.',
+  'lamp-lizard': 'A pale cave lizard as big as a horse with glowing amber eyes, saddled, among glowing fungi in a cavern.',
+  'brass-strider': 'A brass walking machine shaped like an ox, with a teal core and three saddlebags, in a workshop yard at dusk.',
+  'steppe-wolf': 'An enormous grey wolf, saddled, on a windswept steppe among standing stones.',
+  'sky-ray': 'A manta-shaped creature with star-flecked indigo skin, saddled, hovering above a meadow at night.',
+  'ember-runner': 'A lean wingless bronze drake, saddled, running across black volcanic sand at dusk.',
 };
 
 /** A mount's painting as an image tag, or nothing when the mount has none. `alt` text is fixed here, never taken from data. */

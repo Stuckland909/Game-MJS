@@ -186,7 +186,7 @@ export function heroPicture(sheet: HeroLike, tier: TierId = tierForLevel(levelOf
  */
 export function companionPicture(c: Companion, name: string, level: number, calling?: Calling): Portrait {
   // One of the family keeps their own gender under any calling, unless the player chose another.
-  const who = c.chooses ? { name, raceId: calling?.raceId, classId: calling?.classId, specId: calling?.specId, look: calling?.look, gender: calling?.gender ?? castGender(c) } : { name, raceId: c.raceId, classId: c.classId, specId: c.specId };
+  const who = c.chooses ? { name, raceId: calling?.raceId, classId: calling?.classId, specId: calling?.specId, look: calling?.look, gender: calling?.gender ?? castGender(c) } : { name, raceId: c.raceId, classId: c.classId, specId: c.specId, gender: c.gender };
   return companionPortrait(artManifest, gameData.classes, who, tierForLevel(level));
 }
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { chronicler, gameData, makeSkirmish, missions } from '../../../src/game/config';
+import { chronicler, dungeons, gameData, makeSkirmish, missions } from '../../../src/game/config';
 import { derive as buildHero } from '../../../src/game/core/character';
 import { sentenceCount } from '../../../src/game/core/chronicler';
 import { readyHero } from '../../../src/game/core/duel';
-import { DRACO_LEVEL, droppable, featProgress, FLAWLESS_NEEDED, noteFeats, rareEarned, rareMounts, RARE_TIER, WAGERS_NEEDED, type BattleFacts, type Feats } from '../../../src/game/core/mounts';
+import { BRED_TIER, bredDue, bredMounts, DRACO_LEVEL, droppable, featProgress, FLAWLESS_NEEDED, noteFeats, rareEarned, rareMounts, RARE_TIER, WAGERS_NEEDED, type BattleFacts, type Feats } from '../../../src/game/core/mounts';
 import { profileSchema, newProfile } from '../../../src/game/core/save';
 import { mountOf, paceOf } from '../../../src/game/core/travel';
 
@@ -110,5 +110,73 @@ describe('rare combat mounts', () => {
 
   it('the Chronicler keeps to three sentences when a rare mount arrives', () => {
     for (const l of chronicler.rareMount) expect(sentenceCount(l), l).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('the mounts the peoples breed', () => {
+  const bred = bredMounts(gameData);
+
+  it('there are eight, one from each people, each given at a level of its own', () => {
+    expect(bred.map((r) => r.id)).toEqual(['valley-charger', 'greenwood-stag', 'ridge-ram', 'lamp-lizard', 'brass-strider', 'steppe-wolf', 'sky-ray', 'ember-runner']);
+    expect(bred.map((r) => r.level)).toEqual([5, 7, 9, 10, 11, 13, 14, 16]);
+    expect(new Set(bred.map((r) => r.bredBy)).size).toBe(8);
+    for (const r of bred) {
+      expect(gameData.races.some((x) => x.id === r.bredBy), r.id).toBe(true);
+      // The level that gives it is the level that rides it, so a kit from a code cannot wear one early.
+      expect(r.minLevel, r.id).toBe(r.level);
+      expect(r.rare, r.id).toBeUndefined();
+      expect(r.abilities, r.id).toBeUndefined();
+      expect(r.desc.length, r.id).toBeGreaterThan(20);
+    }
+  });
+
+  it('none of them drops or comes as spoils, anywhere', () => {
+    const ids = new Set(bred.map((r) => r.id));
+    expect(droppable(gameData).some((r) => ids.has(r.id))).toBe(false);
+    for (const m of missions) for (const id of m.rewards ?? []) expect(ids.has(id), `${m.id} ${id}`).toBe(false);
+    for (const d of dungeons) for (const id of d.rewards) expect(ids.has(id), `${d.id} ${id}`).toBe(false);
+    for (let seed = 1; seed <= 40; seed++) for (const id of makeSkirmish(seed, 20).rewards ?? []) expect(ids.has(id)).toBe(false);
+    // The three mounts found in the field still drop.
+    expect(droppable(gameData).filter((r) => r.kind === 'mount').map((r) => r.id).sort()).toEqual(['courier-strider', 'hill-mule', 'saltmarsh-pony']);
+  });
+
+  it('a mount built for speed moves further, and one built for carrying brings more saddlebags', () => {
+    const fast = bred.filter((r) => (r.mods?.move ?? 0) >= 2);
+    const strong = bred.filter((r) => (r.mods?.move ?? 0) === 1);
+    expect(fast.map((r) => r.id)).toEqual(['valley-charger', 'greenwood-stag', 'steppe-wolf', 'sky-ray', 'ember-runner']);
+    expect(strong.map((r) => r.id)).toEqual(['ridge-ram', 'lamp-lizard', 'brass-strider']);
+    for (const r of fast) expect(r.carry, r.id).toBe(1);
+    for (const r of strong) expect(r.carry, r.id).toBeGreaterThanOrEqual(2);
+    // None outruns the fastest rare mount, and none strikes in battle as the rare four do.
+    const rareMove = Math.max(...rareMounts(gameData).map((r) => r.mods?.move ?? 0));
+    for (const r of bred) expect(r.mods?.move ?? 0, r.id).toBeLessThanOrEqual(rareMove);
+    expect(BRED_TIER).toBeLessThan(RARE_TIER);
+  });
+
+  it('is due when the commander reaches its level, and only once', () => {
+    expect(bredDue(gameData, 1, {})).toEqual([]);
+    expect(bredDue(gameData, 4, {})).toEqual([]);
+    expect(bredDue(gameData, 5, {})).toEqual(['valley-charger']);
+    expect(bredDue(gameData, 9, {})).toEqual(['valley-charger', 'greenwood-stag', 'ridge-ram']);
+    expect(bredDue(gameData, 9, { 'valley-charger': BRED_TIER, 'greenwood-stag': BRED_TIER })).toEqual(['ridge-ram']);
+    // A save already far along is given every one its level has passed.
+    expect(bredDue(gameData, 20, {})).toEqual(bred.map((r) => r.id));
+    expect(bredDue(gameData, 20, Object.fromEntries(bred.map((r) => [r.id, BRED_TIER])))).toEqual([]);
+  });
+
+  it('serves its rider from its level on and gives nothing below it', () => {
+    for (const r of bred) {
+      const kit = { mount: { id: r.id, tier: BRED_TIER } };
+      const low = { ...readyHero(gameData, 'warrior', r.level! - 1, 'Mark'), kit };
+      const high = { ...readyHero(gameData, 'warrior', r.level!, 'Mark'), kit };
+      const plain = buildHero(gameData, readyHero(gameData, 'warrior', r.level!, 'Mark'));
+      const ridden = buildHero(gameData, high);
+      expect(mountOf(gameData, low), r.id).toBeUndefined();
+      expect(buildHero(gameData, low), r.id).toEqual(buildHero(gameData, readyHero(gameData, 'warrior', r.level! - 1, 'Mark')));
+      expect(ridden.move, r.id).toBe(plain.move + (r.mods?.move ?? 0));
+      expect(ridden.startItems.length, r.id).toBe(plain.startItems.length + (r.carry ?? 0));
+      expect(ridden.abilities.length, r.id).toBe(plain.abilities.length);
+      expect(paceOf(mountOf(gameData, high)), r.id).toBeGreaterThan(paceOf());
+    }
   });
 });

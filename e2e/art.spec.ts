@@ -30,10 +30,10 @@ test('the painted art loads from the game itself: title, briefing, stable and th
   await begin(page);
   expect(await picturesLoaded(page, '.dispatch-art')).toBe(1);
 
-  // The stable shows all four rare mounts, each with its painting and a description for a reader who cannot see it.
+  // The stable shows the eight mounts the peoples breed and all four rare mounts, each with its painting and a description for a reader who cannot see it.
   await page.locator('button[data-action="title"]').click();
   await page.getByRole('button', { name: 'Your sheet' }).click();
-  expect(await picturesLoaded(page, '.stable img.mount-art')).toBe(4);
+  expect(await picturesLoaded(page, '.stable img.mount-art')).toBe(12);
   for (const alt of await page.locator('.stable img.mount-art').evaluateAll((els) => els.map((el) => el.getAttribute('alt') ?? ''))) expect(alt.length).toBeGreaterThan(20);
 
   // The clash: a painted field, the enemy and the commander's hands.

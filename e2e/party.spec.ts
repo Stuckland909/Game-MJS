@@ -40,18 +40,82 @@ test('the party is chosen before a mission, with a warning when a role is missin
   await page.locator('button[data-action="party-toggle"][data-id="kenny"]').click();
   await expect(page.getByText('Choose 1 more to march.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Take command' })).toBeDisabled();
-  await page.locator('button[data-action="party-toggle"][data-id="maren"]').click();
+  // Maren has yet to join a new save: she comes once the second mission is won.
+  await expect(page.locator('button[data-action="party-toggle"][data-id="maren"]')).toHaveCount(0);
+  await page.locator('button[data-action="party-toggle"][data-id="becks"]').click();
   await expect(page.getByText(/this party has no healer\. You may still march/)).toBeVisible();
   // A full party locks the remaining cards.
-  await expect(page.locator('button[data-action="party-toggle"][data-id="osric"]')).toBeDisabled();
+  await expect(page.locator('button[data-action="party-toggle"][data-id="izzee"]')).toBeDisabled();
   await page.getByRole('button', { name: 'Take command' }).click();
 
-  await expect(page.locator('.orders-list')).toContainText('Maren');
+  await expect(page.locator('.orders-list')).toContainText('Becks');
   await expect(page.locator('.orders-list')).not.toContainText('Kenny');
   // The choice survives a reload, in the saved battle and for the next mission.
   await page.reload();
   await page.getByRole('button', { name: /Continue battle/ }).click();
-  await expect(page.locator('.orders-list')).toContainText('Maren');
+  await expect(page.locator('.orders-list')).toContainText('Becks');
+  expect(errors).toEqual([]);
+});
+
+test('a companion joins after a mission is won, and a mount comes with a level', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+  await page.goto('/?e2e&art=on');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await begin(page);
+  // A commander of level 5 is due the first mount the peoples breed. It comes at the end of the next battle, won or lost.
+  await page.evaluate(() => (window as unknown as { __mg: { grantXp: (n: number) => void } }).__mg.grantXp(400));
+  let won = false;
+  for (let tries = 0; tries < 5 && !won; tries++) {
+    await page.getByRole('button', { name: 'Simulate', exact: true }).click();
+    await page.getByRole('button', { name: 'Read the debrief' }).click();
+    await expect(page.getByRole('heading', { name: /^(Victory|Defeat)$/ })).toBeVisible();
+    if (tries === 0) {
+      // The battle's own experience may carry the commander past a second mount's level, so the first card is the one checked.
+      const bred = page.locator('.rare-mount.bred').first();
+      await expect(bred).toContainText('A mount for level 5: Valley Charger');
+      await expect(bred).toContainText('Bred by the Human people.');
+      await expect(bred).toContainText('It is saddled and ready.');
+      await expect(bred.locator('img')).toHaveAttribute('alt', /dapple-grey warhorse/);
+    }
+    won = (await page.getByRole('heading', { name: 'Victory', exact: true }).count()) > 0;
+    if (!won) {
+      await expect(page.locator('.rare-mount.joined')).toHaveCount(0);
+      await page.locator('button[data-action="retry"]').first().click();
+    }
+  }
+  expect(won).toBe(true);
+  // The first win of the first mission brings Brannoc, in a painting of his own people.
+  const joined = page.locator('.rare-mount.joined');
+  await expect(joined).toHaveCount(1);
+  await expect(joined).toContainText('Brannoc joins the company');
+  await expect(joined).toContainText('Forgeborn Warden, Controller, Gatekeeper.');
+  await expect(joined.locator('img')).toHaveAttribute('src', /forgeborn-warden-m-t1/);
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const save = await page.evaluate(() => JSON.parse(localStorage.getItem('mg.slots.v1')!).slots[0]);
+  expect(save.gear['valley-charger']).toBe(1);
+  expect(save.sheet.kit.mount).toEqual({ id: 'valley-charger', tier: 1 });
+
+  // He can march from the next battle on, and the picker names who comes next.
+  await page.locator('button[data-action="title"]').last().click();
+  await page.getByRole('button', { name: 'Campaign map' }).click();
+  await page.locator('button.card[data-id="m1-laying-plans"]').click();
+  await page.locator('button[data-action="party-open"]').click();
+  await expect(page.locator('button[data-action="party-toggle"][data-id="brannoc"]')).toBeVisible();
+  await expect(page.locator('button[data-action="party-toggle"][data-id="maren"]')).toHaveCount(0);
+  await expect(page.locator('.party-next')).toHaveText('Next to join: Maren, once you win The Beacon at Saltmarsh.');
+  // Winning the same mission again brings no one twice: the stable lists the charger as held.
+  await page.locator('button[data-action="title"]').last().click();
+  await page.getByRole('button', { name: 'Your sheet' }).click();
+  const stable = page.locator('.bred-stable');
+  await expect(stable.locator('li')).toHaveCount(8);
+  await expect(stable.locator('li.held').first()).toContainText('Valley Charger');
+  await expect(stable.locator('li.held').first()).toContainText('In your stable.');
+  await expect(stable.getByText('Yours at level 16.')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

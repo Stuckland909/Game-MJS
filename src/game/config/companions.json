@@ -1,5 +1,5 @@
 {
- "_note": "The companion roster. Jus, Ety, Matt, Becks, Izzee and Kenny each begin with a starter: a people, a class and a path the player can change between battles, with a name to fight under and two traits if wanted. Each keeps their own title and one gift ability under any calling. Basher and the rest are ready-made.",
+ "_note": "The companion roster. Jus, Ety, Matt, Becks, Izzee and Kenny each begin with a starter: a people, a class and a path the player can change between battles, with a name to fight under and two traits if wanted. Each keeps their own title and one gift ability under any calling. Basher and the rest are ready-made. Each of the seven invented companions has a people and a gender, so the roster shows a painting, and joins the company once the mission named in joins is won.",
  "roster": [
   {
    "id": "justine",
@@ -125,65 +125,86 @@
   {
    "id": "maren",
    "templateId": "maren",
-   "calling": "Wizard, Elemental",
+   "calling": "Elf Wizard, Elemental",
    "trait": "Storm-reader",
    "about": "A weather-witch from the salt marshes. Counts the seconds between flash and thunder out of habit.",
    "classId": "wizard",
-   "specId": "elemental"
+   "specId": "elemental",
+   "raceId": "elf",
+   "gender": "f",
+   "joins": "m2-attack-by-stratagem"
   },
   {
    "id": "osric",
    "templateId": "osric",
-   "calling": "Priest, Crusader",
+   "calling": "Dwarf Priest, Crusader",
    "trait": "Oathkeeper",
    "about": "A road-chaplain who has kept every promise he ever made, including the foolish ones.",
    "classId": "priest",
-   "specId": "crusader"
+   "specId": "crusader",
+   "raceId": "dwarf",
+   "gender": "m",
+   "joins": "m5-terrain"
   },
   {
    "id": "brannoc",
    "templateId": "brannoc",
-   "calling": "Warden, Controller",
+   "calling": "Forgeborn Warden, Controller",
    "trait": "Gatekeeper",
    "about": "Kept the gate of a river town for twenty years and let nobody through who had not earned it.",
    "classId": "warden",
-   "specId": "controller"
+   "specId": "controller",
+   "raceId": "forgeborn",
+   "gender": "m",
+   "joins": "m1-laying-plans"
   },
   {
    "id": "sable",
    "templateId": "sable",
-   "calling": "Warlock, Malice",
+   "calling": "Dark Elf Warlock, Malice",
    "trait": "Pact-bound",
    "about": "Signed a bargain young and has read every line of it since. Will not say what it cost.",
    "classId": "warlock",
-   "specId": "malice"
+   "specId": "malice",
+   "raceId": "dark-elf",
+   "gender": "f",
+   "joins": "m6-the-use-of-spies"
   },
   {
    "id": "tamsin",
    "templateId": "tamsin",
-   "calling": "Spellcaster, Chronomancer",
+   "calling": "Human Spellcaster, Chronomancer",
    "trait": "Clock-watcher",
    "about": "Mends clocks for a living and is never late. Finds everyone else slightly slow.",
    "classId": "spellcaster",
-   "specId": "chronomancer"
+   "specId": "chronomancer",
+   "raceId": "human",
+   "gender": "f",
+   "joins": "m7-the-nine-situations"
   },
   {
    "id": "garrow",
    "templateId": "garrow",
-   "calling": "Titan, Groundbreaker",
+   "calling": "Dwarf Titan, Groundbreaker",
    "trait": "Hill-breaker",
    "about": "A quarryman from the high valleys who speaks rarely and carries a club the size of a gatepost.",
    "classId": "titan",
-   "specId": "groundbreaker"
+   "specId": "groundbreaker",
+   "raceId": "dwarf",
+   "gender": "m",
+   "joins": "m4-manoeuvring"
   },
   {
    "id": "nettle",
    "templateId": "nettle",
-   "calling": "Witch Doctor, Hexer",
+   "calling": "Orc Witch Doctor, Hexer",
    "trait": "Hedge-witch",
    "about": "Sells cures at the front door and curses at the back. Keeps both ledgers honest.",
    "classId": "witch-doctor",
-   "specId": "hexer"
+   "specId": "hexer",
+   "raceId": "orc",
+   "gender": "f",
+   "joins": "m3-weak-points-and-strong"
   }
  ]
 }
