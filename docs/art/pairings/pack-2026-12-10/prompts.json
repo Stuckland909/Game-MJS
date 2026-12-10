@@ -1,0 +1,154 @@
+[
+ {
+  "key": "warden-defender-huf",
+  "race": "human",
+  "class": "warden",
+  "spec": "defender",
+  "gender": "f",
+  "character": "Human Warden, Defender, woman",
+  "labels": [
+   "Defender Novice",
+   "Defender Warden",
+   "Defender Master"
+  ],
+  "alts": [
+   "A Human Defender novice, a woman: a quilted indigo coat with a leather cuirass, a round wooden shield with an indigo rim and a short sword",
+   "A Human Defender warden, a woman: indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace",
+   "A Human Defender master, a woman: fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Warden of the Defender path. A human of average height and build. The same older woman in all three, with grey hair tied back and the same face and build. Mail, never plate. A solid shield at every tier. Indigo with seams of teal light. Left, the beginner: A quilted indigo coat with a leather cuirass, a round wooden shield with an indigo rim and a short sword. Centre, the seasoned warden: Indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace. Right, the master: Fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace. Every weapon hangs low at the figure's own side, close to the body. The three figures stand far apart. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "warden-defender-hum",
+  "race": "human",
+  "class": "warden",
+  "spec": "defender",
+  "gender": "m",
+  "character": "Human Warden, Defender, man",
+  "labels": [
+   "Defender Novice",
+   "Defender Warden",
+   "Defender Master"
+  ],
+  "alts": [
+   "A Human Defender novice, a man: a quilted indigo coat with a leather cuirass, a round wooden shield with an indigo rim and a short sword",
+   "A Human Defender warden, a man: indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace",
+   "A Human Defender master, a man: fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Warden of the Defender path. A human of average height and build. The same man in his thirties in all three, with short dark hair, a short beard and the same face and build. Mail, never plate. A solid shield at every tier. Indigo with seams of teal light. Left, the beginner: A quilted indigo coat with a leather cuirass, a round wooden shield with an indigo rim and a short sword. Centre, the seasoned warden: Indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace. Right, the master: Fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace. Every weapon hangs low at the figure's own side, close to the body. The three figures stand far apart. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "warden-defender-fbm",
+  "race": "forgeborn",
+  "class": "warden",
+  "spec": "defender",
+  "gender": "m",
+  "character": "Forgeborn Warden, Defender, masculine frame",
+  "labels": [
+   "Defender Novice",
+   "Defender Warden",
+   "Defender Master"
+  ],
+  "alts": [
+   "A Forgeborn Defender novice, a construct: a quilted indigo coat with a leather cuirass, a round wooden shield with an indigo rim and a short sword",
+   "A Forgeborn Defender warden, a construct: indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace",
+   "A Forgeborn Defender master, a construct: fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Forgeborn Warden of the Defender path. A living construct of human height: a body of brass and copper plates with visible joints and rivets, a glowing teal core in the chest, and a sculpted metal face with round lens eyes. Clothing and gear are worn over the metal body. The same construct in all three, built with a broad, heavy masculine frame and the same sculpted face. Mail, never plate. A solid shield at every tier. Indigo with seams of teal light. Left, the beginner: A quilted indigo coat with a leather cuirass, a round wooden shield with an indigo rim and a short sword. Centre, the seasoned warden: Indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace. Right, the master: Fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace. Every weapon hangs low at the figure's own side, close to the body. The three figures stand far apart. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "witch-doctor-demonbinder-hum",
+  "race": "human",
+  "class": "witch-doctor",
+  "spec": "demonbinder",
+  "gender": "m",
+  "character": "Human Witch Doctor, Demonbinder, man",
+  "labels": [
+   "Demonbinder Novice",
+   "Demonbinder Witch Doctor",
+   "Demonbinder Master"
+  ],
+  "alts": [
+   "A Human Demonbinder novice, a man: a patched leather coat, an iron chain looped at the belt and a root staff with an iron ring. A tiny cinder imp sits at the heel on a short chain",
+   "A Human Demonbinder witch doctor, a man: a long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain",
+   "A Human Demonbinder master, a man: a heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Human Witch Doctor of the Demonbinder path. A human of average height and build. The same man in his thirties in all three, with dark hair, a short dark beard and the same face and build. Leather and cloth only. Bog green, rust iron and ember red, with iron binding chains. One bound demon stays at the figure's side and grows with the tier. Left, the beginner: A patched leather coat, an iron chain looped at the belt and a root staff with an iron ring. A tiny cinder imp sits at the heel on a short chain. Centre, the seasoned witch doctor: A long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain. Right, the master: A heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain. Each demon stands on the left of its own figure, tight against the body. The three figures stand far apart. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "witch-doctor-demonbinder-dem",
+  "race": "dark-elf",
+  "class": "witch-doctor",
+  "spec": "demonbinder",
+  "gender": "m",
+  "character": "Dark Elf Witch Doctor, Demonbinder, man",
+  "labels": [
+   "Demonbinder Novice",
+   "Demonbinder Witch Doctor",
+   "Demonbinder Master"
+  ],
+  "alts": [
+   "A Dark Elf Demonbinder novice, a man: a patched leather coat, an iron chain looped at the belt and a root staff with an iron ring. A tiny cinder imp sits at the heel on a short chain",
+   "A Dark Elf Demonbinder witch doctor, a man: a long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain",
+   "A Dark Elf Demonbinder master, a man: a heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dark Elf Witch Doctor of the Demonbinder path. A tall, slender elf with very long pointed ears, smooth ash-grey skin, long straight white hair, pale silver eyes and fine silver markings on the cheekbones. Poised and watchful. The same young man in all three, with the same face and build. Leather and cloth only. Bog green, rust iron and ember red, with iron binding chains. One bound demon stays at the figure's side and grows with the tier. Left, the beginner: A patched leather coat, an iron chain looped at the belt and a root staff with an iron ring. A tiny cinder imp sits at the heel on a short chain. Centre, the seasoned witch doctor: A long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain. Right, the master: A heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain. Each demon stands on the left of its own figure, tight against the body. The three figures stand far apart. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "witch-doctor-demonbinder-orm",
+  "race": "orc",
+  "class": "witch-doctor",
+  "spec": "demonbinder",
+  "gender": "m",
+  "character": "Orc Witch Doctor, Demonbinder, man",
+  "labels": [
+   "Demonbinder Novice",
+   "Demonbinder Witch Doctor",
+   "Demonbinder Master"
+  ],
+  "alts": [
+   "An Orc Demonbinder novice, a man: a patched leather coat, an iron chain looped at the belt and a root staff with an iron ring. A tiny cinder imp sits at the heel on a short chain",
+   "An Orc Demonbinder witch doctor, a man: a long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain",
+   "An Orc Demonbinder master, a man: a heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is an Orc Witch Doctor of the Demonbinder path. An orc: taller than a human and far wider, heavily muscled, with grey-green skin, two short tusks rising from the lower jaw, a heavy brow and black hair in a topknot. Calm, proud and steady, never savage. The same young man in all three, with the same face and build. Leather and cloth only. Bog green, rust iron and ember red, with iron binding chains. One bound demon stays at the figure's side and grows with the tier. Left, the beginner: A patched leather coat, an iron chain looped at the belt and a root staff with an iron ring. A tiny cinder imp sits at the heel on a short chain. Centre, the seasoned witch doctor: A long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain. Right, the master: A heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain. Each demon stands on the left of its own figure, tight against the body. The three figures stand far apart. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "cleric-mender-dbm",
+  "race": "dragonblood",
+  "class": "cleric",
+  "spec": "mender",
+  "gender": "m",
+  "character": "Dragonblood Cleric, Mender, man",
+  "labels": [
+   "Mender Novice",
+   "Mender Cleric",
+   "Mender Master"
+  ],
+  "alts": [
+   "A Dragonblood Mender novice, a man: a plain white habit with a cobalt cord, a satchel of bandages, a small tome and a wooden cudgel at the belt",
+   "A Dragonblood Mender cleric, a man: white and cobalt robes with an eight-pointed silver star, a tome held open, a brass censer on a chain and a soft drizzle of pale light falling from the raised hand",
+   "A Dragonblood Mender master, a man: rich white and cobalt vestments, a slim silver mace at the belt, a glowing tome held open, a gentle rain of pale light close around the figure and a dawn-gold glow behind the head"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dragonblood Cleric of the Mender path. A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble. The same man in his thirties in all three, with the same face and build. A healer's habit and no armour. A tome at every tier and no shield. White, cobalt blue and silver, with an eight-pointed star. Left, the beginner: A plain white habit with a cobalt cord, a satchel of bandages, a small tome and a wooden cudgel at the belt. Centre, the seasoned cleric: White and cobalt robes with an eight-pointed silver star, a tome held open, a brass censer on a chain and a soft drizzle of pale light falling from the raised hand. Right, the master: Rich white and cobalt vestments, a slim silver mace at the belt, a glowing tome held open, a gentle rain of pale light close around the figure and a dawn-gold glow behind the head. Every raised hand stays close to the figure's own head. The three figures stand far apart. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ },
+ {
+  "key": "berserker-red-mist-dbm",
+  "race": "dragonblood",
+  "class": "berserker",
+  "spec": "red-mist",
+  "gender": "m",
+  "character": "Dragonblood Berserker, Red Mist, man",
+  "labels": [
+   "Red Mist Novice",
+   "Red Mist Berserker",
+   "Red Mist Master"
+  ],
+  "alts": [
+   "A Dragonblood Red Mist novice, a man: leather and fur with a wool tunic, a hand axe in each hand and a smear of red paint across the eyes",
+   "A Dragonblood Red Mist berserker, a man: a mail shirt under a fur mantle, red war paint down the face and arms, two bearded axes and a faint red haze around the shoulders",
+   "A Dragonblood Red Mist master, a man: mail and heavy furs with bronze arm rings, twin rune-etched axes glowing ember red, eyes lit red and red mist curling close around the figure"
+  ],
+  "prompt": "Professional fantasy RPG character concept art sheet for an original science-fantasy world where starships and old magic share the same map. Painterly digital illustration with crisp detail, realistic proportions, rich materials and dramatic rim lighting, the quality of top-tier game concept art. Three full-body figures of the same character, side by side, evenly spaced, head to toe with margin, on a plain warm parchment background with soft ground shadows, showing progression from left to right. Wide clear parchment separates the figures. No figure, weapon, cloak, tail, companion animal or effect touches or overlaps another figure. The character is a Dragonblood Berserker of the Red Mist path. A dragon-headed humanoid, a head taller than a human and heavily built: a long snout, swept-back horns, bronze-gold scales over the whole body, clawed hands and feet and a long heavy tail. Proud and noble. The same man in his fifties in all three, with the same face and build. An axe in each hand at every tier and never a shield. Leather, fur and mail, never plate. Rust red, iron and fur brown, with red war paint. Left, the beginner: Leather and fur with a wool tunic, a hand axe in each hand and a smear of red paint across the eyes. Centre, the seasoned berserker: A mail shirt under a fur mantle, red war paint down the face and arms, two bearded axes and a faint red haze around the shoulders. Right, the master: Mail and heavy furs with bronze arm rings, twin rune-etched axes glowing ember red, eyes lit red and red mist curling close around the figure. Every weapon is held low and close to the figure's own body. The three figures stand far apart. Practical, fully covering clothing and armour. Original design. No text, no labels, no numbers, no watermark, no logos, no border."
+ }
+]

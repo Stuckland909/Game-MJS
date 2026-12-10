@@ -1,0 +1,69 @@
+{
+ "note": "Head points for the eight repaints of 10 December 2026. Thirteen come from scripts/art/focus.py and were checked by eye. Three were set by hand, because the guess fell between the master and the demon: the t3 tiles of the three demonbinder sheets.",
+ "focus": {
+  "witch-doctor-demonbinder-hum-t2": [
+   0.587,
+   0.199
+  ],
+  "witch-doctor-demonbinder-hum-t3": [
+   0.598,
+   0.2
+  ],
+  "witch-doctor-demonbinder-dem-t2": [
+   0.521,
+   0.201
+  ],
+  "witch-doctor-demonbinder-dem-t3": [
+   0.419,
+   0.181
+  ],
+  "witch-doctor-demonbinder-orm-t2": [
+   0.483,
+   0.177
+  ],
+  "witch-doctor-demonbinder-orm-t3": [
+   0.53,
+   0.186
+  ],
+  "warden-defender-huf-t2": [
+   0.465,
+   0.162
+  ],
+  "warden-defender-huf-t3": [
+   0.51,
+   0.159
+  ],
+  "warden-defender-hum-t2": [
+   0.501,
+   0.154
+  ],
+  "warden-defender-hum-t3": [
+   0.481,
+   0.154
+  ],
+  "warden-defender-fbm-t2": [
+   0.471,
+   0.157
+  ],
+  "warden-defender-fbm-t3": [
+   0.501,
+   0.154
+  ],
+  "cleric-mender-dbm-t2": [
+   0.537,
+   0.16
+  ],
+  "cleric-mender-dbm-t3": [
+   0.505,
+   0.146
+  ],
+  "berserker-red-mist-dbm-t2": [
+   0.516,
+   0.156
+  ],
+  "berserker-red-mist-dbm-t3": [
+   0.529,
+   0.138
+  ]
+ }
+}

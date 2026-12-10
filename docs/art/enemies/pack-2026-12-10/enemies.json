@@ -1,0 +1,185 @@
+{
+ "note": "Enemy figures painted on 10 December 2026 by the art chat. figure is the file for src/game/art, 720 px tall with a clear background. tile is the same figure on parchment, 512 px tall. suggestedSize is a starting value for FIGURES in src/game/ui/art.ts.",
+ "units": [
+  {
+   "unit": "brigand",
+   "name": "Raider",
+   "band": "The raiders of the Greywater ford",
+   "figure": "foe-brigand.webp",
+   "figureSize": [
+    374,
+    720
+   ],
+   "figureBytes": 73284,
+   "replaces": false,
+   "tile": "brigand.webp",
+   "tileSize": [
+    284,
+    512
+   ],
+   "alt": "A river raider in patched leather with a green scarf over his face and a crude cleaver.",
+   "suggestedSize": 1.0,
+   "sheet": "enemies-raiders.jpg"
+  },
+  {
+   "unit": "slinger",
+   "name": "Slinger",
+   "band": "The raiders of the Greywater ford",
+   "figure": "foe-slinger.webp",
+   "figureSize": [
+    322,
+    720
+   ],
+   "figureBytes": 62570,
+   "replaces": false,
+   "tile": "slinger.webp",
+   "tileSize": [
+    253,
+    512
+   ],
+   "alt": "A slinger in a short hooded cloak with a loaded sling and a pouch of river stones.",
+   "suggestedSize": 0.97,
+   "sheet": "enemies-raiders.jpg"
+  },
+  {
+   "unit": "raider-captain",
+   "name": "Raider Captain",
+   "band": "The raiders of the Greywater ford",
+   "figure": "foe-raider-captain.webp",
+   "figureSize": [
+    356,
+    720
+   ],
+   "figureBytes": 90578,
+   "replaces": false,
+   "tile": "raider-captain.webp",
+   "tileSize": [
+    274,
+    512
+   ],
+   "alt": "The raider captain, a big bearded man in a dented breastplate and wolf fur with a heavy axe.",
+   "suggestedSize": 1.08,
+   "sheet": "enemies-raiders.jpg"
+  },
+  {
+   "unit": "shieldman",
+   "name": "Shieldman",
+   "band": "The Ashen Company",
+   "figure": "foe-shieldman.webp",
+   "figureSize": [
+    334,
+    720
+   ],
+   "figureBytes": 68670,
+   "replaces": true,
+   "tile": "shieldman.webp",
+   "tileSize": [
+    260,
+    512
+   ],
+   "alt": "A shieldman of the Ashen Company in a kettle helm behind a tall red shield, with a short spear.",
+   "suggestedSize": 1.0,
+   "sheet": "enemies-ashen-line.jpg"
+  },
+  {
+   "unit": "crossbowman",
+   "name": "Crossbowman",
+   "band": "The Ashen Company",
+   "figure": "foe-crossbowman.webp",
+   "figureSize": [
+    336,
+    720
+   ],
+   "figureBytes": 58670,
+   "replaces": true,
+   "tile": "crossbowman.webp",
+   "tileSize": [
+    262,
+    512
+   ],
+   "alt": "A crossbowman of the Ashen Company in a quilted grey coat and red hood with a heavy crossbow.",
+   "suggestedSize": 1.0,
+   "sheet": "enemies-ashen-line.jpg"
+  },
+  {
+   "unit": "war-shaman",
+   "name": "War Shaman",
+   "band": "The Ashen Company",
+   "figure": "foe-shaman.webp",
+   "figureSize": [
+    297,
+    720
+   ],
+   "figureBytes": 75514,
+   "replaces": true,
+   "tile": "war-shaman.webp",
+   "tileSize": [
+    238,
+    512
+   ],
+   "alt": "A war shaman of the Ashen Company in ragged grey and red robes with a brazier staff.",
+   "suggestedSize": 1.0,
+   "sheet": "enemies-ashen-line.jpg"
+  },
+  {
+   "unit": "marauder",
+   "name": "Marauder",
+   "band": "The Ashen Company",
+   "figure": "foe-marauder.webp",
+   "figureSize": [
+    428,
+    720
+   ],
+   "figureBytes": 73334,
+   "replaces": true,
+   "tile": "marauder.webp",
+   "tileSize": [
+    318,
+    512
+   ],
+   "alt": "A marauder of the Ashen Company, hooded and masked in red, with a great two-handed axe.",
+   "suggestedSize": 1.0,
+   "sheet": "enemies-ashen-strike.jpg"
+  },
+  {
+   "unit": "warlord",
+   "name": "Warlord",
+   "band": "The Ashen Company",
+   "figure": "foe-warlord.webp",
+   "figureSize": [
+    421,
+    720
+   ],
+   "figureBytes": 79410,
+   "replaces": true,
+   "tile": "warlord.webp",
+   "tileSize": [
+    313,
+    512
+   ],
+   "alt": "The warlord of the Ashen Company in black plate with a horned helm, a red cloak and a huge war axe.",
+   "suggestedSize": 1.14,
+   "sheet": "enemies-ashen-strike.jpg"
+  },
+  {
+   "unit": "outrider",
+   "name": "Outrider",
+   "band": "The Ashen Company",
+   "figure": "foe-outrider.webp",
+   "figureSize": [
+    271,
+    720
+   ],
+   "figureBytes": 51302,
+   "replaces": false,
+   "tile": "outrider.webp",
+   "tileSize": [
+    222,
+    512
+   ],
+   "alt": "An outrider of the Ashen Company, a mounted lancer on a dark horse with a red pennon.",
+   "suggestedSize": 1.3,
+   "sheet": "enemies-ashen-strike.jpg"
+  }
+ ]
+}

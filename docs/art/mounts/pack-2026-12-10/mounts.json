@@ -1,0 +1,93 @@
+{
+ "note": "Eight new mounts painted on 10 December 2026 by the art chat. Each file is 1200 by 800, the form of the mount paintings in src/game/art. The names, levels and words are the art chat's suggestions. The numbers are the game session's to set.",
+ "mounts": [
+  {
+   "id": "valley-charger",
+   "name": "Valley Charger",
+   "people": "Human",
+   "level": 5,
+   "focus": "speed",
+   "desc": "A grey charger from the valley studs. It knows the trumpet calls better than most officers.",
+   "alt": "A dapple-grey warhorse, saddled, on a ridge road above a river valley in morning light.",
+   "file": "mount-valley-charger.webp",
+   "bytes": 188732
+  },
+  {
+   "id": "greenwood-stag",
+   "name": "Greenwood Stag",
+   "people": "Elf",
+   "level": 7,
+   "focus": "speed",
+   "desc": "Raised in the deep wood and never quite tamed. It goes where no road does.",
+   "alt": "A great stag with charms in its antlers, lightly saddled, in a misty birch forest.",
+   "file": "mount-greenwood-stag.webp",
+   "bytes": 191016
+  },
+  {
+   "id": "ridge-ram",
+   "name": "Ridge Ram",
+   "people": "Dwarf",
+   "level": 9,
+   "focus": "carrying",
+   "desc": "Bred for the mine roads. It carries three saddlebags up a stair and looks down on mules.",
+   "alt": "A huge shaggy ram with brass-bound horns and stout saddlebags, on a cliff stair by a dwarf gate.",
+   "file": "mount-ridge-ram.webp",
+   "bytes": 196026
+  },
+  {
+   "id": "lamp-lizard",
+   "name": "Lamp-Eyed Lizard",
+   "people": "Dark Elf",
+   "level": 10,
+   "focus": "carrying",
+   "desc": "It sees in the dark and asks for nothing but warm stone. Two saddlebags, and no complaints.",
+   "alt": "A pale cave lizard as big as a horse with glowing amber eyes, saddled, among glowing fungi in a cavern.",
+   "file": "mount-lamp-lizard.webp",
+   "bytes": 191292
+  },
+  {
+   "id": "brass-strider",
+   "name": "Brass Strider",
+   "people": "Forgeborn",
+   "level": 11,
+   "focus": "carrying",
+   "desc": "A walking engine of brass and patience. It needs no feed, only winding.",
+   "alt": "A brass walking machine shaped like an ox, with a teal core and three saddlebags, in a workshop yard at dusk.",
+   "file": "mount-brass-strider.webp",
+   "bytes": 183546
+  },
+  {
+   "id": "steppe-wolf",
+   "name": "Steppe Wolf",
+   "people": "Orc",
+   "level": 13,
+   "focus": "speed",
+   "desc": "A grey wolf the size of a pony. It answers to one voice and judges the rest.",
+   "alt": "An enormous grey wolf, saddled, on a windswept steppe among standing stones.",
+   "file": "mount-steppe-wolf.webp",
+   "bytes": 164674
+  },
+  {
+   "id": "sky-ray",
+   "name": "Sky Ray",
+   "people": "Starborn",
+   "level": 14,
+   "focus": "speed",
+   "desc": "It swims the air a hand above the grass. Nobody has found out what it eats.",
+   "alt": "A manta-shaped creature with star-flecked indigo skin, saddled, hovering above a meadow at night.",
+   "file": "mount-sky-ray.webp",
+   "bytes": 160344
+  },
+  {
+   "id": "ember-runner",
+   "name": "Ember Runner",
+   "people": "Dragonblood",
+   "level": 16,
+   "focus": "speed",
+   "desc": "A wingless cousin of the drakes, bred to run. It is always hungry and usually pointed at the enemy.",
+   "alt": "A lean wingless bronze drake, saddled, running across black volcanic sand at dusk.",
+   "file": "mount-ember-runner.webp",
+   "bytes": 155102
+  }
+ ]
+}

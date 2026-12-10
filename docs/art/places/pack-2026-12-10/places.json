@@ -1,0 +1,101 @@
+{
+ "note": "Sixteen place paintings, painted on 10 December 2026 and not yet on the branch. Each becomes src/game/art/place-<id>.webp at 1200 by 800, built with docs/art/tools/scene.py. The id is the mission id or the dungeon id.",
+ "places": [
+  {
+   "id": "m1-laying-plans",
+   "title": "The Ford at Greywater",
+   "file": "place-m1-laying-plans.webp",
+   "alt": "The Greywater ford at dawn: a shallow crossing, a moored barge and a raiders' camp on the far bank."
+  },
+  {
+   "id": "m2-attack-by-stratagem",
+   "title": "The Beacon at Saltmarsh",
+   "file": "place-m2-attack-by-stratagem.webp",
+   "alt": "The old stone beacon at Saltmarsh, its fire lit, above tidal pools and plank causeways at sunset."
+  },
+  {
+   "id": "m3-weak-points-and-strong",
+   "title": "The Long Hedge",
+   "file": "place-m3-weak-points-and-strong.webp",
+   "alt": "The Long Hedge crossing farmland like a wall, staked along its length, thin at one end."
+  },
+  {
+   "id": "m4-manoeuvring",
+   "title": "Signal Hill",
+   "file": "place-m4-manoeuvring.webp",
+   "alt": "Signal Hill, bare and grassy, with a signal mast on top and a wide river valley below."
+  },
+  {
+   "id": "m5-terrain",
+   "title": "The Narrows",
+   "file": "place-m5-terrain.webp",
+   "alt": "The Narrows, a rocky pass between cliffs with a barricade across the road and dust rising beyond."
+  },
+  {
+   "id": "m6-the-use-of-spies",
+   "title": "The Whispering Court",
+   "file": "place-m6-the-use-of-spies.webp",
+   "alt": "The Whispering Court, a ruined stone court in a fen at night, lit by torches and lanterns."
+  },
+  {
+   "id": "m7-the-nine-situations",
+   "title": "Desperate Ground",
+   "file": "place-m7-the-nine-situations.webp",
+   "alt": "Greywater Mouth, a spit of shingle between the river and the sea, with campfires on every hill inland."
+  },
+  {
+   "id": "m8-waging-war",
+   "title": "The Long Bill",
+   "file": "place-m8-waging-war.webp",
+   "alt": "The Tithe Road in late summer, with a line of heavy pay-wagons drawn up behind a toll barrier."
+  },
+  {
+   "id": "m9-tactical-dispositions",
+   "title": "The Wall That Waits",
+   "file": "place-m9-tactical-dispositions.webp",
+   "alt": "Stonewatch, an old hill fort with one good wall left, above a steep slope at dusk."
+  },
+  {
+   "id": "m10-energy",
+   "title": "Water Let Go",
+   "file": "place-m10-energy.webp",
+   "alt": "The Mill Race dammed with timber, the mill wheel still, deep water above and a dry bed below."
+  },
+  {
+   "id": "m11-variation-of-tactics",
+   "title": "The Fort That Need Not Fall",
+   "file": "place-m11-variation-of-tactics.webp",
+   "alt": "Five Roads: a squat toll fort above a crossroads, and a small courier post on the far side."
+  },
+  {
+   "id": "m12-the-army-on-the-march",
+   "title": "Birds Over Reedmere",
+   "file": "place-m12-the-army-on-the-march.webp",
+   "alt": "Reedmere: a causeway through reed beds, with a flock of birds rising from one thicket."
+  },
+  {
+   "id": "m13-the-attack-by-fire",
+   "title": "Fire in the Ledgers",
+   "file": "place-m13-the-attack-by-fire.webp",
+   "alt": "The Counting House, a great timber hall in a dry wood, with fire catching in the trees."
+  },
+  {
+   "id": "drowned-cellars",
+   "title": "The Drowned Cellars",
+   "file": "place-drowned-cellars.webp",
+   "alt": "The Drowned Cellars: brick vaults half under black water, with floating barrels and a single ripple."
+  },
+  {
+   "id": "ashen-vault",
+   "title": "The Ashen Vault",
+   "file": "place-ashen-vault.webp",
+   "alt": "The Ashen Vault: a great round iron door in a tunnel of grey rock, with pay chests beside it."
+  },
+  {
+   "id": "hollow-crown",
+   "title": "The Hollow Crown",
+   "file": "place-hollow-crown.webp",
+   "alt": "The Hollow Crown: a barrow mound with a stone doorway and pale light inside, in twilight fog."
+  }
+ ]
+}
