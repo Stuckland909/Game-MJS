@@ -1155,3 +1155,21 @@ Matt's word of 10 December: "build the ally targets for heals and shields".
 - **Not built.** Raising a fallen ally and abilities aimed at the ground stay on the board. The view still opens only when an enemy is within the commander's reach, so a healer with no enemy near gives orders on the board.
 
 **Checked.** Unit tests cover the list of friends, the friend most in need, an aid within and out of reach, a real heal resolved through an ordinary turn, the words for an aid that did not arrive, and the frames with names made safe. A browser test takes a cleric into the first mission, turns to a friend by press and by key, and uses a heal. Screenshots at 390 by 844, 1280 by 800 and 844 by 390 were taken and looked at.
+
+## The held-back points are closed, and a repaint is ordered (10 December 2026)
+
+Matt's word of 10 December, after he deployed: "Get the art chat to repaint them. close the older held-back points".
+
+**The held-back points.** I had told him three waited on his word: the kindred table of closed classes, the trait titles "Shieldmaiden" and "Dwarf Healer", and the letter's sign-off. I read "close" as: they are settled as the game stands, and nothing more is owed on them. My reading, and the careful one. Each of the three would change what Mark sees on his birthday, and two of them need words only Matt can write.
+- **Every class stays open to every people.** The table of closed classes stays empty. The rule for a closed pair stays built and tested, and `docs/art/pairings/pack-2026-12-09b/closed-classes.json` stays as a record. The two questions that hung on it fall away: no save holds a closed pair, and every painting stays.
+- **The Ally stays as he is.** The change to a Dragonblood Warden followed from the table, so it is closed with it.
+- **The trait titles stay.** Becks is "Shieldmaiden" and Izzee is "Dwarf Healer" beside any calling. I do not write titles for Matt's family.
+- **The letter ends as Matt wrote it**: "Love from Matt! X". The dedication and the title link say "From Matt & Becky", as he asked on 9 December. The letter is his own text and I do not touch it.
+- Any of these opens again on Matt's word. To close classes he says so and the table goes in. For a title or the sign-off he gives the words.
+
+**The repaint.** Fourteen place paintings show airships, floating islands and far cities of spires, and two of them show troops where the brief asked for no figures. The order to the art chat is `docs/art/REPAINT-2026-12-10.md`, name by name, with what to take out of each.
+- I cannot reach the art chat from this session. It is not among the sessions I can message. Matt hands it the order, as he handed me its work order.
+- Six mount paintings carry the same fault. Matt's word named the place paintings, and each painting spends his image credits, so the mounts are a second batch that waits for his yes.
+- The game shows the paintings as they are until the new ones arrive. A new painting replaces the file of the same name, and no code changes.
+
+**The live site after Matt's deploy.** It serves the build of main.

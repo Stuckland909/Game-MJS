@@ -19,6 +19,10 @@ The list of painted art the game still lacks, in the order set by `docs/ART-BRIE
 
 Kept by hand after each art pack. The numbers below come from the lookup in `src/game/core/portraits.ts` on 8 December 2026, after the pairings pack of that day. `docs/PAIRINGS.md` is the note that came with it.
 
+## Open order: repaint of 10 December
+
+Matt's word of 10 December: "Get the art chat to repaint them." Fourteen place paintings show airships and far cities of spires that the world does not have, and two show troops where the brief asked for no figures. Six mount paintings carry the same fault and wait for Matt's yes. The whole order, name by name, is in `docs/art/REPAINT-2026-12-10.md`.
+
 ## Where the game stands
 
 Counted on 8 December 2026. The game has 8 peoples and 15 classes.
