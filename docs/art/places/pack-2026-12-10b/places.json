@@ -1,0 +1,11 @@
+{
+ "note": "One more place painting, painted on 10 December 2026 by the art chat: the Drill Yard, for the tutorial mission. The file is 1200 by 800, the form of the other place paintings.",
+ "places": [
+  {
+   "id": "tutorial",
+   "title": "The Drill Yard",
+   "file": "place-tutorial.webp",
+   "alt": "The drill yard in morning light: chalk lines on packed earth, straw practice dummies, archery butts and a long barracks."
+  }
+ ]
+}
