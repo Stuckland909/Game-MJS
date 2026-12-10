@@ -185,6 +185,7 @@ export const classSchema = z.object({
   specs: z.array(specSchema).optional(),
 });
 export type ClassDef = z.infer<typeof classSchema>;
+export type Role = NonNullable<ClassDef['role']>;
 
 /** The three kit slots a piece of gear can fill. A mount is a gear slot like the others. */
 export const KIT_SLOTS = ['mount', 'charm', 'relic'] as const;
@@ -516,6 +517,17 @@ export function validateSheet(data: GameData, sheet: Sheet): string[] {
     earlier[String(tier.level)] = choice;
   }
   return errors;
+}
+
+/** The roles a class offers through its paths, without repeats: its own role first, then each path's in the order the paths are listed. */
+export function classRoles(cls: Pick<ClassDef, 'role' | 'specs'>): Role[] {
+  const base = cls.role ?? 'damage';
+  const out: Role[] = [base];
+  for (const s of cls.specs ?? []) {
+    const r = s.role ?? base;
+    if (!out.includes(r)) out.push(r);
+  }
+  return out;
 }
 
 /** Every talent tier of the class and the chosen specialisation, lowest level first. */

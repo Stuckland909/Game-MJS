@@ -1,7 +1,7 @@
 import { gameData } from '../config';
 import { kinOf } from '../core/character';
 import { GENDERS, TIER_IDS, viewFile, viewsOf, type Gender, type Portrait, type TierId, type ViewId } from '../core/portraits';
-import { icon, portrait, roleTag } from './kit';
+import { icon, portrait, roleTag, rolesTag } from './kit';
 import { castUrl, crestCard, genderPainted, paintedOn } from './portrait';
 import { esc } from './text';
 
@@ -49,6 +49,8 @@ export interface Board {
   raceId: string;
   classId: string;
   role: string;
+  /** Every role the class offers, where no path is chosen yet. Absent: the one role above. */
+  roles?: readonly string[] | undefined;
   gender: Gender;
   tier: TierId;
   /** The side of the figure asked for. The board falls back to the front where that side is not painted. */
@@ -157,7 +159,7 @@ function classRail(b: Board): string {
 }
 
 /** The stage: the whole figure, its role and whether it is painted, its name at this level, and the turn arrows where more than one side is painted. */
-export function boardStage(b: Pick<Board, 'act' | 'who' | 'title' | 'classId' | 'role' | 'stage' | 'view'>, extra = ''): string {
+export function boardStage(b: Pick<Board, 'act' | 'who' | 'title' | 'classId' | 'role' | 'roles' | 'stage' | 'view'>, extra = ''): string {
   const p = b.stage;
   const sides = viewsOf(p);
   const view = sides.includes(b.view) ? b.view : 'front';
@@ -170,7 +172,7 @@ export function boardStage(b: Pick<Board, 'act' | 'who' | 'title' | 'classId' | 
   const mark = sides.length > 1 ? `<span class="mg-tag mg-tag--paper mg-view-mark" role="status">${VIEW_WORD[view]}</span>` : '';
   return `<div class="mg-stage mg-board-stage${sketch ? ' mg-stage--sketch' : ''}${extra ? ` ${extra}` : ''}"${sides.length > 1 ? ' data-turns="1"' : ''}>
       ${wholeFigure(p, view, { name: b.title, classId: b.classId })}
-      <div class="mg-stage-top">${roleTag(b.role)}${p.kind === 'art' ? `<span class="mg-tag mg-tag--paper">${sketch ? 'Sketch' : 'Painted'}</span>` : ''}</div>
+      <div class="mg-stage-top">${b.roles && b.roles.length > 1 ? rolesTag(b.roles) : roleTag(b.role)}${p.kind === 'art' ? `<span class="mg-tag mg-tag--paper">${sketch ? 'Sketch' : 'Painted'}</span>` : ''}</div>
       ${turn}
       <div class="mg-stage-foot mg-board-foot">${mark}<span class="mg-tag mg-tag--paper mg-tier-name"><h2 class="mg-tier-title">${esc(b.title)}</h2>${p.kind === 'art' && p.label ? `<span>${esc(p.label)}</span>` : ''}</span></div>
     </div>`;

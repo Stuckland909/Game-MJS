@@ -1183,3 +1183,13 @@ Matt's word of 10 December: "Fetch origin and merge the branch art-chat/drill-ya
 - No other screen shows a picture for the drill yard, so nothing else changed.
 - **The painting has airships and a floating city of spires**, as the note says. It shipped as painted, like the others, and I added it to the repaint order as the fifteenth place.
 - Shipped art: 30.2 MB of the 40 MB cap.
+
+## The selector shows every role a class offers (10 December 2026)
+
+Matt's word of 10 December: "On the character selector, for classes with multiple different attribute paths, such as priest which has a damage, healer, and tank class, it needs to show on the initial page, not just the one healer class for example as displayed. Maybe like Healer/Damage/Tank, or Damage/Tank for others etc. Use a subagent to achieve this!" A subagent wrote the change and I reviewed it, adjusted it and ran the checks.
+
+- **The first page of the selector lists every role the class can take.** The class's own role comes first, then the roles of its paths in the order the paths are listed. Priest reads Healer, Damage, Tank. Warrior reads Damage, Tank. Warden reads Tank, Damage, Healer. A class whose paths all share one role shows one role, as before.
+- **Wide screens show the roles on one line with slashes.** Screens under 620px stack them one per line with no slashes, so the pill stays clear of the figure's face and of the "Painted" tag.
+- **A screen reader hears one phrase**, for example "Roles: Healer, Damage or Tank".
+- **Only the first page changed.** The path page still shows the one role of the chosen path. Companions and units keep their one role everywhere.
+- The old figure cards in `muster.ts` are no longer shown anywhere. I left them alone.

@@ -60,6 +60,16 @@ export function roleMark(role: string): string {
 /** A role inside a dark pill, to sit over a picture. */
 export const roleTag = (role: string): string => `<span class="mg-tag">${roleMark(role)}</span>`;
 
+/** Every role a class offers, in one pill: each with its shape, colour and word, a slash between. One role looks as roleTag does. */
+export function rolesTag(roles: readonly string[]): string {
+  const list = roles.length ? roles : ['damage'];
+  if (list.length === 1) return roleTag(list[0]!);
+  const words = list.map((r) => ROLE_WORD[r] ?? ROLE_WORD.damage!);
+  const label = `Roles: ${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}`;
+  const marks = list.map((r) => roleMark(r)).join('<span class="mg-roles-sep" aria-hidden="true">/</span>');
+  return `<span class="mg-tag mg-tag--roles" role="img" aria-label="${esc(label)}"><span class="mg-roles" aria-hidden="true">${marks}</span></span>`;
+}
+
 export interface Frame {
   /** The frame's width and height in px. */
   w: number;

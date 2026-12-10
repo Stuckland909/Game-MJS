@@ -127,6 +127,32 @@ test('the commander is stored when the player begins, and the company starts rea
   expect(errors).toEqual([]);
 });
 
+test('the selector shows every role a class offers through its paths', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.locator('[data-action="quick-start"]').click();
+  const pill = page.locator('.mg-board-stage .mg-stage-top .mg-tag').first();
+  const noSideways = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+  await page.locator('button[data-action="pick-look"][data-id="izzee"]').click();
+  await expect(pill.locator('.mg-role')).toHaveText(['Healer', 'Damage', 'Tank']);
+  await expect(pill).toHaveAttribute('aria-label', 'Roles: Healer, Damage or Tank');
+  expect(await noSideways()).toBe(true);
+  // The pill and the Painted tag never overlap.
+  const boxes = await page.locator('.mg-board-stage .mg-stage-top > *').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom })));
+  const [a, b] = [boxes[0]!, boxes[1]!];
+  expect(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t).toBe(true);
+  // A higher level still offers every role: no path is chosen yet.
+  await page.locator('[data-action="pick-tier"][data-id="t2"]').click();
+  await expect(pill.locator('.mg-role')).toHaveText(['Healer', 'Damage', 'Tank']);
+
+  await page.locator('button[data-action="pick-look"][data-id="mark"]').click();
+  await expect(pill.locator('.mg-role')).toHaveText(['Damage']);
+  await expect(pill).not.toHaveAttribute('aria-label', /.+/);
+  expect(await noSideways()).toBe(true);
+});
+
 test('callings hold through a battle and change between battles', async ({ page }) => {
   await page.goto('/?e2e');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();

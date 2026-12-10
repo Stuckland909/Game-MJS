@@ -1,6 +1,6 @@
 import { gameData } from '../config';
 import { callingSheet } from '../core/calling';
-import { closedWhy } from '../core/character';
+import { classRoles, closedWhy } from '../core/character';
 import type { Gender, TierId, ViewId } from '../core/portraits';
 import { boardStage, levelSwitch, viewBoard, type Board } from './creator-board';
 import { bigButton, dock, icon } from './kit';
@@ -74,6 +74,7 @@ export function viewSelect(v: SelectView): string {
       raceId: race.id,
       classId: cls.id,
       role: cls.role ?? 'damage',
+      roles: classRoles(cls),
       gender: v.gender,
       tier: v.tier,
       view: v.view,

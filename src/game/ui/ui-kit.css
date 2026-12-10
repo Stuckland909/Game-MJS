@@ -259,6 +259,16 @@
 }
 .mg-tag--paper { background: rgba(244, 234, 213, 0.92); color: var(--ink); border: 1px solid var(--parchment-3); }
 .mg-role { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; line-height: 1; white-space: nowrap; }
+.mg-tag--roles { height: auto; padding: 5px 10px; white-space: normal; }
+.mg-roles { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.mg-roles-sep { color: var(--text); opacity: 0.7; }
+/* A narrow stage: the roles stand one under another at the left, clear of the figure's head and of the tag at the right. A slash at the end of a line would read as a mistake, so there is none. */
+@media (max-width: 620px) {
+  .mg-stage-top { flex-wrap: nowrap; }
+  .mg-tag--roles { border-radius: 14px; padding: 6px 10px; }
+  .mg-roles { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .mg-roles-sep { display: none; }
+}
 .mg-role--tank { color: var(--brass-bright); }
 .mg-role--healer { color: var(--teal-bright); }
 .mg-role--damage { color: var(--rose); }
@@ -362,7 +372,8 @@
   background: radial-gradient(90% 80% at 50% 35%, #efe2c4 0%, #e6d5ad 60%, #d9c392 100%);
 }
 .mg-stage img { position: absolute; display: block; max-width: none; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%); }
-.mg-stage-top { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; justify-content: space-between; gap: 8px; }
+.mg-stage-top { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 8px; }
+.mg-stage-top .mg-tag--paper { margin-left: auto; }
 .mg-stage-foot { position: absolute; left: 10px; right: 10px; bottom: 10px; }
 
 /* ---------- battle ---------- */
