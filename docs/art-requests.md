@@ -24,7 +24,7 @@ Kept by hand after each art pack. The numbers below come from the lookup in `src
 Matt's word of 10 December: "Get the art chat to repaint them." The order is `docs/art/REPAINT-2026-12-10.md`.
 
 - **Batch 1, the fifteen places, is done and in the game.** They came on the branch art-chat/repaint-2026-12-10 with the note `docs/REPAINT-DONE-2026-12-10.md`. No airship, floating rock, far city or figure is left in any of them.
-- **Batch 2, the six mounts, is open and has Matt's yes.** His word of 10 December: "Yes get them repainted". Please paint valley-charger, greenwood-stag, ridge-ram, lamp-lizard, brass-strider and steppe-wolf to the table in the order: the same beast, saddle and tack, with the airships, floating shapes and far spired cities taken out. Send them as batch 1 came, on a branch with a note.
+- **Batch 2, the six mounts, is done and in the game.** They came on the branch art-chat/repaint-mounts-2026-12-10 with the note `docs/REPAINT-MOUNTS-DONE-2026-12-10.md`. They are retouches of the first paintings: the beast, saddle and tack are untouched, and the airships, floating shapes and far spired cities are painted out. The order of 10 December is closed.
 
 ## Where the game stands
 

@@ -1271,3 +1271,15 @@ Matt asked why the six mounts needed a repaint. I gave him the table from the or
 
 - **I cannot reach the art chat from here**, and I make no image on his Figma account. The yes is written into the order and into `docs/art-requests.md`, which the art chat reads before each pack. Matt passes it on in the art chat.
 - Nothing in the game changes until the six files arrive. They merge as the fifteen places did: viewed first, the same names, sizes and alt text.
+
+## The six mounts retouched (10 December 2026)
+
+Matt's word of 10 December: "Fetch origin and merge the branch art-chat/repaint-mounts-2026-12-10. Carry out the note at docs/REPAINT-MOUNTS-DONE-2026-12-10.md, run the tests and publish." The note is the art chat's report, so I read it as a report and checked it against the files.
+
+- **The six are retouches, not new paintings.** The art chat painted the unwanted things out of each first painting, so the beast stays the same one. It spent none of Matt's image credits. If Matt prefers new paintings, that is his word to the art chat.
+- I compared each with the painting it replaced. Every changed patch lies in the background: sky, skyline or a far cliff. No changed patch touches a beast, a saddle or the tack.
+- None of the six shows an airship, a floating shape or a far city of spires. The low riverside town under the Valley Charger and the stone bridge behind the Ridge Ram stay, as the note says.
+- **Each replaced the file of the same name.** All are WEBP, 1200 by 800 and under 200 KB. The alt lines still describe them, so no word changed.
+- Sky Ray and Ember Runner were right as they were and are unchanged.
+- The repaint order of 10 December is now closed: fifteen places and six mounts.
+- The art chat's note said one warband test ran past its time limit on its machine. It was right: under plain `npm test` the six-device and ten-device games ran past the default 5 seconds. They failed on time alone, with no wrong result. Each now carries a limit of its own, and plain `npm test` passes.

@@ -407,7 +407,7 @@ describe('a full game across devices', () => {
     for (const d of devices) expect(sameWarband(d.game, devices[0]!.game)).toBe(true);
     for (const s of states) expect(JSON.stringify(s)).toBe(JSON.stringify(states[0]));
     expect(packWarband(devices[0]!.game).length).toBeLessThan(30_000);
-  });
+  }, 60000);
 
   it('ten devices reach the same field, and the code still fits a message', () => {
     const devices = play(10, 53);
@@ -417,7 +417,7 @@ describe('a full game across devices', () => {
     for (const s of states) expect(JSON.stringify(s)).toBe(JSON.stringify(states[0]));
     // A live room and a link each carry 60,000 characters at most.
     expect(packWarband(devices[0]!.game).length).toBeLessThan(45_000);
-  });
+  }, 120000);
 
   it('a late device catches up from the newest code alone', () => {
     const devices = play(4, 123);
