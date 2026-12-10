@@ -87,8 +87,9 @@ describe('registration and tokens', () => {
 
   it('limits registrations from one address and logs the refusal', async () => {
     const { env, store, clock } = world();
-    // A warband of six in one house must all be able to sign in within the hour.
-    expect(LIMITS.register.max).toBeGreaterThanOrEqual(12);
+    // A warband of ten in one house must all be able to sign in within the hour, each on two devices.
+    expect(LIMITS.register.max).toBeGreaterThanOrEqual(20);
+    expect(LIMITS.room.max).toBeGreaterThanOrEqual(40);
     for (let i = 0; i < LIMITS.register.max; i++) await join(env);
     const over = await call(env, 'POST', '/api/register', { name: 'Mark' });
     expect(over.status).toBe(429);
@@ -249,11 +250,11 @@ describe('the edges of the server', () => {
     expect(relayable(42)).toBe(false);
   });
 
-  it('a room has six seats and keeps the newest code from each, dropping the oldest', () => {
-    expect(ROOM_SEATS).toBe(6);
-    const kept: [string, { at: number }][] = [['code:a', { at: 5 }], ['code:b', { at: 1 }], ['code:c', { at: 9 }], ['code:d', { at: 3 }], ['code:e', { at: 7 }], ['code:f', { at: 2 }], ['code:g', { at: 4 }], ['code:h', { at: 8 }]];
+  it('a room has ten seats and keeps the newest code from each, dropping the oldest', () => {
+    expect(ROOM_SEATS).toBe(10);
+    const kept: [string, { at: number }][] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'].map((x, i) => [`code:${x}`, { at: [5, 1, 9, 3, 7, 2, 8, 12, 4, 11, 6, 10][i]! }]);
     expect(keptToDrop(kept, ROOM_SEATS)).toEqual(['code:b', 'code:f']);
-    expect(keptToDrop(kept.slice(0, 6), ROOM_SEATS)).toEqual([]);
+    expect(keptToDrop(kept.slice(0, 10), ROOM_SEATS)).toEqual([]);
   });
 
   it('a room seat may send a short burst, then is cut off, and has a ceiling in all', () => {

@@ -118,9 +118,9 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 /**
- * A live room: up to six seats, and play by post codes passed between them the moment they are sealed.
+ * A live room: up to ten seats, and play by post codes passed between them the moment they are sealed.
  * The room keeps the newest code from each seat, so a player whose phone slept, or who joins late, gets up to
- * six codes on coming in and merges them. It only relays. It never reads a battle and never replays one.
+ * ten codes on coming in and merges them. It only relays. It never reads a battle and never replays one.
  * It uses the hibernation API, so an idle room costs nothing while the players think.
  */
 const KEPT = 'code:';
@@ -135,7 +135,7 @@ export class Room extends DurableObject<Env> {
     const id = request.headers.get('X-Player-Id') ?? '';
     if (request.headers.get('Upgrade') !== 'websocket' || !/^[a-f0-9]{32}$/.test(id)) return plain(400, 'Not a room request.');
     const open = this.ctx.getWebSockets();
-    // A player who comes back takes their old seat. A seventh player is turned away.
+    // A player who comes back takes their old seat. An eleventh player is turned away.
     for (const ws of open) if ((ws.deserializeAttachment() as Seat | null)?.id === id) ws.close(1000, 'Joined again from another place.');
     const others = new Set(open.map((ws) => (ws.deserializeAttachment() as Seat | null)?.id).filter((x) => x && x !== id));
     if (others.size >= ROOM_SEATS) return plain(409, 'That room is full.');
@@ -144,13 +144,13 @@ export class Room extends DurableObject<Env> {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ id, sent: 0, windowStart: 0, inWindow: 0 } satisfies Seat);
     this.tell();
-    // Whatever the other seats last sent, oldest first, so a late joiner can merge up to six codes.
+    // Whatever the other seats last sent, oldest first, so a late joiner can merge up to ten codes.
     const kept = await this.ctx.storage.list<Kept>({ prefix: KEPT });
     for (const [key, v] of [...kept].sort((a, b) => a[1].at - b[1].at)) if (key !== KEPT + id) server.send(v.text);
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  /** Keep the newest code of at most six senders. Seats that came and went do not pile up. */
+  /** Keep the newest code of at most ten senders. Seats that came and went do not pile up. */
   private async prune(): Promise<void> {
     const kept = await this.ctx.storage.list<Kept>({ prefix: KEPT });
     if (kept.size <= ROOM_SEATS) return;

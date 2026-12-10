@@ -1234,3 +1234,15 @@ Matt's word of 10 December: "Fetch origin and merge the branch art-chat/repaint-
 - The Drowned Cellars and the Ashen Vault were right as they were and are unchanged.
 - **The six mounts are not repainted.** They still wait for Matt's yes.
 - Shipped art: 30.0 MB of the 40 MB cap, 0.26 MB less than before.
+
+## Warbands of up to ten (10 December 2026)
+
+Matt's word of 10 December, after the party of ten: "warbands too needs to be expanded please". I read it as the same number: a warband now seats two to ten players.
+
+- **Seven to ten seats are all commanders**, as five and six already were. Each seat past the fourth stands on open ground near the first commander, found the same way on every device.
+- **The enemy table goes on past six**: 280% more hit points for seven seats, 380% for eight, 520% for nine and 640% for ten. I set them with bot battles on the first mission, as the earlier steps were set. Past six the enemy's hit points matter less than the turn limit, so a full table of ten wins more often than a table of four. I did not raise the enemy's damage.
+- **The setup screen offers two to ten.** On a phone the nine sizes wrap to two rows so each stays a full touch target.
+- **Eight seats carry a family name**: Mark, the six who choose and Basher. Players nine and ten bring a saved commander or build one, with a first name no one else at the table uses.
+- **The online room now takes ten.** The room, the sign-in limit and the room-join limit for one house were all sized for six. They change only when the online server is deployed.
+- **A game code stays small.** The largest code a table of ten made in bot play was about 6,500 characters. A link or a live room carries 60,000.
+- Duels and the two-player shared command are unchanged.

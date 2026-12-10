@@ -300,7 +300,7 @@ export function viewOnline(v: OnlineView): string {
     : room
       ? `<p role="status"><strong>Room ${esc(room.code)}.</strong> ${room.open ? `${room.seats} of 4 seats taken.` : 'Opening.'} ${room.seats >= 2 ? 'Each sealed turn now goes to the other players by itself.' : 'Give the code to the other players.'}</p>
          <button class="small" data-action="online-room-leave">Leave the room</button>`
-      : `<p>A live room carries each sealed turn of a duel, a shared command or a warband of up to six to the other players by itself, with no link to send.</p>
+      : `<p>A live room carries each sealed turn of a duel, a shared command or a warband of up to ten to the other players by itself, with no link to send.</p>
          <div class="row"><button data-action="online-room-new" ${dis}>Open a room</button><label for="online-room" class="sr-only">Room code</label><input id="online-room" class="text-input" type="text" maxlength="6" size="8" autocapitalize="characters" autocomplete="off" placeholder="Code"><button data-action="online-room-join" ${dis}>Join a room</button></div>`;
   const boardPart = board
     ? `<h4>The online board</h4>

@@ -294,6 +294,9 @@
 .mg-who-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .mg-together .mg-foot-links { justify-content: flex-start; }
 .mg-who .mg-seg-btn { flex: 1 1 0; min-width: 0; }
+/* Nine sizes of warband: the row wraps on a narrow screen and each choice stays a full touch target. */
+.mg-who .mg-seg--wrap { flex-wrap: wrap; }
+.mg-who .mg-seg--wrap .mg-seg-btn { flex: 1 0 44px; min-width: 44px; }
 @media (min-width: 900px) {
   .mg-together .mg-body, .mg-who .mg-body { max-width: 640px; margin: 0 auto; width: 100%; }
 }

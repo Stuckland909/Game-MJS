@@ -18,7 +18,7 @@ import { type Difficulty, type GameEvent, type GameState, type Order, type Unit 
  * Every payload is untrusted. It must pass a schema and the game replays it before it believes it.
  */
 export const WARBAND_MIN = 2;
-export const WARBAND_MAX = 6;
+export const WARBAND_MAX = 10;
 const MAX_TURNS = 60;
 
 /** A first name as the game takes it: it starts with a letter, then letters, digits, a hyphen, apostrophe or space. The default "Player 1" has a digit. */
@@ -29,7 +29,7 @@ const nameSchema = z.string().min(1).max(20).regex(FIRST_NAME);
 const seatSchema = z.object({ n: nameSchema, sh: sheetSchema, p: z.array(z.string().max(40)).max(1), y: callingsSchema.optional(), c: castSeatSchema.optional() });
 export type WarbandSeat = z.infer<typeof seatSchema>;
 
-const seatKey = z.string().regex(/^[0-5]$/);
+const seatKey = z.string().regex(/^[0-9]$/);
 
 export const warbandSchema = z
   .object({
@@ -66,7 +66,7 @@ export type WarbandCheck = { ok: true; game: WarbandGame } | { ok: false; error:
  * Companions for a seat. Every mission has four places on the field.
  * Two seats keep a commander and a companion each. Three seats put a commander in three places and the host's companion in the fourth.
  * Four seats are four commanders and no companions.
- * Five and six seats are all commanders too. The field gains a place for each seat past the fourth: see extraStarts.
+ * Five to ten seats are all commanders too. The field gains a place for each seat past the fourth: see extraStarts.
  */
 export const warbandMates = (n: number, seat: number): number => (n === 2 ? 1 : n === 3 && seat === 0 ? 1 : 0);
 /**
@@ -74,8 +74,9 @@ export const warbandMates = (n: number, seat: number): number => (n === 2 ? 1 : 
  * Two seats match the old shared command. A commander is worth more than a companion, so four commanders face the most.
  * Three seats field one commander fewer than four, so they face the least.
  * Five and six seats field more than the mission was laid out for, so they face far more.
+ * Seven to ten seats face more again. Past six the enemy's hit points count for less than the turn limit does, so the steps grow.
  */
-export const WARBAND_ENEMY_HP_PCT: Record<number, number> = { 2: 15, 3: 10, 4: 35, 5: 70, 6: 180 };
+export const WARBAND_ENEMY_HP_PCT: Record<number, number> = { 2: 15, 3: 10, 4: 35, 5: 70, 6: 180, 7: 280, 8: 380, 9: 520, 10: 640 };
 
 export { extraStarts };
 
@@ -231,7 +232,7 @@ export function warbandBattle(deps: PostDeps, g: WarbandGame): WarbandBattle | u
   // The mission's hero place goes to the first commander. The other places fill in order.
   const heroAt = Math.max(0, mission.party.findIndex((slot) => slot.hero));
   const rest = members.slice(1);
-  // A warband of five or six stands on the mission's four places and on one more for each seat past the fourth.
+  // A warband of five to ten stands on the mission's four places and on one more for each seat past the fourth.
   const more = extraStarts(mission, members.length - mission.party.length);
   const field: MissionData = more.length ? { ...mission, party: [...mission.party, ...more.map((at) => ({ templateId: HERO_TEMPLATE_ID, at }))] } : mission;
   const placed = field.party.map((_, i) => (i === heroAt ? members[0] : rest.shift())).filter((m) => !!m);

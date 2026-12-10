@@ -26,8 +26,8 @@ import {
 
 const deps: PostDeps = { base: content, data: gameData, missions, gambits: chronicler.gambits };
 const m1 = missions[0]!;
-const NAMES = ['Mark', 'Kenny', 'Jus', 'Matt', 'Ety', 'Izzee'];
-const CLASSES = ['wizard', 'warrior', 'ranger', 'priest', 'paladin', 'rogue'];
+const NAMES = ['Mark', 'Kenny', 'Jus', 'Matt', 'Ety', 'Izzee', 'Becks', 'Basher', 'Maren', 'Osric'];
+const CLASSES = ['wizard', 'warrior', 'ranger', 'priest', 'paladin', 'rogue', 'cleric', 'druid', 'monk', 'titan'];
 
 const seatFor = (i: number, n: number): WarbandSeat => ({ n: NAMES[i]!, sh: readyHero(gameData, CLASSES[i]!, m1.level, NAMES[i]!), p: n === 2 ? [['ethan', 'becks'][i]!] : n === 3 && i === 0 ? ['ethan'] : [] });
 const fresh = (n: number, seed = 31): WarbandGame => startWarband({ id: 'abcd2345', seed, mission: m1.id, difficulty: 'easy', names: NAMES.slice(0, n), host: seatFor(0, n) });
@@ -51,15 +51,16 @@ const read = (g: WarbandGame): WarbandGame => {
 
 describe('reading a warband code', () => {
   it('takes a game at every seat count, claimed or not', () => {
-    for (const n of [2, 3, 4, 5, 6]) {
+    for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10]) {
       expect(readWarband(deps, fresh(n)).ok).toBe(true);
       expect(readWarband(deps, full(n)).ok).toBe(true);
     }
     expect(kindOf(fresh(3))).toBe('warband');
     expect(openSeats(fresh(4))).toEqual([1, 2, 3]);
     expect(openSeats(fresh(6))).toEqual([1, 2, 3, 4, 5]);
-    // Seven seats are one too many.
-    expect(readWarband(deps, { ...full(6), n: 7, nm: [...NAMES, 'Becks'], pl: [...full(6).pl, null] }).ok).toBe(false);
+    expect(openSeats(fresh(10))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    // Eleven seats are one too many.
+    expect(readWarband(deps, { ...full(10), n: 11, nm: [...NAMES, 'Sable'], pl: [...full(10).pl, null] }).ok).toBe(false);
   });
 
   it('refuses a tampered payload', () => {
@@ -239,8 +240,8 @@ describe('the field', () => {
     }
   });
 
-  it('five and six seats are all commanders, each on a place of its own', () => {
-    for (const n of [5, 6]) {
+  it('five to ten seats are all commanders, each on a place of its own', () => {
+    for (const n of [5, 6, 7, 8, 9, 10]) {
       const g = full(n);
       const b = warbandBattle(deps, g)!;
       const s = replayWarband(b, g).state;
@@ -252,16 +253,18 @@ describe('the field', () => {
     }
   });
 
-  it('every mission has two more places for a warband of six, on open ground that nothing else starts on', () => {
+  it('every mission has six more places for a warband of ten, on open ground that nothing else starts on', () => {
     for (const m of missions) {
-      const more = extraStarts(m, 2);
-      expect(more.length, m.id).toBe(2);
+      const more = extraStarts(m, 6);
+      expect(more.length, m.id).toBe(6);
+      // The first two are the places a warband of six stood on before.
+      expect(extraStarts(m, 2)).toEqual(more.slice(0, 2));
       const used = [...m.party, ...m.enemies, ...(m.wild ?? [])].map((x) => x.at.join(','));
       for (const at of more) {
         expect(used, m.id).not.toContain(at.join(','));
         expect('.fhb', m.id).toContain(m.map[at[1]]![at[0]]!);
       }
-      expect(new Set(more.map((at) => at.join(','))).size).toBe(2);
+      expect(new Set(more.map((at) => at.join(','))).size).toBe(6);
       expect(extraStarts(m, 0)).toEqual([]);
     }
   });
@@ -277,6 +280,8 @@ describe('the field', () => {
     // Five at 70 and six at 180: more commanders than the mission was laid out for face far more.
     expect(hp(5)).toBeGreaterThan(hp(4));
     expect(hp(6)).toBeGreaterThan(hp(5));
+    // Seven to ten face more with every seat.
+    for (const n of [7, 8, 9, 10]) expect(hp(n)).toBeGreaterThan(hp(n - 1));
   });
 
   it('each seat commands only its own units', () => {
@@ -402,6 +407,16 @@ describe('a full game across devices', () => {
     for (const d of devices) expect(sameWarband(d.game, devices[0]!.game)).toBe(true);
     for (const s of states) expect(JSON.stringify(s)).toBe(JSON.stringify(states[0]));
     expect(packWarband(devices[0]!.game).length).toBeLessThan(30_000);
+  });
+
+  it('ten devices reach the same field, and the code still fits a message', () => {
+    const devices = play(10, 53);
+    const states = devices.map((d) => replayWarband(warbandBattle(deps, d.game)!, d.game).state);
+    expect(states[0]!.outcome).not.toBe('ongoing');
+    for (const d of devices) expect(sameWarband(d.game, devices[0]!.game)).toBe(true);
+    for (const s of states) expect(JSON.stringify(s)).toBe(JSON.stringify(states[0]));
+    // A live room and a link each carry 60,000 characters at most.
+    expect(packWarband(devices[0]!.game).length).toBeLessThan(45_000);
   });
 
   it('a late device catches up from the newest code alone', () => {

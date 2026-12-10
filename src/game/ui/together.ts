@@ -1,6 +1,7 @@
 /** Shared play: the hub that starts or joins a game, and the picker that asks who you are. */
 
 import type { Portrait } from '../core/portraits';
+import { WARBAND_MAX, WARBAND_MIN } from '../core/warband';
 import { bigButton, dock, icon, portrait, roleMark, row } from './kit';
 import { esc } from './text';
 
@@ -32,7 +33,7 @@ export function viewTogether(v: HubView): string {
       ${v.sending}
       ${v.resume ? bigButton('band-resume', 'Back to the warband game', '', { fit: true }) : ''}
       <p class="mg-label">Start a game</p>
-      ${row('band-new', 'people', 'Warband', 'Two to six players share one battle')}
+      ${row('band-new', 'people', 'Warband', 'Two to ten players share one battle')}
       ${row('post-new', 'letter', 'Duel by post', 'Challenge one commander, turn by turn', { attrs: 'data-kind="duel"' })}
       ${row('duel-setup', 'phone', 'Pass and play', 'Two commanders, one device')}
       ${row('dispatch', 'calendar', 'The Weekly Dispatch', 'One battle a week, the same for all')}
@@ -115,7 +116,7 @@ export function viewWho(v: WhoView): string {
   const host = v.host
     ? `<p class="mg-label">The game</p>
       <p class="mg-label">Players</p>
-      <div class="mg-seg" role="group" aria-label="Number of players">${[2, 3, 4, 5, 6]
+      <div class="mg-seg mg-seg--wrap" role="group" aria-label="Number of players">${Array.from({ length: WARBAND_MAX - WARBAND_MIN + 1 }, (_, i) => i + WARBAND_MIN)
         .map((n) => `<button class="mg-seg-btn${v.host?.n === n ? ' is-on' : ''}" data-action="band-n" data-value="${n}" aria-pressed="${v.host?.n === n}" aria-label="${n} players">${n}</button>`)
         .join('')}</div>
       ${chips('Mission', 'band-mission', v.host.missions)}

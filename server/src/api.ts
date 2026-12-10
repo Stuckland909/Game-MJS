@@ -94,12 +94,13 @@ export interface ApiEnv {
 
 /** Requests allowed in each window, by route. */
 export const LIMITS = {
-  // One house shares one address. Six players at one table may each sign in on a phone and again on a second device.
-  register: { max: 12, seconds: 3600 },
+  // One house shares one address. Ten players at one table may each sign in on a phone and again on a second device.
+  register: { max: 20, seconds: 3600 },
   scoreByPlayer: { max: 20, seconds: 3600 },
   scoreByAddr: { max: 40, seconds: 3600 },
   board: { max: 120, seconds: 60 },
-  room: { max: 30, seconds: 3600 },
+  // Ten players in one house each join a room, and join again when a phone sleeps.
+  room: { max: 60, seconds: 3600 },
   remove: { max: 5, seconds: 3600 },
 } as const;
 
@@ -335,7 +336,7 @@ export async function admitToRoom(req: Request, env: ApiEnv): Promise<{ player: 
 }
 
 /** Seats in a live room, and the codes a room keeps: the newest from each seat. */
-export const ROOM_SEATS = 6;
+export const ROOM_SEATS = 10;
 
 /** Which kept codes to delete so that no more than `max` stay. The oldest go first. */
 export function keptToDrop(kept: readonly (readonly [string, { at: number }])[], max: number): string[] {
@@ -368,7 +369,7 @@ export function countMessage(seat: Seat, now: number): Seat | string {
 }
 
 /**
- * A room passes play by post codes between up to six seats and nothing else. It checks the shape of each
+ * A room passes play by post codes between up to ten seats and nothing else. It checks the shape of each
  * message, not the battle inside it: the receiving game replays every code before it trusts it, as
  * it does for a code that came by hand.
  */

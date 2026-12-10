@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { PostDeps } from '../core/post';
 import { unpack } from '../core/post';
-import { FIRST_NAME, packWarband, readWarband, type WarbandGame } from '../core/warband';
+import { FIRST_NAME, WARBAND_MAX, WARBAND_MIN, packWarband, readWarband, type WarbandGame } from '../core/warband';
 import { cleanName } from './creator';
 import { load, store, STORE } from './store';
 import { esc } from './text';
@@ -113,7 +113,7 @@ export function viewBandSetup(v: SetupView): string {
           .join('')}</div>
         <p class="muted">Already seated: ${esc(v.names.filter((_, i) => v.taken[i]).join(', ') || 'no one yet')}.</p></div>`
     : `<div class="panel"><h3>The players</h3>
-        <div class="row wrap" role="group" aria-label="Number of players">${[2, 3, 4, 5, 6].map((n) => `<button class="small" data-action="band-n" data-value="${n}" aria-pressed="${v.n === n}" aria-label="${n} players">${n}</button>`).join('')} <span class="muted">players</span></div>
+        <div class="row wrap" role="group" aria-label="Number of players">${Array.from({ length: WARBAND_MAX - WARBAND_MIN + 1 }, (_, i) => i + WARBAND_MIN).map((n) => `<button class="small" data-action="band-n" data-value="${n}" aria-pressed="${v.n === n}" aria-label="${n} players">${n}</button>`).join('')} <span class="muted">players</span></div>
         <p class="muted">Type each player's first name. A friend picks theirs from the list when they open the invite.</p>
         ${v.names
           .slice(0, v.n)

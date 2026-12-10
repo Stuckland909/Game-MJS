@@ -256,3 +256,39 @@ test('a warband of six musters on six devices and fights two turns by passing li
   expect(await noSideScroll(host)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('a warband of ten: the host picks ten seats on a phone and the muster lists them all', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await begin(page);
+  await page.locator('button[data-action="title"]').last().click();
+  await page.getByRole('button', { name: /^Play together/ }).click();
+  await expect(page.getByText('Two to ten players share one battle')).toBeVisible();
+  await page.getByRole('button', { name: /^Warband/ }).click();
+  // Nine sizes, two to ten. Each is a full touch target and the row wraps on a narrow screen.
+  const sizes = page.locator('button[data-action="band-n"]');
+  await expect(sizes).toHaveCount(9);
+  for (let i = 0; i < 9; i++) {
+    const box = (await sizes.nth(i).boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole('button', { name: '10 players' }).click();
+  await expect(page.getByRole('button', { name: '10 players' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/Ten seats\. Each player opens your invite/)).toBeVisible();
+  expect(await noSideScroll(page)).toBe(true);
+  // Ten seats are ten commanders, so no companion is asked for.
+  await expect(page.locator('button[data-action="band-mate"]')).toHaveCount(0);
+  await page.locator('.mg-dock [data-action="band-go"]').click();
+  await expect(page.getByRole('heading', { name: 'The warband musters' })).toBeVisible();
+  await expect(page.locator('.band-seats li')).toHaveCount(10);
+  await expect(page.locator('.band-seats li', { hasText: 'Seat 10' })).toContainText('Not here yet');
+  expect(await page.locator('#post-link').inputValue()).toContain('#p=MGP1.');
+  expect(await noSideScroll(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
