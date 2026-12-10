@@ -1041,8 +1041,47 @@ Matt's word of 9 December: "Merge art-chat/handover-2026-12-09f and read docs/PA
 - **The 72 closed pairings have no path look.** A Dwarf Warlock keeps one painting on every path. Step two says "The Suffering look is not painted for a Dwarf yet. This figure keeps its own painting." The earlier wording named one people the look was painted for. With many peoples painted that no longer reads true, so the line now names the people who lack it.
 - **Checked by eye on 9 December:** all 162 sheets, and the face crop of all 324 tiles. None failed. I set 12 head points by hand: the Tempest druid at Level 20, where the storm cloud drew the point above the head, and the Demonbinder at Level 20, where the point sat on the demon. Six of each, the two from pack b among them.
 - **The eight tight cuts** the art chat names in its notes d and e ship as they are. The figure is whole in each. The art chat plans a repaint under the same keys, which a later merge replaces in place.
-- **Not done: the seven ready-made companions.** The art chat's sixth note suggests a people and a gender for Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Nettle, so that each shows a painting in full colour. It sets who a companion is, and a gender for Sable and Nettle that the world notes do not give. It waits for Matt's word.
+- **Not done: the seven ready-made companions.** The art chat's sixth note suggests a people and a gender for Maren, Osric, Brannoc, Sable, Tamsin, Garrow and Nettle, so that each shows a painting in full colour. It sets who a companion is, and a gender for Sable and Nettle that the world notes do not give. It waits for Matt's word. Done on 10 December: see the night work order below.
 - **Still held back:** the kindred table of closed classes and the Ally's change.
 - **Shipped art: 25.0 MB of the 40 MB cap**, in 1,153 files. The cast folder holds 1,116.
 - **From Matt & Becky.** Matt's word of 9 December: "Add Becky's name to the from aspect, ie From Matt & Becky". `from` in `src/game/config/personal.json` now reads "Matt & Becky". It shows on the dedication, on the title link, on the letter's row and in the Chronicler's line before the letter. The letter itself is Matt's own text and still ends "Love from Matt! X". I did not touch it.
 - **A message from Jus.** Matt passed it on, on 9 December: "The bards could write a thousand songs about our adventures, and they’d still miss how much I love you". It is kept word for word in `src/game/config/personal.json`, as `message` on Jus. It heads her sheet on the company screen, on parchment, under "A message from Jus". Mark opens that sheet on his first run, when he chooses what each of the family will be. My choice of place: Matt named none. No one else has a message, and none is made up. A person with no message shows no block.
+
+## The night work order of 10 December 2026
+
+Matt's word of 9 December: "Tonight the art chat pushes a branch named art-chat/night-2026-12-10. It holds enemy art for missions 1 to 5, eight repainted path sheets and a work order at docs/NIGHT-2026-12-10.md, which also covers the seven companions." And: "merge the branch, carry out the whole work order, run the tests and publish", "I am asleep, so decide small points yourself and list them for me." The branch arrived before 02:00 UTC. It touched nothing under `src` or `scripts`. The work order is the art chat's text. I followed it where it fits Matt's words and decided the points below.
+
+**Job 1, enemy figures.**
+- Nine figures are in, one for each unit the 13 missions field. Brigand, slinger, raider captain and outrider have figures of their own for the first time. Shieldman, crossbowman, war shaman, marauder and warlord are repainted under the same file names.
+- Sizes are the art chat's starting values, checked by eye in the clash scene at both near distances: brigand 1, slinger 0.97, raider captain 1.08, marauder 1, warlord 1.14, outrider 1.3. The outrider is painted in the saddle, so the scene caps the height and the rider stands a little smaller than a foot soldier.
+- **The Ashen Company's mark is now a broken ring of pale ash.** The old shieldman carried a white hand print. The change is the art chat's choice. Its note says Matt was told and raised no objection. No text in the game names either mark.
+- The slinger is painted as a woman. Her alt text in the pack names no gender.
+- Kinds that borrow a figure keep borrowing and show the new paintings: guard, archer, medic, wizard apprentice, the drill yard's two volunteers and the risen soldier.
+- The parchment tiles of the pack stay in `docs`. No screen shows an enemy portrait today.
+
+**Job 2, the seven companions.**
+- Each has a people and a gender in `src/game/config/companions.json`, as the work order lists them: Brannoc a Forgeborn of the masculine frame, Maren an Elf woman, Nettle an Orc woman, Garrow a Dwarf man, Osric a Dwarf man, Sable a Dark Elf woman, Tamsin a Human woman. The calling on each card now names the people, as "Forgeborn Warden, Controller".
+- Each shows a painting of their own in full colour. Below level 10 it is the painting of their people, class and gender. From level 10 Brannoc, Maren, Osric and Sable wear their path's look, by the rule of 9 December that a path shows from level 10. Tamsin, Garrow and Nettle have no painting for their path and keep the class painting.
+- **Stages.** One joins after the first win of each of the first seven missions, in the order Matt agreed to: Brannoc, Maren, Nettle, Garrow, Osric, Sable, Tamsin.
+- **How a companion joins on screen: a card on the debrief**, with the painting, the calling, the line about them and "Brannoc can march in your party from the next battle on." My choice. It writes no new line for the Chronicler.
+- **The party picker names who is next**: "Next to join: Maren, once you win The Beacon at Saltmarsh." My choice, so the missing cards are explained.
+- **A save that has passed a stage holds every companion whose stage it has passed.** It sees no card for them. They are in the picker.
+- **Everything played from a save offers those who have joined that save**: the campaign, the Weekly Dispatch, skirmish and the dungeons. The work order suggested skirmish and the dungeons offer all seven at once. I chose otherwise, so that a companion who joins is new wherever Mark looks. **Play with or against another person offers all seven**, since both sides pick from one list and a device there may hold no save.
+- A party suggested for a class named Maren for six classes. Until she joins, the mission's own party stands in, so Kenny takes her place.
+- The family and Basher are in the company from the start, as before.
+
+**Job 3, the eight repaints.** All eight replace their first paintings under the same keys. Head points are the pack's. I looked at all sixteen tiles and their face crops. None failed. The file count is unchanged.
+
+**Job 4, eight mounts.** Matt's words to me named the enemy art, the repaints and the companions. The mounts are in the work order, and he said to carry out the whole of it, so they are in.
+- One is bred by each people. Names, levels and words are the art chat's. The numbers are mine.
+- **Each is given when the commander reaches its level**: 5, 7, 9, 10, 11, 13, 14 and 16. It comes at the end of the next battle, won or lost, with a card on the debrief. The Weekly Dispatch gives none, as it gives no gear. A save already past a level is given every mount it has passed, at once.
+- **Fine tier**, between what is found and what is earned by a feat. None drops. None is on any spoils table.
+- An empty saddle takes the mount at once. A commander who already rides keeps the mount chosen.
+- The level that gives a mount is the level that rides it, so a kit from a code cannot wear one early.
+- Any commander rides any of them. The people says where it was bred.
+- The stable on the sheet lists all eight above the rare four, each in grey until held.
+- **The numbers**, before the Fine tier's scale of 1.6 on the percentages. Speed: Valley Charger move 2, HP 2%, one saddlebag. Greenwood Stag move 2, initiative 1, HP 2%, one saddlebag. Steppe Wolf move 2, damage 3%, one saddlebag. Sky Ray move 2, initiative 1, HP 3%, armour 1%, one saddlebag. Ember Runner move 2, initiative 1, damage 4%, one saddlebag. Carrying: Ridge Ram move 1, HP 3%, armour 1%, three saddlebags. Lamp-Eyed Lizard move 1, sight 1, HP 2%, two saddlebags. Brass Strider move 1, HP 2%, armour 2%, three saddlebags. None has an ability in battle, and none moves further than the fastest rare mount.
+
+**Jobs 5 and 6 are not done.** Eight more enemy figures and sixteen place paintings are painted and are not on the branch. They wait for Matt, as the work order says. The two tools under `docs/art/tools` were merged and not run.
+
+**Checked.** I looked at every picture before it went in: sixteen repainted tiles and their face crops, nine enemy figures alone and in the clash scene, eight mounts. 527 unit tests and 66 browser tests pass. Screenshots at 390 by 844 and 1280 by 800 of the party picker, the debrief and the stable were taken and looked at. **Shipped art: 26.7 MB of the 40 MB cap**, in 1,165 files. The cast folder holds 1,116.

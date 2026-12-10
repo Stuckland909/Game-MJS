@@ -3569,14 +3569,14 @@ function tierBadge(tier: number): string {
 }
 
 /** What a piece of gear does at a tier, in plain words. */
-function gearEffects(id: string, tier: number): string {
+function gearEffects(id: string, tier: number, sayLevel = true): string {
   const item = gearOf(gameData, id);
   if (!item) return '';
   const parts = [modsText(tierMods(gameData.loot, item, tier)).replace('starts with a potion', 'starts each battle with a healing potion')];
   if (item.carry) parts.push(`carries ${item.carry} more healing potion${item.carry === 1 ? '' : 's'} into battle`);
   const text = parts.filter((x) => x).join(', ');
   const fights = item.abilities?.length ? ` In battle: ${item.abilities.map((a) => a.name).join(' and ')}.` : '';
-  const needs = item.minLevel ? ` Needs a rider of level ${item.minLevel}.` : '';
+  const needs = item.minLevel && sayLevel ? ` Needs a rider of level ${item.minLevel}.` : '';
   return `${text ? `${text[0]!.toUpperCase()}${text.slice(1)}.` : ''}${fights}${needs}`.trim();
 }
 
@@ -3720,7 +3720,7 @@ function viewBred(): string {
       const where = riding === id ? 'It is saddled and ready.' : 'It waits in your kit. Choose it on your sheet to ride it.';
       return `<div class="rare-mount bred">${mountPicture(id, 'thumb')}<div class="joined-words"><h3>A mount for level ${item.level ?? 1}: ${esc(item.name)}</h3>
         <p>${people ? `Bred by the ${esc(people)} people. ` : ''}${esc(item.desc)}</p>
-        <p>${gearLine(id, BRED_TIER)}</p><p>${where}</p></div></div>`;
+        <p>${tierBadge(BRED_TIER)} ${esc(gearEffects(id, BRED_TIER, false))}</p><p>${where}</p></div></div>`;
     })
     .join('');
 }
@@ -3788,7 +3788,7 @@ function viewStable(p: Profile): string {
       const people = gameData.races.find((x) => x.id === r.bredBy)?.name;
       const status = held ? 'In your stable.' : level >= (r.level ?? 1) ? 'Yours after your next battle.' : `Yours at level ${r.level}.`;
       return `<li class="mount-card${held ? ' held' : ''}">${mountPicture(r.id)}<div class="mount-words"><h4>${esc(r.name)}</h4><p>${esc(r.desc)}</p>
-        <p class="gear-kind">${people ? `Bred by the ${esc(people)} people. ` : ''}${esc(gearEffects(r.id, BRED_TIER))} ${esc(status)}</p></div></li>`;
+        <p class="gear-kind">${people ? `Bred by the ${esc(people)} people. ` : ''}${esc(gearEffects(r.id, BRED_TIER, false))} ${esc(status)}</p></div></li>`;
     })
     .join('');
   return `<div class="panel kit stable bred-stable"><h3>Bred by the peoples</h3>
