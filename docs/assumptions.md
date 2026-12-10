@@ -1173,3 +1173,13 @@ Matt's word of 10 December, after he deployed: "Get the art chat to repaint them
 - The game shows the paintings as they are until the new ones arrive. A new painting replaces the file of the same name, and no code changes.
 
 **The live site after Matt's deploy.** It serves the build of main.
+
+## The Drill Yard's own place (10 December 2026)
+
+Matt's word of 10 December: "Fetch origin and merge the branch art-chat/drill-yard-2026-12-10. Carry out the note at docs/DRILL-YARD-2026-12-10.md, run the tests and publish." The note is the art chat's. Matt's own word in it is his "yes!" to painting the Drill Yard.
+
+- I looked at the painting at full size before it went in. It is the drill yard, with no people.
+- **The Drill Yard's briefing now shows its own place**, with alt text. It is the first briefing a new player sees. The drill yard runs as practice, and practice showed the field, so the rule now lets the tutorial through by its id. Every other practice field keeps the field painting.
+- No other screen shows a picture for the drill yard, so nothing else changed.
+- **The painting has airships and a floating city of spires**, as the note says. It shipped as painted, like the others, and I added it to the repaint order as the fifteenth place.
+- Shipped art: 30.2 MB of the 40 MB cap.

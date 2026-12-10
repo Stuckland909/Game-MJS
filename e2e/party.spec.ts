@@ -10,6 +10,9 @@ test('the tutorial runs without a commander and gives no score', async ({ page }
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: /The drill yard/ }).click();
   await expect(page.getByRole('heading', { name: 'The Drill Yard' })).toBeVisible();
+  // The first briefing a new player sees shows the drill yard itself.
+  await expect(page.locator('.dispatch-art.place-art')).toHaveAttribute('src', /place-tutorial/);
+  await expect(page.locator('.dispatch-art.place-art')).toHaveAttribute('alt', /^The drill yard in morning light/);
   await page.getByRole('button', { name: 'Take command' }).click();
   await expect(page.getByText(/Lesson one: sealed orders/)).toBeVisible();
   await page.locator('button[data-action="seal"]').click();

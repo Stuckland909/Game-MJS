@@ -3975,7 +3975,8 @@ function viewBriefing(): string {
   const run = delveOf(m.id);
   const carried = run && run.room > 0 ? run : undefined;
   // The place itself where it is painted: a campaign mission by its id, every room of a dungeon by the dungeon's. Else the field, as before.
-  const place = app.practice ? undefined : placeArt(dungeon ? (parseRoomId(m.id)?.dungeonId ?? '') : m.id);
+  // The drill yard is practice and has a painting of its own. Other practice fields keep the field.
+  const place = app.practice && m.id !== tutorialMission.id ? undefined : placeArt(dungeon ? (parseRoomId(m.id)?.dungeonId ?? '') : m.id);
   const q = m.quoteId ? (quotes.quotes as Record<string, { text: string; chapter: string; verse: number } | undefined>)[m.quoteId] : undefined;
   const orderList = (extra: boolean): string =>
     m.objectives

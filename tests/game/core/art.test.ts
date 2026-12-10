@@ -70,9 +70,11 @@ describe('the painted art', () => {
       expect(place!.alt, id).not.toMatch(/[<>"]/);
     }
     expect(missions.length + dungeons.length).toBe(16);
-    // A skirmish, the drill yard and anything unknown keep the painted field.
+    // A skirmish and anything unknown keep the painted field.
     expect(placeArt(makeSkirmish(11, 1).id)).toBeUndefined();
-    expect(placeArt(tutorialMission.id)).toBeUndefined();
+    // The drill yard has its own place too, with words for a reader who cannot see it.
+    expect(placeArt(tutorialMission.id)?.url).toBe(artUrl('place-tutorial'));
+    expect(placeArt(tutorialMission.id)?.alt).toMatch(/^The drill yard in morning light/);
     expect(placeArt('no-such-place')).toBeUndefined();
   });
 

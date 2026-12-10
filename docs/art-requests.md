@@ -21,7 +21,7 @@ Kept by hand after each art pack. The numbers below come from the lookup in `src
 
 ## Open order: repaint of 10 December
 
-Matt's word of 10 December: "Get the art chat to repaint them." Fourteen place paintings show airships and far cities of spires that the world does not have, and two show troops where the brief asked for no figures. Six mount paintings carry the same fault and wait for Matt's yes. The whole order, name by name, is in `docs/art/REPAINT-2026-12-10.md`.
+Matt's word of 10 December: "Get the art chat to repaint them." Fifteen place paintings show airships and far cities of spires that the world does not have, and two show troops where the brief asked for no figures. Six mount paintings carry the same fault and wait for Matt's yes. The whole order, name by name, is in `docs/art/REPAINT-2026-12-10.md`.
 
 ## Where the game stands
 
@@ -146,7 +146,7 @@ The seven mounts have paintings of their own from 6 December. Eight more came on
 
 ## 7. Places
 
-Done on 10 December: a painted scene for each of the 13 missions and the 3 dungeons, as `src/game/art/place-<id>.webp`. The briefing shows it, and so does each card on the Dungeons screen. Names and alt text are in `docs/art/places/pack-2026-12-10/places.json`. A skirmish and the drill yard have no place and keep the field painting.
+Done on 10 December: a painted scene for each of the 13 missions and the 3 dungeons, as `src/game/art/place-<id>.webp`. The briefing shows it, and so does each card on the Dungeons screen. Names and alt text are in `docs/art/places/pack-2026-12-10/places.json`. The Drill Yard got its own on the same day, from `docs/art/places/pack-2026-12-10b`: 17 place paintings in all. A skirmish has no place and keeps the field painting.
 
 ## Art against the gear limits
 

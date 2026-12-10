@@ -107,6 +107,7 @@ export function foeArt(kind: string, role: Role, boss: boolean): FoeArt | undefi
 
 /** What each place painting shows, for a reader who cannot see it. Fixed here, never taken from data. */
 const PLACE_ALT: Record<string, string> = {
+  tutorial: 'The drill yard in morning light: chalk lines on packed earth, straw practice dummies, archery butts and a long barracks.',
   'm1-laying-plans': "The Greywater ford at dawn: a shallow crossing, a moored barge and a raiders' camp on the far bank.",
   'm2-attack-by-stratagem': 'The old stone beacon at Saltmarsh, its fire lit, above tidal pools and plank causeways at sunset.',
   'm3-weak-points-and-strong': 'The Long Hedge crossing farmland like a wall, staked along its length, thin at one end.',
