@@ -30,8 +30,21 @@ describe('the painted art', () => {
       expect(own?.url, kind).toBeTruthy();
       // A beast must never be drawn as a soldier: its figure differs from the fallback for its role.
       const fallback = foeArt('no-such-kind', t.role, false);
-      if (!['guard', 'shieldman', 'marauder', 'brigand', 'outrider', 'war-shaman', 'medic', 'sparring-partner', 'risen-soldier', 'wizard-apprentice'].includes(kind)) expect(own?.url, kind).not.toBe(fallback?.url);
+      if (!['guard', 'shieldman', 'marauder', 'war-shaman', 'medic', 'sparring-partner', 'risen-soldier', 'wizard-apprentice'].includes(kind)) expect(own?.url, kind).not.toBe(fallback?.url);
     }
+  });
+
+  it('gives the raiders of the ford and the outrider figures of their own', () => {
+    const own = (kind: string) => foeArt(kind, content.templates[kind]!.role, content.templates[kind]!.boss === true)?.url;
+    expect(own('brigand')).toBe(artUrl('foe-brigand'));
+    expect(own('slinger')).toBe(artUrl('foe-slinger'));
+    expect(own('raider-captain')).toBe(artUrl('foe-raider-captain'));
+    expect(own('outrider')).toBe(artUrl('foe-outrider'));
+    for (const name of ['foe-brigand', 'foe-slinger', 'foe-raider-captain', 'foe-outrider']) expect(artUrl(name), name).toBeTruthy();
+    // Every unit the thirteen missions field has a painting of its own kind.
+    const fielded = new Set(missions.flatMap((m) => m.enemies.map((e) => e.templateId)));
+    const urls = [...fielded].map(own);
+    expect(new Set(urls).size).toBe(fielded.size);
   });
 
   it('falls back by role for a kind it has never seen', () => {
