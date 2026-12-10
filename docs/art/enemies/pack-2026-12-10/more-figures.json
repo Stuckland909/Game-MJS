@@ -1,0 +1,92 @@
+{
+ "note": "Eight more enemy figures, painted on 10 December 2026 and not yet on the branch. Each sheet shows its units from left to right in the order given here. Build the files with docs/art/tools/key.py. See jobs 5 and 6 of docs/NIGHT-2026-12-10.md.",
+ "sheets": [
+  {
+   "sheet": "enemies-dungeon-lords",
+   "units": [
+    {
+     "unit": "cellar-king",
+     "name": "The Cellar King",
+     "alt": "The Cellar King, a huge drowned smuggler lord crusted with barnacles, with a crown of nails and a rusted anchor.",
+     "figure": "foe-cellar-king.webp",
+     "tile": "cellar-king.webp",
+     "suggestedSize": 1.16,
+     "wearsToday": "foe-king"
+    },
+    {
+     "unit": "vault-warden",
+     "name": "The Vault Warden",
+     "alt": "The Vault Warden, a towering sentry of iron and grey stone built like a vault door, with a key-shaped halberd.",
+     "figure": "foe-vault-warden.webp",
+     "tile": "vault-warden.webp",
+     "suggestedSize": 1.18,
+     "wearsToday": "foe-warden"
+    },
+    {
+     "unit": "hollow-king",
+     "name": "The Hollow King",
+     "alt": "The Hollow King, an ancient crowned suit of bronze armour with only pale light inside, holding a long sword.",
+     "figure": "foe-hollow-king.webp",
+     "tile": "hollow-king.webp",
+     "suggestedSize": 1.2,
+     "wearsToday": "foe-king"
+    }
+   ]
+  },
+  {
+   "sheet": "enemies-dungeon-guard",
+   "units": [
+    {
+     "unit": "hollow-warden",
+     "name": "Hollow Warden",
+     "alt": "A hollow warden, an empty suit of plate armour lit from inside, with a tower shield and a mace.",
+     "figure": "foe-hollow-warden.webp",
+     "tile": "hollow-warden.webp",
+     "suggestedSize": 1.08,
+     "wearsToday": "foe-warden"
+    },
+    {
+     "unit": "risen-soldier",
+     "name": "Risen Soldier",
+     "alt": "A risen soldier, grey-skinned in torn mail, with a notched sword.",
+     "figure": "foe-risen-soldier.webp",
+     "tile": "risen-soldier.webp",
+     "suggestedSize": 1.0,
+     "wearsToday": "foe-marauder"
+    },
+    {
+     "unit": "pit-warden",
+     "name": "Pit Warden",
+     "alt": "A pit warden, a hulking horned gaoler with ember-red skin, an iron mask and a hooked chain.",
+     "figure": "foe-pit-warden.webp",
+     "tile": "pit-warden.webp",
+     "suggestedSize": 1.08,
+     "wearsToday": "foe-warden"
+    }
+   ]
+  },
+  {
+   "sheet": "enemies-drill-yard",
+   "units": [
+    {
+     "unit": "sparring-partner",
+     "name": "Sparring Partner",
+     "alt": "A sparring partner, a grinning recruit in a padded jack with a wooden practice sword and a wicker shield.",
+     "figure": "foe-sparring-partner.webp",
+     "tile": "sparring-partner.webp",
+     "suggestedSize": 0.97,
+     "wearsToday": "foe-marauder"
+    },
+    {
+     "unit": "sparring-slinger",
+     "name": "Sparring Slinger",
+     "alt": "A sparring slinger, a wiry recruit in a padded vest with a practice sling and a pouch of clay shot.",
+     "figure": "foe-sparring-slinger.webp",
+     "tile": "sparring-slinger.webp",
+     "suggestedSize": 0.95,
+     "wearsToday": "foe-crossbowman"
+    }
+   ]
+  }
+ ]
+}
