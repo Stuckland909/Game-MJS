@@ -17617,33 +17617,33 @@
    "sheet": "sheets/witch-doctor-demonbinder-hum.jpg",
    "path": true,
    "cuts": [
-    297,
-    644
+    279,
+    617
    ],
    "tiers": [
     {
      "file": "tiers/witch-doctor-demonbinder-hum-t2.webp",
-     "w": 260,
+     "w": 254,
      "h": 512,
      "kb": 15,
      "tier": "t2",
      "label": "Demonbinder Witch Doctor",
      "alt": "A Human Demonbinder witch doctor, a man: a long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain",
      "focus": [
-      0.505,
-      0.2
+      0.587,
+      0.199
      ]
     },
     {
      "file": "tiers/witch-doctor-demonbinder-hum-t3.webp",
-     "w": 285,
+     "w": 305,
      "h": 512,
-     "kb": 22,
+     "kb": 20,
      "tier": "t3",
      "label": "Demonbinder Master",
      "alt": "A Human Demonbinder master, a man: a heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain",
      "focus": [
-      0.43,
+      0.598,
       0.2
      ]
     }
@@ -17699,34 +17699,34 @@
    "sheet": "sheets/witch-doctor-demonbinder-dem.jpg",
    "path": true,
    "cuts": [
-    305,
-    660
+    279,
+    667
    ],
    "tiers": [
     {
      "file": "tiers/witch-doctor-demonbinder-dem-t2.webp",
-     "w": 266,
+     "w": 291,
      "h": 512,
-     "kb": 18,
+     "kb": 16,
      "tier": "t2",
      "label": "Demonbinder Witch Doctor",
      "alt": "A Dark Elf Demonbinder witch doctor, a man: a long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain",
      "focus": [
-      0.48,
-      0.194
+      0.521,
+      0.201
      ]
     },
     {
      "file": "tiers/witch-doctor-demonbinder-dem-t3.webp",
-     "w": 273,
+     "w": 268,
      "h": 512,
-     "kb": 22,
+     "kb": 20,
      "tier": "t3",
      "label": "Demonbinder Master",
      "alt": "A Dark Elf Demonbinder master, a man: a heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain",
      "focus": [
-      0.33,
-      0.18
+      0.419,
+      0.181
      ]
     }
    ]
@@ -17863,34 +17863,34 @@
    "sheet": "sheets/witch-doctor-demonbinder-orm.jpg",
    "path": true,
    "cuts": [
-    285,
-    625
+    292,
+    635
    ],
    "tiers": [
     {
      "file": "tiers/witch-doctor-demonbinder-orm-t2.webp",
-     "w": 255,
+     "w": 257,
      "h": 512,
-     "kb": 17,
+     "kb": 15,
      "tier": "t2",
      "label": "Demonbinder Witch Doctor",
      "alt": "An Orc Demonbinder witch doctor, a man: a long coat hung with iron binding rings and sigil tags and a staff with a hanging iron cage. A lean hound of dark smoke stands close beside the leg on a glowing chain",
      "focus": [
-      0.581,
-      0.187
+      0.483,
+      0.177
      ]
     },
     {
      "file": "tiers/witch-doctor-demonbinder-orm-t3.webp",
-     "w": 299,
+     "w": 292,
      "h": 512,
      "kb": 21,
      "tier": "t3",
      "label": "Demonbinder Master",
      "alt": "An Orc Demonbinder master, a man: a heavy mantle of leather and chain, a horned mask and a staff wrapped in glowing chains. A hulking hollow-eyed demon as tall as the figure stands close behind one shoulder, held by a glowing chain",
      "focus": [
-      0.63,
-      0.2
+      0.53,
+      0.186
      ]
     }
    ]
@@ -18765,34 +18765,34 @@
    "sheet": "sheets/warden-defender-huf.jpg",
    "path": true,
    "cuts": [
-    303,
-    617
+    311,
+    653
    ],
    "tiers": [
     {
      "file": "tiers/warden-defender-huf-t2.webp",
-     "w": 236,
+     "w": 257,
      "h": 512,
-     "kb": 13,
+     "kb": 12,
      "tier": "t2",
      "label": "Defender Warden",
      "alt": "A Human Defender warden, a woman: indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace",
      "focus": [
-      0.505,
-      0.141
+      0.465,
+      0.162
      ]
     },
     {
      "file": "tiers/warden-defender-huf-t3.webp",
-     "w": 305,
+     "w": 278,
      "h": 512,
-     "kb": 16,
+     "kb": 14,
      "tier": "t3",
      "label": "Defender Master",
      "alt": "A Human Defender master, a woman: fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace",
      "focus": [
-      0.46,
-      0.142
+      0.51,
+      0.159
      ]
     }
    ]
@@ -18847,34 +18847,34 @@
    "sheet": "sheets/warden-defender-hum.jpg",
    "path": true,
    "cuts": [
-    316,
-    631
+    317,
+    644
    ],
    "tiers": [
     {
      "file": "tiers/warden-defender-hum-t2.webp",
-     "w": 236,
+     "w": 245,
      "h": 512,
-     "kb": 14,
+     "kb": 11,
      "tier": "t2",
      "label": "Defender Warden",
      "alt": "A Human Defender warden, a man: indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace",
      "focus": [
-      0.535,
-      0.144
+      0.501,
+      0.154
      ]
     },
     {
      "file": "tiers/warden-defender-hum-t3.webp",
-     "w": 295,
+     "w": 285,
      "h": 512,
-     "kb": 18,
+     "kb": 12,
      "tier": "t3",
      "label": "Defender Master",
      "alt": "A Human Defender master, a man: fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace",
      "focus": [
-      0.511,
-      0.146
+      0.481,
+      0.154
      ]
     }
    ]
@@ -19011,34 +19011,34 @@
    "sheet": "sheets/warden-defender-fbm.jpg",
    "path": true,
    "cuts": [
-    331,
-    645
+    319,
+    652
    ],
    "tiers": [
     {
      "file": "tiers/warden-defender-fbm-t2.webp",
-     "w": 236,
+     "w": 250,
      "h": 512,
-     "kb": 17,
+     "kb": 13,
      "tier": "t2",
      "label": "Defender Warden",
      "alt": "A Forgeborn Defender warden, a construct: indigo mail with glowing teal seams, a broad steel shield bearing a teal hexagon and a one-handed mace",
      "focus": [
-      0.506,
-      0.138
+      0.471,
+      0.157
      ]
     },
     {
      "file": "tiers/warden-defender-fbm-t3.webp",
-     "w": 284,
+     "w": 279,
      "h": 512,
-     "kb": 18,
+     "kb": 14,
      "tier": "t3",
      "label": "Defender Master",
      "alt": "A Forgeborn Defender master, a construct: fine indigo mail with a mantle, a large shield edged with teal light held forward, the faint outline of a second, larger shield of light close in front of it, and a heavy mace",
      "focus": [
-      0.495,
-      0.138
+      0.501,
+      0.154
      ]
     }
    ]
@@ -20856,34 +20856,34 @@
    "sheet": "sheets/cleric-mender-dbm.jpg",
    "path": true,
    "cuts": [
-    297,
-    620
+    307,
+    664
    ],
    "tiers": [
     {
      "file": "tiers/cleric-mender-dbm-t2.webp",
-     "w": 242,
+     "w": 268,
      "h": 512,
-     "kb": 14,
+     "kb": 12,
      "tier": "t2",
      "label": "Mender Cleric",
      "alt": "A Dragonblood Mender cleric, a man: white and cobalt robes with an eight-pointed silver star, a tome held open, a brass censer on a chain and a soft drizzle of pale light falling from the raised hand",
      "focus": [
-      0.481,
-      0.124
+      0.537,
+      0.16
      ]
     },
     {
      "file": "tiers/cleric-mender-dbm-t3.webp",
-     "w": 303,
+     "w": 270,
      "h": 512,
-     "kb": 19,
+     "kb": 16,
      "tier": "t3",
      "label": "Mender Master",
      "alt": "A Dragonblood Mender master, a man: rich white and cobalt vestments, a slim silver mace at the belt, a glowing tome held open, a gentle rain of pale light close around the figure and a dawn-gold glow behind the head",
      "focus": [
-      0.491,
-      0.121
+      0.505,
+      0.146
      ]
     }
    ]
@@ -21922,34 +21922,34 @@
    "sheet": "sheets/berserker-red-mist-dbm.jpg",
    "path": true,
    "cuts": [
-    332,
+    316,
     663
    ],
    "tiers": [
     {
      "file": "tiers/berserker-red-mist-dbm-t2.webp",
-     "w": 248,
+     "w": 260,
      "h": 512,
-     "kb": 17,
+     "kb": 15,
      "tier": "t2",
      "label": "Red Mist Berserker",
      "alt": "A Dragonblood Red Mist berserker, a man: a mail shirt under a fur mantle, red war paint down the face and arms, two bearded axes and a faint red haze around the shoulders",
      "focus": [
-      0.513,
-      0.107
+      0.516,
+      0.156
      ]
     },
     {
      "file": "tiers/berserker-red-mist-dbm-t3.webp",
      "w": 271,
      "h": 512,
-     "kb": 19,
+     "kb": 17,
      "tier": "t3",
      "label": "Red Mist Master",
      "alt": "A Dragonblood Red Mist master, a man: mail and heavy furs with bronze arm rings, twin rune-etched axes glowing ember red, eyes lit red and red mist curling close around the figure",
      "focus": [
-      0.5,
-      0.104
+      0.529,
+      0.138
      ]
     }
    ]
