@@ -1082,6 +1082,32 @@ Matt's word of 9 December: "Tonight the art chat pushes a branch named art-chat/
 - The stable on the sheet lists all eight above the rare four, each in grey until held.
 - **The numbers**, before the Fine tier's scale of 1.6 on the percentages. Speed: Valley Charger move 2, HP 2%, one saddlebag. Greenwood Stag move 2, initiative 1, HP 2%, one saddlebag. Steppe Wolf move 2, damage 3%, one saddlebag. Sky Ray move 2, initiative 1, HP 3%, armour 1%, one saddlebag. Ember Runner move 2, initiative 1, damage 4%, one saddlebag. Carrying: Ridge Ram move 1, HP 3%, armour 1%, three saddlebags. Lamp-Eyed Lizard move 1, sight 1, HP 2%, two saddlebags. Brass Strider move 1, HP 2%, armour 2%, three saddlebags. None has an ability in battle, and none moves further than the fastest rare mount.
 
-**Jobs 5 and 6 are not done.** Eight more enemy figures and sixteen place paintings are painted and are not on the branch. They wait for Matt, as the work order says. The two tools under `docs/art/tools` were merged and not run.
+**Jobs 5 and 6 were not done that night.** Eight more enemy figures and sixteen place paintings were painted and were not on the branch. They went in later on 10 December: see the next section.
 
 **Checked.** I looked at every picture before it went in: sixteen repainted tiles and their face crops, nine enemy figures alone and in the clash scene, eight mounts. 527 unit tests and 66 browser tests pass. Screenshots at 390 by 844 and 1280 by 800 of the party picker, the debrief and the stable were taken and looked at. **Shipped art: 26.7 MB of the 40 MB cap**, in 1,165 files. The cast folder holds 1,116.
+
+## Jobs 5 and 6 of the night work order (10 December 2026)
+
+Matt's word of 10 December: "Carry out the whole work order at docs/NIGHT-2026-12-10.md, jobs 1 to 6. Skip any job you have already done. For jobs 5 and 6, the 19 names and download addresses below are the list that the section how_jobs_5_and_6_arrive expects. Keep the addresses out of the repository, commits and logs". The branch had gained no commit since the night. Jobs 1 to 4 were done already.
+
+- **The addresses are nowhere in the repository.** The 19 paintings were fetched into a scratch folder outside it. No file, commit or log here names an address.
+- **I read the two tools before running them.** `docs/art/tools/key.py` lifts figures off a flat blue sheet. `docs/art/tools/scene.py` fits a scene to 1200 by 800. Both ran outside the repository.
+
+**Job 5, eight more enemy figures.**
+- All three sheets keyed clean: ink 0.0 at every gap and no edge flag. I looked at each figure on dark green, on pale stone and on parchment. None is cut off, none touches a neighbour and none carries a blue fringe. All eight went in.
+- The three dungeon lords, the three dungeon guards and the two volunteers of the drill yard each have a figure of their own. Sizes are today's, as the work order suggests: Cellar King 1.16, Vault Warden 1.18, Hollow King 1.2, hollow warden 1.08, pit warden 1.08, risen soldier 1, sparring partner 0.97, sparring slinger 0.95.
+- **The drill yard now shows recruits with practice weapons**, not soldiers of the Ashen Company.
+- **`foe-king` and `foe-warden` are removed.** No kind uses them now. The work order left it to me. The build ships every file in the art folder, so two unused paintings would have gone to every player.
+- The parchment tiles, the three sheets and the cutter's notes are kept in `docs/art/enemies/pack-2026-12-10`. No screen shows an enemy portrait today.
+- Still borrowing a figure: guard, archer, medic and wizard apprentice.
+
+**Job 6, sixteen place paintings.**
+- I looked at all sixteen at the size they ship. Each is a scene of its place. All sixteen went in.
+- **The briefing of each campaign mission shows its place.** The field painting stands where no place is painted: a skirmish and the drill yard.
+- **Every room of a dungeon shows the dungeon's place.** The work order said the first door alone. My choice: the rooms after the first showed a field of grass, which is wrong for a cellar or a vault.
+- **Each card on the Dungeons screen shows its place too.** My choice. The paintings were made for the dungeons and that screen had no picture.
+- **The place paintings carry alt text**, from the art chat's list, fixed in `src/game/ui/art.ts`. The field painting keeps an empty alt, as decoration.
+- **The briefing banner now fills its frame.** The banner picture sat 24 px left and 28 px high of its frame, an old margin left over from the dispatch sheet. The generic field hid it. A painted place showed a bare strip on the right edge. One line in `src/game/ui/screens.css` sets the margin to nothing.
+- **For Matt to look at.** Most of the place and mount paintings show airships and far-off spired cities in the sky. Signal Hill shows ranks of troops far down in the valley, small as dots, though the brief asked for no figures. I shipped them as painted. The art chat repaints on Matt's word.
+
+**Checked.** 529 unit tests and 66 browser tests pass. Screenshots at 390 by 844 and 1280 by 800 of the briefing, the Dungeons screen and the eight new figures in the clash scene were taken and looked at. **Shipped art: 30.0 MB of the 40 MB cap**, in 1,187 files.

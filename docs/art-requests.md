@@ -31,7 +31,7 @@ Counted on 8 December 2026. The game has 8 peoples and 15 classes.
 - **Roster of fourteen.** Basher is in full colour in her own painting, which no one else may wear. The six who choose wear the painting of their calling in their own gender. Since 10 December the seven invented companions (Maren, Osric, Brannoc, Sable, Tamsin, Garrow, Nettle) each have a people and a gender and wear a painting of their own in full colour. No one on the roster is a ledger sketch now.
 - **Checked by eye on 8 December:** all 105 sheets of the first pack, then all 43 of the hand-over and Basher's three new tiles. None failed. Cuts that run close and were accepted: Starborn Berserker (third axe tip), Dragonblood Warden (tail tip on the first two tiles), Dark Elf Warden (ward edge), Dark Elf Witch Doctor as a man (a ring of runes loses an edge), Human Monk as a man (a sash end reaches the cut).
 - **Basher** was repainted on 7 December with her two Shih Tzus at every tier and a round shield at all three. Her tiles are 474, 466 and 596 px wide.
-- **Shipped art: 26.7 MB of the 40 MB cap**, in 1,165 files, as of 10 December. A path look ships levels 10 and 20 only. The merge leaves a path sheet's first tile out.
+- **Shipped art: 30.0 MB of the 40 MB cap**, in 1,187 files, as of 10 December. A path look ships levels 10 and 20 only. The merge leaves a path sheet's first tile out.
 - **Images made from this session on Matt's first Figma file: 57.** The 57th is an Orc Paladin, made on 8 December at Matt's word before the pack arrived. The pack held one too, and the pack's ships.
 - **Images the art chat counts in its own Figma file since 7 December: 149.** 87 first paintings, 61 second paintings and one sheet for Basher. The images of 5 and 6 December are not in that number.
 - **Figma's allowance** is about 75 images a day for Matt's account, and both chats seem to draw on it. It returns to zero at 00:00 UTC.
@@ -114,7 +114,9 @@ For 2c to 2i the race is not stated anywhere. Matt chooses it, or the painter do
 
 Done on 10 December for the nine units the 13 missions field: brigand, slinger, raider captain, shieldman, crossbowman, war shaman, marauder, outrider and warlord. Each has a painted figure of its own in the first-person clash. The pack is `docs/art/enemies/pack-2026-12-10`. Its parchment tiles, 512 px tall, are kept there for a screen that wants a portrait. No screen uses them yet.
 
-Still borrowing a figure: guard, archer, medic, wizard apprentice, the two volunteers of the drill yard, the risen soldier, and the lords and guards of the three dungeons. The art chat has painted eight of these. The files have not reached the repository. See `docs/NIGHT-2026-12-10.md`, job 5.
+Eight more went in later the same day: the lords of the three dungeons, the hollow warden, the pit warden, the risen soldier and the two volunteers of the drill yard. The old stand-ins `foe-king` and `foe-warden` are gone.
+
+Still borrowing a figure: guard, archer, medic and wizard apprentice.
 
 ## 4. The remaining specialisations
 
@@ -140,7 +142,7 @@ The seven mounts have paintings of their own from 6 December. Eight more came on
 
 ## 7. Places
 
-The art chat has painted a scene for each of the 13 missions and the 3 dungeons. The files have not reached the repository. Names and alt text are in `docs/art/places/pack-2026-12-10/places.json`. See `docs/NIGHT-2026-12-10.md`, job 6.
+Done on 10 December: a painted scene for each of the 13 missions and the 3 dungeons, as `src/game/art/place-<id>.webp`. The briefing shows it, and so does each card on the Dungeons screen. Names and alt text are in `docs/art/places/pack-2026-12-10/places.json`. A skirmish and the drill yard have no place and keep the field painting.
 
 ## Art against the gear limits
 
