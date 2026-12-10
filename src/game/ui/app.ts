@@ -3,7 +3,7 @@ import { applyCallings, callingSheet, callingsFor, callingTitle, castCommander, 
 import { spokenLines, winLine, type Voice } from '../core/voice';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
-import { closedWhy, openClassFor, kinOf, buildBattle, HERO_TEMPLATE_ID, raceOf, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, hasJoined, joinsAfter, nextToJoin, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
+import { closedWhy, openClassFor, kinOf, buildBattle, HERO_TEMPLATE_ID, raceOf, takeSpec, KIT_NAMES, KIT_SLOTS, tierMods, type KitSlot, classOf, defaultParty, partyRoom, hasJoined, joinsAfter, nextToJoin, suggestedParty, declaredSpec, derive, fitGear, heroTemplate, validParty, FORM_LEVELS, levelOf, LEVEL_CAP, needsSpec, bondChoices, bondOf, canBond, DRAGON_TALENT, type BondChoice, openOptions, pendingTalents, quickStartSheet, specOf, STAT_KEYS, STAT_NAMES, talentTiers, XP_PER_LEVEL, type Sheet } from '../core/character';
 import { abilitiesOf, ability, chargesLeft, createGame, hitDamage, reachOf, replay, resolveTurn, RULES_VERSION, sightOf, template, type Content, type GameOptions } from '../core/game';
 import { distance, fromKey, key } from '../core/hex';
 import { decodeProfile, encodeProfile, newProfile, recordResult, SLOT_COUNT, takeSpoils, type Profile, type XpAward } from '../core/save';
@@ -403,6 +403,12 @@ export function startApp(el: HTMLElement): void {
       skirmish: (seed: number): void => {
         const p = activeProfile();
         if (p && !loadBattle()) startMission(skirmishId(seed, levelOf(p.sheet)), app.difficulty);
+        render();
+      },
+      // Missions already won, so the companions they bring have joined.
+      won: (ids: string[]): void => {
+        const p = activeProfile();
+        if (p) writeProfile(slots().active, { ...p, wins: { ...p.wins, ...Object.fromEntries(ids.filter((id) => missions.some((m) => m.id === id)).map((id) => [id, { best: 1, difficulty: 'easy' as const, turns: 10 }])) } });
         render();
       },
       grantXp: (n: number): void => {
@@ -2873,11 +2879,12 @@ function handleAction(action: string, data: DOMStringMap): void {
       const p = activeProfile();
       const c = marchRoster().find((x) => x.id === data.id);
       if (!m || !p || !c || app.practice || app.screen !== 'briefing' || !app.game) break;
-      const size = defaultParty(m).length;
+      // From the mission's own places up to nine beside the commander. The field is drawn again for each party that may march.
+      const room = partyRoom(m);
       if (app.party.includes(c.templateId)) app.party = app.party.filter((t) => t !== c.templateId);
-      else if (app.party.length < size) app.party = [...app.party, c.templateId];
+      else if (app.party.length < room.max) app.party = [...app.party, c.templateId];
       else break;
-      if (app.party.length === size) buildGame(p.sheet, app.game.seed);
+      if (validParty(baseContent, m, app.party)) buildGame(p.sheet, app.game.seed);
       break;
     }
     case 'choice-pick':
@@ -3755,7 +3762,7 @@ function viewDungeons(): string {
     })
     .join('');
   return `<section class="screen narrow"><h2>Dungeons</h2>
-    <p>A dungeon is three linked battles and then a boss. Nothing heals between rooms. You take the usual party of four and command all of it.</p>
+    <p>A dungeon is three linked battles and then a boss. Nothing heals between rooms. You take a party of four to ten and command all of it.</p>
     ${chronNote(`<p>${esc(fill(pick(chronicler.dungeon.enter, level), chroniclerVars()))}</p>`)}
     <p class="muted">A boss strikes whoever holds the most threat. Damage builds threat and a taunt builds more. Each boss wipes all threat from time to time, and the tank must take its eye back.</p>
     ${!run && busy ? `<p class="notice" role="status">A battle is in progress. Finish it, or continue it from the main menu.</p>` : ''}
@@ -4200,9 +4207,9 @@ function companyView(): CompanyView {
 
 const ROLE_WORDS: Record<string, string> = { damage: 'Damage', tank: 'Tank', healer: 'Healer' };
 
-/** The pre-mission party panel: three companions from the roster, with a warning when a role is missing. */
+/** The pre-mission party panel: three to nine companions from the roster, with a warning when a role is missing. */
 function viewParty(m: MissionData): string {
-  const size = defaultParty(m).length;
+  const { min: size, max: most } = partyRoom(m);
   const chosen = app.party.map((t) => roster.find((c) => c.templateId === t)).filter((c) => !!c);
   const names = app.party.map((t) => baseContent.templates[t]?.name ?? t);
   const heroRole = heroTemplate(gameData, listenerSheet()).role;
@@ -4241,7 +4248,10 @@ function viewParty(m: MissionData): string {
   const head = `<div class="mg-brief-row"><p class="mg-label">Your party</p>${app.practice ? '' : `<button class="mg-link" data-action="party-open" aria-label="${open ? 'Done choosing the party' : 'Change party'}">${open ? 'Done' : 'Change'}</button>`}</div>
     <div class="mg-brief-party party-line" role="group" aria-label="${esc(`${heroName()} (${heroRole})${names.length ? `, ${names.join(', ')}` : ''}`)}">${people}</div>`;
   if (app.practice) return `<section class="mg-brief-block">${head}<p class="mg-p"><em>${esc(say('drillParts'))}</em></p></section>`;
-  if (!open) return `<section class="mg-brief-block">${head}${word ? word.replace('<p>', '<p class="mg-p">') : ''}${warn}</section>`;
+  // A party may grow past the mission's own places. The closed panel says so while anyone is left to add.
+  const spare = marchRoster().length > app.party.length && app.party.length < most;
+  const more = spare ? `<p class="mg-p muted party-more">Up to ${most + 1} may march. Press Change to add companions.</p>` : '';
+  if (!open) return `<section class="mg-brief-block">${head}${word ? word.replace('<p>', '<p class="mg-p">') : ''}${more}${warn}</section>`;
   void face;
   const cards = marchRoster()
     .map((c) => {
@@ -4249,7 +4259,7 @@ function viewParty(m: MissionData): string {
       const mine = c.chooses ? callings?.[c.templateId] : undefined;
       const w = companionWords(c);
       const on = app.party.includes(c.templateId);
-      const full = !on && app.party.length >= size;
+      const full = !on && app.party.length >= most;
       const art = face(c);
       const as = mine?.name && mine.name !== w.name ? ` as ${mine.name}` : '';
       const words = `<span class="card-title">${esc(w.name)}${esc(as)}${w.trait ? `, ${esc(w.trait)}` : ''}</span>
@@ -4263,7 +4273,7 @@ function viewParty(m: MissionData): string {
   const due = nextToJoin(roster, missions.map((x) => x.id), activeProfile()?.wins);
   const dueAt = due ? missions.find((x) => x.id === due.joins) : undefined;
   const toJoin = due && dueAt ? `<p class="mg-p muted party-next">Next to join: ${esc(baseContent.templates[due.templateId]?.name ?? due.id)}, once you win ${esc(dueAt.title)}.</p>` : '';
-  return `<section class="mg-brief-block">${head}<p class="mg-p">Choose ${size} companions. A sound party has a tank, a healer and damage.</p><div class="cards mg-brief-cards">${cards}</div>${toJoin}${warn}<button class="mg-btn mg-btn--fit" data-action="party-open">Done</button></section>`;
+  return `<section class="mg-brief-block">${head}<p class="mg-p">Choose ${size} to ${most} companions. A sound party has a tank, a healer and damage. Each companion past ${size} makes the enemy stronger.</p><p class="mg-p party-count" role="status">${app.party.length + 1} of ${most + 1} march.</p><div class="cards mg-brief-cards">${cards}</div>${toJoin}${warn}<button class="mg-btn mg-btn--fit" data-action="party-open">Done</button></section>`;
 }
 
 function viewUnitCard(game: GameState, u: Unit): string {

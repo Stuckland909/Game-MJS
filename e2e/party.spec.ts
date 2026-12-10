@@ -47,8 +47,9 @@ test('the party is chosen before a mission, with a warning when a role is missin
   await expect(page.locator('button[data-action="party-toggle"][data-id="maren"]')).toHaveCount(0);
   await page.locator('button[data-action="party-toggle"][data-id="becks"]').click();
   await expect(page.getByText(/this party has no healer\. You may still march/)).toBeVisible();
-  // A full party locks the remaining cards.
-  await expect(page.locator('button[data-action="party-toggle"][data-id="izzee"]')).toBeDisabled();
+  // Three companions fill the mission's places. More may still be added, up to ten in all.
+  await expect(page.locator('button[data-action="party-toggle"][data-id="izzee"]')).toBeEnabled();
+  await expect(page.locator('.party-count')).toHaveText('4 of 10 march.');
   await page.getByRole('button', { name: 'Take command' }).click();
 
   await expect(page.locator('.orders-list')).toContainText('Becks');
@@ -140,4 +141,53 @@ test('the Hall of Commanders lists a recorded win and filters by class', async (
   await expect(page.locator('img:not(.picture img)')).toHaveCount(0);
   await expect(page.locator('.hall-table .picture.hall-face img')).toHaveCount(1);
   await expect(page.locator('.hall-table .picture.hall-face img')).toHaveAttribute('alt', /novice wizard/);
+});
+
+test('a party of up to ten marches, fights and survives a reload', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 360, height: 640 });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await begin(page);
+  // A new company is seven strong. The closed panel says more may march.
+  await expect(page.locator('.party-more')).toHaveText('Up to 10 may march. Press Change to add companions.');
+  // Three wins bring three more companions, so the roster is ten.
+  await page.evaluate(() => (window as unknown as { __mg: { won: (ids: string[]) => void } }).__mg.won(['m1-laying-plans', 'm2-attack-by-stratagem', 'm3-weak-points-and-strong']));
+  await page.reload();
+  await page.locator('[data-action="mission"]').first().click();
+  await page.getByRole('button', { name: /^March/ }).click();
+  await expect(page.locator('.mg-brief-person')).toHaveCount(4);
+
+  await page.getByRole('button', { name: 'Change party' }).click();
+  const cards = page.locator('button[data-action="party-toggle"]');
+  await expect(cards).toHaveCount(10);
+  for (let i = 0; i < 10; i++) {
+    const card = cards.nth(i);
+    if ((await card.getAttribute('aria-pressed')) === 'false' && (await card.isEnabled())) await card.click();
+  }
+  // Nine companions and the commander make ten. The one card left is locked.
+  await expect(page.locator('.party-count')).toHaveText('10 of 10 march.');
+  await expect(page.locator('button[data-action="party-toggle"][aria-pressed="true"]')).toHaveCount(9);
+  await expect(page.locator('button[data-action="party-toggle"][aria-pressed="false"]')).toBeDisabled();
+  await expect(page.locator('.mg-brief-person')).toHaveCount(10);
+  await expect(page.locator('.party-more')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+  await page.locator('[data-action="choice-pick"]').first().click();
+  await page.getByRole('button', { name: 'Take command' }).click();
+  await expect(page.locator('button[data-action="seal"]')).toContainText('0 of 10 have orders');
+  for (const name of ['Mark', 'Jus', 'Ety', 'Kenny', 'Becks', 'Izzee', 'Basher', 'Maren', 'Brannoc']) await expect(page.locator('.orders-list')).toContainText(name);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  // One turn fought by all ten, then a reload brings the same ten back.
+  await page.evaluate(() => (window as unknown as { __mg: { sealWithBot(): void } }).__mg.sealWithBot());
+  await page.locator('button[data-action="close-report"]').click();
+  await page.reload();
+  await page.getByRole('button', { name: /Continue battle/ }).click();
+  await expect(page.locator('.orders-list')).toContainText('Brannoc');
+  await expect(page.locator('.orders-list')).toContainText('Maren');
+  expect(errors).toEqual([]);
 });

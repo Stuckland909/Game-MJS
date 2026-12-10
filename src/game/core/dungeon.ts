@@ -138,11 +138,11 @@ export const runSchema = z.object({
   /** The room to fight next: 0 to 3. */
   room: z.number().int().min(0).max(BOSS_ROOM),
   /** The companions, fixed when the first room is entered. */
-  party: z.array(z.string().max(40)).max(6).optional(),
+  party: z.array(z.string().max(40)).max(9).optional(),
   /** The share of full HP each party slot holds, hero first. Zero is down. */
-  hp: z.array(z.number().min(0).max(1)).max(8),
+  hp: z.array(z.number().min(0).max(1)).max(10),
   /** What each slot still carries. */
-  items: z.array(z.array(z.string().max(40)).max(MAX_ITEMS)).max(8).optional(),
+  items: z.array(z.array(z.string().max(40)).max(MAX_ITEMS)).max(10).optional(),
   /** The score of each room won so far. */
   scores: z.array(z.number().int().min(0).max(4000)).max(ROOM_COUNT),
 });

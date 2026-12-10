@@ -35,7 +35,7 @@ export const profileSchema = z.object({
   /** The race and class the player chose for each companion who chooses. A companion with no entry has not chosen yet. */
   callings: callingsSchema.optional(),
   /** Companions chosen for the last battle. */
-  party: z.array(z.string().max(40)).max(6).optional(),
+  party: z.array(z.string().max(40)).max(9).optional(),
   /** Story beats already shown. */
   seen: z.array(z.string().max(40)).max(60).optional(),
   /** Gear held: the best tier found of each piece. */

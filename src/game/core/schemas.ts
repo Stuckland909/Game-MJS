@@ -187,10 +187,10 @@ export const battleSaveSchema = z.object({
   seed: z.number().int().nonnegative(),
   difficulty: z.enum(['easy', 'normal', 'hard']),
   rulesVersion: z.number().int(),
-  log: z.array(z.object({ player: z.array(orderSchema).max(16), enemy: z.array(orderSchema).max(16) })).max(60),
-  pending: z.array(orderSchema).max(16).optional(),
+  log: z.array(z.object({ player: z.array(orderSchema).max(24), enemy: z.array(orderSchema).max(24) })).max(60),
+  pending: z.array(orderSchema).max(24).optional(),
   /** The companions chosen for this battle. A replay needs the same ones. */
-  party: z.array(z.string().max(40)).max(6).optional(),
+  party: z.array(z.string().max(40)).max(9).optional(),
   /** Spy tokens spent: the turn and the enemy unit whose order was read. */
   spies: z.array(z.object({ turn: z.number().int().min(1).max(60), unitId: z.string().max(40) })).max(9).optional(),
   /** The Chronicler's choice taken and the gambit accepted. A replay needs both. */

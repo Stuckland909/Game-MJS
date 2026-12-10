@@ -162,6 +162,42 @@ function freeHexNear(state: GameState, centre: Hex): Hex | undefined {
   return ring[0];
 }
 
+/**
+ * Places on the field for a party larger than the mission was laid out for. A mission is laid out for four.
+ * Each extra place is open ground that nothing else starts on, as near the first commander as can be.
+ * Ties go to plain ground, then to the place furthest from the enemy, then by row and column, so every device picks the same.
+ */
+export function extraStarts(mission: MissionData, extra: number): [number, number][] {
+  if (extra <= 0) return [];
+  const spot = (at: readonly [number, number]): string => `${at[0]},${at[1]}`;
+  const taken = new Set([...mission.party, ...mission.enemies, ...(mission.wild ?? []), ...mission.supply.filter((s) => s.side === 'enemy')].map((x) => spot(x.at)));
+  const first = mission.party.find((slot) => slot.hero) ?? mission.party[0]!;
+  const from = offsetToAxial(first.at[0], first.at[1]);
+  const foes = mission.enemies.map((e) => offsetToAxial(e.at[0], e.at[1]));
+  const open: { at: [number, number]; near: number; rough: number; foe: number }[] = [];
+  mission.map.forEach((line, row) => {
+    [...line].forEach((ch, col) => {
+      const kind = TERRAIN_CODES[ch];
+      if (!kind || !TERRAIN[kind].passable || taken.has(spot([col, row]))) return;
+      const h = offsetToAxial(col, row);
+      open.push({ at: [col, row], near: distance(from, h), rough: TERRAIN[kind].cost, foe: Math.min(...foes.map((f) => distance(f, h))) });
+    });
+  });
+  open.sort((a, b) => a.near - b.near || a.rough - b.rough || b.foe - a.foe || a.at[1] - b.at[1] || a.at[0] - b.at[0]);
+  return open.slice(0, extra).map((x) => x.at);
+}
+
+/** The most who march in one party: the commander and nine companions. */
+export const MAX_PARTY = 10;
+
+/**
+ * Enemy hit points added for each party member past the mission's own places, in percent.
+ * A larger party hits harder and lasts longer, so the enemy host is sized to it.
+ * Set by fighting the bot's orders with parties of four to ten: a larger party stays an advantage, and no mission becomes a walkover or a wall.
+ * The enemy's damage stays as it is. Raising it loses the last missions for a party of ten, because the commander falls first.
+ */
+export const CROWD_ENEMY_HP_PCT = 30;
+
 export function createGame(mission: MissionData, content: Content, difficulty: Difficulty, seed: number, opts: GameOptions = {}): GameState {
   const terrain: Record<string, Terrain> = {};
   const rows = mission.map.length;
@@ -206,25 +242,31 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
     return t;
   };
 
-  mission.party.forEach((slot, i) => {
+  // A party larger than the mission's own takes the mission's places first, then open ground near the commander.
+  const crowd = Math.max(0, Math.min(MAX_PARTY, opts.party?.length ?? 0) - mission.party.length);
+  const places: { at: readonly [number, number]; slot?: MissionData['party'][number] }[] = [...mission.party.map((slot) => ({ at: slot.at, slot })), ...extraStarts(mission, crowd).map((at) => ({ at }))];
+  places.forEach(({ at, slot }, i) => {
     const custom = opts.party?.[i];
     if ((opts.party && !custom) || custom?.out) return;
-    const t = need(custom?.templateId ?? slot.templateId);
-    const hero = custom ? (custom.hero ?? false) : (slot.hero ?? false);
-    const name = custom ? custom.name : hero && opts.heroName ? opts.heroName : slot.name;
-    const unit = newUnit(state, t, 'player', offsetToAxial(slot.at[0], slot.at[1]), 1 + (opts.partyHpPct ?? 0) / 100, name, hero);
+    const templateId = custom?.templateId ?? slot?.templateId;
+    if (!templateId) return;
+    const t = need(templateId);
+    const hero = custom ? (custom.hero ?? false) : (slot?.hero ?? false);
+    const name = custom ? custom.name : hero && opts.heroName ? opts.heroName : slot?.name;
+    const unit = newUnit(state, t, 'player', offsetToAxial(at[0], at[1]), 1 + (opts.partyHpPct ?? 0) / 100, name, hero);
     if (custom?.items?.length) unit.items = [...custom.items];
     if (custom?.morale) unit.morale = Math.max(4, MAX_MORALE + custom.morale);
     if (custom?.hp !== undefined) unit.hp = Math.max(1, Math.min(unit.maxHp, Math.round(unit.maxHp * custom.hp)));
     state.units.push(unit);
   });
+  // The enemy host grows with each member who takes the field past the mission's own places. Promised reinforcements do not count.
+  const crowdHp = 1 + (Math.max(0, state.units.length - mission.party.length) * CROWD_ENEMY_HP_PCT) / 100;
   // Reinforcements promised before the battle stand beside the party's own supply point.
   for (const id of opts.allies ?? []) {
     const home = state.supply.find((x) => x.owner === 'player');
     const spot = freeHexNear(state, home?.pos ?? state.units[0]?.pos ?? { q: 0, r: 0 });
     if (spot) state.units.push(newUnit(state, need(id), 'player', spot, 1));
   }
-  const partySize = state.units.length;
   state.nextId = 0;
   // A duel: the second player's party stands where the mission's enemies would.
   (opts.rival ?? []).forEach((member, i) => {
@@ -238,12 +280,11 @@ export function createGame(mission: MissionData, content: Content, difficulty: D
   (opts.rival ? [] : mission.enemies)
     .filter((e) => DIFF_RANK[e.minDifficulty ?? 'easy'] <= DIFF_RANK[difficulty])
     .forEach((e) => {
-      const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty] * (opts.enemyHp?.[difficulty] ?? mission.enemyHp?.[difficulty] ?? 1) * (1 + (opts.enemyHpPct ?? 0) / 100), e.name);
+      const unit = newUnit(state, need(e.templateId), 'enemy', offsetToAxial(e.at[0], e.at[1]), ENEMY_HP[difficulty] * (opts.enemyHp?.[difficulty] ?? mission.enemyHp?.[difficulty] ?? 1) * (1 + (opts.enemyHpPct ?? 0) / 100) * crowdHp, e.name);
       unit.morale = Math.max(3, Math.min(MAX_MORALE, MAX_MORALE + (opts.enemyMorale ?? 0)));
       state.units.push(unit);
     });
   state.nextId = state.units.length;
-  void partySize;
 
   // Number duplicate names so reports can tell units apart: Brigand 1, Brigand 2.
   const counts = new Map<string, number>();

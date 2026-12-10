@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Content, GameOptions, PartyMember } from './game';
+import { MAX_PARTY, type Content, type GameOptions, type PartyMember } from './game';
 import { abilitySchema, type MissionData } from './schemas';
 import type { AbilityDef, Effect, UnitTemplate } from './types';
 
@@ -825,6 +825,8 @@ export function buildBattle(base: Content, data: GameData, mission: MissionData,
     const t = base.templates[templateId];
     return { templateId, name: (picked ? undefined : slot.name) ?? t?.name ?? templateId, morale: d.companionMorale };
   });
+  // Companions past the mission's own places march too. The field finds them ground near the commander.
+  for (const templateId of picked?.slice(next) ?? []) party.push({ templateId, name: base.templates[templateId]?.name ?? templateId, morale: d.companionMorale });
   // The enemy host is sized to who leads: a specialisation's own entry first, then the class's.
   const forClass = <T>(table: Record<string, T> | undefined): T | undefined => (sheet.specId ? table?.[`${sheet.classId}/${sheet.specId}`] : undefined) ?? table?.[sheet.classId];
   const muster = forClass(mission.enemyHpByClass);
@@ -847,10 +849,16 @@ export function suggestedParty(base: Content, data: GameData, mission: MissionDa
   return want && validParty(base, mission, want) ? [...want] : defaultParty(mission);
 }
 
-/** A chosen party must fill every companion slot with different, known units. */
+/** How many companions may march: at least the mission's own places, and at most nine beside the commander. */
+export function partyRoom(mission: MissionData): { min: number; max: number } {
+  const min = mission.party.filter((s) => !s.hero).length;
+  return { min, max: Math.max(min, MAX_PARTY - 1) };
+}
+
+/** A chosen party must fill every companion slot, may add more up to the largest party, and holds different, known units. */
 export function validParty(base: Content, mission: MissionData, companions: readonly string[]): boolean {
-  const slots = mission.party.filter((s) => !s.hero).length;
-  return companions.length === slots && new Set(companions).size === slots && companions.every((id) => !!base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
+  const { min, max } = partyRoom(mission);
+  return companions.length >= min && companions.length <= max && new Set(companions).size === companions.length && companions.every((id) => !!base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
 }
 
 export const companionSchema = z.object({

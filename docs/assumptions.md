@@ -1193,3 +1193,17 @@ Matt's word of 10 December: "On the character selector, for classes with multipl
 - **A screen reader hears one phrase**, for example "Roles: Healer, Damage or Tank".
 - **Only the first page changed.** The path page still shows the one role of the chosen path. Companions and units keep their one role everywhere.
 - The old figure cards in `muster.ts` are no longer shown anywhere. I left them alone.
+
+## A party of up to ten (10 December 2026)
+
+Matt's word of 10 December: "Allow for up to 10 characters in the raiding party!" The master brief says "Raid party and dungeon group both mean the party of four", so I read "the raiding party" as the party the commander takes into battle. His later word replaces the four.
+
+- **A party is now four to ten: the commander and three to nine companions.** This holds for campaign missions, skirmishes, the Weekly Dispatch and dungeons. The mission's own three places are still the least, so nothing that worked before is refused now.
+- **The picker on the briefing adds and removes companions freely.** It says how many march, for example "8 of 10 march.", and locks the cards left over at ten. The closed panel says "Up to 10 may march. Press Change to add companions." while anyone is left to add.
+- **Ten needs nine companions, and a new company has seven.** A new commander can take eight in all. The ninth and tenth places fill as the first missions are won and more companions join.
+- **The extra members stand on open ground near the commander.** The game picks the nearest free hexes, plain ground first, then the furthest from the enemy. Every device picks the same hexes, so a replay matches.
+- **The enemy gains 30% hit points for each companion past the third.** I set the figure by fighting the bot's orders with parties of four, six, eight and ten on six missions. A bigger party stays an advantage, and the last missions stay winnable with ten. The enemy's damage is unchanged: raising it lost the late missions for a party of ten, because the commander fell first. A party of four fights exactly the battle it fought before.
+- **Dungeons carry all ten from room to room**, with wounds and losses as before.
+- **Duels, co-op and warbands are unchanged.** A duel is still three companions a side, and a warband is still two to six players.
+- **Saved battles and score codes hold the larger party.** The online server checks a score by fighting the battle again, so it needs the new rules too. Until the server is deployed, a score won with more than four will not confirm there.
+- A test hook `won` marks missions as won, so the browser test can reach a roster of ten.

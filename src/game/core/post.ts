@@ -31,6 +31,8 @@ const packedOrder = z.object({
 });
 export type PackedOrder = z.infer<typeof packedOrder>;
 export const packedTurn = z.array(packedOrder).max(16);
+/** A turn of a battle fought alone. A party of ten and what it summons give more orders than a posted game ever holds. */
+const soloTurn = z.array(packedOrder).max(24);
 
 export function packOrders(orders: readonly Order[]): PackedOrder[] {
   return orders.map((o) => ({
@@ -59,7 +61,7 @@ const scoreCodeSchema = z.object({
   s: z.number().int().nonnegative(),
   n: z.number().int().min(0).max(4000),
   sh: sheetSchema,
-  p: z.array(z.string().max(40)).max(6),
+  p: z.array(z.string().max(40)).max(9),
   /** The callings the commander's companions fought under. */
   y: callingsSchema.optional(),
   c: z.string().max(40).optional(),
@@ -68,7 +70,7 @@ const scoreCodeSchema = z.object({
   w: z.string().regex(/^\d{4}-W\d{2}$/).optional(),
   dt: z.string().max(40),
   /** The commander's sealed orders, turn by turn. A simulated battle carries none: the bot's orders can be worked out again. */
-  l: z.array(packedTurn).max(60).optional(),
+  l: z.array(soloTurn).max(60).optional(),
 });
 type ScoreCode = z.infer<typeof scoreCodeSchema>;
 

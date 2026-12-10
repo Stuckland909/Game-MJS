@@ -15,7 +15,7 @@ export const scoreSchema = z.object({
   specialisation: z.string().max(40).nullable(),
   level: z.number().int().min(1).max(20),
   sheet: z.unknown().optional(),
-  party: z.array(z.string().max(40)).max(6).optional(),
+  party: z.array(z.string().max(40)).max(9).optional(),
   /** The race and class the player chose for each companion who chooses. A replay needs them. */
   callings: callingsSchema.optional(),
   /** The Chronicler's choice taken and the wager accepted. A replay needs both. */
