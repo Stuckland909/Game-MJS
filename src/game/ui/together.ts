@@ -76,7 +76,7 @@ export interface WhoView {
   paperLine: string;
   seats: WhoSeat[];
   /** The seat in hand, or a saved commander. */
-  card?: { name: string; role: string; line: string; change?: string | undefined } | undefined;
+  card?: { name: string; role: string; line: string; change?: string | undefined; keep?: { id: string; label: string; note: string } | undefined } | undefined;
   saved: WhoChoice[];
   showSaved: boolean;
   /** The host's choices: how many seats, which mission, how hard. */
@@ -111,7 +111,8 @@ export function viewWho(v: WhoView): string {
   const card = v.card
     ? `<section class="mg-card mg-who-card"><div class="mg-who-head"><h2 class="mg-h3">${esc(v.card.name)}</h2><span class="mg-role mg-role--${esc(v.card.role)}">${roleMark(v.card.role)}</span></div>
         <p class="mg-p">${esc(v.card.line)}</p>
-        ${v.card.change ? `<button class="mg-link" data-action="band-calling" data-id="${esc(v.card.change)}">Change this calling</button>` : ''}</section>`
+        ${v.card.change ? `<button class="mg-link" data-action="band-calling" data-id="${esc(v.card.change)}">Change this calling</button>` : ''}
+        ${v.card.keep ? `<p class="mg-p mg-who-keep"><button class="mg-btn mg-btn--ghost" data-action="band-keep" data-id="${esc(v.card.keep.id)}">${esc(v.card.keep.label)}</button><span class="mg-who-keep-note">${esc(v.card.keep.note)}</span></p>` : ''}</section>`
     : '';
   const host = v.host
     ? `<p class="mg-label">The game</p>

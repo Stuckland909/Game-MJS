@@ -343,11 +343,26 @@ function byClass(m: ArtManifest, pool: [string, ArtSubject][], who: Who, tier: T
 }
 
 /**
+ * A painting kept for one character is the picture of a commander who carries that name and is of the people,
+ * class and gender painted. Matt's word of 10 December 2026: a saved commander named Matteus wears the Matteus painting.
+ * It shows at every tier, before a path's own look. A commander of any other name, people or class never wears it.
+ */
+function keptLook(m: ArtManifest, who: Who, tier: TierId): Portrait | undefined {
+  const name = who.name.trim().toLowerCase();
+  if (!name || !who.raceId || !who.classId) return undefined;
+  const wanted = genderOf(m, who);
+  const hit = Object.entries(m.subjects).find(([, s]) => s.reserved && s.character?.toLowerCase() === name && s.race === who.raceId && s.class === who.classId && s.gender === wanted);
+  return hit ? fromSubject(hit[0], hit[1], tier, 1, hit[1].character ?? who.name, false) : undefined;
+}
+
+/**
  * The hero's picture at a tier. Looks for the same race, class and specialisation, then the class and
  * specialisation on another race, then the class, then the race tile, then gives a crest card.
  * Anything past the first step is a stand-in and comes back marked as a sketch.
  */
 export function heroPortrait(m: ArtManifest, classes: readonly ClassRef[], who: Who, tier: TierId): Portrait {
+  const kept = keptLook(m, who, tier);
+  if (kept) return kept;
   const path = pathLook(m, who, tier);
   if (path) return path;
   const picked = pickedLook(m, classes, who, tier);

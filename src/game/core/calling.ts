@@ -231,6 +231,32 @@ export function starterOf(data: GameData, id: string): Calling | undefined {
 }
 
 /**
+ * The name a seat of the family is seen under on the field, where it is not the seat's own: the name its calling
+ * carries, or the starter's name while the seat still wears the starter's own painting.
+ */
+export function seatAlias(data: GameData, id: string, k: Pick<Calling, 'raceId' | 'classId' | 'look' | 'name'> | undefined): string | undefined {
+  if (!k) return undefined;
+  if (k.name) return k.name;
+  const s = starterOf(data, id);
+  return s?.name && s.look && k.look === s.look && k.raceId === s.raceId && k.classId === s.classId ? s.name : undefined;
+}
+
+/**
+ * The seat a saved commander sits in as their own: the seat whose starter carries the commander's name, people and class.
+ * Matt's word of 10 December 2026: a saved Matteus takes the seat that starts as Matteus, and keeps his level and gear there.
+ */
+export function seatOfCommander(data: GameData, sheet: Pick<Sheet, 'name' | 'raceId' | 'classId'>): string | undefined {
+  const name = sheet.name.trim().toLowerCase();
+  return data.family?.find((f) => !!f.starter?.name && f.starter.name.toLowerCase() === name && f.starter.raceId === sheet.raceId && f.starter.classId === sheet.classId)?.id;
+}
+
+/** A seat's starter as a commander to keep: the starter's own name, people, class, path and painting, at level 1. */
+export function starterCommander(data: GameData, id: string): Sheet | undefined {
+  const s = starterOf(data, id);
+  return s?.name ? callingSheet(data, s.name, s) : undefined;
+}
+
+/**
  * Every one of the family stands ready. One who has chosen keeps the choice. One who chose a people and a class
  * and no path takes the first path of the class. One with nothing, or with a calling that no longer stands, takes the starter.
  */

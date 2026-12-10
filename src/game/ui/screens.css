@@ -291,6 +291,9 @@
 .mg-who-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .mg-who-card { display: flex; flex-direction: column; gap: 6px; }
 .mg-who-card .mg-link { align-self: flex-start; }
+.mg-who-keep { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 4px 0 0; }
+.mg-who-keep .mg-btn { min-height: 44px; }
+.mg-who-keep-note { font-size: 16px; opacity: 0.85; }
 .mg-who-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .mg-together .mg-foot-links { justify-content: flex-start; }
 .mg-who .mg-seg-btn { flex: 1 1 0; min-width: 0; }

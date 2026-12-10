@@ -1,5 +1,5 @@
 import { planOrders } from '../core/ai';
-import { applyCallings, callingSheet, callingsFor, callingTitle, castCommander, castDef, fixedCalling, mergeCallings, readyCalling, soundParty, specsOf, unchosen, validCalling, companionTraits, type Calling, type Callings, starterOf, withStarters } from '../core/calling';
+import { applyCallings, callingSheet, callingsFor, callingTitle, castCommander, castDef, fixedCalling, mergeCallings, readyCalling, soundParty, specsOf, unchosen, validCalling, companionTraits, type Calling, type Callings, seatAlias, seatOfCommander, starterCommander, starterOf, withStarters } from '../core/calling';
 import { spokenLines, winLine, type Voice } from '../core/voice';
 import { activeUnits, getUnit, isActive, moveAllowance, pathTo, reachable, seesUnit, terrainAt, unitAt, visibleHexes } from '../core/board';
 import { beatLine, pick } from '../core/chronicler';
@@ -41,7 +41,7 @@ import { viewSelect } from './select';
 import { stageFigure } from './creator-board';
 import { icon, portrait, dock, roleMark, bigButton } from './kit';
 import { companyEditor, viewCompany, type CompanyView } from './company';
-import { lastSeat, rememberSeat, rememberSeatCalling, seatCallings } from './seats';
+import { lastSeat, plainCalling, rememberSeat, rememberSeatCalling, seatCallings } from './seats';
 import { viewTogether, viewWho, type WhoChoice, type WhoSeat } from './together';
 import { figureList, figureOf, type MusterEdit } from './muster';
 import { initOnline, onlineAction, onlineOffer, onlineOn, onlineRoomLive, onlineSend, viewOnline, type OnlineView } from './online';
@@ -243,7 +243,14 @@ const fieldRoster = (): typeof roster => roster.filter(canField);
  * The companions a save marches with: those who can take the field and have joined its company.
  * Seven join one by one as the campaign is won. Play with or against another person offers everyone.
  */
-const marchRoster = (): typeof roster => fieldRoster().filter((c) => hasJoined(c, activeProfile()?.wins));
+const marchRoster = (): typeof roster => fieldRoster().filter((c) => hasJoined(c, activeProfile()?.wins) && !isCommander(c.templateId, activeProfile()?.sheet.name));
+/** The name a companion is seen under on the field, where it is not their own: the Ally's seat is seen as its starter. */
+const seenAs = (id: string): string | undefined => seatAlias(gameData, id, callingsOf()?.[id]);
+/** True when a companion would stand on the field as a second one of a commander: the same name, or seen under it. */
+const isCommander = (id: string, commander: string | undefined): boolean => {
+  const name = commander?.trim().toLowerCase();
+  return !!name && [baseContent.templates[id]?.name, seenAs(id)].some((x) => x?.toLowerCase() === name);
+};
 /** Why some of the family are missing from a picker. No one is fielded before a player has chosen for them. */
 function waitingNote(): string {
   const ids = roster.filter((c) => !canField(c)).map((c) => baseContent.templates[c.templateId]?.name ?? c.templateId);
@@ -1495,7 +1502,14 @@ interface CastSeat {
   zoom?: number | undefined;
   /** The calling is the game's, not the player's: no one changes it. */
   fixed?: boolean | undefined;
+  /** The name the seat is seen under on the field, where it is not its own. */
+  alias?: string | undefined;
+  /** The seat's starter can be kept as a saved commander: the slot that holds one already, or -1 when none does. */
+  keep?: number | undefined;
 }
+
+/** The save slot that holds a seat's starter as a saved commander, or -1. */
+const keptSlot = (seat: string): number => slots().slots.findIndex((p) => !!p && seatOfCommander(gameData, p.sheet) === seat);
 
 /** The eight seats, in the order the family is listed: the commander, the six who choose, then the ready-made. */
 function castSeats(): CastSeat[] {
@@ -1523,7 +1537,13 @@ function castSeats(): CastSeat[] {
     .map((c): CastSeat => {
       const name = companionWords(c).name;
       const k = callingsOf()?.[c.templateId] ?? starterOf(gameData, c.templateId);
+      // A saved commander who is this seat's starter sits here as themselves, with their own level and gear.
+      const twin = p && seatOfCommander(gameData, p.sheet) === c.templateId ? p.sheet : undefined;
+      const twinName = starterOf(gameData, c.templateId)?.name;
+      if (twin && twinName && k) return { id: c.templateId, name: twinName, role: roleOf(twin.classId, twin.specId), calling: plainCalling(k), saved: twin, picture: () => heroPicture(twin), classId: twin.classId };
+      const alias = seatAlias(gameData, c.templateId, k);
       return {
+        ...(alias ? { alias, ...(alias === twinName && starterCommander(gameData, c.templateId) ? { keep: keptSlot(c.templateId) } : {}) } : {}),
         id: c.templateId,
         name,
         role: fieldBase().templates[c.templateId]?.role ?? (k ? roleOf(k.classId, k.specId) : 'damage'),
@@ -1552,6 +1572,8 @@ function bandTakenNames(): Set<string> {
     if (!seat) continue;
     out.add(seat.n.toLowerCase());
     for (const id of seat.p) out.add((baseContent.templates[id]?.name ?? id).toLowerCase());
+    // A seat or a companion seen under another name holds that name too.
+    for (const a of [seat.c ? seatAlias(gameData, seat.c.id, seat.c.k) : undefined, ...seat.p.map((id) => seatAlias(gameData, id, seat.y?.[id]))]) if (a) out.add(a.toLowerCase());
   }
   return out;
 }
@@ -1696,13 +1718,13 @@ function viewBandScreen(): string {
     classId: claimed(c)?.classId ?? c.classId,
     on: chosen?.id === c.id,
     zoom: c.zoom,
-    flag: taken.has(c.name.toLowerCase()) ? 'Taken' : !c.calling ? 'Ally' : s.mate && (baseContent.templates[s.mate]?.name ?? '').toLowerCase() === c.name.toLowerCase() ? 'With you' : undefined,
+    flag: taken.has(c.name.toLowerCase()) || (!!c.alias && taken.has(c.alias.toLowerCase())) ? 'Taken' : !c.calling ? 'Ally' : s.mate && (baseContent.templates[s.mate]?.name ?? '').toLowerCase() === c.name.toLowerCase() ? 'With you' : undefined,
   }));
   const saved: WhoChoice[] = slots()
     .slots.map((p, i) => (p ? { id: `${SLOT}${i}`, label: `${p.sheet.name}, ${calling(p.sheet)}, level ${levelOf(p.sheet)}`, on: s.hero === `${SLOT}${i}`, disabled: taken.has(bandName(p.sheet.name).toLowerCase()) } : undefined))
     .filter((x) => !!x);
   // The card under the grid: the seat in hand, or the saved commander.
-  let card: { name: string; role: string; line: string; change?: string | undefined } | undefined;
+  let card: { name: string; role: string; line: string; change?: string | undefined; keep?: { id: string; label: string; note: string } | undefined } | undefined;
   let sub = '';
   if (chosen) {
     const k = chosen.saved ? undefined : chosen.calling;
@@ -1713,7 +1735,8 @@ function viewBandScreen(): string {
     const giftId = chosen.companion ? castDef(gameData, chosen.companion)?.gift?.ability : undefined;
     const gift = giftId ? baseContent.templates[chosen.companion ?? '']?.abilities.find((a) => a.id === giftId)?.name : undefined;
     const line = chosen.saved ? `${sub}. Your saved commander.` : `${title ? `${title}. ` : ''}${raceName(k?.raceId)} ${className(k?.classId)}${path ? `, ${path} path` : ''}.${gift ? ` Keeps ${gift}.` : ''}`;
-    card = { name: chosen.name, role: chosen.role, line, change: chosen.companion && !chosen.fixed && !musterLocked() ? chosen.companion : undefined };
+    const keep = chosen.keep !== undefined && chosen.alias ? { id: chosen.id, label: chosen.keep >= 0 ? `Play as your saved ${chosen.alias}` : `Keep ${chosen.alias} as a saved commander`, note: chosen.keep >= 0 ? `Your saved ${chosen.alias} takes this seat, with his level and gear.` : `A saved ${chosen.alias} keeps his level, gear and spoils from battle to battle.` } : undefined;
+    card = { name: chosen.name, role: chosen.role, line, change: chosen.companion && !chosen.fixed && !musterLocked() ? chosen.companion : undefined, keep };
   } else if (s.hero.startsWith(SLOT)) {
     const sheet = slots().slots[Number(s.hero.slice(SLOT.length))]?.sheet;
     if (sheet) {
@@ -1725,7 +1748,7 @@ function viewBandScreen(): string {
   const atTable = new Set([...taken, ...(myName ? [myName.toLowerCase()] : [])]);
   const mates = fieldRoster().map((c) => {
     const mateName = baseContent.templates[c.templateId]?.name ?? c.templateId;
-    return { id: c.templateId, label: `${mateName} (${fieldBase().templates[c.templateId]?.role ?? ''})`, on: s.mate === c.templateId, disabled: atTable.has(mateName.toLowerCase()) || (join?.game.pl ?? []).some((p) => p?.p.includes(c.templateId)) };
+    return { id: c.templateId, label: `${mateName} (${fieldBase().templates[c.templateId]?.role ?? ''})`, on: s.mate === c.templateId, disabled: atTable.has(mateName.toLowerCase()) || atTable.has((seenAs(c.templateId) ?? mateName).toLowerCase()) || (join?.game.pl ?? []).some((p) => p?.p.includes(c.templateId)) };
   });
   if (s.mate && mates.some((c) => c.id === s.mate && c.disabled)) s.mate = undefined;
   const wantMate = seat >= 0 && warbandMates(n, seat) === 1;
@@ -3138,6 +3161,27 @@ function handleAction(action: string, data: DOMStringMap): void {
     case 'band-saved':
       if (app.bandSetup) app.bandSetup.saved = !app.bandSetup.saved;
       break;
+    case 'band-keep': {
+      // The seat's starter becomes a saved commander on this device, or the one saved already steps forward. Either way he takes the seat.
+      const s = app.bandSetup;
+      const sheet = data.id ? starterCommander(gameData, data.id) : undefined;
+      if (!s || !sheet || !data.id) break;
+      const held = keptSlot(data.id);
+      const slot = held >= 0 ? held : firstEmptySlot();
+      if (slot < 0) {
+        s.msg = `All three save slots are in use. Delete one on the main menu to keep ${sheet.name}.`;
+        break;
+      }
+      if (held >= 0) setActive(held);
+      else writeProfile(slot, newProfile(sheet, Date.now()));
+      s.hero = `${CAST}${data.id}`;
+      s.saved = false;
+      s.msg = undefined;
+      // The host offers the missions its own commander has opened. A new commander has opened the first alone.
+      const held2 = missions.find((m) => m.id === s.missionId);
+      if (!s.join && held2 && held2.order !== 1 && !missionOpen(activeProfile(), held2)) s.missionId = missions.find((m) => m.order === 1)?.id ?? s.missionId;
+      break;
+    }
     case 'band-build':
       // The same creator board as a first run. The commander it makes takes the seat.
       if (app.bandSetup) quickStart(firstEmptySlot(), true);
@@ -3190,7 +3234,10 @@ function handleAction(action: string, data: DOMStringMap): void {
         setup.heroes[i] = data.id;
         // A commander does not also march in their own party.
         if (data.id.startsWith(CAST)) setup.parties[i] = setup.parties[i].filter((t) => t !== data.id!.slice(CAST.length));
-      } else if (setup.heroes[i] === `${CAST}${data.id}`) break;
+        // A saved commander who is one of the family's seats does not march beside that seat either.
+        const own = data.id.startsWith(SLOT) ? slots().slots[Number(data.id.slice(SLOT.length))]?.sheet : undefined;
+        if (own) setup.parties[i] = setup.parties[i].filter((t) => t !== seatOfCommander(gameData, own));
+      } else if (setup.heroes[i] === `${CAST}${data.id}` || seatOfCommander(gameData, slots().slots[Number(setup.heroes[i].slice(SLOT.length))]?.sheet ?? { name: '', raceId: '', classId: '' }) === data.id) break;
       else if (setup.parties[i].includes(data.id)) setup.parties[i] = setup.parties[i].filter((t) => t !== data.id);
       else if (setupSize() === 1 && fieldRoster().some((c) => c.templateId === data.id)) setup.parties[i] = [data.id];
       else if (setup.parties[i].length < setupSize() && fieldRoster().some((c) => c.templateId === data.id)) setup.parties[i] = [...setup.parties[i], data.id];
@@ -4125,7 +4172,9 @@ function companyView(): CompanyView {
     const w = companionWords(c);
     const k = callingsOf()?.[c.templateId];
     const spec = k ? specsOf(gameData, k.classId).find((x) => x.id === k.specId) : undefined;
-    const as = k?.name && k.name !== w.name ? `. As ${k.name}` : '';
+    // In a save commanded by the one this seat is seen as, the seat does not march: there is one of him.
+    const home = !sharedPick() && isCommander(c.templateId, activeProfile()?.sheet.name);
+    const as = home ? `. This seat stays home while ${activeProfile()?.sheet.name ?? 'he'} commands` : k?.name && k.name !== w.name ? `. As ${k.name}` : '';
     return {
       id: c.templateId,
       name: w.name,
@@ -4698,7 +4747,7 @@ function viewDuelSetup(): string {
         .map((c) => {
           const on = setup.parties[i].includes(c.templateId);
           const t = fieldBase().templates[c.templateId];
-          const commanding = setup.heroes[i] === `${CAST}${c.templateId}` || (mode === 'coop' && (partner?.c?.id === c.templateId || !!partner?.p.includes(c.templateId)));
+          const commanding = setup.heroes[i] === `${CAST}${c.templateId}` || me?.who === c.templateId || (mode === 'coop' && (partner?.c?.id === c.templateId || !!partner?.p.includes(c.templateId)));
           return `<button class="small" data-action="duel-mate" data-p="${i}" data-id="${esc(c.templateId)}" aria-pressed="${on}" ${(!on && full) || commanding ? 'disabled' : ''}>${esc(t?.name ?? c.templateId)} <span class="muted">(${esc(t?.role ?? '')})</span></button>`;
         })
         .join('')}</div>${waitingNote() ? `<p class="muted waiting-note">${esc(waitingNote())}</p>` : ''}</div>`;

@@ -1246,3 +1246,21 @@ Matt's word of 10 December, after the party of ten: "warbands too needs to be ex
 - **The online room now takes ten.** The room, the sign-in limit and the room-join limit for one house were all sized for six. They change only when the online server is deployed.
 - **A game code stays small.** The largest code a table of ten made in bot play was about 6,500 characters. A link or a live room carries 60,000.
 - Duels and the two-player shared command are unchanged.
+
+## Matteus as a saved commander (10 December 2026)
+
+Matt's word of 10 December: "Let me keep progress as Matteus. Give me a way to make Matteus a saved commander on my device: a Dark Elf Warlock of the Desolation path, a man, who wears the Matteus painting and takes his seat in shared play, so his level, gear and spoils carry from battle to battle. Decide the small points and list them for me." The small points I decided:
+
+- **One button makes him.** Play together, then Warband, then the Ally's seat. Its card offers "Keep Matteus as a saved commander". No save is needed first.
+- **He takes the first free save slot** and becomes the commander in hand. With all three slots full the screen says so and makes nothing.
+- **He starts at level 1** with the Warlock's starting gear. The Desolation path is declared at once and taken up at level 10, as for every commander.
+- **He wears the Matteus painting at all three tiers.** The rule is by name: a commander named Matteus who is a Dark Elf Warlock and a man wears it. A commander built by hand in the creator with that name, people, class and gender wears it too. No other name, people, class or gender does, and no picker offers it.
+- **He sits in the Ally's seat in shared play as himself.** While he is the commander in hand, that tile reads Matteus, shows his own level, and seats him as a saved commander, the way Mark's seat holds a saved Mark.
+- **Progress is paid as before.** A shared battle pays the commander in hand on that device. With Matteus in hand, his experience, dropped gear and warband spoils go into his save.
+- **As a saved commander he fights without the seat's gift.** The Ally's seat keeps Raise the Ward and arrives at the mission's level. The saved Matteus keeps his own level and gear, and has the Warlock's abilities alone.
+- **There is one Matteus at a table.** While he is seated, the Ally's seat is shut for the other players for as long as it would be seen as Matteus, and the Ally cannot come along as his companion. The reverse holds too. A changed calling on the Ally's seat lifts this. The game code is checked for it on every device.
+- **In his own campaign the Ally's seat stays home**, so the company offers six companions. Your company says why on the Ally's card.
+- **A second press makes no second Matteus.** With another commander in hand the button reads "Play as your saved Matteus" and brings the saved one forward.
+- **The host's mission list follows the commander in hand.** A new Matteus has opened the first mission alone, so the list falls back to it.
+- **The Ally's seat now shows the Matteus painting in a shared battle** while it wears its starting look. Before this the battle showed the general Dark Elf Warlock.
+- I changed no word about the Ally in `personal.json`. The one new line is on a game rule: "This seat stays home while Matteus commands".

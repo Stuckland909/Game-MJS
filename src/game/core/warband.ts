@@ -3,7 +3,7 @@ import { planOrders } from './ai';
 import { isActive } from './board';
 import { buildBattle, derive, FORM_PREFIX, HERO_TEMPLATE_ID, heroTemplate, sheetSchema, validateSheet } from './character';
 import { RULES_VERSION, createGame, extraStarts, resolveTurn, type Content, type GameOptions, type PartyMember } from './game';
-import { applyCallings, callingsSchema, castCommander, castSeatProblem, castSeatSchema, mergeCallings } from './calling';
+import { applyCallings, callingsSchema, castCommander, castSeatProblem, castSeatSchema, mergeCallings, seatAlias } from './calling';
 import { callingsOk, pack, packOrders, packedTurn, unpackOrders, type PackedOrder, type PostDeps } from './post';
 import type { MissionData } from './schemas';
 import { type Difficulty, type GameEvent, type GameState, type Order, type Unit } from './types';
@@ -120,6 +120,9 @@ export function readWarband(deps: PostDeps, payload: unknown): WarbandCheck {
     // A companion who shares a commander's name would stand on the field as a second one of them, whoever the commander is.
     const twice = seat.p.map((id) => deps.base.templates[id]?.name).find((name) => !!name && g.nm.some((x) => x.toLowerCase() === name.toLowerCase()));
     if (twice) return { ok: false, error: `${twice} is in that game twice: once as a commander and once as a companion.` };
+    // A seat or a companion seen under another name, as the Ally's seat is seen as its starter, may not stand beside a commander of that name.
+    const seenAs = [seat.c ? seatAlias(deps.data, seat.c.id, seat.c.k) : undefined, ...seat.p.map((id) => seatAlias(deps.data, id, seat.y?.[id]))].find((a) => !!a && g.nm.some((x) => x.toLowerCase() === a.toLowerCase()));
+    if (seenAs) return { ok: false, error: `${seenAs} is in that game twice. One of the two players needs to pick someone else.` };
     const known = seat.p.every((id) => !!deps.base.templates[id] && id !== HERO_TEMPLATE_ID && !id.startsWith(FORM_PREFIX));
     const size = warbandMates(g.n, i);
     if (seat.p.length !== size || new Set(seat.p).size !== size || !known) return { ok: false, error: 'A party in that code does not fit the game.' };
