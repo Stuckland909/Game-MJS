@@ -1264,3 +1264,10 @@ Matt's word of 10 December: "Let me keep progress as Matteus. Give me a way to m
 - **The host's mission list follows the commander in hand.** A new Matteus has opened the first mission alone, so the list falls back to it.
 - **The Ally's seat now shows the Matteus painting in a shared battle** while it wears its starting look. Before this the battle showed the general Dark Elf Warlock.
 - I changed no word about the Ally in `personal.json`. The one new line is on a game rule: "This seat stays home while Matteus commands".
+
+## The six mounts: Matt's yes (10 December 2026)
+
+Matt asked why the six mounts needed a repaint. I gave him the table from the order: each shows an airship, a floating shape or a far spired city behind the beast. His word: "Yes get them repainted".
+
+- **I cannot reach the art chat from here**, and I make no image on his Figma account. The yes is written into the order and into `docs/art-requests.md`, which the art chat reads before each pack. Matt passes it on in the art chat.
+- Nothing in the game changes until the six files arrive. They merge as the fifteen places did: viewed first, the same names, sizes and alt text.
