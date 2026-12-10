@@ -1,0 +1,80 @@
+{
+ "note": "Fifteen place paintings, repainted on 10 December 2026 for docs/art/REPAINT-2026-12-10.md. Same names and size as the paintings they replace: 1200 by 800, 200 KB or less. The alt text in src/game/ui/art.ts still fits each one.",
+ "places": [
+  {
+   "id": "m1-laying-plans",
+   "file": "place-m1-laying-plans.webp",
+   "bytes": 160952
+  },
+  {
+   "id": "m2-attack-by-stratagem",
+   "file": "place-m2-attack-by-stratagem.webp",
+   "bytes": 165718
+  },
+  {
+   "id": "m3-weak-points-and-strong",
+   "file": "place-m3-weak-points-and-strong.webp",
+   "bytes": 199922
+  },
+  {
+   "id": "m4-manoeuvring",
+   "file": "place-m4-manoeuvring.webp",
+   "bytes": 142616
+  },
+  {
+   "id": "m5-terrain",
+   "file": "place-m5-terrain.webp",
+   "bytes": 169594
+  },
+  {
+   "id": "m6-the-use-of-spies",
+   "file": "place-m6-the-use-of-spies.webp",
+   "bytes": 120090
+  },
+  {
+   "id": "m7-the-nine-situations",
+   "file": "place-m7-the-nine-situations.webp",
+   "bytes": 120646
+  },
+  {
+   "id": "m8-waging-war",
+   "file": "place-m8-waging-war.webp",
+   "bytes": 188448
+  },
+  {
+   "id": "m9-tactical-dispositions",
+   "file": "place-m9-tactical-dispositions.webp",
+   "bytes": 102984
+  },
+  {
+   "id": "m10-energy",
+   "file": "place-m10-energy.webp",
+   "bytes": 193942
+  },
+  {
+   "id": "m11-variation-of-tactics",
+   "file": "place-m11-variation-of-tactics.webp",
+   "bytes": 192600
+  },
+  {
+   "id": "m12-the-army-on-the-march",
+   "file": "place-m12-the-army-on-the-march.webp",
+   "bytes": 169102
+  },
+  {
+   "id": "m13-the-attack-by-fire",
+   "file": "place-m13-the-attack-by-fire.webp",
+   "bytes": 151756
+  },
+  {
+   "id": "hollow-crown",
+   "file": "place-hollow-crown.webp",
+   "bytes": 145486
+  },
+  {
+   "id": "tutorial",
+   "file": "place-tutorial.webp",
+   "bytes": 200758
+  }
+ ]
+}
