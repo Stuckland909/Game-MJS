@@ -1,0 +1,65 @@
+{
+ "key": "enemies-drill-yard",
+ "src": [
+  1536,
+  1024
+ ],
+ "bg": [
+  92.0,
+  145.0,
+  240.0
+ ],
+ "cuts": [
+  753
+ ],
+ "gaps": [
+  {
+   "width": 161,
+   "ink": 0.0
+  }
+ ],
+ "units": {
+  "sparring-partner": {
+   "foe": {
+    "file": "foe-sparring-partner.webp",
+    "w": 413,
+    "h": 720,
+    "kb": 76
+   },
+   "tile": {
+    "file": "sparring-partner.webp",
+    "w": 308,
+    "h": 512,
+    "kb": 19
+   },
+   "box": [
+    123,
+    18,
+    674,
+    979
+   ],
+   "touchesEdge": false
+  },
+  "sparring-slinger": {
+   "foe": {
+    "file": "foe-sparring-slinger.webp",
+    "w": 399,
+    "h": 720,
+    "kb": 63
+   },
+   "tile": {
+    "file": "sparring-slinger.webp",
+    "w": 300,
+    "h": 512,
+    "kb": 14
+   },
+   "box": [
+    833,
+    21,
+    1376,
+    1002
+   ],
+   "touchesEdge": false
+  }
+ }
+}

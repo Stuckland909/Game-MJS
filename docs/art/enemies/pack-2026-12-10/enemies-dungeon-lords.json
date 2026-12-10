@@ -1,0 +1,91 @@
+{
+ "key": "enemies-dungeon-lords",
+ "src": [
+  1536,
+  1024
+ ],
+ "bg": [
+  88.0,
+  145.0,
+  236.0
+ ],
+ "cuts": [
+  489,
+  1032
+ ],
+ "gaps": [
+  {
+   "width": 29,
+   "ink": 0.0
+  },
+  {
+   "width": 47,
+   "ink": 0.0
+  }
+ ],
+ "units": {
+  "cellar-king": {
+   "foe": {
+    "file": "foe-cellar-king.webp",
+    "w": 345,
+    "h": 720,
+    "kb": 103
+   },
+   "tile": {
+    "file": "cellar-king.webp",
+    "w": 267,
+    "h": 512,
+    "kb": 26
+   },
+   "box": [
+    18,
+    27,
+    476,
+    983
+   ],
+   "touchesEdge": false
+  },
+  "vault-warden": {
+   "foe": {
+    "file": "foe-vault-warden.webp",
+    "w": 370,
+    "h": 720,
+    "kb": 86
+   },
+   "tile": {
+    "file": "vault-warden.webp",
+    "w": 282,
+    "h": 512,
+    "kb": 21
+   },
+   "box": [
+    503,
+    7,
+    1010,
+    994
+   ],
+   "touchesEdge": false
+  },
+  "hollow-king": {
+   "foe": {
+    "file": "foe-hollow-king.webp",
+    "w": 324,
+    "h": 720,
+    "kb": 82
+   },
+   "tile": {
+    "file": "hollow-king.webp",
+    "w": 254,
+    "h": 512,
+    "kb": 21
+   },
+   "box": [
+    1055,
+    23,
+    1492,
+    993
+   ],
+   "touchesEdge": false
+  }
+ }
+}

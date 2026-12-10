@@ -29,6 +29,9 @@ test('the painted art loads from the game itself: title, briefing, stable and th
 
   await begin(page);
   expect(await picturesLoaded(page, '.dispatch-art')).toBe(1);
+  // The first briefing shows the Greywater ford itself, with words for a reader who cannot see it.
+  await expect(page.locator('.dispatch-art.place-art')).toHaveAttribute('src', /place-m1-laying-plans/);
+  await expect(page.locator('.dispatch-art.place-art')).toHaveAttribute('alt', /^The Greywater ford at dawn/);
 
   // The stable shows the eight mounts the peoples breed and all four rare mounts, each with its painting and a description for a reader who cannot see it.
   await page.locator('button[data-action="title"]').click();

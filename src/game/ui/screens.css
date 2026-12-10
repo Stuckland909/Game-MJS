@@ -305,7 +305,7 @@
 
 /* The briefing. */
 .mg-brief-head { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 210px; padding: 8px 12px 14px; overflow: hidden; }
-.mg-brief-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mg-brief-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; }
 .mg-brief-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 18, 29, 0.55) 0%, rgba(8, 18, 29, 0.15) 40%, rgba(8, 18, 29, 0.92) 100%); }
 .mg-brief-head .mg-icon-btn, .mg-brief-title { position: relative; }
 .mg-brief-head .mg-icon-btn { align-self: flex-start; background: rgba(8, 18, 29, 0.6); }

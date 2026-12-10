@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content, dungeons, gameData, makeRoom, makeSkirmish, missions, tutorialMission } from '../../../src/game/config';
 import { clashHands, stance } from '../../../src/game/ui/clash';
-import { artUrl, fieldArt, fieldFor, foeArt, handsArt, handStyle, hasMountArt, mountPicture, titleArt } from '../../../src/game/ui/art';
+import { artUrl, fieldArt, fieldFor, foeArt, handsArt, handStyle, hasMountArt, mountPicture, placeArt, titleArt } from '../../../src/game/ui/art';
 
 describe('the painted art', () => {
   it('holds a painting for every mount in the game', () => {
@@ -30,7 +30,7 @@ describe('the painted art', () => {
       expect(own?.url, kind).toBeTruthy();
       // A beast must never be drawn as a soldier: its figure differs from the fallback for its role.
       const fallback = foeArt('no-such-kind', t.role, false);
-      if (!['guard', 'shieldman', 'marauder', 'war-shaman', 'medic', 'sparring-partner', 'risen-soldier', 'wizard-apprentice'].includes(kind)) expect(own?.url, kind).not.toBe(fallback?.url);
+      if (!['guard', 'shieldman', 'marauder', 'war-shaman', 'medic', 'wizard-apprentice'].includes(kind)) expect(own?.url, kind).not.toBe(fallback?.url);
     }
   });
 
@@ -45,6 +45,35 @@ describe('the painted art', () => {
     const fielded = new Set(missions.flatMap((m) => m.enemies.map((e) => e.templateId)));
     const urls = [...fielded].map(own);
     expect(new Set(urls).size).toBe(fielded.size);
+  });
+
+  it('gives the dungeon lords, the dungeon guards and the drill yard figures of their own', () => {
+    const own = (kind: string) => foeArt(kind, content.templates[kind]!.role, content.templates[kind]!.boss === true)?.url;
+    const eight = ['cellar-king', 'vault-warden', 'hollow-king', 'hollow-warden', 'pit-warden', 'risen-soldier', 'sparring-partner', 'sparring-slinger'];
+    for (const kind of eight) {
+      expect(content.templates[kind], kind).toBeDefined();
+      expect(own(kind), kind).toBe(artUrl(`foe-${kind}`));
+      expect(own(kind), kind).toBeTruthy();
+    }
+    // The first fight Mark sees shows recruits, not soldiers of the Ashen Company.
+    for (const e of tutorialMission.enemies) expect([artUrl('foe-marauder'), artUrl('foe-crossbowman'), artUrl('foe-shieldman')], e.templateId).not.toContain(own(e.templateId));
+    // The two old stand-ins have no user left and are gone.
+    expect(artUrl('foe-king')).toBeUndefined();
+    expect(artUrl('foe-warden')).toBeUndefined();
+  });
+
+  it('paints the place of every mission and every dungeon, with words for a reader who cannot see it', () => {
+    for (const id of [...missions.map((m) => m.id), ...dungeons.map((d) => d.id)]) {
+      const place = placeArt(id);
+      expect(place?.url, id).toBeTruthy();
+      expect(place!.alt.length, id).toBeGreaterThan(30);
+      expect(place!.alt, id).not.toMatch(/[<>"]/);
+    }
+    expect(missions.length + dungeons.length).toBe(16);
+    // A skirmish, the drill yard and anything unknown keep the painted field.
+    expect(placeArt(makeSkirmish(11, 1).id)).toBeUndefined();
+    expect(placeArt(tutorialMission.id)).toBeUndefined();
+    expect(placeArt('no-such-place')).toBeUndefined();
   });
 
   it('falls back by role for a kind it has never seen', () => {

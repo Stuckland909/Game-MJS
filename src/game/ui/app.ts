@@ -28,7 +28,7 @@ import { abilityLine, bannerOf, cleanName, creatorAction, modsText, newDraft, re
 import { badge } from './crest';
 import { viewCampaign, viewMarch } from './campaign';
 import { afterRoom, BOSS_ROOM, carryInto, clearKey, isDungeon, parseRoomId, ROOM_COUNT, runRoomId, runTotal, startRun, type Run } from '../core/dungeon';
-import { artUrl, fieldFor, handStyle, mountPicture, titleArt } from './art';
+import { artUrl, fieldFor, handStyle, mountPicture, placeArt, titleArt } from './art';
 import { castGender, chroniclerImg, companionPicture, figureTile, heroPicture, installPictureFallback, pathHasLook, pictureCard, shownGender, warmCast } from './portrait';
 import { tierForLevel, turnView, type ChroniclerPose, type Gender, type Portrait, type TierId, type ViewId } from '../core/portraits';
 import { bredDue, bredMounts, BRED_TIER, featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
@@ -3658,7 +3658,8 @@ function viewDungeons(): string {
     .map((d) => {
       const best = p.wins[clearKey(d.id)];
       const low = level < d.from;
-      return `<div class="panel dungeon-card"><h3>${esc(d.name)}${best ? ` <span class="pill">best ${best.best}</span>` : ''}</h3>
+      const place = placeArt(d.id);
+      return `<div class="panel dungeon-card">${place ? `<img class="dungeon-art" src="${place.url}" alt="${esc(place.alt)}" width="1200" height="800" loading="lazy" decoding="async">` : ''}<h3>${esc(d.name)}${best ? ` <span class="pill">best ${best.best}</span>` : ''}</h3>
         <p>${esc(d.about)}</p>
         <p class="muted">Level ${d.from} and above. Three rooms, then ${esc(baseContent.templates[d.boss.templateId]?.name ?? 'the boss')}.${best ? ` Title: ${esc(d.honour)}.` : ''}</p>
         <div class="row"><button class="${run ? '' : 'primary'}" data-action="dungeon-enter" data-id="${esc(d.id)}" ${low || run || busy ? 'disabled' : ''}>${low ? `Needs level ${d.from}` : 'Enter'}</button></div></div>`;
@@ -3884,6 +3885,8 @@ function viewBriefing(): string {
   const dungeon = isDungeon(m.id);
   const run = delveOf(m.id);
   const carried = run && run.room > 0 ? run : undefined;
+  // The place itself where it is painted: a campaign mission by its id, every room of a dungeon by the dungeon's. Else the field, as before.
+  const place = app.practice ? undefined : placeArt(dungeon ? (parseRoomId(m.id)?.dungeonId ?? '') : m.id);
   const q = m.quoteId ? (quotes.quotes as Record<string, { text: string; chapter: string; verse: number } | undefined>)[m.quoteId] : undefined;
   const orderList = (extra: boolean): string =>
     m.objectives
@@ -3901,7 +3904,7 @@ function viewBriefing(): string {
           <p class="mg-small">${esc(DIFFICULTY_LINE[app.difficulty])}</p></section>`;
   return `<section class="mg-screen mg-brief">
     <header class="mg-brief-head">
-      ${field ? `<img class="mg-brief-art dispatch-art" src="${field}" alt="" width="1200" height="800" decoding="async">` : ''}
+      ${place ? `<img class="mg-brief-art dispatch-art place-art" src="${place.url}" alt="${esc(place.alt)}" width="1200" height="800" decoding="async">` : field ? `<img class="mg-brief-art dispatch-art" src="${field}" alt="" width="1200" height="800" decoding="async">` : ''}
       <div class="mg-brief-shade"></div>
       <button class="mg-icon-btn" data-action="${dungeon ? 'dungeons' : 'title'}" aria-label="Back">${icon('back')}</button>
       <div class="mg-brief-title"><p class="mg-label chapter">${app.practice ? 'Tutorial' : `Dispatch. ${esc(chapterLine(m))}`}</p><h1 class="mg-h1">${esc(m.title)}</h1></div>

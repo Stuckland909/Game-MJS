@@ -54,12 +54,13 @@ const FIGURES: Record<string, { file: string; size?: number; lift?: number }> = 
   brigand: { file: 'brigand' },
   // The outrider is painted in the saddle, so horse and rider share the height and the figure stands taller.
   outrider: { file: 'outrider', size: 1.3 },
-  'sparring-partner': { file: 'marauder' },
-  'risen-soldier': { file: 'marauder' },
+  // The two volunteers of the drill yard are recruits with practice weapons, not soldiers of the Company.
+  'sparring-partner': { file: 'sparring-partner', size: 0.97 },
+  'risen-soldier': { file: 'risen-soldier' },
   crossbowman: { file: 'crossbowman' },
   archer: { file: 'crossbowman' },
   slinger: { file: 'slinger', size: 0.97 },
-  'sparring-slinger': { file: 'crossbowman' },
+  'sparring-slinger': { file: 'sparring-slinger', size: 0.95 },
   'war-shaman': { file: 'shaman' },
   medic: { file: 'shaman' },
   'wizard-apprentice': { file: 'shaman' },
@@ -88,11 +89,11 @@ const FIGURES: Record<string, { file: string; size?: number; lift?: number }> = 
   'ash-fiend': { file: 'imp', size: 0.85, lift: 0.06 },
   'leech-wraith': { file: 'wraith', size: 0.95, lift: 0.05 },
   'whisper-shade': { file: 'wraith', size: 0.95, lift: 0.05 },
-  'hollow-warden': { file: 'warden', size: 1.08 },
-  'pit-warden': { file: 'warden', size: 1.08 },
-  'vault-warden': { file: 'warden', size: 1.18 },
-  'cellar-king': { file: 'king', size: 1.16 },
-  'hollow-king': { file: 'king', size: 1.2 },
+  'hollow-warden': { file: 'hollow-warden', size: 1.08 },
+  'pit-warden': { file: 'pit-warden', size: 1.08 },
+  'vault-warden': { file: 'vault-warden', size: 1.18 },
+  'cellar-king': { file: 'cellar-king', size: 1.16 },
+  'hollow-king': { file: 'hollow-king', size: 1.2 },
 };
 
 const BY_ROLE: Record<Role, string> = { tank: 'shieldman', healer: 'shaman', damage: 'marauder' };
@@ -102,6 +103,32 @@ export function foeArt(kind: string, role: Role, boss: boolean): FoeArt | undefi
   const fig = FIGURES[kind] ?? (boss ? { file: 'warlord', size: 1.12 } : { file: BY_ROLE[role] });
   const url = artUrl(`foe-${fig.file}`);
   return url ? { url, size: fig.size ?? 1, lift: fig.lift ?? 0 } : undefined;
+}
+
+/** What each place painting shows, for a reader who cannot see it. Fixed here, never taken from data. */
+const PLACE_ALT: Record<string, string> = {
+  'm1-laying-plans': "The Greywater ford at dawn: a shallow crossing, a moored barge and a raiders' camp on the far bank.",
+  'm2-attack-by-stratagem': 'The old stone beacon at Saltmarsh, its fire lit, above tidal pools and plank causeways at sunset.',
+  'm3-weak-points-and-strong': 'The Long Hedge crossing farmland like a wall, staked along its length, thin at one end.',
+  'm4-manoeuvring': 'Signal Hill, bare and grassy, with a signal mast on top and a wide river valley below.',
+  'm5-terrain': 'The Narrows, a rocky pass between cliffs with a barricade across the road and dust rising beyond.',
+  'm6-the-use-of-spies': 'The Whispering Court, a ruined stone court in a fen at night, lit by torches and lanterns.',
+  'm7-the-nine-situations': 'Greywater Mouth, a spit of shingle between the river and the sea, with campfires on every hill inland.',
+  'm8-waging-war': 'The Tithe Road in late summer, with a line of heavy pay-wagons drawn up behind a toll barrier.',
+  'm9-tactical-dispositions': 'Stonewatch, an old hill fort with one good wall left, above a steep slope at dusk.',
+  'm10-energy': 'The Mill Race dammed with timber, the mill wheel still, deep water above and a dry bed below.',
+  'm11-variation-of-tactics': 'Five Roads: a squat toll fort above a crossroads, and a small courier post on the far side.',
+  'm12-the-army-on-the-march': 'Reedmere: a causeway through reed beds, with a flock of birds rising from one thicket.',
+  'm13-the-attack-by-fire': 'The Counting House, a great timber hall in a dry wood, with fire catching in the trees.',
+  'drowned-cellars': 'The Drowned Cellars: brick vaults half under black water, with floating barrels and a single ripple.',
+  'ashen-vault': 'The Ashen Vault: a great round iron door in a tunnel of grey rock, with pay chests beside it.',
+  'hollow-crown': 'The Hollow Crown: a barrow mound with a stone doorway and pale light inside, in twilight fog.',
+};
+
+/** The painted place a battle is fought at: a campaign mission or a dungeon, by its id. Nothing where none is painted. */
+export function placeArt(id: string): { url: string; alt: string } | undefined {
+  const url = artUrl(`place-${id}`);
+  return url ? { url, alt: PLACE_ALT[id] ?? '' } : undefined;
 }
 
 const FIELDS: Record<string, string> = { plain: 'plain', forest: 'forest', brush: 'brush', hill: 'hill', water: 'water', rock: 'rock' };

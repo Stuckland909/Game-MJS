@@ -1,0 +1,91 @@
+{
+ "key": "enemies-dungeon-guard",
+ "src": [
+  1536,
+  1024
+ ],
+ "bg": [
+  85.0,
+  140.0,
+  234.0
+ ],
+ "cuts": [
+  515,
+  1008
+ ],
+ "gaps": [
+  {
+   "width": 57,
+   "ink": 0.0
+  },
+  {
+   "width": 41,
+   "ink": 0.0
+  }
+ ],
+ "units": {
+  "hollow-warden": {
+   "foe": {
+    "file": "foe-hollow-warden.webp",
+    "w": 338,
+    "h": 720,
+    "kb": 78
+   },
+   "tile": {
+    "file": "hollow-warden.webp",
+    "w": 262,
+    "h": 512,
+    "kb": 20
+   },
+   "box": [
+    44,
+    28,
+    488,
+    975
+   ],
+   "touchesEdge": false
+  },
+  "risen-soldier": {
+   "foe": {
+    "file": "foe-risen-soldier.webp",
+    "w": 344,
+    "h": 720,
+    "kb": 70
+   },
+   "tile": {
+    "file": "risen-soldier.webp",
+    "w": 266,
+    "h": 512,
+    "kb": 17
+   },
+   "box": [
+    543,
+    42,
+    989,
+    975
+   ],
+   "touchesEdge": false
+  },
+  "pit-warden": {
+   "foe": {
+    "file": "foe-pit-warden.webp",
+    "w": 344,
+    "h": 720,
+    "kb": 71
+   },
+   "tile": {
+    "file": "pit-warden.webp",
+    "w": 266,
+    "h": 512,
+    "kb": 18
+   },
+   "box": [
+    1028,
+    20,
+    1490,
+    986
+   ],
+   "touchesEdge": false
+  }
+ }
+}

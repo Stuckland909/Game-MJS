@@ -16,6 +16,9 @@ test('a dungeon links its rooms: the party goes on as the last room left it', as
   await more(page, 'dungeons');
   await expect(page.getByRole('heading', { name: 'Dungeons', exact: true })).toBeVisible();
   await expect(page.locator('.dungeon-card')).toHaveCount(3);
+  // Each dungeon shows the painting of its own place.
+  await expect(page.locator('.dungeon-card img.dungeon-art')).toHaveCount(3);
+  await expect(page.locator('.dungeon-card img.dungeon-art').first()).toHaveAttribute('alt', /^The Drowned Cellars: brick vaults/);
   await expect(page.locator('button[data-action="dungeon-enter"][data-id="drowned-cellars"]')).toBeDisabled();
   await expect(page.locator('button[data-action="dungeon-enter"][data-id="drowned-cellars"]')).toHaveText('Needs level 5');
 
@@ -23,6 +26,7 @@ test('a dungeon links its rooms: the party goes on as the last room left it', as
   await page.evaluate(() => (window as unknown as { __mg: { grantXp: (n: number) => void } }).__mg.grantXp(400));
   await page.locator('button[data-action="dungeon-enter"][data-id="drowned-cellars"]').click();
   await expect(page.getByText('Dispatch. The Drowned Cellars, room 1 of 4')).toBeVisible();
+  await expect(page.locator('.dispatch-art.place-art')).toHaveAttribute('src', /place-drowned-cellars/);
   await expect(page.getByRole('heading', { name: 'The Quay Stair' })).toBeVisible();
   await expect(page.getByText('Nothing heals between rooms.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Simulate', exact: true })).toHaveCount(0);
