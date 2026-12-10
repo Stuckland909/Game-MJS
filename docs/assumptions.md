@@ -1207,3 +1207,19 @@ Matt's word of 10 December: "Allow for up to 10 characters in the raiding party!
 - **Duels, co-op and warbands are unchanged.** A duel is still three companions a side, and a warband is still two to six players.
 - **Saved battles and score codes hold the larger party.** The online server checks a score by fighting the battle again, so it needs the new rules too. Until the server is deployed, a score won with more than four will not confirm there.
 - A test hook `won` marks missions as won, so the browser test can reach a roster of ten.
+
+## Matteus (10 December 2026)
+
+Matt's word of 10 December: "Fetch origin and merge the branch art-chat/matteus-2026-12-10. Carry out the note at docs/MATTEUS-2026-12-10.md, run the tests and publish." The note is the art chat's. It quotes Matt, to the art chat at 09:25 UTC: "Create a character for me. Male, Dark Elf Desolation Warlock, called Matteus to add to the raiding party please."
+
+- I looked at the sheet before it went in. It shows one man at three tiers: a Dark Elf in black robes with an ember fiend that grows.
+- **The Ally's seat now starts as Matteus**: a Dark Elf Warlock of the Desolation path, a man, who fights under the name Matteus. This is the art chat's reading of Matt's word, and Matt's message to me did not say otherwise. The other reading was a fifteenth companion beside The Ally. I did not add one.
+- **He is in the company from the start.** The party the game offers for a mission is unchanged. The player adds him with Change on the briefing. With the party of up to ten there is room for him beside the offered three.
+- **The seat keeps its title, its trait and its gift.** The card reads "The Ally as Matteus, Ward-bearer". In battle the unit is named Matteus.
+- **The painting is kept to him.** No picker offers it and no hero wears it. The seat wears it while it is a Dark Elf Warlock that fights as Matteus. A seat changed to another people or class wears the painting of what it is.
+- **The Starborn Warden look stays in the game.** The player can change the seat back to it in the company screen.
+- **A save that exists already shows Matteus where the player never changed that seat.** A save written before today that holds the old start exactly, a Starborn Warden of the Aegis path with the Ally's look and nothing else set, lets it go once. A seat the player changed in any way stays as it is. A save written from today carries a mark, so a Starborn Warden chosen from now on stays.
+- **The company loses one tank at the start.** The Ally was a tank and Matteus deals damage. Kenny is still a tank, and the offered party is still mended for roles.
+- **I changed no word about the family.** `personal.json` still says of The Ally "He carries no name." and "He asked me to leave his name out." Those lines now sit beside the name Matteus on his card. They are Matt's to change.
+- A player who names another seat Matteus and makes it a Dark Elf Warlock would see the painting too. I left that as it is.
+- Shipped art: 30.2 MB of the 40 MB cap.

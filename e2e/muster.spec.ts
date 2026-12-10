@@ -208,7 +208,8 @@ test('a save from before starters keeps its choices, and a calling that does not
   await expect(page.locator('#muster-ethan')).toContainText('path');
   // A class the game does not have gives way to the starter, and one who never chose takes the starter too.
   await expect(page.locator('#muster-kenny')).toContainText('Forgeborn Titan');
-  await expect(page.locator('#muster-ally')).toContainText('Starborn Warden');
+  await expect(page.locator('#muster-ally')).toContainText('Dark Elf Warlock');
+  await expect(page.locator('#muster-ally')).toContainText('Matteus');
   await page.locator('.mg-company > .mg-dock .mg-btn--primary').click();
   await expect(page.getByRole('button', { name: 'Take command' })).toBeVisible();
 });

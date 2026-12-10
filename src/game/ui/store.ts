@@ -1,6 +1,6 @@
 import { gameData } from '../config';
 import { followPath } from '../core/character';
-import { emptySlots, migrateStored, parseSlots, type Profile, type Slots } from '../core/save';
+import { emptySlots, markNewStart, migrateStored, parseSlots, type Profile, type Slots } from '../core/save';
 
 /** Every key the game writes to localStorage. Each is versioned. */
 export const STORE = {
@@ -48,7 +48,7 @@ export function activeProfile(): Profile | undefined {
 export function writeProfile(index: number, profile: Profile | null, makeActive = true): void {
   const s = slots();
   // A path declared at the start is taken up as level 10 is reached.
-  s.slots[index] = profile ? { ...profile, sheet: followPath(gameData, profile.sheet) } : profile;
+  s.slots[index] = profile ? { ...markNewStart(profile), sheet: followPath(gameData, profile.sheet) } : profile;
   if (makeActive && profile) s.active = index;
   store(STORE.slots, s);
 }

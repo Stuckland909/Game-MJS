@@ -148,6 +148,8 @@ export interface Who {
   look?: string | undefined;
   /** The gender chosen. It picks between the two paintings of a people and class, and changes nothing else. */
   gender?: Gender | undefined;
+  /** The name a companion fights under, where it is not their own. */
+  fights?: string | undefined;
 }
 
 /** A painted figure a player may pick: its key in the manifest, and the race and class it paints. */
@@ -382,6 +384,9 @@ export function companionPortrait(m: ArtManifest, classes: readonly ClassRef[], 
       (who.specId !== undefined && s.spec !== null && paintsClass(s, classes) && who.specId !== s.spec);
     return fromSubject(id, s, tier, differs ? 3 : 1, who.name);
   }
+  // A seat that fights under another name wears the painting kept for that name, while it is still that people and class.
+  const kept = who.fights ? Object.entries(m.subjects).find(([, s]) => s.reserved && s.character === who.fights && s.class === who.classId && s.race === who.raceId) : undefined;
+  if (kept) return fromSubject(kept[0], kept[1], tier, 1, who.fights ?? who.name);
   const path = pathLook(m, who, tier);
   if (path) return path;
   const picked = who.look ? m.subjects[who.look] : undefined;

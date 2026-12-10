@@ -2115,6 +2115,11 @@
    "file": "sheets/berserker-iron-fury-orm.jpg",
    "w": 1024,
    "h": 683
+  },
+  "matteus": {
+   "file": "sheets/matteus.jpg",
+   "w": 1024,
+   "h": 683
   }
  },
  "subjects": {
@@ -22155,6 +22160,60 @@
      "focus": [
       0.508,
       0.103
+     ]
+    }
+   ]
+  },
+  "matteus": {
+   "character": "Matteus",
+   "race": "dark-elf",
+   "class": "warlock",
+   "spec": null,
+   "gender": "m",
+   "sheet": "sheets/matteus.jpg",
+   "reserved": true,
+   "cuts": [
+    307,
+    649
+   ],
+   "tiers": [
+    {
+     "file": "tiers/matteus-t1.webp",
+     "w": 230,
+     "h": 512,
+     "kb": 7,
+     "tier": "t1",
+     "label": "Novice warlock",
+     "alt": "Matteus as a novice warlock: a Dark Elf in a plain black robe with a charred wand and a small worn tome, an ember fiend the size of a cat at his heel",
+     "focus": [
+      0.461,
+      0.165
+     ]
+    },
+    {
+     "file": "tiers/matteus-t2.webp",
+     "w": 257,
+     "h": 512,
+     "kb": 12,
+     "tier": "t2",
+     "label": "Warlock",
+     "alt": "Matteus as a warlock in black and ember robes with brass clasps, a ritual dagger and an open tome, an ember fiend the size of a hound at his side",
+     "focus": [
+      0.462,
+      0.166
+     ]
+    },
+    {
+     "file": "tiers/matteus-t3.webp",
+     "w": 281,
+     "h": 512,
+     "kb": 19,
+     "tier": "t3",
+     "label": "Lord of embers",
+     "alt": "Matteus as a lord of embers in black robes veined with molten light, with a crown of floating embers and an obsidian staff, an ember fiend as tall as he is at his shoulder",
+     "focus": [
+      0.499,
+      0.149
      ]
     }
    ]

@@ -88,8 +88,30 @@ export function emptySlots(): Slots {
   return { v: SAVE_VERSION, active: 0, slots: Array.from({ length: SLOT_COUNT }, () => null) };
 }
 
+/** The mark a save carries once this edition of the game has written it. */
+export const NEW_START = 'starter-matteus';
+
+/**
+ * The Ally's seat began as a Starborn Warden until 10 December 2026, and begins as Matteus from then on.
+ * A save written before then that still holds the old start, with nothing changed, lets it go and so takes the new one.
+ * A save written since carries the mark, so a Starborn Warden the player chose stays as chosen.
+ */
+export function takeNewStart(p: Profile): Profile {
+  if (p.seen?.includes(NEW_START) || !p.callings) return p;
+  const c = p.callings['ally'];
+  const untouched = !!c && c.raceId === 'starborn' && c.classId === 'warden' && c.specId === 'aegis' && c.look === 'ally' && Object.keys(c).length === 4;
+  if (!untouched) return p;
+  const { ally: _old, ...rest } = p.callings;
+  void _old;
+  return { ...p, callings: rest };
+}
+
+/** Mark a save as written by this edition, so the step above leaves it alone from now on. */
+export const markNewStart = (p: Profile): Profile => (p.seen?.includes(NEW_START) ? p : { ...p, seen: [...(p.seen ?? []), NEW_START].slice(-60) });
+
 /** Drop any calling the game does not know. The companion then chooses again. */
-export function tidyCallings(data: GameData, p: Profile): Profile {
+export function tidyCallings(data: GameData, start: Profile): Profile {
+  const p = takeNewStart(start);
   if (!p.callings) return p;
   const kept: Callings = {};
   for (const [id, c] of Object.entries(p.callings)) if (data.family?.some((f) => f.id === id) && validCalling(data, c)) kept[id] = c;

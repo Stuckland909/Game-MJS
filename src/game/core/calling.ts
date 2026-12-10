@@ -227,7 +227,7 @@ export function unchosen(data: GameData, callings: Callings | undefined): string
 /** The calling one of the family begins with, where the roster names one. */
 export function starterOf(data: GameData, id: string): Calling | undefined {
   const s = data.family?.find((f) => f.id === id)?.starter;
-  return s ? { raceId: s.raceId, classId: s.classId, ...(s.look ? { look: s.look } : {}), specId: s.specId } : undefined;
+  return s ? { raceId: s.raceId, classId: s.classId, ...(s.look ? { look: s.look } : {}), ...(s.gender ? { gender: s.gender } : {}), specId: s.specId, ...(s.name ? { name: s.name } : {}) } : undefined;
 }
 
 /**

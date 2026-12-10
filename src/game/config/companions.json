@@ -45,10 +45,12 @@
     "ability": "raise-the-ward"
    },
    "starter": {
-    "raceId": "starborn",
-    "classId": "warden",
-    "look": "ally",
-    "specId": "aegis"
+    "raceId": "dark-elf",
+    "classId": "warlock",
+    "look": "matteus",
+    "specId": "desolation",
+    "gender": "m",
+    "name": "Matteus"
    }
   },
   {
