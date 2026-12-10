@@ -1,0 +1,17 @@
+{
+ "note": "Head points for the three Matteus tiles, from scripts/art/focus.py, checked by eye on 10 December 2026.",
+ "focus": {
+  "matteus-t1": [
+   0.461,
+   0.165
+  ],
+  "matteus-t2": [
+   0.462,
+   0.166
+  ],
+  "matteus-t3": [
+   0.499,
+   0.149
+  ]
+ }
+}
