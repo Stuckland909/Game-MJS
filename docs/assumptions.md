@@ -1133,7 +1133,25 @@ Matt's word of 10 December: "build the action bar and target switching". This fo
 - I did not change what a taunt does. A strike that can reach the taunting enemy still goes there, and the page still says so.
 
 **Not built, and why.**
-- Allies as targets, for heals and shields on the party. It was not asked for. It is the next step toward the same feel.
+- Allies as targets, for heals and shields on the party. Built later the same day: see the next section.
 - Movement in the view, the whole battle from the view, and real time. Each is large, and real time goes against the master brief.
 
 **Checked.** Unit tests cover the turn round the list, the starting choice, the marks, the bar, the closed slot, the order under the bar, the frames and the escaping of names. Browser tests cover the two presses, the closed slot, the turn to another enemy, the keys, the size of every slot and the bar holding its place. Screenshots at 390 by 844, 360 by 640, 1280 by 800 and 844 by 390 were taken and looked at: no sideways scroll and no text under 16 px.
+
+## Heals and shields for the party in the first-person view (10 December 2026)
+
+Matt's word of 10 December: "build the ally targets for heals and shields".
+
+- **Abilities aimed at an ally are now on the action bar.** Before this the view offered only strikes on the enemy in front and abilities used on the commander. A cleric, paladin, druid or monk in first person could not heal anyone.
+- **The party stands in frames**, the commander first, then everyone on their side who still stands. Each frame shows the small painting from the battle tray, the name, HP in words and as a bar, and the distance. The frames show only when the commander has aid to give.
+- **Aid goes to the friend the commander has turned to.** Pressing a frame turns to that friend and costs no turn. F on a keyboard turns to the next friend, and Shift and F turn the other way.
+- **A new clash turns to the friend who most needs help**: the most hurt one a ready aid can reach. With nobody hurt it is the commander. My choice, so the first heal is ready to give without a search.
+- **The commander may aid themselves.** The rules allow it and the captains do it. The board does not offer it by a press on the commander, and I left the board as it is.
+- A slot for an aid says whom it is for and what it will do: "about 8 healing for Becks", "Becks is at full health", "on Becks" for a shield, or "Becks is out of reach". A heal gives back no more than the friend has lost, as the rules have it, so the number is the true one.
+- An aid for a friend too far away stays on the bar, can be read, and cannot be used.
+- **The last exchange tells what the aid did**: "You healed Becks for 8.", "Becks is now shielded.", or "Your aid did not reach Becks." when the friend fell or stepped out of reach before the commander's turn came. Friends move in the same turn, so that can happen.
+- A friend who falls gives way to the commander as the one turned to.
+- Nothing in the rules changed. An aid is an ordinary order with the friend as its target, resolved by the ordinary turn, so saves, codes and replays work as before.
+- **Not built.** Raising a fallen ally and abilities aimed at the ground stay on the board. The view still opens only when an enemy is within the commander's reach, so a healer with no enemy near gives orders on the board.
+
+**Checked.** Unit tests cover the list of friends, the friend most in need, an aid within and out of reach, a real heal resolved through an ordinary turn, the words for an aid that did not arrive, and the frames with names made safe. A browser test takes a cleric into the first mission, turns to a friend by press and by key, and uses a heal. Screenshots at 390 by 844, 1280 by 800 and 844 by 390 were taken and looked at.

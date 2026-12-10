@@ -40,6 +40,21 @@ export interface ClashTarget {
   on: boolean;
 }
 
+/** One of the commander's side, as its frame shows it. */
+export interface ClashFriend {
+  id: string;
+  name: string;
+  /** The commander themselves. */
+  you: boolean;
+  hp: number;
+  maxHp: number;
+  distance: number;
+  /** Aid goes to this one. */
+  on: boolean;
+  /** The small picture, already made safe. */
+  face: string;
+}
+
 export interface ClashScene {
   missionTitle: string;
   turn: number;
@@ -51,7 +66,13 @@ export interface ClashScene {
   terrain: Terrain | undefined;
   /** Other enemies in sight, drawn far off. */
   others: number;
-  choices: (ClashChoice & { damage?: number })[];
+  choices: (ClashChoice & { damage?: number; /** HP an aid would give back to the friend. Present when the ability heals. */ heal?: number })[];
+  /** The commander's side, the commander first, when they have aid to give. Otherwise empty. */
+  friends: ClashFriend[];
+  /** The friend aid goes to. */
+  friend: { name: string; you: boolean };
+  /** The name of the friend the last exchange's aid went to. */
+  lastFriend?: string;
   /** Every enemy within the commander's reach, the one in front among them. The player may turn to any of them. */
   targets: ClashTarget[];
   /** The ability chosen on the action bar. An empty id is "hold your ground". */
@@ -172,8 +193,14 @@ function scenePicture(s: ClashScene): string {
 }
 
 /** What the last exchange did, in plain sentences. */
-export function exchangeLines(x: Exchange, foe: string, pulledName?: string): string[] {
+export function exchangeLines(x: Exchange, foe: string, pulledName?: string, friend = 'your friend'): string[] {
   const out: string[] = [];
+  if (x.aid) {
+    if (x.aid.lost) out.push(`Your aid did not reach ${friend}.`);
+    else if (x.aid.healed > 0) out.push(`You healed ${friend} for ${x.aid.healed}.`);
+    if (!x.aid.lost && x.aid.statuses.length && words(x.aid.statuses)) out.push(`${friend} is now ${words(x.aid.statuses)}.`);
+    if (!out.length) out.push(`You turned to help ${friend}.`);
+  }
   if (x.dealt > 0) out.push(`You struck ${foe} for ${x.dealt}.`);
   else if (x.pulled !== undefined) out.push(`A taunt pulled your blow onto ${pulledName ?? 'another enemy'}${x.pulled ? ` for ${x.pulled}` : ''}.`);
   else if (x.gone) out.push(`Your blow did not land. ${foe} had already ${x.foeFell ? 'fallen' : 'left the fight'}.`);
@@ -227,8 +254,10 @@ const glyph = (name: string): string =>
 const turns = (n: number): string => `${n} turn${n === 1 ? '' : 's'}`;
 
 /** What a slot will do or why it is closed, in a few words. */
-function slotNote(c: Slot): string {
-  const state = !c.open && c.closed ? (c.closed === 'cooldown' ? `ready in ${turns(c.wait)}` : CLOSED[c.closed]) : c.damage ? `about ${c.damage} damage` : c.aim === 'guard' ? 'on yourself' : '';
+function slotNote(c: Slot, friend: ClashScene['friend']): string {
+  const whom = friend.you ? 'yourself' : friend.name;
+  const aid = c.heal ? `about ${c.heal} healing for ${whom}` : c.heal === 0 ? (friend.you ? 'you are at full health' : `${friend.name} is at full health`) : `on ${whom}`;
+  const state = !c.open && c.closed ? (c.closed === 'cooldown' ? `ready in ${turns(c.wait)}` : c.closed === 'range' && c.aim === 'aid' ? `${friend.name} is out of reach` : CLOSED[c.closed]) : c.damage ? `about ${c.damage} damage` : c.aim === 'guard' ? 'on yourself' : c.aim === 'aid' ? aid : '';
   const left = c.left !== undefined ? `${c.left} left` : '';
   return [state, left].filter(Boolean).join(', ');
 }
@@ -242,11 +271,11 @@ function actionBar(s: ClashScene): string {
   const slot = (c: Slot, i: number): string => {
     const on = s.slot === c.ability.id;
     const key = i < 9 ? String(i + 1) : '';
-    const note = slotNote(c);
+    const note = slotNote(c, s.friend);
     const label = `${c.ability.name}${note ? `, ${note}` : ''}. ${on ? (c.open ? 'Chosen. Press again to use it.' : 'Chosen.') : 'Press to read it.'}`;
     const cooling = !c.open && c.closed === 'cooldown';
     const share = cooling ? Math.max(0.08, Math.min(1, c.wait / Math.max(c.ability.cooldown, c.wait, 1))) : 1;
-    return `<button class="clash-slot${on ? ' on' : ''}${c.aim === 'guard' ? ' guard' : ''}${c.open ? '' : ' closed'}" data-action="clash-slot" data-id="${esc(c.ability.id)}"${key ? ` data-key="${key}"` : ''} aria-pressed="${on}" aria-label="${esc(label)}">
+    return `<button class="clash-slot${on ? ' on' : ''}${c.aim === 'strike' ? '' : ' guard'}${c.open ? '' : ' closed'}" data-action="clash-slot" data-id="${esc(c.ability.id)}"${key ? ` data-key="${key}"` : ''} aria-pressed="${on}" aria-label="${esc(label)}">
       ${key ? `<kbd aria-hidden="true">${key}</kbd>` : ''}${glyph(glyphOf(c.ability))}<span class="name">${esc(c.ability.name)}</span>
       ${c.open ? '' : `<span class="cd" style="--cd:${share.toFixed(2)}" aria-hidden="true">${cooling ? `<b>${c.wait}</b>` : ''}</span>`}
       ${c.left !== undefined ? `<span class="left" aria-hidden="true">${c.left}</span>` : ''}</button>`;
@@ -268,8 +297,8 @@ function slotCard(s: ClashScene): string {
   }
   const c = s.choices.find((x) => x.ability.id === s.slot);
   if (!c) return `<div class="clash-tip">${warn}<p class="desc">Press an ability to read it. Press it again to use it.</p></div>`;
-  const note = slotNote(c);
-  const use = c.open ? (c.aim === 'strike' ? `Use ${c.ability.name} on ${s.foe.name}` : `Use ${c.ability.name}`) : `${c.ability.name}: ${note || 'not ready'}`;
+  const note = slotNote(c, s.friend);
+  const use = c.open ? (c.aim === 'strike' ? `Use ${c.ability.name} on ${s.foe.name}` : c.aim === 'aid' ? `Use ${c.ability.name} on ${s.friend.you ? 'yourself' : s.friend.name}` : `Use ${c.ability.name}`) : `${c.ability.name}: ${note || 'not ready'}`;
   return `<div class="clash-tip">${warn}<p class="what"><strong>${esc(c.ability.name)}</strong>${note ? `<span class="note">${esc(note)}</span>` : ''}</p><p class="desc">${esc(c.ability.desc)}</p>
     <button class="primary clash-use" data-action="clash-pick" data-id="${esc(c.ability.id)}" ${c.open ? '' : 'disabled'}>${esc(use)}</button></div>`;
 }
@@ -293,10 +322,25 @@ function targetFrames(s: ClashScene): string {
     <p class="muted">Turning to another enemy costs no turn.</p></div>`;
 }
 
+/** A frame for each of the commander's side, the commander first. Pressing one turns the commander's aid to it, and costs no turn. */
+function friendFrames(s: ClashScene): string {
+  if (s.over || !s.facing || !s.friends.length) return '';
+  const frame = (f: ClashFriend): string => {
+    const where = f.you ? 'you' : f.distance <= 1 ? 'beside you' : `${f.distance} hexes off`;
+    return `<button class="clash-target clash-friend${f.on ? ' on' : ''}" data-action="clash-friend" data-id="${esc(f.id)}" aria-pressed="${f.on}">
+      <span class="face" aria-hidden="true">${f.face}</span>
+      <strong>${esc(f.name)}</strong>
+      <span class="hp">${f.hp} of ${f.maxHp} HP, ${where}</span>
+      ${gauge('self', f.hp, f.maxHp)}</button>`;
+  };
+  return `<div class="panel clash-party"><h3>Your party</h3><div class="clash-targets" role="group" aria-label="Your party">${s.friends.map(frame).join('')}</div>
+    <p class="muted">Your heals and shields go to the friend you choose here. Turning to a friend costs no turn.</p></div>`;
+}
+
 export function viewClash(s: ClashScene): string {
   const lastName = s.lastName ?? s.foe.name;
   const report = s.reportLines?.length ? `<details class="clash-report"><summary>Read the rest of the field, turn ${s.turn - (s.over ? 0 : 1)}</summary><ol>${s.reportLines.map((l) => `<li>${l}</li>`).join('')}</ol></details>` : '';
-  const last = s.last ? `<div class="clash-last"><h3>The last exchange</h3><ul class="clash-log" role="status">${exchangeLines(s.last, lastName, s.pulledName).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${report}</div>` : '';
+  const last = s.last ? `<div class="clash-last"><h3>The last exchange</h3><ul class="clash-log" role="status">${exchangeLines(s.last, lastName, s.pulledName, s.lastFriend).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${report}</div>` : '';
   let move: string;
   if (s.over) {
     move = `${last}<h3>The battle is decided</h3><button class="primary" data-action="clash-leave">Read the report</button>`;
@@ -311,7 +355,7 @@ export function viewClash(s: ClashScene): string {
   }
   const foot = s.facing && !s.over
     ? `<p class="muted">Press an ability once to read it, and again to use it. Each choice is one turn. Take as long as you like. Your companions keep the orders you gave them, and their captains order the rest.</p>
-      <p class="muted clash-keys">Keys: 1 to 9 choose an ability, and the same key again uses it. 0 holds your ground. Enter uses the chosen ability.${s.targets.length > 1 ? ' T turns to the next enemy.' : ''}</p>
+      <p class="muted clash-keys">Keys: 1 to 9 choose an ability, and the same key again uses it. 0 holds your ground. Enter uses the chosen ability.${s.targets.length > 1 ? ' T turns to the next enemy.' : ''}${s.friends.length ? ' F turns to the next friend.' : ''}</p>
       <button class="small" data-action="clash-leave">Back to the field</button>`
     : '';
   const heroState = words(s.hero.statuses);
@@ -325,6 +369,7 @@ export function viewClash(s: ClashScene): string {
       <div class="stack">
         <p class="clash-turn muted">${esc(s.missionTitle)} · Turn ${s.turn} of ${s.maxTurns}</p>
         <div class="panel clash-move">${move}</div>
+        ${friendFrames(s)}
         ${targetFrames(s)}
         <dl class="clash-stats">
           <div><dt>${esc(s.hero.name)}</dt><dd>${s.hero.down ? 'down' : `${s.hero.hp} of ${s.hero.maxHp} HP`}${heroState ? `, ${esc(heroState)}` : ''}</dd></div>

@@ -16,8 +16,8 @@ export type Closed = 'stunned' | 'cooldown' | 'spent' | 'silenced' | 'range';
 
 export interface ClashChoice {
   ability: AbilityDef;
-  /** A strike is aimed at the foe in front. A guard is used on the commander. */
-  aim: 'strike' | 'guard';
+  /** A strike is aimed at the foe in front. A guard is used on the commander. An aid is used on the friend the commander has turned to. */
+  aim: 'strike' | 'guard' | 'aid';
   open: boolean;
   closed?: Closed;
   /** Turns until it is ready again. */
@@ -50,6 +50,8 @@ export interface Exchange {
   pulledTo?: string;
   /** The foe in front had already fallen or left when the commander's blow came. */
   gone?: true;
+  /** What the commander's aid did for a friend other than themselves, when the choice was an aid. */
+  aid?: { healed: number; statuses: StatusKind[]; /** The friend had fallen or stepped out of reach, so the aid did not arrive. */ lost: boolean };
 }
 
 /** The enemy whose taunt holds the commander, if it still stands. Strikes within its reach go to it. */
@@ -101,17 +103,49 @@ export function cycleFoe(foes: readonly Unit[], currentId: string, step: 1 | -1 
 }
 
 /** The choice a new clash starts on: the first strike that is open, or else anything that is. */
+/** The next friend round the list, as the enemies are turned through. */
+export const cycleFriend = cycleFoe;
+
 export function firstChoice(choices: readonly ClashChoice[]): ClashChoice | undefined {
   return choices.find((c) => c.open && c.aim === 'strike') ?? choices.find((c) => c.open);
 }
 
-/** Every choice the commander has against this foe: strikes on the foe and abilities used on themselves. */
-export function clashChoices(content: Content, state: GameState, hero: Unit, foe: Unit): ClashChoice[] {
+/** Can the commander's aid reach this friend from where they stand? The commander is always within their own reach. */
+function aids(state: GameState, hero: Unit, friend: Unit | undefined, ab: AbilityDef): boolean {
+  return !!friend && isActive(friend) && friend.side === hero.side && distance(hero.pos, friend.pos) <= reachOf(state, ab);
+}
+
+/** The friends an aid may go to: the commander first, then everyone else on their side who still stands. */
+export function clashFriends(state: GameState): Unit[] {
+  const hero = heroOf(state);
+  return hero ? [hero, ...activeUnits(state, 'player').filter((u) => u.id !== hero.id)] : [];
+}
+
+/**
+ * The friend a new clash turns to: the most hurt one a ready aid can reach. With nobody hurt,
+ * or no aid to give, it is the commander.
+ */
+export function friendInNeed(content: Content, state: GameState, hero: Unit): Unit {
+  const aid = abilitiesOf(content, hero).filter((ab) => ab.target === 'ally' && !ready(hero, ab));
+  let best = hero;
+  for (const f of clashFriends(state)) {
+    if (!aid.some((ab) => aids(state, hero, f, ab))) continue;
+    if (f.hp / f.maxHp < best.hp / best.maxHp) best = f;
+  }
+  return best;
+}
+
+/**
+ * Every choice the commander has: strikes on the foe in front, abilities used on themselves,
+ * and aid for the friend they have turned to. With no friend named, aid goes to the commander.
+ */
+export function clashChoices(content: Content, state: GameState, hero: Unit, foe: Unit, friend: Unit = hero): ClashChoice[] {
   const out: ClashChoice[] = [];
   for (const ab of abilitiesOf(content, hero)) {
-    if (ab.target !== 'enemy' && ab.target !== 'self') continue;
-    const aim = ab.target === 'enemy' ? 'strike' : 'guard';
-    const closed = ready(hero, ab) ?? (aim === 'strike' && !reaches(state, hero, foe, ab) ? 'range' : undefined);
+    if (ab.target !== 'enemy' && ab.target !== 'self' && ab.target !== 'ally') continue;
+    const aim = ab.target === 'enemy' ? 'strike' : ab.target === 'self' ? 'guard' : 'aid';
+    const far = aim === 'strike' ? !reaches(state, hero, foe, ab) : aim === 'aid' && !aids(state, hero, friend, ab);
+    const closed = ready(hero, ab) ?? (far ? 'range' : undefined);
     const choice: ClashChoice = { ability: ab, aim, open: !closed, wait: hero.cooldowns[ab.id] ?? 0 };
     if (closed) choice.closed = closed;
     if (ab.charges !== undefined) choice.left = Math.max(0, chargesLeft(hero, ab));
@@ -121,9 +155,9 @@ export function clashChoices(content: Content, state: GameState, hero: Unit, foe
 }
 
 /** The commander's order for one exchange. With no ability the commander holds their ground. */
-export function clashOrder(hero: Unit, foe: Unit, choice?: ClashChoice): Order {
+export function clashOrder(hero: Unit, foe: Unit, choice?: ClashChoice, friend: Unit = hero): Order {
   if (!choice || !choice.open) return { unitId: hero.id, path: [] };
-  return { unitId: hero.id, path: [], abilityId: choice.ability.id, targetId: choice.aim === 'strike' ? foe.id : hero.id };
+  return { unitId: hero.id, path: [], abilityId: choice.ability.id, targetId: choice.aim === 'strike' ? foe.id : choice.aim === 'aid' ? friend.id : hero.id };
 }
 
 /**
@@ -138,13 +172,15 @@ export function clashOrders(content: Content, state: GameState, heroOrder: Order
   return [...orders.values()];
 }
 
-/** Read one exchange out of a turn's events. */
-export function exchangeOf(events: readonly GameEvent[], heroId: string, foeId: string): Exchange {
+/** Read one exchange out of a turn's events. Name the friend when the commander's choice was an aid for someone else. */
+export function exchangeOf(events: readonly GameEvent[], heroId: string, foeId: string, friendId?: string): Exchange {
   const x: Exchange = { dealt: 0, taken: 0, takenElsewhere: 0, healed: 0, onFoe: [], onHero: [], foeFell: false, foeYielded: false, heroFell: false, missed: false };
   const note = (list: StatusKind[], kind: StatusKind): void => {
     if (!list.includes(kind)) list.push(kind);
   };
   let pulledTo: string | undefined;
+  const aid = friendId && friendId !== heroId ? { healed: 0, statuses: [] as StatusKind[], lost: false } : undefined;
+  if (aid) x.aid = aid;
   for (const e of events) {
     switch (e.t) {
       case 'taunted':
@@ -162,10 +198,12 @@ export function exchangeOf(events: readonly GameEvent[], heroId: string, foeId: 
         break;
       case 'heal':
         if (e.targetId === heroId) x.healed += e.amount;
+        else if (aid && e.targetId === friendId && e.sourceId === heroId) aid.healed += e.amount;
         break;
       case 'status':
         if (e.targetId === foeId) note(x.onFoe, e.kind);
         else if (e.targetId === heroId) note(x.onHero, e.kind);
+        else if (aid && e.targetId === friendId) note(aid.statuses, e.kind);
         break;
       case 'fall':
         if (e.unitId === foeId) x.foeFell = true;
@@ -175,10 +213,12 @@ export function exchangeOf(events: readonly GameEvent[], heroId: string, foeId: 
         if (e.unitId === foeId) x.foeYielded = true;
         break;
       case 'out-of-range':
-        if (e.unitId === heroId) x.missed = true;
+        if (e.unitId === heroId && aid && e.targetId === friendId) aid.lost = true;
+        else if (e.unitId === heroId) x.missed = true;
         break;
       case 'target-gone':
-        if (e.unitId === heroId) {
+        if (e.unitId === heroId && aid && e.targetId === friendId) aid.lost = true;
+        else if (e.unitId === heroId) {
           x.missed = true;
           if (e.targetId === foeId) x.gone = true;
         }

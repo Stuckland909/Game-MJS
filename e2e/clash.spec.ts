@@ -177,3 +177,61 @@ test('the action bar answers the keyboard, and turning to another enemy costs no
   await expect(page.getByRole('heading', { name: 'The last exchange' })).toBeVisible();
   if (!(await page.getByRole('heading', { name: 'The battle is decided' }).count())) expect(await turnOf()).toBe(turn + 1);
 });
+
+test('a commander with heals has the party in frames, and aid goes to the friend they turn to', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?e2e');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await begin(page);
+  // A cleric of level 4 takes the first mission.
+  await page.evaluate(() => (window as unknown as { __mg: { become: (c: string, l: number) => void } }).__mg.become('cleric', 4));
+  await page.goto('/?e2e');
+  await page.locator('[data-action="mission"][data-id="m1-laying-plans"]').first().click();
+  await page.getByRole('button', { name: 'Take command' }).click();
+  const offer = page.locator('button[data-action="clash-open"]');
+  for (let i = 0; i < 12 && !(await offer.count()); i++) {
+    await page.evaluate(() => (window as unknown as { __mg: Mg }).__mg.sealWithBot());
+    const close = page.locator('button[data-action="close-report"]');
+    if (await close.count()) await close.click();
+  }
+  await expect(offer).toHaveCount(1);
+  await offer.click();
+  const turnOf = async (): Promise<number> => Number(/Turn (\d+)/.exec(await page.locator('.turn').first().innerText())![1]);
+  const turn = await turnOf();
+
+  // The party stands in frames, the commander first, and one of them is turned to.
+  const friends = page.locator('button.clash-friend');
+  expect(await friends.count()).toBeGreaterThan(1);
+  await expect(friends.first().locator('.hp')).toContainText(', you');
+  await expect(page.locator('button.clash-friend[aria-pressed="true"]')).toHaveCount(1);
+
+  // Turning to another friend costs no turn, and the heals then name that friend.
+  const other = page.locator('button.clash-friend[aria-pressed="false"]').last();
+  const name = await other.locator('strong').innerText();
+  await other.click();
+  await expect(page.locator('button.clash-friend[aria-pressed="true"] strong')).toHaveText(name);
+  expect(await turnOf()).toBe(turn);
+  // An aid that is ready, or out of reach, names the friend. One on cooldown says only when it is ready.
+  const aid = page.locator('button.clash-slot.guard[aria-label*="' + name + '"], button.clash-slot.guard[aria-label*="ready in"]');
+  expect(await aid.count()).toBeGreaterThan(0);
+  await expect(page.locator('button.clash-slot.guard[aria-label*="for yourself"]')).toHaveCount(0);
+
+  // F turns to the next friend round the list, back to the commander.
+  await page.keyboard.press('f');
+  await expect(page.locator('button.clash-friend[aria-pressed="true"] .hp')).toContainText(', you');
+  expect(await turnOf()).toBe(turn);
+
+  // A heal on the commander themselves is always within reach. Two presses use it, and one turn passes.
+  const ready = page.locator('button.clash-slot.guard:not(.closed)[aria-label*="yourself"], button.clash-slot.guard:not(.closed)[aria-label*="full health"]');
+  // With every heal spent or cooling, holding ground stands in.
+  const heal = (await ready.count()) ? ready.first() : page.locator('button.clash-slot.hold');
+  await heal.click();
+  await expect(page.locator('button.clash-use')).toBeEnabled();
+  expect(await turnOf()).toBe(turn);
+  await heal.click();
+  await expect(page.getByRole('heading', { name: 'The last exchange' })).toBeVisible();
+  if (!(await page.getByRole('heading', { name: 'The battle is decided' }).count())) expect(await turnOf()).toBe(turn + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});

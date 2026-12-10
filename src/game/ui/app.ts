@@ -33,7 +33,7 @@ import { castGender, chroniclerImg, companionPicture, figureTile, heroPicture, i
 import { tierForLevel, turnView, type ChroniclerPose, type Gender, type Portrait, type TierId, type ViewId } from '../core/portraits';
 import { bredDue, bredMounts, BRED_TIER, featProgress, noteFeats, rareEarned, rareMounts, RARE_TIER, type BattleFacts } from '../core/mounts';
 import { arrive, canPortal, placesOf, routeTo, travelOf, type Route } from '../core/travel';
-import { clashChoices, clashFoes, clashOrder, clashOrders, cycleFoe, exchangeOf, firstChoice, heroOf, taunter, type Exchange } from '../core/clash';
+import { clashChoices, clashFoes, clashFriends, clashOrder, clashOrders, cycleFoe, cycleFriend, exchangeOf, firstChoice, friendInNeed, heroOf, taunter, type Exchange } from '../core/clash';
 import { viewClash, type ClashScene } from './clash';
 import { viewHall } from './hall';
 import { viewHome, viewMore, type HomeView } from './home';
@@ -116,6 +116,10 @@ interface App {
     lastName?: string;
     lines?: string[];
     fresh?: boolean;
+    /** The friend the commander has turned to, for heals and shields. Without one, aid goes to the commander. */
+    friendId?: string;
+    /** The name of the friend the last exchange's aid went to. */
+    lastFriend?: string;
     /** The ability chosen on the action bar. An empty id is "hold your ground". */
     slot?: string;
     /** The player has just chosen a slot and is reading it, so its words come before the last exchange. */
@@ -473,7 +477,7 @@ export function startApp(el: HTMLElement): void {
     if (turnFigure(e.key === 'ArrowRight' ? 1 : -1)) e.preventDefault();
   });
   // The first-person clash from the keyboard: a number chooses a slot and the same number again uses it,
-  // 0 holds ground, Enter uses the chosen slot and T turns to the next enemy within reach. A held key does nothing.
+  // 0 holds ground, Enter uses the chosen slot, T turns to the next enemy within reach and F to the next friend. A held key does nothing.
   document.addEventListener('keydown', (e) => {
     if (!app.clash || app.screen !== 'battle' || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     const at = e.target instanceof Element ? e.target : null;
@@ -486,7 +490,12 @@ export function startApp(el: HTMLElement): void {
     };
     if (/^[0-9]$/.test(e.key)) press(`.clash-slot[data-key="${e.key}"]`);
     else if (e.key === 'Enter' && !at?.closest('button, a, summary')) press('.clash-use');
-    else if ((e.key === 't' || e.key === 'T') && root.querySelector('.clash-target')) {
+    else if ((e.key === 'f' || e.key === 'F') && root.querySelector('.clash-friend')) {
+      e.preventDefault();
+      handleAction('clash-friend-cycle', { id: e.shiftKey ? '-1' : '1' });
+      play('tap');
+      render();
+    } else if ((e.key === 't' || e.key === 'T') && root.querySelector('.clash-target')) {
       e.preventDefault();
       handleAction('clash-cycle', { id: e.shiftKey ? '-1' : '1' });
       play('tap');
@@ -2974,7 +2983,8 @@ function handleAction(action: string, data: DOMStringMap): void {
       const hero = heroOf(game);
       // The bar opens on the first strike that is ready, so one press fights the first turn.
       const first = hero ? firstChoice(clashChoices(content, game, hero, foe)) : undefined;
-      app.clash = { foeId: foe.id, slot: first?.ability.id ?? '' };
+      // The commander turns to the friend who most needs help, so a heal is ready to give.
+      app.clash = { foeId: foe.id, slot: first?.ability.id ?? '', ...(hero ? { friendId: friendInNeed(content, game, hero).id } : {}) };
       app.selectedId = undefined;
       app.inspectId = undefined;
       app.aiming = false;
@@ -2997,6 +3007,19 @@ function handleAction(action: string, data: DOMStringMap): void {
       c.fresh = false;
       break;
     }
+    case 'clash-friend':
+    case 'clash-friend-cycle': {
+      // Turning to a friend costs no turn either. Aid then goes to that friend.
+      const game = app.game;
+      const c = app.clash;
+      if (!game || !c || app.duel || game.outcome !== 'ongoing') break;
+      const friends = clashFriends(game);
+      const friend = action === 'clash-friend-cycle' ? cycleFriend(friends, c.friendId ?? friends[0]?.id ?? '', data.id === '-1' ? -1 : 1) : friends.find((f) => f.id === data.id);
+      if (!friend) break;
+      c.friendId = friend.id;
+      c.fresh = false;
+      break;
+    }
     case 'clash-slot':
       // The first press chooses a slot and shows what it does. A second press on the same slot uses it.
       if (app.clash && app.clash.slot !== (data.id ?? '')) {
@@ -3013,13 +3036,15 @@ function handleAction(action: string, data: DOMStringMap): void {
       const foe = game && c ? getUnit(game, c.foeId) : undefined;
       if (!game || !c || !hero || !foe || app.duel || game.outcome !== 'ongoing' || !clashFoes(content, game).some((f) => f.id === foe.id)) break;
       // The choice is the commander's order. The turn is then sealed and resolved like any other.
-      const choice = clashChoices(content, game, hero, foe).find((x) => x.ability.id === data.id);
+      const friend = clashFriends(game).find((f) => f.id === c.friendId) ?? hero;
+      const choice = clashChoices(content, game, hero, foe, friend).find((x) => x.ability.id === data.id);
       // An ability that is not ready fights no turn. Only the empty slot holds ground.
       if (data.id && !choice?.open) break;
-      app.orders = new Map(clashOrders(content, game, clashOrder(hero, foe, choice), [...app.orders.values()]).map((o) => [o.unitId, o]));
+      app.orders = new Map(clashOrders(content, game, clashOrder(hero, foe, choice, friend), [...app.orders.values()]).map((o) => [o.unitId, o]));
       seal();
-      c.last = exchangeOf(lastEvents, hero.id, foe.id);
+      c.last = exchangeOf(lastEvents, hero.id, foe.id, choice?.aim === 'aid' ? friend.id : undefined);
       c.lastName = foe.name;
+      c.lastFriend = friend.name;
       c.slot = data.id ?? '';
       c.reading = false;
       c.fresh = true;
@@ -4503,7 +4528,16 @@ function viewClashScreen(): string {
   const facing = foes.some((f) => f.id === foe.id);
   const t = template(content, foe);
   const seen = visibleHexes(game, 'player', sight(game));
-  const choices = clashChoices(content, game, hero, foe).map((x) => {
+  // A friend who has fallen gives way to the commander.
+  const friends = clashFriends(game);
+  const friend = friends.find((f) => f.id === c.friendId) ?? hero;
+  const choices = clashChoices(content, game, hero, foe, friend).map((x) => {
+    if (x.aim === 'aid') {
+      // A heal gives back no more than the friend has lost.
+      const mends = x.ability.effects.some((e) => e.kind === 'heal');
+      const heal = x.ability.effects.reduce((sum, e) => (e.kind === 'heal' ? sum + Math.min(e.amount, friend.maxHp - friend.hp) : sum), 0);
+      return mends ? { ...x, heal } : x;
+    }
     if (x.aim !== 'strike') return x;
     const damage = x.ability.effects.reduce((sum, e) => (e.kind === 'damage' ? sum + hitDamage(content, game, hero, foe, e.amount, e.dtype).amount : sum), 0);
     return damage ? { ...x, damage } : x;
@@ -4528,6 +4562,14 @@ function viewClashScreen(): string {
       const ft = template(content, f);
       return { id: f.id, name: f.name, kind: f.templateId, role: ft.role, boss: ft.boss === true, hp: f.hp, maxHp: f.maxHp, distance: distance(hero.pos, f.pos), taunts: pull?.id === f.id, on: f.id === foe.id };
     }),
+    // The party stands in frames only when the commander has aid to give.
+    friends: choices.some((x) => x.aim === 'aid')
+      ? friends.map((f) => {
+          const face = unitFace(f);
+          return { id: f.id, name: f.name, you: f.id === hero.id, hp: f.hp, maxHp: f.maxHp, distance: distance(hero.pos, f.pos), on: f.id === friend.id, face: portrait(face.picture, { w: 44, h: 44, zoom: 1.9, head: 0.46, round: true, name: f.name, classId: face.classId, decorative: true }) };
+        })
+      : [],
+    friend: { name: friend.name, you: friend.id === hero.id },
     facing,
     over,
     stunned: hero.statuses.some((x) => x.kind === 'stun'),
@@ -4537,6 +4579,7 @@ function viewClashScreen(): string {
     ...(c.slot !== undefined ? { slot: c.slot } : {}),
     ...(c.reading ? { reading: true } : {}),
     ...(c.lastName ? { lastName: c.lastName } : {}),
+    ...(c.lastFriend ? { lastFriend: c.lastFriend } : {}),
     ...(c.lines ? { reportLines: c.lines } : {}),
     ...(next ? { next: { id: next.id, name: next.name } } : {}),
     ...(pull && pull.id !== foe.id && facing ? { tauntedBy: pull.name } : {}),
