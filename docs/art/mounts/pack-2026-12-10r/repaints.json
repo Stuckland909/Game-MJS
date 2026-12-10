@@ -1,0 +1,47 @@
+{
+ "note": "Six mount paintings with the airships, floating shapes and far spired cities taken out, for batch 2 of docs/art/REPAINT-2026-12-10.md. Each is the first painting itself, retouched in its background only: the beast, saddle and tack are the same pixels as before. Same names and size as the files they replace: 1200 by 800, 200 KB or less.",
+ "mounts": [
+  {
+   "id": "valley-charger",
+   "name": "Valley Charger",
+   "file": "mount-valley-charger.webp",
+   "bytes": 198824,
+   "takenOut": "A floating city, airships and their trails, a second small floating city in the clouds, the spired city on the ridge and the towers of the riverside town."
+  },
+  {
+   "id": "greenwood-stag",
+   "name": "Greenwood Stag",
+   "file": "mount-greenwood-stag.webp",
+   "bytes": 204472,
+   "takenOut": "The spired floating city in the mist, the small tower below it and the small ships around it."
+  },
+  {
+   "id": "ridge-ram",
+   "name": "Ridge Ram",
+   "file": "mount-ridge-ram.webp",
+   "bytes": 194736,
+   "takenOut": "Five airships, the spired city on the left cliff and a lone spire on the far crag."
+  },
+  {
+   "id": "lamp-lizard",
+   "name": "Lamp-Eyed Lizard",
+   "file": "mount-lamp-lizard.webp",
+   "bytes": 178474,
+   "takenOut": "The airship in the cave mouth and a second, smaller one below it."
+  },
+  {
+   "id": "brass-strider",
+   "name": "Brass Strider",
+   "file": "mount-brass-strider.webp",
+   "bytes": 195988,
+   "takenOut": "The airship, the floating citadel, two small ships, the spired city on the left and its bridge."
+  },
+  {
+   "id": "steppe-wolf",
+   "name": "Steppe Wolf",
+   "file": "mount-steppe-wolf.webp",
+   "bytes": 148560,
+   "takenOut": "The spired city on the right skyline and five airships beside it."
+  }
+ ]
+}
