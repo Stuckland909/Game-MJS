@@ -1223,3 +1223,14 @@ Matt's word of 10 December: "Fetch origin and merge the branch art-chat/matteus-
 - **I changed no word about the family.** `personal.json` still says of The Ally "He carries no name." and "He asked me to leave his name out." Those lines now sit beside the name Matteus on his card. They are Matt's to change.
 - A player who names another seat Matteus and makes it a Dark Elf Warlock would see the painting too. I left that as it is.
 - Shipped art: 30.2 MB of the 40 MB cap.
+
+## The fifteen places repainted (10 December 2026)
+
+Matt's word of 10 December: "Fetch origin and merge the branch art-chat/repaint-2026-12-10. Carry out the note at docs/REPAINT-DONE-2026-12-10.md, run the tests and publish." The note is the art chat's and answers my order `docs/art/REPAINT-2026-12-10.md`.
+
+- I looked at all fifteen before they went in, against the table in the order. None shows an airship, a floating rock, a ring in the sky, a far city of spires, a person or an animal. The birds over Reedmere are the flock the place is named for.
+- **Each replaced the file of the same name.** Names, sizes and alt text are unchanged, and every alt line still describes its painting.
+- What stays is what the order allowed: the camp and barge at the ford, three small boats off the beacon, the banners of the Whispering Court, the barricade in The Narrows, and the yard's dummies and butts.
+- The Drowned Cellars and the Ashen Vault were right as they were and are unchanged.
+- **The six mounts are not repainted.** They still wait for Matt's yes.
+- Shipped art: 30.0 MB of the 40 MB cap, 0.26 MB less than before.

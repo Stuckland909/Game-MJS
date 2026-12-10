@@ -21,7 +21,10 @@ Kept by hand after each art pack. The numbers below come from the lookup in `src
 
 ## Open order: repaint of 10 December
 
-Matt's word of 10 December: "Get the art chat to repaint them." Fifteen place paintings show airships and far cities of spires that the world does not have, and two show troops where the brief asked for no figures. Six mount paintings carry the same fault and wait for Matt's yes. The whole order, name by name, is in `docs/art/REPAINT-2026-12-10.md`.
+Matt's word of 10 December: "Get the art chat to repaint them." The order is `docs/art/REPAINT-2026-12-10.md`.
+
+- **Batch 1, the fifteen places, is done and in the game.** They came on the branch art-chat/repaint-2026-12-10 with the note `docs/REPAINT-DONE-2026-12-10.md`. No airship, floating rock, far city or figure is left in any of them.
+- **Batch 2, the six mounts, is still open.** It waits for Matt's yes: valley-charger, greenwood-stag, ridge-ram, lamp-lizard, brass-strider and steppe-wolf.
 
 ## Where the game stands
 
