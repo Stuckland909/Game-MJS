@@ -23,6 +23,17 @@ Check each step against Cloudflare's current pages. Commands and menus change.
 3. Push to `main` or redeploy. The play by post screen now shows the Online panel in place of the "Coming in the next expansion" card. With the address alone the panel offers live rooms, and the online board stays marked "Coming in the next expansion". This is the free plan setup.
 4. For the online board, on the Workers Paid plan only: add `VITE_ONLINE_BOARD` with the value `on` under the site's Settings, Build, Build variables and secrets, then redeploy.
 
+## The visit log (who played)
+
+Added 14 December 2026, at Matt's word: "add a visit counter so I can see who played".
+
+1. Pick a key of 16 or more characters that only you know, and set it on the server from `server/`: `npx wrangler secret put VISITS_KEY`. Wrangler asks for the value. Keep it out of the repository and out of chat.
+2. Deploy both: `npm run deploy && npm run deploy:site`. The server makes its table the first time a line arrives. No schema step is needed.
+3. Open `https://marks-gambit.<account>.workers.dev/?visits`, type the key and press Show who played. The page keeps the key on that device until you press Forget.
+4. The log holds a random number each device makes for itself, the commander's first name, the battle and the level. No address. Lines older than 90 days are swept each night.
+5. A player can turn it off under Settings: Share when the game is played.
+6. To shut the log, delete the key: `npx wrangler secret delete VISITS_KEY`. The game still sends lines, and the server keeps them, but no one can read them until a key is set again.
+
 ## Turn it off
 
 Set the site's build command back to `npm run build` and redeploy. The game then makes no request to the server. To stop the server too: `npx wrangler delete` in `server/`.

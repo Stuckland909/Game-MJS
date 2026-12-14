@@ -1283,3 +1283,16 @@ Matt's word of 10 December: "Fetch origin and merge the branch art-chat/repaint-
 - Sky Ray and Ember Runner were right as they were and are unchanged.
 - The repaint order of 10 December is now closed: fifteen places and six mounts.
 - The art chat's note said one warband test ran past its time limit on its machine. It was right: under plain `npm test` the six-device and ten-device games ran past the default 5 seconds. They failed on time alone, with no wrong result. Each now carries a limit of its own, and plain `npm test` passes.
+
+## The visit log (14 December 2026)
+
+Matt's word of 14 December: "add a visit counter so I can see who played". The online board is switched off in the build, and play is kept on each device, so until now nothing told him whether the game was played.
+
+- **The game sends one short line** to its own server when it is opened, when a battle begins and when it ends, won or lost. A line holds a random number the device made for itself, the commander's first name, the battle, the kind of battle and the level.
+- **It holds no address, no account, no save and no code.** The server checks every line against a schema, takes lines only from the game's own site, and stops a flood from one address.
+- **A battle is told once.** A reload in the middle of a battle sends no second line.
+- **The log opens with a key** that Matt sets on the server as `VISITS_KEY`. The private page is `?visits`. It keeps the key on that device until he presses Forget. Twenty tries an hour stop anyone guessing.
+- **Lines are kept for 90 days**, the same as the audit log, and swept each night.
+- **Settings has a switch, on by default:** "Share when the game is played", with a plain line saying what it sends. I put it there because the game now reports on the person playing it, and he should be able to see that.
+- The tests, a run with `?e2e` and a build with no server send nothing.
+- **"Who" means the commander's name.** A device with no commander yet shows as "No commander yet". Devices are numbered on the page in the order they first appear, and the device reading the log is "This device".

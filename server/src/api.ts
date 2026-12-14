@@ -78,7 +78,30 @@ export interface Store {
   saveBest(row: ScoreRow): Promise<boolean>;
   board(q: { missionId: string; difficulty: string; week: string; limit: number }): Promise<BoardRow[]>;
   audit(row: AuditRow): Promise<void>;
+  /** Keep one line of the visit log. */
+  visit(row: VisitRow): Promise<void>;
+  /** The newest lines of the visit log, newest first. */
+  visits(limit: number): Promise<VisitRow[]>;
 }
+
+/**
+ * One line of the visit log: the game was opened, or a battle began or ended, on one device.
+ * It holds a random number the device made for itself, the first name of the commander in hand and the battle.
+ * It holds no address, no account and no code.
+ */
+export interface VisitRow {
+  at: number;
+  device: string;
+  kind: VisitKind;
+  name: string;
+  mission: string;
+  mode: string;
+  level: number;
+}
+export const VISIT_KINDS = ['open', 'battle', 'won', 'lost'] as const;
+export type VisitKind = (typeof VISIT_KINDS)[number];
+/** The lines the private page shows. */
+export const VISITS_SHOWN = 500;
 
 export interface ApiEnv {
   store: Store;
@@ -90,6 +113,8 @@ export interface ApiEnv {
   addr: string;
   now: () => number;
   deps: PostDeps;
+  /** The key that opens the visit log. Set with `wrangler secret put VISITS_KEY`. With none, or a short one, the log is shut. */
+  visitsKey?: string | undefined;
 }
 
 /** Requests allowed in each window, by route. */
@@ -102,6 +127,10 @@ export const LIMITS = {
   // Ten players in one house each join a room, and join again when a phone sleeps.
   room: { max: 60, seconds: 3600 },
   remove: { max: 5, seconds: 3600 },
+  // A long evening of play is some tens of battles. A visit is a line, so this only stops a flood.
+  visit: { max: 300, seconds: 3600 },
+  // Reading the log asks for a key. Few tries an hour stop anyone guessing it.
+  visits: { max: 20, seconds: 3600 },
 } as const;
 
 /** A first name: letters, with a hyphen, apostrophe or space inside. No surnames are asked for and none are needed. */
@@ -122,6 +151,18 @@ const boardSchema = z.object({
     .regex(/^\d{4}-W\d{2}$/)
     .optional(),
 });
+const visitSchema = z
+  .object({
+    d: z.string().regex(/^[a-z0-9]{12}$/),
+    k: z.enum(VISIT_KINDS),
+    n: nameSchema.optional(),
+    m: z.string().regex(/^[a-z0-9][a-z0-9:-]{1,63}$/).optional(),
+    o: z.enum(['campaign', 'drill', 'weekly', 'skirmish', 'dungeon', 'together']).optional(),
+    l: z.number().int().min(1).max(20).optional(),
+  })
+  .strict();
+/** The shortest visits key the server accepts. A shorter one leaves the log shut. */
+export const VISITS_KEY_MIN = 16;
 export const roomCodeSchema = z.string().regex(/^[A-HJ-NP-Z2-9]{6}$/);
 
 const encoder = new TextEncoder();
@@ -301,6 +342,39 @@ async function board(c: Ctx, url: URL): Promise<Response> {
   return reply(c, 200, { ok: true, mission: q.mission, difficulty: q.difficulty, week: q.week ?? null, rows }, { 'Cache-Control': 'public, max-age=60' });
 }
 
+/** Two texts compared in time that does not depend on where they first differ. */
+async function sameText(a: string, b: string): Promise<boolean> {
+  const [x, y] = await Promise.all([sha256(a), sha256(b)]);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return diff === 0;
+}
+
+/** Keep one line of the visit log. Only the game's own site may write one, and a bad line is dropped without a word. */
+async function visit(c: Ctx, req: Request): Promise<Response> {
+  if (!c.origin || !c.env.origins.includes(c.origin)) return fail(c, 403, 'Only the game may do that.');
+  if (!(await allow(c, 'visit', c.addr))) return limited(c, 'visit');
+  const parsed = visitSchema.safeParse(await readJson(req));
+  if (!parsed.success) return fail(c, 400, 'That visit is not one the game sends.');
+  const v = parsed.data;
+  await c.env.store.visit({ at: c.env.now(), device: v.d, kind: v.k, name: v.n ?? '', mission: v.m ?? '', mode: v.o ?? '', level: v.l ?? 0 });
+  return reply(c, 200, { ok: true });
+}
+
+/** The visit log, for the one who holds the key. */
+async function visits(c: Ctx, req: Request): Promise<Response> {
+  const key = c.env.visitsKey ?? '';
+  if (key.length < VISITS_KEY_MIN) return fail(c, 503, 'The visit log is not set up. Set VISITS_KEY on the server.');
+  if (!(await allow(c, 'visits', c.addr))) return limited(c, 'visits');
+  const given = bearer(req) ?? '';
+  if (!given || !(await sameText(given, key))) {
+    await note(c, 'visits', false);
+    return fail(c, 401, 'That key does not open the visit log.');
+  }
+  await note(c, 'visits', true);
+  return reply(c, 200, { ok: true, rows: await c.env.store.visits(VISITS_SHOWN) });
+}
+
 async function removeMe(c: Ctx, req: Request): Promise<Response> {
   const player = await playerOf(c.env, bearer(req));
   if (!player) {
@@ -400,6 +474,10 @@ export async function handleApi(req: Request, env: ApiEnv): Promise<Response> {
         return await board(c, url);
       case 'DELETE /api/me':
         return await removeMe(c, req);
+      case 'POST /api/visit':
+        return await visit(c, req);
+      case 'GET /api/visits':
+        return await visits(c, req);
       default:
         return fail(c, 404, 'No such route.');
     }

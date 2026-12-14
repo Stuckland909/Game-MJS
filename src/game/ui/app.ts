@@ -49,6 +49,7 @@ import { WARBAND_MAX, WARBAND_MIN, advanceWarband, claimWarband, openSeatName, m
 import { bandName, goodBandName, loadBands, nameList, saveBands, shareBox, viewBandList, viewBandMuster, viewBandPost, viewBandWait, type BandRec, type SeatLine } from './band';
 import { cueForAction, cuesFor, play, playAll, setSound, type Cue } from './sound';
 import { activeProfile, firstEmptySlot, load, setActive, slots, store, STORE, writeProfile } from './store';
+import { deviceId, forgetKey, keepKey, readVisits, savedKey, sendVisit, viewVisits, visitsOn, type VisitLine, type VisitMode } from './visits';
 import { DAMAGE_LABEL, esc, fill, grid, PASSIVE_TEXT, reportLines, statusTag } from './text';
 
 type Screen = 'dedication' | 'title' | 'pick' | 'muster' | 'slots' | 'creator' | 'sheet' | 'code' | 'briefing' | 'battle' | 'debrief' | 'simulated' | 'duel-setup' | 'handover' | 'duel-end' | 'band-setup' | 'band-muster' | 'band-wait' | 'post' | 'dispatch' | 'march' | 'dungeons' | 'settings' | 'letter' | 'hall' | 'campaign' | 'more';
@@ -58,6 +59,8 @@ interface Settings {
   sound: boolean;
   showThreat: boolean;
   hints: boolean;
+  /** Tell the game's server when it is opened and when a battle begins or ends. See visits.ts. */
+  shareVisits: boolean;
 }
 
 interface Report {
@@ -360,13 +363,18 @@ const app: App = {
   hallFilter: 'all',
   spies: [],
   spying: false,
-  settings: { reducedMotion: false, sound: false, showThreat: true, hints: true, ...load<Partial<Settings>>(STORE.settings, {}) },
+  settings: { reducedMotion: false, sound: false, showThreat: true, hints: true, shareVisits: true, ...load<Partial<Settings>>(STORE.settings, {}) },
 };
 
 let root: HTMLElement;
 
 export function startApp(el: HTMLElement): void {
   root = el;
+  // The private page that reads the visit log. It runs alone: no save is read and no line is sent.
+  if (new URLSearchParams(location.search).has('visits')) {
+    startVisitsPage();
+    return;
+  }
   app.screen = load<boolean>(STORE.seenDedication, false) ? 'title' : 'dedication';
   setSound(app.settings.sound);
   // A sealed turn that arrives through a live room is opened as a pasted code is, with every check.
@@ -382,6 +390,8 @@ export function startApp(el: HTMLElement): void {
   });
   root.addEventListener('click', onClick);
   installPictureFallback(root);
+  const opener = activeProfile()?.sheet;
+  sendVisit(app.settings.shareVisits, 'open', { name: opener?.name, level: opener ? levelOf(opener) : undefined }, 'open');
   // Painted art never holds up the first paint. Once the shell is up, the pictures this save needs are fetched for offline play.
   const warm = (): void => warmCast(activeProfile()?.sheet, roster.filter((c) => c.personal || app.party.includes(c.templateId)).map((c) => ({ c, name: baseContent.templates[c.templateId]?.name ?? c.id, calling: callingsOf()?.[c.templateId] })));
   if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, { timeout: 4000 });
@@ -3358,7 +3368,69 @@ function settleScroll(changed: boolean, picked: boolean): void {
   window.scrollTo(0, want);
 }
 
+/** The visit log hears once when a battle begins and once when it ends. */
+function noteBattle(): void {
+  if (!visitsOn(app.settings.shareVisits)) return;
+  const d = app.duel;
+  const state = d?.state ?? app.game;
+  const mission = app.mission;
+  if (!state || !mission) return;
+  const p = activeProfile();
+  const together = !!d;
+  const seat = app.band ? app.band.game.pl[app.band.seat] : undefined;
+  const name = seat?.n ?? p?.sheet.name;
+  const level = seat ? levelOf(seat.sh) : p ? levelOf(p.sheet) : undefined;
+  const mode: VisitMode = together ? 'together' : app.practice ? 'drill' : app.dispatch ? 'weekly' : isDungeon(mission.id) ? 'dungeon' : isSkirmish(mission.id) ? 'skirmish' : 'campaign';
+  const id = `${mode}:${mission.id}:${state.seed}`;
+  const info = { name, level, mode, mission: mode === 'drill' ? undefined : mission.id };
+  sendVisit(true, 'battle', info, `battle:${id}`);
+  if (state.outcome !== 'ongoing') sendVisit(true, state.outcome === 'victory' ? 'won' : 'lost', info, `end:${id}`);
+}
+
+/** The private visits page: a key, and the log it opens. */
+function startVisitsPage(): void {
+  const title = (id: string): string | undefined => findMission(id)?.title;
+  const page: { key: string; rows?: VisitLine[] | undefined; error?: string | undefined; busy?: boolean } = { key: savedKey() };
+  const me = deviceId();
+  const show = (): void => {
+    root.innerHTML = viewVisits({ ...page, me }, title);
+  };
+  const read = async (): Promise<void> => {
+    if (!page.key) return show();
+    page.busy = true;
+    page.error = undefined;
+    show();
+    const got = await readVisits(page.key);
+    page.busy = false;
+    if (got.ok) {
+      page.rows = got.rows;
+      keepKey(page.key);
+    } else {
+      page.rows = undefined;
+      page.error = got.error;
+    }
+    show();
+  };
+  root.addEventListener('submit', (e) => {
+    const form = (e.target as HTMLElement).closest('form[data-visits-form]');
+    if (!form) return;
+    e.preventDefault();
+    page.key = String(new FormData(form as HTMLFormElement).get('key') ?? '').trim();
+    void read();
+  });
+  root.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('[data-visits-forget]')) return;
+    forgetKey();
+    page.key = '';
+    page.rows = undefined;
+    page.error = undefined;
+    show();
+  });
+  void read();
+}
+
 function render(): void {
+  noteBattle();
   document.documentElement.classList.toggle('reduce-motion', app.settings.reducedMotion);
   if (app.screen !== 'battle') app.clash = undefined;
   const picked = app.clash?.fresh === true;
@@ -3999,6 +4071,8 @@ function viewSettings(): string {
     ${toggle('hints', "The Chronicler's hints")}
     ${toggle('showThreat', 'Show enemy reach')}
     ${toggle('sound', 'Sound')}
+    ${toggle('shareVisits', 'Share when the game is played')}
+    <p class="muted">When this is on, the game tells its server when it is opened and when a battle begins or ends: the commander's first name, the battle and a random number for this device. Nothing else. Only the person who set up the game can read it.</p>
     ${difficultyRow()}
     <button class="primary" data-action="title">Back</button>
   </div></section>`;

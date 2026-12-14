@@ -1,4 +1,4 @@
-import type { AuditRow, BoardRow, Player, ScoreRow, Store } from './api';
+import type { AuditRow, BoardRow, Player, ScoreRow, Store, VisitRow } from './api';
 
 /** A store held in memory. The tests use it, and it states plainly what the real store must do. */
 export class MemoryStore implements Store {
@@ -51,5 +51,15 @@ export class MemoryStore implements Store {
 
   async audit(row: AuditRow): Promise<void> {
     this.log.push(row);
+  }
+
+  visitLog: VisitRow[] = [];
+
+  async visit(row: VisitRow): Promise<void> {
+    this.visitLog.push(row);
+  }
+
+  async visits(limit: number): Promise<VisitRow[]> {
+    return [...this.visitLog].sort((a, b) => b.at - a.at).slice(0, limit);
   }
 }

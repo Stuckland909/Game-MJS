@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { chronicler, content, findMission, gameData, missions } from '../../src/game/config';
 import type { PostDeps } from '../../src/game/core/post';
-import { admitToRoom, countMessage, handleApi, keptToDrop, relayable, ROOM_SEATS, type ApiEnv, type AuditRow, type BoardRow, type Player, type ScoreRow, type Seat, type Store } from './api';
+import { admitToRoom, countMessage, handleApi, keptToDrop, relayable, ROOM_SEATS, type ApiEnv, type AuditRow, type BoardRow, type Player, type ScoreRow, type Seat, type Store, type VisitRow } from './api';
 
 /**
  * The Cloudflare side of Stage 3: a Worker in front, a D1 database behind, and one Durable Object
@@ -14,7 +14,16 @@ export interface Env {
   TOKEN_SECRET: string;
   /** The game's own address, or several divided by commas. Only these sites may call the server from a browser. */
   ALLOWED_ORIGINS: string;
+  /** Set with `wrangler secret put VISITS_KEY`. It opens the visit log. Without it the log is shut. */
+  VISITS_KEY?: string;
 }
+
+/** The visit log's table, made on first use, so a server set up before it needs no step of its own. The same lines are in schema.sql. */
+const VISITS_TABLE = [
+  'CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, device TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, mission TEXT NOT NULL, mode TEXT NOT NULL, level INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS visits_at ON visits (at)',
+];
+const VISIT_DAYS = 90;
 
 const deps: PostDeps = { base: content, data: gameData, missions, gambits: chronicler.gambits, find: findMission };
 
@@ -23,6 +32,27 @@ const DAY = 86_400_000;
 
 class D1Store implements Store {
   constructor(private readonly db: D1Database) {}
+
+  private static visitsReady: Promise<unknown> | undefined;
+
+  private async visitTable(): Promise<void> {
+    D1Store.visitsReady ??= this.db.batch(VISITS_TABLE.map((sql) => this.db.prepare(sql))).catch((e: unknown) => {
+      D1Store.visitsReady = undefined;
+      throw e;
+    });
+    await D1Store.visitsReady;
+  }
+
+  async visit(v: VisitRow): Promise<void> {
+    await this.visitTable();
+    await this.db.prepare('INSERT INTO visits (at, device, kind, name, mission, mode, level) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(v.at, v.device, v.kind, v.name, v.mission, v.mode, v.level).run();
+  }
+
+  async visits(limit: number): Promise<VisitRow[]> {
+    await this.visitTable();
+    const out = await this.db.prepare('SELECT at, device, kind, name, mission, mode, level FROM visits ORDER BY at DESC, id DESC LIMIT ?').bind(limit).all<VisitRow>();
+    return out.results;
+  }
 
   async addPlayer(p: Player): Promise<void> {
     await this.db.prepare('INSERT INTO players (id, name, created) VALUES (?, ?, ?)').bind(p.id, p.name, p.created).run();
@@ -97,6 +127,7 @@ export default {
       addr: request.headers.get('CF-Connecting-IP') ?? 'unknown',
       now: () => Date.now(),
       deps,
+      visitsKey: env.VISITS_KEY,
     };
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/room/')) {
@@ -110,10 +141,12 @@ export default {
     return handleApi(request, api);
   },
 
-  /** The daily sweep: spent rate-limit windows and audit lines past their keep. */
+  /** The daily sweep: spent rate-limit windows, and audit and visit lines past their keep. */
   async scheduled(_event: ScheduledController, env: Env): Promise<void> {
     const now = Date.now();
     await env.DB.batch([env.DB.prepare('DELETE FROM hits WHERE window < ?').bind(now - 2 * DAY), env.DB.prepare('DELETE FROM audit WHERE at < ?').bind(now - AUDIT_DAYS * DAY)]);
+    await env.DB.batch(VISITS_TABLE.map((sql) => env.DB.prepare(sql)));
+    await env.DB.prepare('DELETE FROM visits WHERE at < ?').bind(now - VISIT_DAYS * DAY).run();
   },
 } satisfies ExportedHandler<Env>;
 

@@ -48,3 +48,9 @@ CREATE TABLE IF NOT EXISTS audit (
   detail TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS audit_at ON audit (at);
+
+-- The visit log: the game was opened, or a battle began or ended, on one device. A random device number, the
+-- commander's first name and the battle. No address, account or code. Rows older than 90 days are swept daily.
+-- The server also makes this table on first use.
+CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, device TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, mission TEXT NOT NULL, mode TEXT NOT NULL, level INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS visits_at ON visits (at);

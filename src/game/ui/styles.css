@@ -827,3 +827,13 @@ button:focus-visible, [tabindex]:focus-visible, a:focus-visible, summary:focus-v
 .card-note { margin: 4px 0; }
 .voice { font-style: italic; color: var(--brass); }
 p.voice { margin: 6px 0; }
+
+/* The private visits page. */
+.visits-page .panel { max-width: 720px; margin: 0 auto; }
+.visits-page form { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.visits-page .text-input { width: 100%; min-height: 44px; font-size: 18px; }
+.visits-page .row button { min-height: 44px; }
+.visits li { padding: 8px 0; border-bottom: 1px solid rgba(169, 188, 203, 0.2); font-size: 18px; }
+.visit-time { font-variant-numeric: tabular-nums; font-weight: 600; }
+.visit-device { opacity: 0.75; font-size: 16px; }
+.visits-page h2 { margin-top: 18px; }
